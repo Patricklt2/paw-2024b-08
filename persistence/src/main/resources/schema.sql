@@ -2,3 +2,5 @@
 --     id SERIAL PRIMARY KEY,
 --     username VARCHAR UNIQUE NOT NULL
 -- );
+
+SELECT NOW();
