@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.Resource;
 import org.springframework.jdbc.datasource.SimpleDriverDataSource;
@@ -19,6 +20,7 @@ import org.springframework.web.servlet.view.InternalResourceViewResolver;
 import org.springframework.web.servlet.view.JstlView;
 
 @EnableWebMvc
+@PropertySource({ "classpath:application.properties" })
 @ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services",
         "ar.edu.itba.paw.persistence" })
 @Configuration
@@ -27,7 +29,7 @@ public class WebConfig {
     private Resource schema;
 
     @Autowired
-    private Environment environment;
+    private Environment env;
 
     // @Override
     // public void addResourceHandlers(ResourceHandlerRegistry registry) {
@@ -45,17 +47,21 @@ public class WebConfig {
 
     @Bean
     public DataSource dataSource() {
-        final String url = environment.getProperty("postgresql.db.url");
-        final String name = environment.getProperty("postgresql.db.name");
-        final String pswd = environment.getProperty("postgresql.db.pswd");
+        final String url = env.getProperty("postgresql.db.url");
+        final String name = env.getProperty("postgresql.db.name");
+        final String pswd = env.getProperty("postgresql.db.pswd");
+
+        if (url == null || name == null || pswd == null) {
+            throw new IllegalArgumentException("Database configuration is missing");
+        }
 
         final SimpleDriverDataSource ds = new SimpleDriverDataSource();
 
         ds.setDriverClass(org.postgresql.Driver.class);
 
-        ds.setUrl("jdbc:postgresql://" + "localhost:5432/PROOF");
-        ds.setUsername("ptorlaschi");
-        ds.setPassword("Patrick420");
+        ds.setUrl("jdbc:postgresql://" + url);
+        ds.setUsername(name);
+        ds.setPassword(pswd);
 
         return ds;
     }
