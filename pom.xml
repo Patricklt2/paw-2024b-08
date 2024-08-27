@@ -18,6 +18,7 @@
 
     <org.springframework.version>5.3.33</org.springframework.version>
     <org.postgresql.version>42.7.3</org.postgresql.version>
+    <hibernate-validator.version>6.2.4.Final</hibernate-validator.version>
 
     <junit.version>4.13.2</junit.version>
     <mockito-core.version>2.25.1</mockito-core.version>
@@ -62,6 +63,12 @@
         <groupId>org.postgresql</groupId>
         <artifactId>postgresql</artifactId>
         <version>${org.postgresql.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>org.hibernate</groupId>
+        <artifactId>hibernate-validator</artifactId>
+        <version>${hibernate-validator.version}</version>
       </dependency>
 
       <dependency>
