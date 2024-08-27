@@ -1,13 +1,17 @@
 package ar.edu.itba.paw.webapp.config;
 
+import java.nio.charset.StandardCharsets;
+
 import javax.sql.DataSource;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.Resource;
 import org.springframework.jdbc.datasource.SimpleDriverDataSource;
@@ -43,6 +47,17 @@ public class WebConfig {
         vr.setPrefix("/WEB-INF/jsp/");
         vr.setSuffix(".jsp");
         return vr;
+    }
+
+    @Bean
+    public MessageSource messageSource() {
+        final ReloadableResourceBundleMessageSource ms = new ReloadableResourceBundleMessageSource();
+
+        // ms.setCacheMillis(5);
+        ms.setDefaultEncoding(StandardCharsets.UTF_8.name());
+        ms.addBasenames("classpath:i18n/messages");
+
+        return ms;
     }
 
     @Bean
