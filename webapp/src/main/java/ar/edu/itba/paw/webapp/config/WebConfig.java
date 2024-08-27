@@ -25,12 +25,18 @@ import org.springframework.web.servlet.view.JstlView;
 
 @EnableWebMvc
 @PropertySource({ "classpath:application.properties" })
-@ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services",
-        "ar.edu.itba.paw.persistence" })
+@ComponentScan({
+        "ar.edu.itba.paw.webapp.controller",
+        "ar.edu.itba.paw.services",
+        "ar.edu.itba.paw.persistence"
+})
 @Configuration
 public class WebConfig {
     @Value("classpath:schema.sql")
     private Resource schema;
+
+    @Value("classpath:tags.sql")
+    private Resource tags;
 
     @Autowired
     private Environment env;
@@ -91,7 +97,10 @@ public class WebConfig {
 
     private DatabasePopulator dbPopulator() {
         final ResourceDatabasePopulator dbp = new ResourceDatabasePopulator();
+
         dbp.addScript(schema);
+        dbp.addScript(tags);
+
         return dbp;
     }
 }
