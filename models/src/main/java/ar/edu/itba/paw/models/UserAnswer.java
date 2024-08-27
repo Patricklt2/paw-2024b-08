@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * Represents an answer to a thread.
  */
-public class Answer extends UserContentWithAttachments {
+public class UserAnswer extends UserContentWithAttachments {
     private final String threadID;
 
     /**
@@ -16,7 +16,7 @@ public class Answer extends UserContentWithAttachments {
      * @param createdAt   The creation date of the answer.
      * @param attachments The attachments of the answer.
      */
-    public Answer(final String id, final String userID, final String threadID, final String body,
+    public UserAnswer(final String id, final String userID, final String threadID, final String body,
             final String createdAt, final List<String> attachments) {
         super(id, userID, body, createdAt, attachments);
 
