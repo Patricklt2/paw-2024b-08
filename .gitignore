@@ -53,4 +53,4 @@ Thumbs.db
 
 # Enviroment properties
 *.properties
-!messages*.properties
+!i18n/*.properties
