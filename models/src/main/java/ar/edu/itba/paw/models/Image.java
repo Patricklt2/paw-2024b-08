@@ -2,17 +2,15 @@ package ar.edu.itba.paw.models;
 
 /**
  * Represents an image.
- * 
- * @implNote I actually have no idea what type should an image be.
  */
 public class Image extends Identified<Long> {
-    private final String content;
+    private final Byte[] content;
 
     /**
      * @param id    The identifier of the image.
      * @param image The image content.
      */
-    public Image(final long id, final String image) {
+    public Image(final long id, final Byte[] image) {
         super(id);
         this.content = image;
     }
@@ -20,7 +18,7 @@ public class Image extends Identified<Long> {
     /**
      * @return The image content.
      */
-    public String getContent() {
+    public Byte[] getContent() {
         return content;
     }
 }
