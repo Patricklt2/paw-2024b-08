@@ -1,0 +1,44 @@
+package ar.edu.itba.paw.persistence;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import ar.edu.itba.paw.models.User;
+
+public interface UserDao {
+    /**
+     * Retrieve an user by its ID
+     *
+     * @param id The ID to search for.
+     * @return An User if found in the DB.
+     */
+    Optional<User> findByID(UUID id);
+
+    /**
+     * Retrieve an user by its email
+     *
+     * @param email The email to search for.
+     * @return An User if found in the DB.
+     */
+    Optional<User> findByEmail(String email);
+
+    /**
+     * Add a new user to the DB
+     *
+     * @param email    The user's email.
+     * @param password The user's password.
+     * @return The newly created user.
+     * @throws DataIntegrityViolationException If the email is already in use.
+     */
+    User create(String email, String password);
+
+    /**
+     * Verify the user credentials
+     *
+     * @hidden
+     * @param email    The user's email.
+     * @param password The password to verify.
+     * @return True if valid, false otherwise.
+     */
+    boolean verify(String email, String password);
+}
