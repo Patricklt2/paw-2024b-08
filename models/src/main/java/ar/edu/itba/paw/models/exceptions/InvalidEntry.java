@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.persistence.exceptions;
+package ar.edu.itba.paw.models.exceptions;
 
 public class InvalidEntry extends RuntimeException {
     public InvalidEntry(String message, Throwable cause) {
