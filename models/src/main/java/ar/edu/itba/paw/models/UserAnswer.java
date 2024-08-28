@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.models;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Represents an answer to a thread.
@@ -16,7 +17,7 @@ public class UserAnswer extends UserContentWithAttachments {
      * @param createdAt   The creation date of the answer.
      * @param attachments The attachments of the answer.
      */
-    public UserAnswer(final String id, final String userID, final String threadID, final String body,
+    public UserAnswer(final UUID id, final String userID, final String threadID, final String body,
             final String createdAt, final List<String> attachments) {
         super(id, userID, body, createdAt, attachments);
 

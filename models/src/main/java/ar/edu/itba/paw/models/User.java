@@ -1,16 +1,18 @@
 package ar.edu.itba.paw.models;
 
+import java.util.UUID;
+
 /**
  * Represents a user.
  */
-public class User extends Identified<String> {
+public class User extends Identified<UUID> {
     private final String email;
 
     /**
      * @param id    The identifier of the user.
      * @param email The email of the user.
      */
-    public User(final String id, final String email) {
+    public User(final UUID id, final String email) {
         super(id);
         this.email = email;
     }
