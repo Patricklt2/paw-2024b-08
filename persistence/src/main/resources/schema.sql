@@ -1,24 +1,24 @@
 CREATE TABLE IF NOT EXISTS users(
-    id UUID PRIMARY KEY DEFAULT GEN_RANDOM_UUID(),
+    id SERIAL PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS threads(
-    id UUID PRIMARY KEY DEFAULT GEN_RANDOM_UUID(),
-    user_id UUID NOT NULL,
+    id SERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL,
     title VARCHAR(255) NOT NULL,
     body TEXT NOT NULL,
     created_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL DEFAULT NOW(),
-    correct UUID DEFAULT NULL,
+    correct BIGINT DEFAULT NULL,
 
     FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS answers(
-    id UUID PRIMARY KEY DEFAULT GEN_RANDOM_UUID(),
-    user_id UUID NOT NULL,
-    thread_id UUID NOT NULL,
+    id SERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    thread_id BIGINT NOT NULL,
     body TEXT NOT NULL,
     created_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL DEFAULT NOW(),
 
@@ -35,25 +35,25 @@ SET NULL ON UPDATE RESTRICT;
 COMMIT;
 
 CREATE TABLE IF NOT EXISTS tags(
-    id UUID PRIMARY KEY DEFAULT GEN_RANDOM_UUID(),
+    id SERIAL PRIMARY KEY,
     tag VARCHAR(255) UNIQUE NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS thread_tags(
-    thread_id UUID,
-    tag_id UUID,
+    thread_id BIGINT,
+    tag_id BIGINT,
 
     PRIMARY KEY(thread_id, tag_id)
 );
 
 CREATE TABLE IF NOT EXISTS images(
-    id UUID PRIMARY KEY DEFAULT GEN_RANDOM_UUID(),
+    id SERIAL PRIMARY KEY,
     content bytea NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS thread_attachments(
-    thread_id UUID NOT NULL,
-    image_id UUID NOT NULL,
+    thread_id BIGINT NOT NULL,
+    image_id BIGINT NOT NULL,
 
     PRIMARY KEY(thread_id, image_id),
     FOREIGN KEY(thread_id) REFERENCES threads(id) ON DELETE CASCADE ON UPDATE RESTRICT,
@@ -61,8 +61,8 @@ CREATE TABLE IF NOT EXISTS thread_attachments(
 );
 
 CREATE TABLE IF NOT EXISTS answer_attachments(
-    answer_id UUID,
-    image_id UUID,
+    answer_id BIGINT,
+    image_id BIGINT,
 
     PRIMARY KEY(answer_id, image_id),
     FOREIGN KEY(answer_id) REFERENCES answers(id) ON DELETE CASCADE ON UPDATE RESTRICT,

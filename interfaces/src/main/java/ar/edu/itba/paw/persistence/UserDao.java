@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.Optional;
-import java.util.UUID;
 
 import ar.edu.itba.paw.models.User;
 
@@ -12,7 +11,7 @@ public interface UserDao {
      * @param id The ID to search for.
      * @return An User if found in the DB.
      */
-    Optional<User> findByID(UUID id);
+    Optional<User> findByID(long id);
 
     /**
      * Retrieve an user by its email

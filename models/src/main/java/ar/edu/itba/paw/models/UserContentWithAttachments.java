@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.models;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Represents a user created content with attachments (a list of the
@@ -17,7 +16,7 @@ public abstract class UserContentWithAttachments extends UserContent {
      * @param createdAt   The creation date of the content.
      * @param attachments The attachments of the content.
      */
-    public UserContentWithAttachments(final UUID id, final String userID, final String body, final String createdAt,
+    public UserContentWithAttachments(final long id, final String userID, final String body, final String createdAt,
             final List<String> attachments) {
         super(id, userID, body, createdAt);
 

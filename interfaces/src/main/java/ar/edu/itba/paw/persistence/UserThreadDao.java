@@ -2,7 +2,6 @@ package ar.edu.itba.paw.persistence;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.User;
@@ -26,7 +25,7 @@ public interface UserThreadDao {
      * @param id The thread's id to search for.
      * @return The thread if found.
      */
-    Optional<UserThread> get(final UUID id);
+    Optional<UserThread> get(final long id);
 
     /**
      * Adds a new answer to the thread

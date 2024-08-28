@@ -1,18 +1,16 @@
 package ar.edu.itba.paw.models;
 
-import java.util.UUID;
-
 /**
  * Represents a tag.
  */
-public class Tag extends Identified<UUID> {
+public class Tag extends Identified<Long> {
     private final String tag;
 
     /**
      * @param id  The identifier of the tag.
      * @param tag The tag name.
      */
-    public Tag(final UUID id, final String tag) {
+    public Tag(final long id, final String tag) {
         super(id);
         this.tag = tag;
     }

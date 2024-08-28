@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.models;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Represents a thread.
@@ -20,7 +19,7 @@ public class UserThread extends UserContentWithAttachments {
      * @param attachments The attachments of the thread.
      * @param correct     The identifier of the correct answer to the thread.
      */
-    public UserThread(final UUID id, final String userID, final String title, final String body,
+    public UserThread(final long id, final String userID, final String title, final String body,
             final String createdAt, final List<String> attachments, final List<Tag> tags, final String correct) {
         super(id, userID, body, createdAt, attachments);
 
