@@ -27,7 +27,7 @@ public interface UserDao {
      * @param email    The user's email.
      * @param password The user's password.
      * @return The newly created user.
-     * @throws DataIntegrityViolationException If the email is already in use.
+     * @throws DuplicatedEntry If the email is already in use.
      */
     User create(String email, String password);
 

@@ -5,12 +5,14 @@ import java.util.Optional;
 
 import javax.sql.DataSource;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.persistence.exceptions.InvalidEntry;
 
 @Repository
 public class UserJdbcDao implements UserDao {
@@ -28,8 +30,12 @@ public class UserJdbcDao implements UserDao {
     @Override
     public User create(String email, String password) {
         Map<String, String> data = Map.of("email", email, "password", password);
-        Number id = jdbcInsert.withTableName("users").usingGeneratedKeyColumns("id").executeAndReturnKey(data);
-        return new User(id.longValue(), email);
+        try {
+            Number id = jdbcInsert.withTableName("users").usingGeneratedKeyColumns("id").executeAndReturnKey(data);
+            return new User(id.longValue(), email);
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntry("User with that email already exists", e);
+        }
     }
 
     @Override
