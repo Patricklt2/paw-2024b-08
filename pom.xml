@@ -30,6 +30,7 @@
     <servlet-api.version>2.5</servlet-api.version>
     <jstl.version>1.2</jstl.version>
     <validation-api.version>2.0.1.Final</validation-api.version>
+    <mail.version>1.4.7</mail.version>
   </properties>
 
   <modules>
@@ -123,6 +124,12 @@
         <groupId>javax.validation</groupId>
         <artifactId>validation-api</artifactId>
         <version>${validation-api.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>javax.mail</groupId>
+        <artifactId>mail</artifactId>
+        <version>${mail.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
