@@ -1,0 +1,50 @@
+package ar.edu.itba.paw.persistence;
+
+import java.util.Map;
+import java.util.Optional;
+
+import javax.sql.DataSource;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.stereotype.Repository;
+
+import ar.edu.itba.paw.models.User;
+
+@Repository
+public class UserJdbcDao implements UserDao {
+    private final JdbcTemplate jdbcTemplate;
+    private final SimpleJdbcInsert jdbcInsert;
+
+    private static final RowMapper<User> ROW_MAPPER = (rs, rowNum) -> new User(rs.getLong("id"),
+            rs.getString("email"));
+
+    public UserJdbcDao(final DataSource ds) {
+        jdbcTemplate = new JdbcTemplate(ds);
+        jdbcInsert = new SimpleJdbcInsert(ds);
+    }
+
+    @Override
+    public User create(String email, String password) {
+        Map<String, String> data = Map.of("email", email, "password", password);
+        Number id = jdbcInsert.withTableName("users").usingGeneratedKeyColumns("id").executeAndReturnKey(data);
+        return new User(id.longValue(), email);
+    }
+
+    @Override
+    public Optional<User> findByID(long id) {
+        return jdbcTemplate.query("SELECT id, email FROM users WHERE id = ?", ROW_MAPPER, id).stream().findFirst();
+    }
+
+    @Override
+    public Optional<User> findByEmail(String email) {
+        return jdbcTemplate.query("SELECT id, email FROM users WHERE email = ?", ROW_MAPPER, email).stream()
+                .findFirst();
+    }
+
+    @Override
+    public boolean verify(String email, String password) {
+        return false;
+    }
+}
