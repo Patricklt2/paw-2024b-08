@@ -16,7 +16,7 @@ import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.transaction.TransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
-@ComponentScan({ "ar.edu.itba.paw.persistance" })
+@ComponentScan({ "ar.edu.itba.paw.persistence" })
 @Configuration
 @EnableTransactionManagement
 public class TestConfig {
