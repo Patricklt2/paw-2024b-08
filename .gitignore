@@ -51,3 +51,6 @@ Thumbs.db
 *.mov
 *.wmv
 
+# Enviroment properties
+*.properties
+!i18n/*.properties
