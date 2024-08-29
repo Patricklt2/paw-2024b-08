@@ -24,14 +24,14 @@ public class UserJdbcDao implements UserDao {
 
     public UserJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
-        jdbcInsert = new SimpleJdbcInsert(ds);
+        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("users").usingGeneratedKeyColumns("id");
     }
 
     @Override
     public User create(String email, String password) {
         Map<String, String> data = Map.of("email", email, "password", password);
         try {
-            Number id = jdbcInsert.withTableName("users").usingGeneratedKeyColumns("id").executeAndReturnKey(data);
+            Number id = jdbcInsert.executeAndReturnKey(data);
             return new User(id.longValue(), email);
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntry("User with that email already exists", e);
