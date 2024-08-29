@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.controller.api;
+package ar.edu.itba.paw.webapp.controller;
 
 import java.util.Map;
 import java.util.Optional;
