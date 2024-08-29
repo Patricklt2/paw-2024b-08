@@ -11,7 +11,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.exceptions.UserExists;
+import ar.edu.itba.paw.models.exceptions.UserExistsException;
 import ar.edu.itba.paw.persistence.UserJdbcDao;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -39,9 +39,9 @@ public class UserServiceImplTest {
 
     @Test
     public void testCreateDuplicated() {
-        Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(PASSWORD))).thenThrow(UserExists.class);
+        Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(PASSWORD))).thenThrow(UserExistsException.class);
 
-        UserExists error = Assert.assertThrows(UserExists.class, () -> {
+        UserExistsException error = Assert.assertThrows(UserExistsException.class, () -> {
             userService.create(EMAIL, PASSWORD);
         });
 

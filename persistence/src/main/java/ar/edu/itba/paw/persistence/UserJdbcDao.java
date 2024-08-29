@@ -12,7 +12,7 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.exceptions.InvalidEntry;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 @Repository
 public class UserJdbcDao implements UserDao {
@@ -34,7 +34,7 @@ public class UserJdbcDao implements UserDao {
             Number id = jdbcInsert.executeAndReturnKey(data);
             return new User(id.longValue(), email);
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntry("User with that email already exists", e);
+            throw new InvalidEntryException("User with that email already exists", e);
         }
     }
 

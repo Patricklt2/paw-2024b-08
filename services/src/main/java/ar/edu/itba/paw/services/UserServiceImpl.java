@@ -5,9 +5,9 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.exceptions.UserExists;
+import ar.edu.itba.paw.models.exceptions.UserExistsException;
 import ar.edu.itba.paw.persistence.UserDao;
-import ar.edu.itba.paw.models.exceptions.InvalidEntry;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -21,8 +21,8 @@ public class UserServiceImpl implements UserService {
     public User create(String email, String password) {
         try {
             return userDao.create(email, password);
-        } catch (InvalidEntry e) {
-            throw new UserExists(e);
+        } catch (InvalidEntryException e) {
+            throw new UserExistsException(e);
         }
     }
 

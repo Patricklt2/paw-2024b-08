@@ -3,7 +3,7 @@ package ar.edu.itba.paw.persistence;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.exceptions.InvalidEntry;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 public interface UserDao {
     /**
@@ -28,7 +28,7 @@ public interface UserDao {
      * @param email    The user's email.
      * @param password The user's password.
      * @return The newly created user.
-     * @throws InvalidEntry If the email is already in use.
+     * @throws InvalidEntryException If the email is already in use.
      */
     User create(String email, String password);
 

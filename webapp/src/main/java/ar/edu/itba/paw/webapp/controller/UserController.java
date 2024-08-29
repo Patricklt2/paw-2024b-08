@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.exceptions.UserExists;
+import ar.edu.itba.paw.models.exceptions.UserExistsException;
 import ar.edu.itba.paw.services.UserService;
 
 @Controller
@@ -56,7 +56,7 @@ public class UserController {
     // return ResponseEntity.ok("Deleted " + id);
     // }
 
-    @ExceptionHandler({ UserExists.class })
+    @ExceptionHandler({ UserExistsException.class })
     public ResponseEntity<String> handleUserExists() {
         return ResponseEntity.badRequest().build();
     }
