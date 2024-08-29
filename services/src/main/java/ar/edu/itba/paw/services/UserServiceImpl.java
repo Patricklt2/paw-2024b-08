@@ -1,13 +1,15 @@
-package ar.edu.itba.paw.service;
+package ar.edu.itba.paw.services;
 
 import java.util.Optional;
+
+import org.springframework.stereotype.Service;
 
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.UserExists;
 import ar.edu.itba.paw.persistence.UserDao;
 import ar.edu.itba.paw.models.exceptions.InvalidEntry;
-import ar.edu.itba.paw.services.UserService;
 
+@Service
 public class UserServiceImpl implements UserService {
     private final UserDao userDao;
 
