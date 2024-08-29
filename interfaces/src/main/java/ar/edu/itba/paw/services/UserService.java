@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.exceptions.UserExists;
 
 public interface UserService {
     /**
@@ -27,7 +28,7 @@ public interface UserService {
      * @param email    The user's email.
      * @param password The user's password.
      * @return The newly created user.
-     * @throws DataIntegrityViolationException If the email is already in use.
+     * @throws UserExists If the email is already in use.
      */
     User create(String email, String password);
 

@@ -7,6 +7,7 @@ import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.InvalidEntry;
 
 public interface UserThreadDao {
     /**
@@ -34,9 +35,8 @@ public interface UserThreadDao {
      * @param user   The user that is answering.
      * @param answer The answer body.
      * @return The newly created answer.
-     * @throws IllegalArgumentException        If the answer is empty.
-     * @throws DataIntegrityViolationException If the user already replied to the
-     *                                         thread.
+     * @throws IllegalArgumentException If the answer is empty.
+     * @throws InvalidEntry             If the user already replied to the thread.
      */
     UserAnswer addAnswer(final UserThread thread, final User user, final String answer);
 }
