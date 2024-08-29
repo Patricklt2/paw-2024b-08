@@ -1,0 +1,41 @@
+package ar.edu.itba.paw.service;
+
+import java.util.Optional;
+
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.exceptions.UserExists;
+import ar.edu.itba.paw.persistence.UserDao;
+import ar.edu.itba.paw.models.exceptions.InvalidEntry;
+import ar.edu.itba.paw.services.UserService;
+
+public class UserServiceImpl implements UserService {
+    private final UserDao userDao;
+
+    public UserServiceImpl(final UserDao userDao) {
+        this.userDao = userDao;
+    }
+
+    @Override
+    public User create(String email, String password) {
+        try {
+            return userDao.create(email, password);
+        } catch (InvalidEntry e) {
+            throw new UserExists(e);
+        }
+    }
+
+    @Override
+    public Optional<User> findByID(long id) {
+        return userDao.findByID(id);
+    }
+
+    @Override
+    public Optional<User> findByEmail(String email) {
+        return userDao.findByEmail(email);
+    }
+
+    @Override
+    public boolean verify(String email, String password) {
+        return userDao.verify(email, password);
+    }
+}
