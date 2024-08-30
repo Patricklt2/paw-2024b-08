@@ -1,13 +1,15 @@
 package ar.edu.itba.paw.models;
 
+import java.sql.Timestamp;
+
 /**
  * Represents a user created content with a {@code userID}, {@code body} and
  * {@code createdAt} timestamp.
  */
 public abstract class UserContent extends Identified<Long> {
-    private final String userID;
+    private final long userID;
     private final String body;
-    private final String createdAt;
+    private final Timestamp createdAt;
 
     /**
      * @param id        The identifier of the user created content.
@@ -15,7 +17,7 @@ public abstract class UserContent extends Identified<Long> {
      * @param body      The body of the content.
      * @param createdAt The creation date of the content.
      */
-    public UserContent(final long id, final String userID, final String body, final String createdAt) {
+    public UserContent(final long id, final long userID, final String body, final Timestamp createdAt) {
         super(id);
 
         this.userID = userID;
@@ -26,7 +28,7 @@ public abstract class UserContent extends Identified<Long> {
     /**
      * @return The identifier of the user that created the content.
      */
-    public String getUserID() {
+    public long getUserID() {
         return userID;
     }
 
@@ -40,7 +42,7 @@ public abstract class UserContent extends Identified<Long> {
     /**
      * @return The creation date of the content.
      */
-    public String getCreatedAt() {
+    public Timestamp getCreatedAt() {
         return createdAt;
     }
 }

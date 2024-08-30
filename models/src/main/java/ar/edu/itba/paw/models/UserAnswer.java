@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.models;
 
+import java.sql.Timestamp;
+
 /**
  * Represents an answer to a thread.
  */
@@ -13,8 +15,8 @@ public class UserAnswer extends UserContentWithAttachments {
      * @param body      The body of the answer.
      * @param createdAt The creation date of the answer.
      */
-    public UserAnswer(final long id, final String userID, final String threadID, final String body,
-            final String createdAt) {
+    public UserAnswer(final long id, final long userID, final String threadID, final String body,
+            final Timestamp createdAt) {
         super(id, userID, body, createdAt);
 
         this.threadID = threadID;

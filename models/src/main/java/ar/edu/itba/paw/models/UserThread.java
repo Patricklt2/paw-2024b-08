@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models;
 
+import java.sql.Timestamp;
 import java.util.List;
 
 /**
@@ -7,7 +8,7 @@ import java.util.List;
  */
 public class UserThread extends UserContentWithAttachments {
     private final String title;
-    private final String correct;
+    private final Long correct;
 
     private List<Tag> tags = null;
 
@@ -18,10 +19,11 @@ public class UserThread extends UserContentWithAttachments {
      * @param body        The body of the thread.
      * @param createdAt   The creation date of the thread.
      * @param attachments The attachments of the thread.
-     * @param correct     The identifier of the correct answer to the thread.
+     * @param correct     The identifier of the correct answer to the thread, or
+     *                    null if there is no correct answer.
      */
-    public UserThread(final long id, final String userID, final String title, final String body,
-            final String createdAt, final List<String> attachments, final String correct) {
+    public UserThread(final long id, final long userID, final String title, final String body,
+            final Timestamp createdAt, final List<String> attachments, final Long correct) {
         super(id, userID, body, createdAt);
 
         this.title = title;
@@ -36,9 +38,10 @@ public class UserThread extends UserContentWithAttachments {
     }
 
     /**
-     * @return The identifier of the correct answer to the thread.
+     * @return The identifier of the correct answer to the thread, or null if there
+     *         is no correct answer.
      */
-    public String getCorrect() {
+    public Long getCorrect() {
         return correct;
     }
 

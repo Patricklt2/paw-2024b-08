@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models;
 
+import java.sql.Timestamp;
 import java.util.List;
 
 /**
@@ -15,7 +16,8 @@ public abstract class UserContentWithAttachments extends UserContent {
      * @param body      The body of the content.
      * @param createdAt The creation date of the content.
      */
-    public UserContentWithAttachments(final long id, final String userID, final String body, final String createdAt) {
+    public UserContentWithAttachments(final long id, final long userID, final String body,
+            final Timestamp createdAt) {
         super(id, userID, body, createdAt);
     }
 
