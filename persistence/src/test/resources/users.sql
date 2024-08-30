@@ -4,3 +4,10 @@ VALUES (
         'user@itba.edu.ar',
         '123'
     );
+
+INSERT INTO users (id, email, password)
+VALUES (
+        2,
+        'bot@itba.edu.ar',
+        '123'
+    );
