@@ -7,8 +7,9 @@ import java.util.List;
  */
 public class UserThread extends UserContentWithAttachments {
     private final String title;
-    private final List<Tag> tags;
     private final String correct;
+
+    private List<Tag> tags = null;
 
     /**
      * @param id          The identifier of the thread.
@@ -20,11 +21,10 @@ public class UserThread extends UserContentWithAttachments {
      * @param correct     The identifier of the correct answer to the thread.
      */
     public UserThread(final long id, final String userID, final String title, final String body,
-            final String createdAt, final List<String> attachments, final List<Tag> tags, final String correct) {
-        super(id, userID, body, createdAt, attachments);
+            final String createdAt, final List<String> attachments, final String correct) {
+        super(id, userID, body, createdAt);
 
         this.title = title;
-        this.tags = tags;
         this.correct = correct;
     }
 
@@ -43,9 +43,26 @@ public class UserThread extends UserContentWithAttachments {
     }
 
     /**
+     * @param tags The tags of the thread.
+     * @throws IllegalArgumentException If the tags are null.
+     */
+    public void setTags(final List<Tag> tags) {
+        if (tags == null) {
+            throw new IllegalArgumentException("Tags cannot be null");
+        }
+
+        this.tags = tags;
+    }
+
+    /**
      * @return The tags of the thread.
+     * @throws IllegalStateException If the tags are not set.
      */
     public List<Tag> getTags() {
+        if (tags == null) {
+            throw new IllegalStateException("Tags not set");
+        }
+
         return tags;
     }
 }
