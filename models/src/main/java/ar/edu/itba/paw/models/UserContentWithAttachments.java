@@ -8,7 +8,7 @@ import java.util.List;
  * attachments' ids).
  */
 public abstract class UserContentWithAttachments extends UserContent {
-    private List<String> attachments;
+    private List<Long> attachments;
 
     /**
      * @param id        The identifier of the user created content.
@@ -25,7 +25,7 @@ public abstract class UserContentWithAttachments extends UserContent {
      * @param attachments The attachments of the user created content.
      * @throws IllegalArgumentException If the attachments are null.
      */
-    public void setAttachments(final List<String> attachments) {
+    public void setAttachments(final List<Long> attachments) {
         if (attachments == null) {
             throw new IllegalArgumentException("Attachments cannot be null");
         }
@@ -37,9 +37,9 @@ public abstract class UserContentWithAttachments extends UserContent {
      * @return The attachment ids' list.
      * @throws IllegalStateException If the attachments are not set.
      */
-    public List<String> getAttachments() {
+    public List<Long> getAttachments() {
         if (attachments == null) {
-            throw new IllegalStateException("Tags not set");
+            throw new IllegalStateException("Attachments not set");
         }
 
         return attachments;
