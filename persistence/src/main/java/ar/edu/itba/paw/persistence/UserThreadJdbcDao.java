@@ -49,7 +49,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     @Transactional
     public UserThread create(User user, String title, String body, List<Tag> tags, List<byte[]> attachments) {
-        Map<String, Object> data = Map.of("user_id", user, "title", title, "body", body);
+        Map<String, Object> data = Map.of("user_id", user.getId(), "title", title, "body", body);
 
         Map<String, Object> keys;
         try {
@@ -85,17 +85,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
             throw new InvalidEntryException("Unexpected error creating ", e);
         }
 
-        return new UserThread(id, user.getId(), title, body, createdAt, null);
+        UserThread ut = new UserThread(id, user.getId(), title, body, createdAt, null);
+        ut.setTags(tags);
+        return ut;
     }
 
     @Override
-    public Optional<UserThread> get(long id) {
+    public Optional<UserThread> findById(long id) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public UserAnswer addAnswer(UserThread thread, User user, String answer) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
+    public void markCorrect(UserThread thread, UserAnswer answer) {
+        // TODO Auto-generated method stub
 
+    }
 }

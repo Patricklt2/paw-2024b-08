@@ -31,7 +31,7 @@ public class UserThreadJdbcDaoTest {
     private static final String PASSWORD = "123";
 
     @Autowired
-    private UserJdbcDao userDao;
+    private UserThreadJdbcDao userDao;
 
     @Autowired
     private DataSource ds;
@@ -45,6 +45,6 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testCreate() throws SQLException {
-        
+
     }
 }

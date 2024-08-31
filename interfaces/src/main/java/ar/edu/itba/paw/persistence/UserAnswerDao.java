@@ -1,14 +1,39 @@
 package ar.edu.itba.paw.persistence;
 
+import java.util.List;
+import java.util.Optional;
+
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
+import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 public interface UserAnswerDao {
     /**
-     * Marks the answer as correct
-     *
-     * @param answer The answer to mark as correct.
-     * @throws InvalidEntryException If an answer is already marked as correct.
+     * Adds a new answer to the thread
+     * 
+     * @param user   The user that is answering.
+     * @param thread The thread to add the answer to.
+     * @param answer The answer body.
+     * @return The newly created answer.
+     * @throws IllegalArgumentException If the answer is empty.
+     * @throws InvalidEntryException    If the user already replied to the thread.
      */
-    void markCorrect(final UserAnswer answer);
+    UserAnswer create(final User user, final UserThread thread, final String answer);
+
+    /**
+     * Get the UserAnswer by id in the DB
+     * 
+     * @param id The answer's id to search for.
+     * @return The thread if found.
+     */
+    Optional<UserAnswer> findById(final long id);
+
+    /**
+     * Get the answers to a thread by the thread's id in the DB
+     * 
+     * @param id The answer's id to search for.
+     * @return The thread if found.
+     */
+    List<UserAnswer> findByThreadId(final long id);
 }

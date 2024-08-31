@@ -25,18 +25,14 @@ public interface UserThreadService {
      * @param id The thread's id to search for.
      * @return The thread if found.
      */
-    Optional<UserThread> get(final long id);
+    Optional<UserThread> findById(final long id);
 
     /**
-     * Adds a new answer to the thread
-     * 
-     * @param thread The thread to add the answer to.
-     * @param user   The user that is answering.
-     * @param answer The answer body.
-     * @return The newly created answer.
-     * @throws IllegalArgumentException        If the answer is empty.
-     * @throws DataIntegrityViolationException If the user already replied to the
-     *                                         thread.
+     * Marks the answer as correct
+     *
+     * @param answer The answer to mark as correct.
+     * @throws DataIntegrityViolationException If an answer is already marked as
+     *                                         correct.
      */
-    UserAnswer addAnswer(final UserThread thread, final User user, final String answer);
+    void markCorrect(final UserAnswer answer);
 }

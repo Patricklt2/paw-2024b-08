@@ -39,7 +39,7 @@ public class UserController {
     public ResponseEntity<String> get(@PathVariable long id) {
         Optional<User> user;
         try {
-            user = us.findByID(id);
+            user = us.findById(id);
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
         }

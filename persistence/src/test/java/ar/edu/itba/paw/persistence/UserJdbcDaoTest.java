@@ -57,7 +57,7 @@ public class UserJdbcDaoTest {
 
     @Test
     public void testFindById() throws SQLException {
-        Optional<User> maybeUser = userDao.findByID(PREEXISTING_USER_ID);
+        Optional<User> maybeUser = userDao.findById(PREEXISTING_USER_ID);
 
         Assert.assertTrue(maybeUser.isPresent());
         Assert.assertEquals(PREEXISTING_USER_ID, maybeUser.get().getId());

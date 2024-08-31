@@ -27,22 +27,19 @@ public interface UserThreadDao {
             final List<byte[]> attachments);
 
     /**
-     * Get the UserThread by id in the DB
+     * Retrieve a UserThread by its id in the DB
      * 
      * @param id The thread's id to search for.
      * @return The thread if found.
      */
-    Optional<UserThread> get(final long id);
+    Optional<UserThread> findById(final long id);
 
     /**
-     * Adds a new answer to the thread
-     * 
-     * @param thread The thread to add the answer to.
-     * @param user   The user that is answering.
-     * @param answer The answer body.
-     * @return The newly created answer.
-     * @throws IllegalArgumentException If the answer is empty.
-     * @throws InvalidEntryException    If the user already replied to the thread.
+     * Marks the answer as correct
+     *
+     * @param thread The thread that the answer belongs to.
+     * @param answer The answer to mark as correct.
+     * @throws InvalidEntryException If an answer is already marked as correct.
      */
-    UserAnswer addAnswer(final UserThread thread, final User user, final String answer);
+    void markCorrect(final UserThread thread, final UserAnswer answer);
 }

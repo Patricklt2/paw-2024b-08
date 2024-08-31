@@ -46,9 +46,14 @@ public class UserThread extends UserContentWithAttachments {
 
     /**
      * @param tags The tags of the thread.
+     * @throws IllegalStateException    If the tags are already set.
      * @throws IllegalArgumentException If the tags are null.
      */
     public void setTags(final List<Tag> tags) {
+        if (this.tags != null) {
+            throw new IllegalStateException("Tags is already set");
+        }
+
         if (tags == null) {
             throw new IllegalArgumentException("Tags cannot be null");
         }
