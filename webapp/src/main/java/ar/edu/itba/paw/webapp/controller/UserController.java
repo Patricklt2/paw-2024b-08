@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.exceptions.AnswerExistsException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -60,4 +61,7 @@ public class UserController {
     public ResponseEntity<String> handleUserExists() {
         return ResponseEntity.badRequest().build();
     }
+
+    @ExceptionHandler({ AnswerExistsException.class })
+    public ResponseEntity<String> handleAnswerExists() {return ResponseEntity.badRequest().build();}
 }
