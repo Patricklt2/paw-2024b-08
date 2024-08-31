@@ -3,8 +3,8 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
@@ -42,7 +42,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         try {
             keys = jdbcInsert.executeAndReturnKeyHolder(data).getKeys();
         } catch(DataIntegrityViolationException e){
-            throw new InvalidDataAccessApiUsageException("Answer with that UserId already exists", e);
+            throw new InvalidEntryException("Answer with that UserId already exists", e);
         }
 
         if(keys == null || !keys.containsKey("id") || !keys.containsKey("created_at")){

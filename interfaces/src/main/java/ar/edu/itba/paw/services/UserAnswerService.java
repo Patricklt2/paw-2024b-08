@@ -3,6 +3,10 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+
+import java.util.List;
+import java.util.Optional;
 
 public interface UserAnswerService {
     /**
@@ -13,8 +17,24 @@ public interface UserAnswerService {
      * @param answer The answer body.
      * @return The newly created answer.
      * @throws IllegalArgumentException        If the answer is empty.
-     * @throws DataIntegrityViolationException If the user already replied to the
+     * @throws InvalidEntryException If the user already replied to the
      *                                         thread.
      */
     UserAnswer create(final UserThread thread, final User user, final String answer);
+
+    /**
+     * Get the UserAnswer by id in the DB
+     *
+     * @param id The answer's id to search for.
+     * @return The thread if found.
+     */
+    Optional<UserAnswer> findById(final long id);
+
+    /**
+     * Get the answers to a thread by the thread's id in the DB
+     *
+     * @param id The answer's id to search for.
+     * @return The thread if found.
+     */
+    List<UserAnswer> findByThreadId(final long id);
 }
