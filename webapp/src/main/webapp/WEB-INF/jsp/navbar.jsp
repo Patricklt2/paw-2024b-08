@@ -2,19 +2,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet" href="../../css/styles.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/styles.css">
 </head>
 <body>
 <header class="header">
-    <h1>ITBA Exchange</h1>
+    <img class="img" src="${pageContext.request.contextPath}/resources/logo.png" alt="<spring:message code='itbaexchange.logo'/>">
     <nav class="nav">
         <ul>
             <li><a href="${pageContext.request.contextPath}/">Home</a></li>
             <li><a href="questions">Questions</a></li>
             <li><a href="tags">Tags</a></li>
         </ul>
-        <a href="#" class="ask-question-button">Ask Question</a>
     </nav>
 </header>
 

@@ -1,5 +1,5 @@
 body {
-    font-family: Arial, sans-serif;
+    font-family: "Calibri", sans-serif;
     margin: 0;
     padding: 0;
 }
@@ -7,6 +7,11 @@ body {
 header {
     background-color: #ffffff;
     padding: 10px 20px;
+}
+
+footer {
+    background-color: #ffffff;
+    padding-left: 20px;
 }
 
 header nav ul {
@@ -24,23 +29,34 @@ header nav ul li {
 header nav ul li a {
     text-decoration: none;
     color: #015689;
+    font-size: 24px;
+    font-weight: bold;
+    padding-right: 30px;
+}
+
+.button-position {
+    padding-right: 4%;
 }
 
 .ask-question-button {
     background-color: #5bc0de;
     color: white;
-    padding: 5px 10px;
-    border-radius: 3px;
+    padding: 10px;
+    border-radius: 12px;
     text-decoration: none;
     float: right;
+    font-size: 20px;
+    font-weight: bold;
 }
 
-main {
-    padding: 20px;
+.featured {
+    padding-left: 20px;
+    padding-right: 20px;
+    padding-bottom: 20px;
 }
 
 .questions-list h1 {
-    font-size: 24px;
+    font-size: 32px;
 }
 
 .question {

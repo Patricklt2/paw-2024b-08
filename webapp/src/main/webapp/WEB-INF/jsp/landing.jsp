@@ -4,13 +4,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="shortcut icon" type="image/x-icon" href="<c:url value='/resources/logo.png'/>">
     <link href="${pageContext.request.contextPath}/css/styles.css" rel="stylesheet"/>
 </head>
 <body>
 <main>
-    <section class="questions-list">
-        <h1>Featured Questions</h1>
+    <div>
+        <div class="button-position">
+            <button class="ask-question-button"> Ask question </button>
+        </div>
+        <section class="questions-list">
+        <h1 class="featured">Featured Questions</h1>
         <c:forEach var="question" items="${questions}">
             <article class="question">
                 <h2><a href="${pageContext.request.contextPath}/question/${question.id}">${question.title}</a></h2>
@@ -23,6 +26,7 @@
             </article>
         </c:forEach>
     </section>
+    </div>
 </main>
 
 <footer>
