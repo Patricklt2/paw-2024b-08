@@ -37,20 +37,14 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     public UserAnswer create(final User user, final UserThread thread, final String answer){
         Map<String, Object> data = Map.of("user_id", user.getId(), "thread_id", thread.getId(), "body", answer);
 
-        Map<String, Object> keys;
-
+        long id;
         try {
-            keys = jdbcInsert.executeAndReturnKeyHolder(data).getKeys();
-        } catch(DataIntegrityViolationException e){
+            id = jdbcInsert.executeAndReturnKey(data).longValue();
+        } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("Answer with that UserId already exists", e);
         }
 
-        if(keys == null || !keys.containsKey("id") || !keys.containsKey("created_at")){
-            throw new IllegalArgumentException("Generated keys missing");
-        }
-
-        long id = ((Number) keys.get("id")).longValue();
-        Timestamp createdAt = (Timestamp) keys.get("created_at");
+        Timestamp createdAt = new Timestamp(System.currentTimeMillis());
 
         return new UserAnswer(id, user.getId(), thread.getId(), answer, createdAt);
     }
