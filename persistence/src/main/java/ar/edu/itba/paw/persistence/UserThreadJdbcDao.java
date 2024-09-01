@@ -12,8 +12,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
@@ -39,7 +39,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     public UserThreadJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
-        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("threads").usingGeneratedKeyColumns("id", "created_at");
+        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("threads").usingGeneratedKeyColumns("id");
 
         tagsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_tags");
 
@@ -47,57 +47,57 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
-    @Transactional
-    public UserThread create(User user, String title, String body, List<Tag> tags, List<byte[]> attachments) {
+    public UserThread create(User user, String title, String body, List<Tag> tags, List<Image> attachments) {
         Map<String, Object> data = Map.of("user_id", user.getId(), "title", title, "body", body);
 
-        Map<String, Object> keys;
+        long id;
         try {
-            keys = jdbcInsert.executeAndReturnKeyHolder(data).getKeys();
+            id = jdbcInsert.executeAndReturnKey(data).longValue();
         } catch (DataIntegrityViolationException e) {
             // I _think_ that's the only possible reason for a
             // DataIntegrityViolationException here
             throw new InvalidEntryException("User doesn't exists", e);
         }
 
-        if (keys == null || !keys.containsKey("id") || !keys.containsKey("created_at")) {
-            throw new IllegalStateException("Generated keys not found");
-        }
-
-        long id = ((Number) keys.get("id")).longValue();
-        Timestamp createdAt = (Timestamp) keys.get("created_at");
+        Timestamp createdAt = new Timestamp(System.currentTimeMillis());
 
         try {
-            tags.forEach(e -> {
-                Map<String, Object> tagData = Map.of("thread_id", id, "tag_id", e.getId());
+            tags.forEach(tag -> {
+                Map<String, Long> tagData = Map.of("thread_id", id, "tag_id", tag.getId());
                 tagsJdbcInsert.execute(tagData);
             });
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Unexpected error creating ", e);
+            throw new InvalidEntryException("Unexpected error adding tags", e);
         }
 
         try {
-            tags.forEach(e -> {
-                Map<String, Object> tagData = Map.of("thread_id", id, "tag_id", e.getId());
-                tagsJdbcInsert.execute(tagData);
+            attachments.forEach(attch -> {
+                Map<String, Long> imageData = Map.of("thread_id", id, "image_id", attch.getId());
+                attachmentsJdbcInsert.execute(imageData);
             });
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Unexpected error creating ", e);
+            throw new InvalidEntryException("Unexpected error adding attachments", e);
         }
 
         UserThread ut = new UserThread(id, user.getId(), title, body, createdAt, null);
         ut.setTags(tags);
+        ut.setAttachments(attachments.stream().map(Image::getId).toList());
+
         return ut;
     }
 
     @Override
     public Optional<UserThread> findById(long id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return jdbcTemplate.query("SELECT * FROM threads WHERE id = ?", ROW_MAPPER, id).stream().findFirst();
+    }
+
+    @Override
+    public List<UserThread> findByUserId(long id) {
+        return jdbcTemplate.query("SELECT * FROM threads WHERE user_id = ?", ROW_MAPPER, id);
     }
 
     @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
-        // TODO Auto-generated method stub
-
+        jdbcTemplate.update("UPDATE threads SET correct = ? WHERE id = ?", answer.getId(), thread.getId());
     }
 }
