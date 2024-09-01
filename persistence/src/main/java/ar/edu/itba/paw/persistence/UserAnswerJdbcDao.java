@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -11,6 +12,7 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
+
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
@@ -70,11 +72,14 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     @Override
     public Optional<UserAnswer> findById(final long id) {
-        return jdbcTemplate.query("SELECT id, user_id, thread_id, body, created_at FROM answers WHERE id = ?", ROW_MAPPER, id).stream().findFirst();
+        return jdbcTemplate
+                .query("SELECT id, user_id, thread_id, body, created_at FROM answers WHERE id = ?", ROW_MAPPER, id)
+                .stream().findFirst();
     }
 
     @Override
     public List<UserAnswer> findByThreadId(final long id) {
-        return jdbcTemplate.query("SELECT id, user_id, thread_id, body, created_at FROM answers WHERE thread_id = ?", ROW_MAPPER, id);
+        return jdbcTemplate.query("SELECT id, user_id, thread_id, body, created_at FROM answers WHERE thread_id = ?",
+                ROW_MAPPER, id);
     }
 }
