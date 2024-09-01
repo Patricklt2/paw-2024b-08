@@ -1,17 +1,24 @@
-<%--
-  Created by IntelliJ IDEA.
-  User: Santi
-  Date: 9/1/2024
-  Time: 3:11 PM
-  To change this template use File | Settings | File Templates.
---%>
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<html>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>Title</title>
+    <link rel="shortcut icon" type="image/x-icon" href="<c:url value='/resources/logo.png'/>">
+    <link href="../../css/styles.css" rel="stylesheet"/>
 </head>
 <body>
-<%@ include file="header.jsp" %>
+<header>
+
+    <h1>ITBA Exchange</h1>
+    <nav>
+        <ul>
+            <li><a href="${pageContext.request.contextPath}/">Home</a></li>
+            <li><a href="questions"> Questions </a></li>
+            <li><a href="tags">Tags</a></li>
+        </ul>
+        <a href="#" class="ask-question-button">Ask Question</a>
+    </nav>
+</header>
 
 <main>
     <section class="questions-list">
@@ -30,6 +37,10 @@
     </section>
 </main>
 
-<%@ include file="footer.jsp" %>
+<footer>
+    <p>&copy; 2024 ITBA Exchange. All rights reserved.</p>
+</footer>
+
 </body>
 </html>
+
