@@ -46,8 +46,6 @@ public class ImageJdbcDao implements ImageDao {
             jdbcTemplate.update("DELETE FROM images WHERE id = ?", id);
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("Image does not exist or is still in use", e);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
         }
     }
 }
