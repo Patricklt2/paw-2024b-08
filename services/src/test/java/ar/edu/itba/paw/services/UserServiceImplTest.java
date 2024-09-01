@@ -68,7 +68,7 @@ public class UserServiceImplTest {
     }
 
     @Test
-    public void testFindByID() {
+    public void testFindById() {
         Mockito.when(userDaoMock.findById(Mockito.eq(ID))).thenReturn(Optional.of(new User(ID, EMAIL)));
 
         Optional<User> user = userService.findById(ID);
@@ -79,7 +79,7 @@ public class UserServiceImplTest {
     }
 
     @Test
-    public void testFindByIDEmpty() {
+    public void testFindByIdEmpty() {
         Mockito.when(userDaoMock.findById(Mockito.eq(ID))).thenReturn(Optional.empty());
 
         Optional<User> user = userService.findById(ID);

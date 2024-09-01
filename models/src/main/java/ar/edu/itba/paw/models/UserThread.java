@@ -14,16 +14,16 @@ public class UserThread extends UserContentWithAttachments {
 
     /**
      * @param id        The identifier of the thread.
-     * @param userID    The identifier of the user that created the thread.
+     * @param userId    The identifier of the user that created the thread.
      * @param title     The title of the thread.
      * @param body      The body of the thread.
      * @param createdAt The creation date of the thread.
      * @param correct   The identifier of the correct answer to the thread, or
      *                  null if there is no correct answer.
      */
-    public UserThread(final long id, final long userID, final String title, final String body,
+    public UserThread(final long id, final long userId, final String title, final String body,
             final Timestamp createdAt, final Long correct) {
-        super(id, userID, body, createdAt);
+        super(id, userId, body, createdAt);
 
         this.title = title;
         this.correct = correct;
