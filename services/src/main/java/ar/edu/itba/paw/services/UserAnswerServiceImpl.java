@@ -6,23 +6,41 @@ import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.UserAnswerDao;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
+
 @Service
 public class UserAnswerServiceImpl implements UserAnswerService {
     private final UserAnswerDao userAnswerDao;
 
-    public UserAnswerServiceImpl(UserAnswerDao userAnswerDao) {this.userAnswerDao = userAnswerDao;}
+    private final ImageService imageService;
+
+    public UserAnswerServiceImpl(UserAnswerDao userAnswerDao, ImageService imageService) {
+        this.userAnswerDao = userAnswerDao;
+
+        this.imageService = imageService;
+    }
 
     @Override
-    public UserAnswer create(final UserThread thread, final User user, final String answer){
+    public UserAnswer create(final UserThread thread, final User user, final String answer,
+            final List<byte[]> attachments) {
+        if (answer.isBlank()) {
+            throw new IllegalArgumentException("Answer cannot be empty");
+        }
+
         try {
-            return userAnswerDao.create(user, thread, answer);
+            List<Image> images = attachments.stream().map(imageService::create).toList();
+            return userAnswerDao.create(user, thread, answer, images);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidAttachmentTypeException("Unsupported image format", e);
         } catch (InvalidEntryException e) {
-            throw new UserAlreadyRepliedException("User has already responded this thread!", e);
+            throw new UserAlreadyRepliedException("User already replied this thread", e);
         }
     }
 
