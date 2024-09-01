@@ -3,7 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.models.exceptions.AnswerExistsException;
+import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.UserAnswerDao;
 import org.springframework.stereotype.Service;
@@ -22,7 +22,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
         try {
             return userAnswerDao.create(user, thread, answer);
         } catch (InvalidEntryException e) {
-            throw new AnswerExistsException("User has already responded this thread!",e);
+            throw new UserAlreadyRepliedException("User has already responded this thread!", e);
         }
     }
 

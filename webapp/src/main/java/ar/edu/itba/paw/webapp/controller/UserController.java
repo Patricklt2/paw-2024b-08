@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.controller;
 
 import java.util.Optional;
 
-import ar.edu.itba.paw.models.exceptions.AnswerExistsException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +16,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
 import ar.edu.itba.paw.services.UserService;
 
@@ -62,6 +62,8 @@ public class UserController {
         return ResponseEntity.badRequest().build();
     }
 
-    @ExceptionHandler({ AnswerExistsException.class })
-    public ResponseEntity<String> handleAnswerExists() {return ResponseEntity.badRequest().build();}
+    @ExceptionHandler({ UserAlreadyRepliedException.class })
+    public ResponseEntity<String> handleAnswerExists() {
+        return ResponseEntity.badRequest().build();
+    }
 }
