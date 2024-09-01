@@ -24,7 +24,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     private static final RowMapper<UserAnswer> ROW_MAPPER = (rs, rowNum) -> new UserAnswer(
             rs.getLong("id"),
             rs.getLong("user_id"),
-            rs.getString("thread_id"),
+            rs.getLong("thread_id"),
             rs.getString("body"),
             rs.getTimestamp("created_at"));
 
@@ -52,7 +52,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         long id = ((Number) keys.get("id")).longValue();
         Timestamp createdAt = (Timestamp) keys.get("created_at");
 
-        return new UserAnswer(id, user.getId(), thread.getId().toString(), answer, createdAt);
+        return new UserAnswer(id, user.getId(), thread.getId(), answer, createdAt);
     }
 
     @Override
