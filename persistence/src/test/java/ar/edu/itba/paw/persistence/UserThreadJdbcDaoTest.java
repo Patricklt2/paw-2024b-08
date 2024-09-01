@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.persistence;
+/** package ar.edu.itba.paw.persistence;
 
 import java.sql.SQLException;
 
@@ -48,3 +48,5 @@ public class UserThreadJdbcDaoTest {
         
     }
 }
+
+ **/

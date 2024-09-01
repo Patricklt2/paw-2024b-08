@@ -1,0 +1,61 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    background-color: #f48024;
+    padding: 10px 20px;
+}
+
+header nav ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+}
+
+header nav ul li {
+    margin-right: 15px;
+}
+
+header nav ul li a {
+    text-decoration: none;
+    color: white;
+}
+
+.ask-question-button {
+    background-color: #5bc0de;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 3px;
+    text-decoration: none;
+    float: right;
+}
+
+main {
+    padding: 20px;
+}
+
+.questions-list h1 {
+    font-size: 24px;
+}
+
+.question {
+    margin-bottom: 20px;
+}
+
+.question h2 {
+    font-size: 18px;
+    margin: 0;
+}
+
+.question p {
+    font-size: 14px;
+}
+
+.meta-info {
+    font-size: 12px;
+    color: #999;
+}

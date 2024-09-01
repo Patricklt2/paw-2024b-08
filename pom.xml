@@ -131,6 +131,12 @@
         <artifactId>mail</artifactId>
         <version>${mail.version}</version>
       </dependency>
+
+      <dependency>
+        <groupId>com.sun.mail</groupId>
+        <artifactId>mail</artifactId>
+        <version>${mail.version}</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 </project>

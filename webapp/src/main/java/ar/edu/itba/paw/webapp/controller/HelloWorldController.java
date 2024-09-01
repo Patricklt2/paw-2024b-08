@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 public class HelloWorldController {
     @RequestMapping(path = "/", method = RequestMethod.GET)
     public ModelAndView index(@RequestParam(required = false, defaultValue = "World") String username) {
-        final ModelAndView mav = new ModelAndView("path/index");
+        final ModelAndView mav = new ModelAndView("/landing");
         mav.addObject("username", username);
         return mav;
     }
