@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
     <link rel="shortcut icon" type="image/x-icon" href="<c:url value='/resources/logo.png'/>">
-    <link href="../../css/styles.css" rel="stylesheet"/>
+    <link href="${pageContext.request.contextPath}/css/styles.css" rel="stylesheet"/>
 </head>
 <body>
 <header>
