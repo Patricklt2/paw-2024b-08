@@ -12,15 +12,16 @@ public interface UserAnswerService {
     /**
      * Adds a new answer to the thread
      * 
-     * @param thread The thread to add the answer to.
-     * @param user   The user that is answering.
-     * @param answer The answer body.
+     * @param thread      The thread to add the answer to.
+     * @param user        The user that is answering.
+     * @param answer      The answer body.
+     * @param attachments The answer's attachments.
      * @return The newly created answer.
-     * @throws IllegalArgumentException        If the answer is empty.
-     * @throws InvalidEntryException If the user already replied to the
-     *                                         thread.
+     * @throws IllegalArgumentException If the answer is empty.
+     * @throws InvalidEntryException    If the user already replied to the
+     *                                  thread.
      */
-    UserAnswer create(final UserThread thread, final User user, final String answer);
+    UserAnswer create(final UserThread thread, final User user, final String answer, final List<byte[]> attachments);
 
     /**
      * Get the UserAnswer by id in the DB
@@ -36,5 +37,5 @@ public interface UserAnswerService {
      * @param id The answer's id to search for.
      * @return The thread if found.
      */
-    List<UserAnswer> findByThreadId(final long id);
+    List<UserAnswer> findByThread(final UserThread id);
 }

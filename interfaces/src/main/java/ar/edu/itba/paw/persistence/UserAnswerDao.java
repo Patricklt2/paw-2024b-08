@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistence;
 import java.util.List;
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
@@ -12,14 +13,15 @@ public interface UserAnswerDao {
     /**
      * Adds a new answer to the thread
      * 
-     * @param user   The user that is answering.
-     * @param thread The thread to add the answer to.
-     * @param answer The answer body.
+     * @param user        The user that is answering.
+     * @param thread      The thread to add the answer to.
+     * @param answer      The answer body.
+     * @param attachments The answer's attachments.
      * @return The newly created answer.
      * @throws IllegalArgumentException If the answer is empty.
      * @throws InvalidEntryException    If the user already replied to the thread.
      */
-    UserAnswer create(final User user, final UserThread thread, final String answer);
+    UserAnswer create(final User user, final UserThread thread, final String answer, final List<Image> attachments);
 
     /**
      * Get the UserAnswer by id in the DB

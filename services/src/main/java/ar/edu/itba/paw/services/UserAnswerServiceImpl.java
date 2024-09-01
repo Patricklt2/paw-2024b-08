@@ -27,8 +27,12 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
-    public Optional<UserAnswer> findById(long id){return userAnswerDao.findById(id);}
+    public Optional<UserAnswer> findById(final long id) {
+        return userAnswerDao.findById(id);
+    }
 
     @Override
-    public List<UserAnswer> findByThreadId(long id){return userAnswerDao.findByThreadId(id);}
+    public List<UserAnswer> findByThread(final UserThread thread) {
+        return userAnswerDao.findByThreadId(thread.getId());
+    }
 }
