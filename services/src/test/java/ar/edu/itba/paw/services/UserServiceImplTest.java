@@ -68,10 +68,10 @@ public class UserServiceImplTest {
     }
 
     @Test
-    public void testFindByID() {
-        Mockito.when(userDaoMock.findByID(Mockito.eq(ID))).thenReturn(Optional.of(new User(ID, EMAIL)));
+    public void testFindById() {
+        Mockito.when(userDaoMock.findById(Mockito.eq(ID))).thenReturn(Optional.of(new User(ID, EMAIL)));
 
-        Optional<User> user = userService.findByID(ID);
+        Optional<User> user = userService.findById(ID);
 
         Assert.assertTrue(user.isPresent());
         Assert.assertEquals(ID, user.get().getId().longValue());
@@ -79,10 +79,10 @@ public class UserServiceImplTest {
     }
 
     @Test
-    public void testFindByIDEmpty() {
-        Mockito.when(userDaoMock.findByID(Mockito.eq(ID))).thenReturn(Optional.empty());
+    public void testFindByIdEmpty() {
+        Mockito.when(userDaoMock.findById(Mockito.eq(ID))).thenReturn(Optional.empty());
 
-        Optional<User> user = userService.findByID(ID);
+        Optional<User> user = userService.findById(ID);
 
         Assert.assertTrue(user.isEmpty());
     }

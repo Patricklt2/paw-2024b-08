@@ -1,14 +1,41 @@
 package ar.edu.itba.paw.services;
 
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
+import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+
+import java.util.List;
+import java.util.Optional;
 
 public interface UserAnswerService {
     /**
-     * Marks the answer as correct
-     *
-     * @param answer The answer to mark as correct.
-     * @throws DataIntegrityViolationException If an answer is already marked as
-     *                                         correct.
+     * Adds a new answer to the thread
+     * 
+     * @param thread      The thread to add the answer to.
+     * @param user        The user that is answering.
+     * @param answer      The answer body.
+     * @param attachments The answer's attachments.
+     * @return The newly created answer.
+     * @throws IllegalArgumentException If the answer is empty.
+     * @throws InvalidEntryException    If the user already replied to the
+     *                                  thread.
      */
-    void markCorrect(final UserAnswer answer);
+    UserAnswer create(final UserThread thread, final User user, final String answer, final List<byte[]> attachments);
+
+    /**
+     * Get the UserAnswer by id in the DB
+     *
+     * @param id The answer's id to search for.
+     * @return The thread if found.
+     */
+    Optional<UserAnswer> findById(final long id);
+
+    /**
+     * Get the answers to a thread by the thread's id in the DB
+     *
+     * @param id The answer's id to search for.
+     * @return The thread if found.
+     */
+    List<UserAnswer> findByThread(final UserThread id);
 }

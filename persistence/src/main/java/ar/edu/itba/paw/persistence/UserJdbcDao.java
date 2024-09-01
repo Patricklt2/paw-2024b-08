@@ -30,6 +30,7 @@ public class UserJdbcDao implements UserDao {
     @Override
     public User create(String email, String password) {
         Map<String, String> data = Map.of("email", email, "password", password);
+
         try {
             Number id = jdbcInsert.executeAndReturnKey(data);
             return new User(id.longValue(), email);
@@ -39,7 +40,7 @@ public class UserJdbcDao implements UserDao {
     }
 
     @Override
-    public Optional<User> findByID(long id) {
+    public Optional<User> findById(long id) {
         return jdbcTemplate.query("SELECT id, email FROM users WHERE id = ?", ROW_MAPPER, id).stream().findFirst();
     }
 

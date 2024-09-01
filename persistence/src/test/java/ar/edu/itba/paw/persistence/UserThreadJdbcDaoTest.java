@@ -1,10 +1,15 @@
 /** package ar.edu.itba.paw.persistence;
 
 import java.sql.SQLException;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 import javax.sql.DataSource;
 
+import org.junit.Assert;
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +20,12 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.annotation.Transactional;
 
+import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.models.Tag;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserAnswer;
+import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 
 @Transactional
@@ -23,20 +34,24 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @ContextConfiguration(classes = TestConfig.class)
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:images.sql")
+@Sql(scripts = "classpath:tags.sql")
 @Sql(scripts = "classpath:threads.sql")
 @Sql(scripts = "classpath:answers.sql")
 public class UserThreadJdbcDaoTest {
-    private static final Long PREEXISTING_USER_ID = 1L;
-    private static final String EMAIL = "user@itba.edu.ar";
-    private static final String PASSWORD = "123";
+    private final String NEW_TITLE = "title";
+    private final String NEW_BODY = "body";
 
     @Autowired
-    private UserJdbcDao userDao;
+    private UserThreadJdbcDao threadDao;
 
     @Autowired
     private DataSource ds;
 
     private JdbcTemplate jdbcTemplate;
+
+    @BeforeClass
+    public static void setupClass() {
+    }
 
     @Before
     public void setup() {
@@ -44,8 +59,139 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
-    public void testCreate() throws SQLException {
-        
+    public void testCreateSimple() throws SQLException {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+
+        UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(), List.of());
+
+        Assert.assertNotNull(thread);
+        Assert.assertEquals(user.getId().longValue(), thread.getUserId());
+
+        Assert.assertEquals(NEW_TITLE, thread.getTitle());
+        Assert.assertEquals(NEW_BODY, thread.getBody());
+
+        Assert.assertTrue(thread.getTags().isEmpty());
+        Assert.assertTrue(thread.getAttachments().isEmpty());
+    }
+
+    @Test(expected = InvalidEntryException.class)
+    public void testCreateInvalidUser() throws SQLException {
+        User invalid = new User(0, "fake@gmail.com");
+
+        threadDao.create(invalid, NEW_TITLE, NEW_BODY, List.of(), List.of());
+    }
+
+    @Test
+    public void testCreateTags() throws SQLException {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+
+        UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(tag), List.of());
+
+        Assert.assertNotNull(thread);
+        Assert.assertEquals(user.getId().longValue(), thread.getUserId());
+
+        Assert.assertEquals(NEW_TITLE, thread.getTitle());
+        Assert.assertEquals(NEW_BODY, thread.getBody());
+
+        Assert.assertEquals(1, thread.getTags().size());
+        Assert.assertEquals(tag.getId(), thread.getTags().get(0).getId());
+
+        Assert.assertTrue(thread.getAttachments().isEmpty());
+    }
+
+    @Test
+    public void testCreateAttachments() throws SQLException {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final Image img = JdbcTestUtils.Preexisting.Images.USED;
+
+        UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(),
+                List.of(img));
+
+        Assert.assertNotNull(thread);
+        Assert.assertEquals(user.getId().longValue(), thread.getUserId());
+
+        Assert.assertEquals(NEW_TITLE, thread.getTitle());
+        Assert.assertEquals(NEW_BODY, thread.getBody());
+
+        Assert.assertTrue(thread.getTags().isEmpty());
+
+        Assert.assertEquals(1, thread.getAttachments().size());
+        Assert.assertEquals(img.getId(), thread.getAttachments().get(0));
+    }
+
+    @Test
+    public void testCreateFull() throws SQLException {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final Image img = JdbcTestUtils.Preexisting.Images.USED;
+
+        UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(tag), List.of(img));
+
+        Assert.assertNotNull(thread);
+        Assert.assertEquals(user.getId().longValue(), thread.getUserId());
+
+        Assert.assertEquals(NEW_TITLE, thread.getTitle());
+        Assert.assertEquals(NEW_BODY, thread.getBody());
+
+        Assert.assertEquals(1, thread.getTags().size());
+        Assert.assertEquals(tag.getId(), thread.getTags().get(0).getId());
+
+        Assert.assertEquals(1, thread.getAttachments().size());
+        Assert.assertEquals(img.getId(), thread.getAttachments().get(0));
+    }
+
+    @Test
+    public void testFindById() {
+        final UserThread thread = JdbcTestUtils.Preexisting.Threads.SIMPLE;
+
+        Optional<UserThread> maybeThread = threadDao.findById(thread.getId());
+
+        Assert.assertTrue(maybeThread.isPresent());
+        Assert.assertEquals(thread.getId(), maybeThread.get().getId());
+    }
+
+    @Test
+    public void testFindByUserIdUser() {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
+        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao.findByUserId(user.getId());
+
+        Assert.assertEquals(3, threads.size());
+        Assert.assertTrue(
+                threads.stream().anyMatch(t -> Objects.equals(t.getId(), simple.getId())));
+        Assert.assertTrue(
+                threads.stream().anyMatch(t -> Objects.equals(t.getId(), noCorrect.getId())));
+        Assert.assertTrue(
+                threads.stream().anyMatch(t -> Objects.equals(t.getId(), full.getId())));
+    }
+
+    @Test
+    public void testFindByUserIdBot() {
+        final User user = JdbcTestUtils.Preexisting.Users.BOT;
+
+        List<UserThread> threads = threadDao.findByUserId(user.getId());
+
+        Assert.assertEquals(0, threads.size());
+    }
+
+    @Test
+    public void testMarkCorrect() {
+        final UserThread incorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserAnswer offtopic = JdbcTestUtils.Preexisting.Answers.OFFTOPIC;
+
+        // The irony
+        threadDao.markCorrect(incorrect, offtopic);
+
+        Long correct = jdbcTemplate.query("SELECT correct FROM threads WHERE id = ?", (rs, rowNum) -> {
+            return rs.getLong("correct");
+        }, incorrect.getId()).getFirst();
+
+        Assert.assertNotNull(correct);
+        Assert.assertEquals(offtopic.getId(), correct);
     }
 }
 

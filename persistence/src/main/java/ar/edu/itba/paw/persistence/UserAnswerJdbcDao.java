@@ -1,0 +1,85 @@
+package ar.edu.itba.paw.persistence;
+
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserAnswer;
+import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.stereotype.Repository;
+
+import javax.sql.DataSource;
+
+import java.sql.Timestamp;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import ar.edu.itba.paw.models.Image;
+
+@Repository
+public class UserAnswerJdbcDao implements UserAnswerDao {
+    private final JdbcTemplate jdbcTemplate;
+    private final SimpleJdbcInsert jdbcInsert;
+
+    private final SimpleJdbcInsert attachmentsJdbcInsert;
+
+    private static final RowMapper<UserAnswer> ROW_MAPPER = (rs, rowNum) -> new UserAnswer(
+            rs.getLong("id"),
+            rs.getLong("user_id"),
+            rs.getLong("thread_id"),
+            rs.getString("body"),
+            rs.getTimestamp("created_at"));
+
+    public UserAnswerJdbcDao(final DataSource ds) {
+        jdbcTemplate = new JdbcTemplate(ds);
+        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("answers").usingGeneratedKeyColumns("id");
+
+        attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_attachments");
+    }
+
+    @Override
+    public UserAnswer create(final User user, final UserThread thread, final String answer,
+            final List<Image> attachments) {
+        Map<String, Object> data = Map.of("user_id", user.getId(), "thread_id", thread.getId(), "body", answer);
+
+        long id;
+        try {
+            id = jdbcInsert.executeAndReturnKey(data).longValue();
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Answer with that UserId already exists", e);
+        }
+
+        Timestamp createdAt = new Timestamp(System.currentTimeMillis());
+
+        try {
+            attachments.forEach(attch -> {
+                Map<String, Long> imageData = Map.of("thread_id", id, "image_id", attch.getId());
+                attachmentsJdbcInsert.execute(imageData);
+            });
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Unexpected error adding attachments", e);
+        }
+
+        UserAnswer ua = new UserAnswer(id, user.getId(), thread.getId(), answer, createdAt);
+        ua.setAttachments(attachments.stream().map(Image::getId).toList());
+
+        return ua;
+    }
+
+    @Override
+    public Optional<UserAnswer> findById(final long id) {
+        return jdbcTemplate
+                .query("SELECT id, user_id, thread_id, body, created_at FROM answers WHERE id = ?", ROW_MAPPER, id)
+                .stream().findFirst();
+    }
+
+    @Override
+    public List<UserAnswer> findByThreadId(final long id) {
+        return jdbcTemplate.query("SELECT id, user_id, thread_id, body, created_at FROM answers WHERE thread_id = ?",
+                ROW_MAPPER, id);
+    }
+}

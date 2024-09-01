@@ -1,0 +1,24 @@
+package ar.edu.itba.paw.services;
+
+import ar.edu.itba.paw.models.Tag;
+import ar.edu.itba.paw.persistence.TagDao;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class TagServiceImpl implements TagService {
+    private final TagDao tagDao;
+
+    public TagServiceImpl(final TagDao tagDao) {this.tagDao = tagDao;}
+
+    @Override
+    public Optional<Tag> findById(long id){return tagDao.findById(id);}
+
+    @Override
+    public Optional<Tag> findByName(String name){return tagDao.findByName(name);}
+
+    @Override
+    public List<Tag> getAll(){return tagDao.getAll();}
+}
