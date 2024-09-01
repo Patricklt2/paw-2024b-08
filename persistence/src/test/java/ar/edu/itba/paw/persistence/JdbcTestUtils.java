@@ -18,6 +18,11 @@ public class JdbcTestUtils {
         return count != null ? count : 0;
     }
 
+    public static int countRowsInTable(JdbcTemplate jdbcTemplate, String table) {
+        Integer count = jdbcTemplate.queryForObject(String.format("SELECT COUNT(*) FROM %s", table), Integer.class);
+        return count != null ? count : 0;
+    }
+
     public static void deleteFromTables(JdbcTemplate jdbcTemplate, String... tables) {
         for (String table : tables) {
             jdbcTemplate.execute(String.format("DELETE FROM %s", table));
