@@ -7,22 +7,6 @@ import ar.edu.itba.paw.models.exceptions.UserExistsException;
 
 public interface UserService {
     /**
-     * Retrieve an user by its ID
-     *
-     * @param id The ID to search for.
-     * @return An User if found in the service.
-     */
-    Optional<User> findByID(long id);
-
-    /**
-     * Retrieve an user by its email
-     *
-     * @param email The email to search for.
-     * @return An User if found in the service.
-     */
-    Optional<User> findByEmail(String email);
-
-    /**
      * Add a new user to the service
      *
      * @param email    The user's email.
@@ -31,6 +15,22 @@ public interface UserService {
      * @throws UserExistsException If the email is already in use.
      */
     User create(String email, String password);
+
+    /**
+     * Retrieve an user by its ID
+     *
+     * @param id The ID to search for.
+     * @return An User if found in the service.
+     */
+    Optional<User> findById(long id);
+
+    /**
+     * Retrieve an user by its email
+     *
+     * @param email The email to search for.
+     * @return An User if found in the service.
+     */
+    Optional<User> findByEmail(String email);
 
     /**
      * Verify the user credentials

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
 import ar.edu.itba.paw.services.UserService;
 
@@ -39,7 +40,7 @@ public class UserController {
     public ResponseEntity<String> get(@PathVariable long id) {
         Optional<User> user;
         try {
-            user = us.findByID(id);
+            user = us.findById(id);
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
         }
@@ -58,6 +59,11 @@ public class UserController {
 
     @ExceptionHandler({ UserExistsException.class })
     public ResponseEntity<String> handleUserExists() {
+        return ResponseEntity.badRequest().build();
+    }
+
+    @ExceptionHandler({ UserAlreadyRepliedException.class })
+    public ResponseEntity<String> handleAnswerExists() {
         return ResponseEntity.badRequest().build();
     }
 }

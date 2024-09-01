@@ -3,21 +3,29 @@ package ar.edu.itba.paw.services;
 import java.util.List;
 import java.util.Optional;
 
-import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 public interface UserThreadService {
     /**
      * Creates a new UserThread in the service
-     * 
-     * @param user  The user that is creating the thread.
-     * @param title The thread's title.
-     * @param body  The thread's body.
+     *
+     * @param user        The user that is creating the thread.
+     * @param title       The thread's title.
+     * @param body        The thread's body.
+     * @param tags        The thread's tags.
+     * @param attachments The thread's attachments.
+     * @throws IllegalStateException    If a DB layer exception happens (check
+     *                                  {@code UserThreadDao}).
+     * @throws InvalidEntryException    If the user doesn't exist.
+     * @throws IllegalArgumentException If a tag doesn't exist.
+     * @throws IllegalArgumentException If an attachment isn't an image.
      * @return The newly created thread.
      */
-    UserThread create(final User user, final String title, final String body, final List<Tag> tags);
+    UserThread create(final User user, final String title, final String body, final List<String> tags,
+            final List<byte[]> attachments);
 
     /**
      * Get the UserThread by id in the service
@@ -25,18 +33,22 @@ public interface UserThreadService {
      * @param id The thread's id to search for.
      * @return The thread if found.
      */
-    Optional<UserThread> get(final long id);
+    Optional<UserThread> findById(final long id);
 
     /**
-     * Adds a new answer to the thread
+     * Get the threads by a user in the service
      * 
-     * @param thread The thread to add the answer to.
-     * @param user   The user that is answering.
-     * @param answer The answer body.
-     * @return The newly created answer.
-     * @throws IllegalArgumentException        If the answer is empty.
-     * @throws DataIntegrityViolationException If the user already replied to the
-     *                                         thread.
+     * @param user The user's threads to search for.
+     * @return A list of threads that the user has created.
      */
-    UserAnswer addAnswer(final UserThread thread, final User user, final String answer);
+    List<UserThread> findByUser(final User user);
+
+    /**
+     * Marks the answer as correct in the service
+     *
+     * @param thread The thread that the answer belongs to.
+     * @param answer The answer to mark as correct.
+     * @throws IllegalArgumentException If the answer doesn't belong to the thread.
+     */
+    void markCorrect(final UserThread thread, final UserAnswer answer);
 }

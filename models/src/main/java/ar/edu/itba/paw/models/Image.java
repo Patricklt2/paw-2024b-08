@@ -4,13 +4,13 @@ package ar.edu.itba.paw.models;
  * Represents an image.
  */
 public class Image extends Identified<Long> {
-    private final Byte[] content;
+    private final byte[] content;
 
     /**
      * @param id    The identifier of the image.
      * @param image The image content.
      */
-    public Image(final long id, final Byte[] image) {
+    public Image(final long id, final byte[] image) {
         super(id);
         this.content = image;
     }
@@ -18,7 +18,7 @@ public class Image extends Identified<Long> {
     /**
      * @return The image content.
      */
-    public Byte[] getContent() {
+    public byte[] getContent() {
         return content;
     }
 }
