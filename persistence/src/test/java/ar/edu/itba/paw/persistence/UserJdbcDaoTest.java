@@ -26,10 +26,6 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @ContextConfiguration(classes = TestConfig.class)
 @Sql(scripts = "classpath:users.sql")
 public class UserJdbcDaoTest {
-    private static final Long PREEXISTING_USER_ID = 1L;
-    private static final String EMAIL = "user@itba.edu.ar";
-    private static final String PASSWORD = "123";
-
     @Autowired
     private UserJdbcDao userDao;
 
@@ -46,8 +42,9 @@ public class UserJdbcDaoTest {
     @Test
     public void testCreate() throws SQLException {
         final String NEW_EMAIL = "test@itba.edu.ar";
+        final String NEW_PSWD = "123";
 
-        User user = userDao.create(NEW_EMAIL, PASSWORD);
+        User user = userDao.create(NEW_EMAIL, NEW_PSWD);
 
         Assert.assertNotNull(user);
         Assert.assertEquals(NEW_EMAIL, user.getEmail());
@@ -57,17 +54,21 @@ public class UserJdbcDaoTest {
 
     @Test
     public void testFindById() throws SQLException {
-        Optional<User> maybeUser = userDao.findById(PREEXISTING_USER_ID);
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+
+        Optional<User> maybeUser = userDao.findById(user.getId());
 
         Assert.assertTrue(maybeUser.isPresent());
-        Assert.assertEquals(PREEXISTING_USER_ID, maybeUser.get().getId());
+        Assert.assertEquals(user.getId(), maybeUser.get().getId());
     }
 
     @Test
     public void testFindByEmail() throws SQLException {
-        Optional<User> maybeUser = userDao.findByEmail(EMAIL);
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+
+        Optional<User> maybeUser = userDao.findByEmail(user.getEmail());
 
         Assert.assertTrue(maybeUser.isPresent());
-        Assert.assertEquals(EMAIL, maybeUser.get().getEmail());
+        Assert.assertEquals(user.getEmail(), maybeUser.get().getEmail());
     }
 }

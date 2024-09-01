@@ -29,9 +29,6 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:tags.sql")
 @Sql(scripts = "classpath:threads.sql")
 public class ImageJdbcDaoTest {
-    private static final Image PREEXISTING_IMAGE = new Image(1, "I".getBytes());
-    private static final Image PREEXISTING_IMAGE_UNUSED = new Image(2, "H".getBytes());
-
     @Autowired
     private ImageJdbcDao imageDao;
 
@@ -57,11 +54,13 @@ public class ImageJdbcDaoTest {
 
     @Test
     public void testFindById() {
-        Optional<Image> maybeImage = imageDao.findById(PREEXISTING_IMAGE.getId());
+        final Image image = JdbcTestUtils.Preexisting.Images.USED;
+
+        Optional<Image> maybeImage = imageDao.findById(image.getId());
 
         Assert.assertTrue(maybeImage.isPresent());
-        Assert.assertEquals(PREEXISTING_IMAGE.getId(), maybeImage.get().getId());
-        Assert.assertArrayEquals(PREEXISTING_IMAGE.getContent(), maybeImage.get().getContent());
+        Assert.assertEquals(image.getId(), maybeImage.get().getId());
+        Assert.assertArrayEquals(image.getContent(), maybeImage.get().getContent());
     }
 
     @Test
@@ -73,14 +72,16 @@ public class ImageJdbcDaoTest {
 
     @Test
     public void testDelete() {
-        imageDao.delete(PREEXISTING_IMAGE_UNUSED.getId());
+        final Image image = JdbcTestUtils.Preexisting.Images.UNUSED;
+
+        imageDao.delete(image.getId());
 
         Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "images",
-                String.format("id = %d", PREEXISTING_IMAGE_UNUSED.getId())));
+                String.format("id = %d", image.getId())));
     }
 
     @Test(expected = InvalidEntryException.class)
     public void testDeleteInUse() {
-        imageDao.delete(PREEXISTING_IMAGE.getId());
+        imageDao.delete(JdbcTestUtils.Preexisting.Images.USED.getId());
     }
 }
