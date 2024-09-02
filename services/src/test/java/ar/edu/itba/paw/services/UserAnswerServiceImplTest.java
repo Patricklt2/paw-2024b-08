@@ -60,7 +60,7 @@ public class UserAnswerServiceImplTest {
                 Mockito.eq(BODY),
                 Mockito.eq(ATTACHMENT))).thenReturn(new UserAnswer(ID, ID, ID, BODY, CREATED_AT));
 
-        UserAnswer userAnswer = userAnswerService.create(THREAD, USER, BODY, BYTES_LIST);
+        UserAnswer userAnswer = userAnswerService.create(USER, THREAD, BODY, BYTES_LIST);
         userAnswer.setAttachments(List.of(1L));
 
         Assert.assertNotNull(userAnswer);
@@ -79,7 +79,7 @@ public class UserAnswerServiceImplTest {
                 Mockito.eq(ATTACHMENT))).thenThrow(UserAlreadyRepliedException.class);
 
         UserAlreadyRepliedException error = Assert.assertThrows(UserAlreadyRepliedException.class, () ->
-                userAnswerService.create(THREAD, USER, BODY, BYTES_LIST));
+                userAnswerService.create(USER, THREAD, BODY, BYTES_LIST));
 
         Assert.assertNotNull(error);
     }
