@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import javax.sql.DataSource;
@@ -41,7 +42,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     public UserThreadJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
-        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("threads").usingGeneratedKeyColumns("id");
+        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("threads").usingGeneratedKeyColumns("id", "created_at");
 
         tagsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_tags");
 
@@ -54,11 +55,14 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         long id;
         try {
-            id = jdbcInsert.executeAndReturnKey(data).longValue();
+            id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
+                    .longValue();
         } catch (DataIntegrityViolationException e) {
             // I _think_ that's the only possible reason for a
             // DataIntegrityViolationException here
             throw new InvalidEntryException("User doesn't exists", e);
+        } catch (NullPointerException e) {
+            throw new IllegalStateException("Unexpected error creating thread (KeyHolder is null)", e);
         }
 
         Timestamp createdAt = new Timestamp(System.currentTimeMillis());
