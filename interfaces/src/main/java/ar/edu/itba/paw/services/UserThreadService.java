@@ -30,7 +30,7 @@ public interface UserThreadService {
 
     /**
      * Get the UserThread by id in the service
-     * 
+     *
      * @param id The thread's id to search for.
      * @return The thread if found.
      */

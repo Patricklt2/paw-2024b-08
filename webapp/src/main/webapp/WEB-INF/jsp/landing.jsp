@@ -14,14 +14,12 @@
         </div>
         <section class="questions-list">
         <h1 class="featured">Featured Questions</h1>
-        <c:forEach var="question" items="${questions}">
+        <c:forEach var="thread" items="${userthread}">
             <article class="question">
-                <h2><a href="${pageContext.request.contextPath}/question/${question.id}">${question.title}</a></h2>
-                <p>${question.description}</p>
+                <h2><a href="${pageContext.request.contextPath}/question/${thread.id}">${thread.title}</a></h2>
+                <p>${thread.body}</p>
                 <div class="meta-info">
-                    <span>Asked by ${question.user}</span>
-                    <span>${question.votes} votes</span>
-                    <span>${question.answers} answers</span>
+                    <span>Asked by ${thread.userId}</span>
                 </div>
             </article>
         </c:forEach>
@@ -35,4 +33,3 @@
 
 </body>
 </html>
-

@@ -1,28 +1,54 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.models.Question;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.services.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.servlet.ModelAndView;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 public class LandingController {
 
-    @GetMapping("/landing")
-    public String showLandingPage(Model model) {
-        // Crear una lista de preguntas de ejemplo
-        List<Question> questions = new ArrayList<>();
-        questions.add(new Question(1, "How to use JSTL in JSP?", "I need help with JSTL.", "user1", 5, 3));
-        questions.add(new Question(2, "What is Java?", "Can someone explain Java?", "user2", 10, 7));
-        questions.add(new Question(3, "How do I create a servlet?", "Need help with servlet creation.", "user3", 8, 5));
+    private final UserService us;
+    private final UserThreadService ut;
+    private final UserAnswerService ua;
 
-        // Añadir la lista de preguntas al modelo
-        model.addAttribute("questions", questions);
+    @ModelAttribute("userthread")
+    public Optional<UserThread[]> userthread() {
+        UserThread[] threads = new UserThread[2];
 
-        // Retornar el nombre de la vista
-        return "landing";
+        threads[0] = ut.findById(1).get();
+        threads[1] = ut.findById(2).get();
+
+        return Optional.of(threads);
+    }
+
+    @Autowired
+    public LandingController(final UserService us, final ImageService is, final TagService ts,
+                             final UserThreadService ut, final UserAnswerService ua) {
+        this.us = us;
+        this.ut = ut;
+        this.ua=ua;
+    }
+
+    public LandingController(UserService us, UserThreadService ut, UserAnswerService ua) {
+        this.us = us;
+        this.ut = ut;
+        this.ua = ua;
+    }
+
+    @RequestMapping(path = "/landing", method = RequestMethod.GET)
+    public ModelAndView landing() {
+
+        final ModelAndView mav = new ModelAndView("landing");
+        userthread().ifPresent(thread -> mav.addObject("userthread", thread));
+        return mav;
     }
 }
