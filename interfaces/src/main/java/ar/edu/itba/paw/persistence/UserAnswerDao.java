@@ -11,7 +11,7 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 public interface UserAnswerDao {
     /**
-     * Adds a new answer to the thread
+     * Adds a new answer to the thread in the DB
      * 
      * @param user        The user that is answering.
      * @param thread      The thread to add the answer to.
