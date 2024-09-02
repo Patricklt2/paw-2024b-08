@@ -10,7 +10,7 @@ INSERT INTO thread_tags (thread_id, tag_id)
 VALUES (2, 1);
 
 INSERT INTO threads (id, user_id, title, body, created_at)
-VALUES (3, 1, '2 answers and 1 correct', 'Body with images and tags', '1970-01-01 00:00:00');
+VALUES (3, 1, '2 answers and 1 correct', 'Body with images and tags', '1970-01-01 00:00:01');
 
 INSERT INTO thread_attachments (thread_id, image_id)
 VALUES (3, 1);

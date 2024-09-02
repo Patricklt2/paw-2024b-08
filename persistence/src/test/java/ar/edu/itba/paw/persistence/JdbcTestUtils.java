@@ -77,7 +77,7 @@ public class JdbcTestUtils {
                     EPOCH_GMT_M3, null);
 
             public static final UserThread FULL = new UserThread(3, HUMAN_ID, "2 answers and 1 correct",
-                    "Body with images and tags", EPOCH_GMT_M3, 3L);
+                    "Body with images and tags", new Timestamp(EPOCH_GMT_M3.getTime() + 1000), 3L);
         }
 
         public class Answers {
