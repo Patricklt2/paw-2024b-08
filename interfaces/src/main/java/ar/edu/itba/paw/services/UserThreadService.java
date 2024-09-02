@@ -7,7 +7,8 @@ import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
 public interface UserThreadService {
     /**
@@ -18,11 +19,12 @@ public interface UserThreadService {
      * @param body        The thread's body.
      * @param tags        The thread's tags.
      * @param attachments The thread's attachments.
-     * @throws IllegalStateException    If a DB layer exception happens (check
-     *                                  {@code UserThreadDao}).
-     * @throws InvalidEntryException    If the user doesn't exist.
-     * @throws IllegalArgumentException If a tag doesn't exist.
-     * @throws IllegalArgumentException If an attachment isn't an image.
+     * @throws IllegalArgumentException       If a tag doesn't exist.
+     * @throws InvalidAttachmentTypeException If an attachment isn't an image.
+     * @throws IllegalStateException          If a DB layer exception happens
+     *                                        ({@see UserThreadDao})
+     * @throws NotFoundException              If the user, tag or image doesn't
+     *                                        exist in the DB (most probably User).
      * @return The newly created thread.
      */
     UserThread create(final User user, final String title, final String body, final List<String> tags,

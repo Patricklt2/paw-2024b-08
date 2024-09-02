@@ -20,9 +20,10 @@ public interface UserThreadDao {
      * @param body        The thread's body.
      * @param tags        The thread's tags.
      * @param attachments The thread's attachments.
-     * @throws IllegalStateException If the generated key is not found.
      * @throws InvalidEntryException If the user doesn't exist.
-     * @throws InvalidEntryException If the tag doesn't exist.
+     * @throws IllegalStateException If the generated key is not found.
+     * @throws InvalidEntryException If a tag doesn't exist.
+     * @throws InvalidEntryException If an attchment doesn't exist.
      * @return The newly created thread.
      */
     UserThread create(final User user, final String title, final String body, final List<Tag> tags,
