@@ -26,12 +26,10 @@ public abstract class Identified<ID> {
 
     @Override
     public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
+        if (this == obj) return true;
+
+        if (obj == null || getClass() != obj.getClass()) return false;
+
         Identified<?> other = (Identified<?>) obj;
         return Objects.equals(id, other.getId());
     }
