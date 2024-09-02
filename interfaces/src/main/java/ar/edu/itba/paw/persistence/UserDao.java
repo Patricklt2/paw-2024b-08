@@ -7,7 +7,7 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 public interface UserDao {
     /**
-     * Add a new user to the DB
+     * Add a new user in the DB
      *
      * @param email    The user's email.
      * @param password The user's password.
@@ -33,7 +33,7 @@ public interface UserDao {
     Optional<User> findByEmail(String email);
 
     /**
-     * Verify the user credentials
+     * Verify the user credentials in the DB
      *
      * @hidden
      * @param email    The user's email.

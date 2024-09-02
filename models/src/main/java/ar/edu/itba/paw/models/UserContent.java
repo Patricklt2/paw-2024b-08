@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.models;
 
 import java.sql.Timestamp;
+import java.util.Objects;
 
 /**
  * Represents a user created content with a {@code userId}, {@code body} and
@@ -44,5 +45,23 @@ public abstract class UserContent extends Identified<Long> {
      */
     public Timestamp getCreatedAt() {
         return createdAt;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+
+        if (!(super.equals(obj) && obj instanceof UserContent other))
+            return false;
+
+        return Objects.equals(userId, other.getUserId()) &&
+                Objects.equals(body, other.getBody()) &&
+                Objects.equals(createdAt, other.getCreatedAt());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId(), userId, body, createdAt);
     }
 }

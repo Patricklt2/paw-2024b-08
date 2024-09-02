@@ -1,8 +1,11 @@
 package ar.edu.itba.paw.persistence;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import javax.sql.DataSource;
@@ -39,7 +42,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     public UserThreadJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
-        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("threads").usingGeneratedKeyColumns("id");
+        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("threads").usingGeneratedKeyColumns("id", "created_at");
 
         tagsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_tags");
 
@@ -52,11 +55,14 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         long id;
         try {
-            id = jdbcInsert.executeAndReturnKey(data).longValue();
+            id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
+                    .longValue();
         } catch (DataIntegrityViolationException e) {
             // I _think_ that's the only possible reason for a
             // DataIntegrityViolationException here
             throw new InvalidEntryException("User doesn't exists", e);
+        } catch (NullPointerException e) {
+            throw new IllegalStateException("Unexpected error creating thread (KeyHolder is null)", e);
         }
 
         Timestamp createdAt = new Timestamp(System.currentTimeMillis());
@@ -88,16 +94,60 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public Optional<UserThread> findById(long id) {
-        return jdbcTemplate.query("SELECT * FROM threads WHERE id = ?", ROW_MAPPER, id).stream().findFirst();
+        final Optional<UserThread> ut = jdbcTemplate.query("SELECT * FROM threads WHERE id = ?", ROW_MAPPER, id)
+                .stream()
+                .findFirst();
+
+        ut.ifPresent(thread -> {
+            searchAttributes(thread);
+        });
+
+        return ut;
     }
 
     @Override
     public List<UserThread> findByUserId(long id) {
-        return jdbcTemplate.query("SELECT * FROM threads WHERE user_id = ?", ROW_MAPPER, id);
+        final List<UserThread> uts = jdbcTemplate.query("SELECT * FROM threads WHERE user_id = ?", ROW_MAPPER, id);
+        return uts.stream().map(this::searchAttributes).toList();
+    }
+
+    @Override
+    public List<UserThread> findByTagsIds(List<Long> tags) {
+        if (tags.isEmpty()) {
+            throw new IllegalArgumentException("Empty tags list");
+        }
+
+        // PAIN
+        final String tags_rows = String.join(",",
+                new ArrayList<>(Collections.nCopies(tags.size(), "(CAST(? AS BIGINT))")));
+
+        // Division, as Leti taught us
+        final List<UserThread> uts = jdbcTemplate.query(
+                String.format("SELECT * FROM threads WHERE NOT EXISTS (" +
+                        "(SELECT * FROM (VALUES %s)) EXCEPT " +
+                        "(SELECT tag_id FROM thread_tags WHERE thread_tags.thread_id = threads.id))",
+                        tags_rows),
+                ROW_MAPPER, tags.toArray());
+
+        return uts.stream().map(this::searchAttributes).toList();
     }
 
     @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
         jdbcTemplate.update("UPDATE threads SET correct = ? WHERE id = ?", answer.getId(), thread.getId());
+    }
+
+    private UserThread searchAttributes(UserThread ut) {
+        List<Tag> tags = jdbcTemplate.query(
+                "SELECT * FROM tags WHERE id IN (SELECT tag_id FROM thread_tags WHERE thread_id = ?)",
+                (rs, rowNum) -> new Tag(rs.getLong("id"), rs.getString("tag")), ut.getId());
+        ut.setTags(tags);
+
+        List<Long> attachments = jdbcTemplate.query(
+                "SELECT image_id FROM thread_attachments WHERE thread_id = ?",
+                (rs, rowNum) -> rs.getLong("image_id"), ut.getId());
+        ut.setAttachments(attachments);
+
+        return ut;
     }
 }

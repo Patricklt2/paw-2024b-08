@@ -11,6 +11,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
 import ar.edu.itba.paw.persistence.UserJdbcDao;
 
@@ -18,8 +19,9 @@ import ar.edu.itba.paw.persistence.UserJdbcDao;
 public class UserServiceImplTest {
     private static final long ID = 1L;
     private static final String EMAIL = "user@itba.edu.ar";
-    private static final String USERNAME = "user";
     private static final String PASSWORD = "123";
+
+    private static final User USER = new User(ID, EMAIL);
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -29,33 +31,40 @@ public class UserServiceImplTest {
 
     @Test
     public void testCreate() {
-        Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(PASSWORD))).thenReturn(new User(ID, EMAIL));
+        Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(PASSWORD))).thenReturn(USER);
 
         User user = userService.create(EMAIL, PASSWORD);
 
         Assert.assertNotNull(user);
-        Assert.assertEquals(EMAIL, user.getEmail());
+        Assert.assertEquals(USER, user);
     }
 
-    @Test
+    @Test(expected = IllegalArgumentException.class)
+    public void testCreateEmpty() {
+        userService.create("", PASSWORD);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testCreateInvalid() {
+        userService.create("fake@gmail.com", PASSWORD);
+    }
+
+    @Test(expected = UserExistsException.class)
     public void testCreateDuplicated() {
-        Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(PASSWORD))).thenThrow(UserExistsException.class);
+        Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(PASSWORD)))
+                .thenThrow(InvalidEntryException.class);
 
-        UserExistsException error = Assert.assertThrows(UserExistsException.class, () -> {
-            userService.create(EMAIL, PASSWORD);
-        });
-
-        Assert.assertNotNull(error);
+        userService.create(EMAIL, PASSWORD);
     }
 
     @Test
     public void testFindByEmail() {
-        Mockito.when(userDaoMock.findByEmail(Mockito.eq(EMAIL))).thenReturn(Optional.of(new User(ID, EMAIL)));
+        Mockito.when(userDaoMock.findByEmail(Mockito.eq(EMAIL))).thenReturn(Optional.of(USER));
 
         Optional<User> user = userService.findByEmail(EMAIL);
 
         Assert.assertTrue(user.isPresent());
-        Assert.assertEquals(EMAIL, user.get().getEmail());
+        Assert.assertEquals(USER, user.get());
     }
 
     @Test
@@ -69,13 +78,12 @@ public class UserServiceImplTest {
 
     @Test
     public void testFindById() {
-        Mockito.when(userDaoMock.findById(Mockito.eq(ID))).thenReturn(Optional.of(new User(ID, EMAIL)));
+        Mockito.when(userDaoMock.findById(Mockito.eq(ID))).thenReturn(Optional.of(USER));
 
         Optional<User> user = userService.findById(ID);
 
         Assert.assertTrue(user.isPresent());
-        Assert.assertEquals(ID, user.get().getId().longValue());
-        Assert.assertEquals(USERNAME, user.get().getUsername());
+        Assert.assertEquals(USER, user.get());
     }
 
     @Test

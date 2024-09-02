@@ -45,6 +45,15 @@ public interface UserThreadDao {
     List<UserThread> findByUserId(final long id);
 
     /**
+     * Retrieves the threads that have all the specified tags in the DB
+     *
+     * @param tags The tags' ids to search for.
+     * @return A list of threads that have the specified tags.
+     * @throws IllegalArgumentException If the tags list is empty.
+     */
+    List<UserThread> findByTagsIds(final List<Long> tags);
+
+    /**
      * Marks the answer as correct in the DB
      *
      * @implNote The method doesn't check if the answer belongs to the thread.

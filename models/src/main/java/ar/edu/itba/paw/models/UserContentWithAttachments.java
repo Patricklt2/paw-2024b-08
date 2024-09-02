@@ -2,6 +2,7 @@ package ar.edu.itba.paw.models;
 
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Represents a user created content with attachments (a list of the
@@ -43,5 +44,21 @@ public abstract class UserContentWithAttachments extends UserContent {
         }
 
         return attachments;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+
+        if (!(super.equals(obj) && obj instanceof UserContentWithAttachments other))
+            return false;
+
+        return Objects.equals(attachments, other.getAttachments());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId(), getUserId(), getBody(), getCreatedAt(), attachments);
     }
 }

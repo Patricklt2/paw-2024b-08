@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.models;
 
+import java.util.Objects;
+
 /**
  * Represents a tag.
  */
@@ -20,5 +22,21 @@ public class Tag extends Identified<Long> {
      */
     public String getTag() {
         return tag;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+
+        if (!(super.equals(obj) && obj instanceof Tag other))
+            return false;
+
+        return Objects.equals(tag, other.getTag());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId(), tag);
     }
 }

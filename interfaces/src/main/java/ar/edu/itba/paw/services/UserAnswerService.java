@@ -10,10 +10,10 @@ import java.util.Optional;
 
 public interface UserAnswerService {
     /**
-     * Adds a new answer to the thread
+     * Adds a new answer to the thread in the service
      * 
-     * @param thread      The thread to add the answer to.
      * @param user        The user that is answering.
+     * @param thread      The thread to add the answer to.
      * @param answer      The answer body.
      * @param attachments The answer's attachments.
      * @return The newly created answer.
@@ -21,10 +21,10 @@ public interface UserAnswerService {
      * @throws InvalidEntryException    If the user already replied to the
      *                                  thread.
      */
-    UserAnswer create(final UserThread thread, final User user, final String answer, final List<byte[]> attachments);
+    UserAnswer create(final User user, final UserThread thread, final String answer, final List<byte[]> attachments);
 
     /**
-     * Get the UserAnswer by id in the DB
+     * Get the UserAnswer by id in the service
      *
      * @param id The answer's id to search for.
      * @return The thread if found.
@@ -32,7 +32,7 @@ public interface UserAnswerService {
     Optional<UserAnswer> findById(final long id);
 
     /**
-     * Get the answers to a thread by the thread's id in the DB
+     * Get the answers to a thread in the service
      *
      * @param id The answer's id to search for.
      * @return The thread if found.

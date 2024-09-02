@@ -16,6 +16,7 @@ import javax.sql.DataSource;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.Image;
@@ -36,7 +37,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     public UserAnswerJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
-        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("answers").usingGeneratedKeyColumns("id");
+        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("answers").usingGeneratedKeyColumns("id", "created_at");
 
         attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_attachments");
     }
@@ -48,16 +49,19 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
         long id;
         try {
-            id = jdbcInsert.executeAndReturnKey(data).longValue();
+            id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
+                    .longValue();
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("Answer with that UserId already exists", e);
+        } catch (NullPointerException e) {
+            throw new IllegalStateException("Unexpected error creating answer (KeyHolder is null)", e);
         }
 
         Timestamp createdAt = new Timestamp(System.currentTimeMillis());
 
         try {
             attachments.forEach(attch -> {
-                Map<String, Long> imageData = Map.of("thread_id", id, "image_id", attch.getId());
+                Map<String, Long> imageData = Map.of("answer_id", id, "image_id", attch.getId());
                 attachmentsJdbcInsert.execute(imageData);
             });
         } catch (DataIntegrityViolationException e) {
@@ -74,12 +78,21 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     public Optional<UserAnswer> findById(final long id) {
         return jdbcTemplate
                 .query("SELECT id, user_id, thread_id, body, created_at FROM answers WHERE id = ?", ROW_MAPPER, id)
-                .stream().findFirst();
+                .stream().map(this::searchAttributes).findFirst();
     }
 
     @Override
     public List<UserAnswer> findByThreadId(final long id) {
         return jdbcTemplate.query("SELECT id, user_id, thread_id, body, created_at FROM answers WHERE thread_id = ?",
-                ROW_MAPPER, id);
+                ROW_MAPPER, id).stream().map(this::searchAttributes).toList();
+    }
+
+    private UserAnswer searchAttributes(UserAnswer ua) {
+        List<Long> attachments = jdbcTemplate.query(
+                "SELECT image_id FROM answer_attachments WHERE answer_id = ?",
+                (rs, rowNum) -> rs.getLong("image_id"), ua.getId());
+        ua.setAttachments(attachments);
+
+        return ua;
     }
 }

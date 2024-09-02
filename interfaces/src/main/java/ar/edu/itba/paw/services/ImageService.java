@@ -6,7 +6,7 @@ import ar.edu.itba.paw.models.Image;
 
 public interface ImageService {
     /**
-     * Creates a new image in the DB
+     * Creates a new image in the service
      * 
      * @implNote This method should only be called within another service
      *
@@ -17,7 +17,7 @@ public interface ImageService {
     Image create(final byte[] image);
 
     /**
-     * Get the image by id in the DB
+     * Get the image by id in the service
      *
      * @param id The image's id to search for.
      * @return The image if found.
@@ -25,7 +25,7 @@ public interface ImageService {
     Optional<Image> findById(final long id);
 
     /**
-     * Delete the image by id in the DB
+     * Delete the image by id in the service
      *
      * @param id The image's id to search for.
      * @throws IllegalArgumentException If the image does not exist.

@@ -18,6 +18,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.annotation.Transactional;
 
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 
 @Transactional
@@ -50,6 +51,11 @@ public class UserJdbcDaoTest {
         Assert.assertEquals(NEW_EMAIL, user.getEmail());
         Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "users",
                 String.format("email = '%s'", NEW_EMAIL)));
+    }
+
+    @Test(expected = InvalidEntryException.class)
+    public void testCreateDuplicated() throws SQLException {
+        userDao.create(JdbcTestUtils.Preexisting.Users.HUMAN.getEmail(), "pswd");
     }
 
     @Test

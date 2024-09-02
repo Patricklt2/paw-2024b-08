@@ -143,12 +143,16 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindById() {
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.SIMPLE;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
-        Optional<UserThread> maybeThread = threadDao.findById(thread.getId());
+        Optional<UserThread> maybeThread = threadDao.findById(full.getId());
 
         Assert.assertTrue(maybeThread.isPresent());
-        Assert.assertEquals(thread.getId(), maybeThread.get().getId());
+        Assert.assertEquals(full.getId(), maybeThread.get().getId());
+        Assert.assertArrayEquals(full.getTags().stream().map(Tag::getId).toArray(),
+                maybeThread.get().getTags().stream().map(Tag::getId).toArray());
+        Assert.assertArrayEquals(full.getAttachments().toArray(),
+                maybeThread.get().getAttachments().toArray());
     }
 
     @Test
@@ -167,6 +171,14 @@ public class UserThreadJdbcDaoTest {
                 threads.stream().anyMatch(t -> Objects.equals(t.getId(), noCorrect.getId())));
         Assert.assertTrue(
                 threads.stream().anyMatch(t -> Objects.equals(t.getId(), full.getId())));
+
+        Optional<UserThread> maybeFull = threads.stream()
+                .filter(t -> Objects.equals(t.getId(), full.getId())).findFirst();
+
+        Assert.assertArrayEquals(full.getTags().stream().map(Tag::getId).toArray(),
+                maybeFull.get().getTags().stream().map(Tag::getId).toArray());
+        Assert.assertArrayEquals(full.getAttachments().toArray(),
+                maybeFull.get().getAttachments().toArray());
     }
 
     @Test
@@ -176,6 +188,38 @@ public class UserThreadJdbcDaoTest {
         List<UserThread> threads = threadDao.findByUserId(user.getId());
 
         Assert.assertEquals(0, threads.size());
+    }
+
+    @Test
+    public void testFindByTagsIds() {
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao.findByTagsIds(List.of(tag.getId()));
+
+        Assert.assertEquals(2, threads.size());
+        Assert.assertTrue(
+                threads.stream().anyMatch(t -> Objects.equals(t.getId(), noCorrect.getId())));
+        Assert.assertTrue(
+                threads.stream().anyMatch(t -> Objects.equals(t.getId(), full.getId())));
+    }
+
+    @Test
+    public void testFindBy2TagsIds() {
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao.findByTagsIds(List.of(tag.getId(), tag2.getId()));
+
+        Assert.assertEquals(1, threads.size());
+        Assert.assertEquals(full.getId(), threads.stream().findFirst().get().getId());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testFindByNoTagsIds() {
+        threadDao.findByTagsIds(List.of());
     }
 
     @Test

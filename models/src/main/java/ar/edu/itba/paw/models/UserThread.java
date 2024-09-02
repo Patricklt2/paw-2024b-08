@@ -2,6 +2,7 @@ package ar.edu.itba.paw.models;
 
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Represents a thread.
@@ -71,5 +72,23 @@ public class UserThread extends UserContentWithAttachments {
         }
 
         return tags;
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj)
+            return true;
+
+        if (!(super.equals(obj) && obj instanceof UserThread other))
+            return false;
+
+        return Objects.equals(title, other.getTitle()) &&
+                Objects.equals(correct, other.getCorrect()) &&
+                Objects.equals(tags, other.getTags());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId(), getUserId(), getBody(), getCreatedAt(), title, correct, tags);
     }
 }
