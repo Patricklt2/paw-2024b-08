@@ -30,6 +30,8 @@ public class JdbcTestUtils {
     }
 
     public class Preexisting {
+        private static final Timestamp EPOCH_GMT_M3 = new Timestamp(10_800_000);
+
         public static void setup() {
             JdbcTestUtils.Preexisting.Threads.SIMPLE.setTags(List.of());
             JdbcTestUtils.Preexisting.Threads.SIMPLE.setAttachments(List.of());
@@ -42,6 +44,8 @@ public class JdbcTestUtils {
             JdbcTestUtils.Preexisting.Threads.FULL
                     .setAttachments(List.of(JdbcTestUtils.Preexisting.Images.USED.getId()));
 
+            JdbcTestUtils.Preexisting.Answers.OFFTOPIC.setAttachments(List.of());
+            JdbcTestUtils.Preexisting.Answers.WRONG.setAttachments(List.of());
             JdbcTestUtils.Preexisting.Answers.RIGHT
                     .setAttachments(List.of(JdbcTestUtils.Preexisting.Images.USED.getId()));
         }
@@ -59,20 +63,21 @@ public class JdbcTestUtils {
         public class Users {
             public static final User HUMAN = new User(1, "user@itba.edu.ar");
             public static final User BOT = new User(2, "bot@itba.edu.ar");
+            public static final User BOTTI = new User(3, "botti@itba.edu.ar");
             public static final String PASSWORD = "123";
         }
 
         public class Threads {
             private static final long HUMAN_ID = Preexisting.Users.HUMAN.getId();
 
-            public static final UserThread SIMPLE = new UserThread(1, HUMAN_ID, "No answer", "Body", new Timestamp(0),
+            public static final UserThread SIMPLE = new UserThread(1, HUMAN_ID, "No answer", "Body", EPOCH_GMT_M3,
                     null);
 
             public static final UserThread NO_CORRECT = new UserThread(2, HUMAN_ID, "1 answer", "Body",
-                    new Timestamp(0), null);
+                    EPOCH_GMT_M3, null);
 
             public static final UserThread FULL = new UserThread(3, HUMAN_ID, "2 answers and 1 correct",
-                    "Body with images and tags", new Timestamp(0), 3L);
+                    "Body with images and tags", EPOCH_GMT_M3, 3L);
         }
 
         public class Answers {
@@ -83,13 +88,13 @@ public class JdbcTestUtils {
             private static final long FULL_ID = Preexisting.Threads.FULL.getId();
 
             public static final UserAnswer OFFTOPIC = new UserAnswer(1, BOT_ID, NO_CORRECT_ID,
-                    "Off topic", new Timestamp(0));
+                    "Off topic", EPOCH_GMT_M3);
 
             public static final UserAnswer WRONG = new UserAnswer(2, BOT_ID, FULL_ID, "Wrong",
-                    new Timestamp(0));
+                    EPOCH_GMT_M3);
 
             public static final UserAnswer RIGHT = new UserAnswer(3, HUMAN_ID, FULL_ID,
-                    "Correct and with images", new Timestamp(0));
+                    "Correct and with images", EPOCH_GMT_M3);
         }
     }
 }
