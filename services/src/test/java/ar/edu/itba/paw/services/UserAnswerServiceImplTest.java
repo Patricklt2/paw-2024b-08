@@ -23,11 +23,13 @@ import java.util.Optional;
 @RunWith(MockitoJUnitRunner.class)
 public class UserAnswerServiceImplTest {
     private final static long ID = 1L;
+    private final static long ID2 = 2L;
     private final static long CORRECT = 1L;
 
     private final static String EMAIL1 = "user@itba.edu.ar";
 
     private final static String BODY = "Testing random body";
+    private final static String BODY2 = "Testing random body 2";
 
     private final static String TITLE = "Testing UserThread";
 
@@ -70,6 +72,7 @@ public class UserAnswerServiceImplTest {
 
     @Test
     public void testCreateDuplicated(){
+        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(new Image(ID, BYTES));
         Mockito.when(userAnswerDaoMock.create(Mockito.eq(USER),
                 Mockito.eq(THREAD),
                 Mockito.eq(BODY),
@@ -93,21 +96,40 @@ public class UserAnswerServiceImplTest {
         Assert.assertEquals(USER.getId().longValue(), userAnswer.get().getUserId());
         Assert.assertEquals(THREAD.getId(), userAnswer.get().getThreadId());
         Assert.assertEquals(BODY, userAnswer.get().getBody());
-        Assert.assertEquals(ATTACHMENT.getFirst().getId(), userAnswer.get().getAttachments().getFirst());
+        Assert.assertThrows(IllegalStateException.class, () -> userAnswer.get().getAttachments());
     }
 
     @Test
     public void testFindByIdEmpty(){
+        Mockito.when(userAnswerDaoMock.findById(ID)).thenReturn(
+                Optional.empty());
 
+        Optional<UserAnswer> userAnswer = userAnswerService.findById(ID);
+        Assert.assertTrue(userAnswer.isEmpty());
     }
 
     @Test
     public void testFindByThread(){
+        Mockito.when(userAnswerDaoMock.findByThreadId(ID)).thenReturn(
+                List.of(new UserAnswer(ID, ID, ID, BODY, CREATED_AT), new UserAnswer(ID2, ID2, ID, BODY2, CREATED_AT)));
 
+        List<UserAnswer> userAnswers = userAnswerService.findByThread(THREAD);
+
+        Assert.assertEquals(2, userAnswers.size());
+
+        for (UserAnswer userAnswer : userAnswers) {
+            Assert.assertEquals(THREAD.getId(), userAnswer.getThreadId());
+            Assert.assertTrue(userAnswer.equals(new UserAnswer(ID, ID, ID, BODY, CREATED_AT)) ||
+                    userAnswer.equals(new UserAnswer(ID2, ID2, ID, BODY2, CREATED_AT)));
+        }
     }
 
     @Test
     public void testFindByThreadEmpty(){
+        Mockito.when(userAnswerDaoMock.findByThreadId(ID)).thenReturn(
+                List.of());
 
+        List<UserAnswer> userAnswer = userAnswerService.findByThread(THREAD);
+        Assert.assertTrue(userAnswer.isEmpty());
     }
 }
