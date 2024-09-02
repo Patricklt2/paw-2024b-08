@@ -15,13 +15,21 @@
         <section class="questions-list">
         <h1 class="featured">Featured Questions</h1>
         <c:forEach var="thread" items="${userthread}">
+
             <article class="question">
-                <h2><a href="${pageContext.request.contextPath}/question/${thread.id}">${thread.title}</a></h2>
-                <p>${thread.body}</p>
+                <div class="question-header">
+                    <img class="tick" src="${pageContext.request.contextPath}/resources/tick.png" alt="tick">
+                    <h2><a>${thread.title}</a></h2>
+                </div>
+                <div class="comment-section">
+                    <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment">
+                    <p>${thread.body}</p>
+                </div>
                 <div class="meta-info">
                     <span>Asked by ${thread.userId}</span>
                 </div>
             </article>
+
         </c:forEach>
     </section>
     </div>

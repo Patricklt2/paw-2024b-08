@@ -44,11 +44,12 @@ public class LandingController {
         this.ua = ua;
     }
 
-    @RequestMapping(path = "/landing", method = RequestMethod.GET)
+    @RequestMapping(path = "/", method = RequestMethod.GET)
     public ModelAndView landing() {
 
         final ModelAndView mav = new ModelAndView("landing");
         userthread().ifPresent(thread -> mav.addObject("userthread", thread));
         return mav;
     }
+
 }
