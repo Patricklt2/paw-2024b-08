@@ -28,7 +28,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
-    public UserAnswer create(final UserThread thread, final User user, final String answer,
+    public UserAnswer create(final User user, final UserThread thread,
+            final String answer,
             final List<byte[]> attachments) {
         if (answer.isBlank()) {
             throw new IllegalArgumentException("Answer cannot be empty");
