@@ -12,7 +12,9 @@ public interface UserService {
      * @param email    The user's email.
      * @param password The user's password.
      * @return The newly created user.
-     * @throws UserExistsException If the email is already in use.
+     * @throws IllegalArgumentException If the email or password is empty.
+     * @throws IllegalArgumentException If the email isn't from ITBA.
+     * @throws UserExistsException      If the email is already in use.
      */
     User create(String email, String password);
 

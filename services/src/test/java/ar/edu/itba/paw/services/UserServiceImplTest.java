@@ -39,6 +39,16 @@ public class UserServiceImplTest {
         Assert.assertEquals(USER, user);
     }
 
+    @Test(expected = IllegalArgumentException.class)
+    public void testCreateEmpty() {
+        userService.create("", PASSWORD);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testCreateInvalid() {
+        userService.create("fake@gmail.com", PASSWORD);
+    }
+
     @Test(expected = UserExistsException.class)
     public void testCreateDuplicated() {
         Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(PASSWORD)))

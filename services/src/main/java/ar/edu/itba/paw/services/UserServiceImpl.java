@@ -19,6 +19,14 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User create(String email, String password) {
+        if (email.isBlank() || password.isBlank()) {
+            throw new IllegalArgumentException("Email and password cannot be empty");
+        }
+
+        if (!email.endsWith("@itba.edu.ar")) {
+            throw new IllegalArgumentException("Email isn't from ITBA");
+        }
+
         try {
             return userDao.create(email, password);
         } catch (InvalidEntryException e) {
