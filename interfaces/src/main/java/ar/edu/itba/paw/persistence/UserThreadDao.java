@@ -30,6 +30,22 @@ public interface UserThreadDao {
             final List<Image> attachments);
 
     /**
+     * Retrieves the total number of threads in the DB
+     *
+     * @return The total number of threads.
+     */
+    long count();
+
+    /**
+     * Retrieves a page of the most recent threads in the DB
+     *
+     * @param page     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of threads in the specified page.
+     */
+    List<UserThread> get(final int page, final int pageSize);
+
+    /**
      * Retrieve a UserThread by its id in the DB
      * 
      * @param id The thread's id to search for.

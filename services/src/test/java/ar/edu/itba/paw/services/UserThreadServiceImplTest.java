@@ -92,6 +92,30 @@ public class UserThreadServiceImplTest {
     }
 
     @Test
+    public void testCount() {
+        Mockito.when(userThreadDaoMock.count()).thenReturn(1L);
+
+        long count = userThreadService.count();
+
+        Assert.assertEquals(1, count);
+    }
+
+    @Test
+    public void testGet() {
+        Mockito.when(userThreadDaoMock.get(1, 10)).thenReturn(List.of(THREAD));
+
+        List<UserThread> userThreads = userThreadService.get(1, 10);
+
+        Assert.assertEquals(1, userThreads.size());
+        Assert.assertEquals(THREAD, userThreads.getFirst());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testGetInvalid() {
+        userThreadService.get(0, 0);
+    }
+
+    @Test
     public void testFindById() {
         Mockito.when(userThreadDaoMock.findById(ID)).thenReturn(Optional.of(THREAD));
         Optional<UserThread> userThread = userThreadService.findById(ID);

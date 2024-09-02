@@ -52,6 +52,20 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
+    public long count() {
+        return userThreadDao.count();
+    }
+
+    @Override
+    public List<UserThread> get(int page, int pageSize) {
+        if (page < 1 || pageSize < 1) {
+            throw new IllegalArgumentException("Page and pageSize must be greater than 0");
+        }
+
+        return userThreadDao.get(page, pageSize);
+    }
+
+    @Override
     public Optional<UserThread> findById(long id) {
         return userThreadDao.findById(id);
     }

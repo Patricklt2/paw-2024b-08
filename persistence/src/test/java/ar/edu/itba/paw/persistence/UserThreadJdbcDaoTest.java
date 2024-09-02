@@ -142,6 +142,27 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
+    public void testCount() {
+        Assert.assertEquals(3, threadDao.count());
+    }
+
+    @Test
+    public void testGet() {
+        List<UserThread> threads = threadDao.get(1, 10);
+
+        Assert.assertEquals(3, threads.size());
+        Assert.assertEquals(JdbcTestUtils.Preexisting.Threads.FULL, threads.getFirst());
+    }
+
+    @Test
+    public void testGetSmoll() {
+        List<UserThread> threads = threadDao.get(1, 1);
+
+        Assert.assertEquals(1, threads.size());
+        Assert.assertEquals(JdbcTestUtils.Preexisting.Threads.FULL, threads.getFirst());
+    }
+
+    @Test
     public void testFindById() {
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 

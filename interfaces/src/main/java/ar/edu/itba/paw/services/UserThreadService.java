@@ -31,6 +31,23 @@ public interface UserThreadService {
             final List<byte[]> attachments);
 
     /**
+     * Retrieves the total number of threads in the service
+     *
+     * @return The total number of threads.
+     */
+    long count();
+
+    /**
+     * Retrieves a page of the most recent threads in the service
+     *
+     * @param page     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of threads in the specified page.
+     * @throws IllegalArgumentException If the page or pageSize are less than 1.
+     */
+    List<UserThread> get(final int page, final int pageSize);
+
+    /**
      * Get the UserThread by id in the service
      * 
      * @param id The thread's id to search for.

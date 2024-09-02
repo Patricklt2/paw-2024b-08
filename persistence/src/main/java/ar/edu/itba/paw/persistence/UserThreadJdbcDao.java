@@ -93,6 +93,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
+    public long count() {
+        return Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads", Long.class));
+    }
+
+    @Override
+    public List<UserThread> get(int page, int pageSize) {
+        final List<UserThread> uts = jdbcTemplate.query(
+                "SELECT * FROM threads ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                ROW_MAPPER, pageSize, (page - 1) * pageSize);
+        return uts.stream().map(this::searchAttributes).toList();
+    }
+
+    @Override
     public Optional<UserThread> findById(long id) {
         final Optional<UserThread> ut = jdbcTemplate.query("SELECT * FROM threads WHERE id = ?", ROW_MAPPER, id)
                 .stream()
