@@ -10,20 +10,22 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @RunWith(MockitoJUnitRunner.class)
 public class TagServiceImplTest {
-    private static final long ID = 1L;
-    private static final String TAG = "Testing Tag";
+    private static final long ID1 = 1L;
+    private static final String TAG_NAME1 = "Testing Tag";
+    private static final Tag TAG1 = new Tag(ID1, TAG_NAME1);
 
     private static final long ID2 = 2L;
-    private static final String TAG2 = "Testing Tag2";
+    private static final String TAG_NAME2 = "Testing Tag2";
+    private static final Tag TAG2 = new Tag(ID2, TAG_NAME2);
 
     private static final long ID3 = 3L;
-    private static final String TAG3 = "Testing Tag3";
+    private static final String TAG_NAME3 = "Testing Tag3";
+    private static final Tag TAG3 = new Tag(ID3, TAG_NAME3);
 
     @InjectMocks
     private TagServiceImpl tagService;
@@ -32,24 +34,19 @@ public class TagServiceImplTest {
     private TagJdbcDao tagDaoMock;
 
     @Test
-    public void testGetAll(){
-        Mockito.when(tagDaoMock.getAll()).thenReturn(List.of(new Tag(ID, TAG), new Tag(ID2, TAG2), new Tag(ID3, TAG3)));
+    public void testGetAll() {
+        Mockito.when(tagDaoMock.getAll()).thenReturn(List.of(TAG1, TAG2, TAG3));
         List<Tag> tags = tagService.getAll();
 
         Assert.assertNotNull(tags);
         Assert.assertEquals(3, tags.size());
-
-        for (Tag tag : tags) {
-            Assert.assertNotNull(tag);
-            Assert.assertTrue(
-                    (ID == (tag.getId()) && TAG.equals(tag.getTag())) ||
-                            (ID2 == (tag.getId()) && TAG2.equals(tag.getTag())) ||
-                            (ID3 == (tag.getId()) && TAG3.equals(tag.getTag())));
-        }
+        Assert.assertTrue(tags.contains(TAG1));
+        Assert.assertTrue(tags.contains(TAG2));
+        Assert.assertTrue(tags.contains(TAG3));
     }
 
     @Test
-    public void testGetAllEmpty(){
+    public void testGetAllEmpty() {
         Mockito.when(tagDaoMock.getAll()).thenReturn(List.of());
         List<Tag> tags = tagService.getAll();
 
@@ -57,39 +54,37 @@ public class TagServiceImplTest {
     }
 
     @Test
-    public void testFindById(){
-        Mockito.when(tagDaoMock.findById(ID)).thenReturn(Optional.of(new Tag(ID, TAG)));
-        Optional<Tag> tag = tagService.findById(ID);
+    public void testFindById() {
+        Mockito.when(tagDaoMock.findById(ID1)).thenReturn(Optional.of(TAG1));
+        Optional<Tag> tag = tagService.findById(ID1);
 
         Assert.assertTrue(tag.isPresent());
-        Assert.assertEquals(ID, tag.get().getId().longValue());
-        Assert.assertEquals(TAG, tag.get().getTag());
+        Assert.assertEquals(TAG1, tag.get());
     }
 
     @Test
-    public void testFindByIdEmpty(){
-        Mockito.when(tagDaoMock.findById(ID)).thenReturn(Optional.empty());
+    public void testFindByIdEmpty() {
+        Mockito.when(tagDaoMock.findById(ID1)).thenReturn(Optional.empty());
 
-        Optional<Tag> tag = tagService.findById(ID);
+        Optional<Tag> tag = tagService.findById(ID1);
 
         Assert.assertTrue(tag.isEmpty());
     }
 
     @Test
-    public void testFindByName(){
-        Mockito.when(tagDaoMock.findByName(TAG)).thenReturn(Optional.of(new Tag(ID, TAG)));
-        Optional<Tag> tag = tagService.findByName(TAG);
+    public void testFindByName() {
+        Mockito.when(tagDaoMock.findByName(TAG_NAME1)).thenReturn(Optional.of(TAG1));
+        Optional<Tag> tag = tagService.findByName(TAG_NAME1);
 
         Assert.assertTrue(tag.isPresent());
-        Assert.assertEquals(ID, tag.get().getId().longValue());
-        Assert.assertEquals(TAG, tag.get().getTag());
+        Assert.assertEquals(TAG1, tag.get());
     }
 
     @Test
-    public void testFindByNameEmpty(){
-        Mockito.when(tagDaoMock.findByName(TAG)).thenReturn(Optional.empty());
+    public void testFindByNameEmpty() {
+        Mockito.when(tagDaoMock.findByName(TAG_NAME1)).thenReturn(Optional.empty());
 
-        Optional<Tag> tag = tagService.findByName(TAG);
+        Optional<Tag> tag = tagService.findByName(TAG_NAME1);
 
         Assert.assertTrue(tag.isEmpty());
     }

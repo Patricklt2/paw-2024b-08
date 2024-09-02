@@ -4,10 +4,12 @@ import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.persistence.UserAnswerJdbcDao;
 
 import org.junit.Assert;
+import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -23,25 +25,27 @@ import java.util.Optional;
 @RunWith(MockitoJUnitRunner.class)
 public class UserAnswerServiceImplTest {
     private final static long ID = 1L;
-    private final static long ID2 = 2L;
     private final static long CORRECT = 1L;
 
-    private final static String EMAIL1 = "user@itba.edu.ar";
+    private final static String EMAIL = "user@itba.edu.ar";
 
     private final static String BODY = "Testing random body";
-    private final static String BODY2 = "Testing random body 2";
 
     private final static String TITLE = "Testing UserThread";
 
-    private final static byte[] BYTES = {(byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47,
-                                        (byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47};
+    private final static byte[] BYTES = { (byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47,
+            (byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47 };
     private final static List<byte[]> BYTES_LIST = List.of(BYTES);
 
-    private final static Timestamp CREATED_AT = new Timestamp(System.currentTimeMillis());
+    private final static Timestamp CREATED_AT = new Timestamp(0);
 
-    private final static List<Image> ATTACHMENT = List.of( new Image(ID, BYTES));
-    private final static User USER = new User(ID,EMAIL1);
+    private final static List<Image> ATTACHMENT = List.of(new Image(ID, BYTES));
+    private final static List<Long> ATTACHMENTS_ID = ATTACHMENT.stream().map(Image::getId).toList();
+
+    private final static User USER = new User(ID, EMAIL);
     private final static UserThread THREAD = new UserThread(ID, ID, TITLE, BODY, CREATED_AT, CORRECT);
+
+    private final static UserAnswer answer = new UserAnswer(ID, ID, ID, BODY, CREATED_AT);
 
     @InjectMocks
     private UserAnswerServiceImpl userAnswerService;
@@ -52,55 +56,50 @@ public class UserAnswerServiceImplTest {
     @Mock
     private ImageService imageServiceMock;
 
+    @BeforeClass
+    public static void setUp() {
+        answer.setAttachments(ATTACHMENTS_ID);
+    }
+
     @Test
-    public void testCreate(){
+    public void testCreate() {
         Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(new Image(ID, BYTES));
         Mockito.when(userAnswerDaoMock.create(Mockito.eq(USER),
                 Mockito.eq(THREAD),
                 Mockito.eq(BODY),
-                Mockito.eq(ATTACHMENT))).thenReturn(new UserAnswer(ID, ID, ID, BODY, CREATED_AT));
+                Mockito.eq(ATTACHMENT))).thenReturn(answer);
 
         UserAnswer userAnswer = userAnswerService.create(USER, THREAD, BODY, BYTES_LIST);
         userAnswer.setAttachments(List.of(1L));
 
         Assert.assertNotNull(userAnswer);
-        Assert.assertEquals(USER.getId().longValue(), userAnswer.getUserId());
-        Assert.assertEquals(THREAD.getId(), userAnswer.getThreadId());
-        Assert.assertEquals(BODY, userAnswer.getBody());
-        Assert.assertEquals(ATTACHMENT.getFirst().getId(), userAnswer.getAttachments().getFirst());
+        Assert.assertEquals(answer, userAnswer);
     }
 
-    @Test
-    public void testCreateDuplicated(){
+    @Test(expected = UserAlreadyRepliedException.class)
+    public void testCreateDuplicated() {
         Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(new Image(ID, BYTES));
         Mockito.when(userAnswerDaoMock.create(Mockito.eq(USER),
                 Mockito.eq(THREAD),
                 Mockito.eq(BODY),
-                Mockito.eq(ATTACHMENT))).thenThrow(UserAlreadyRepliedException.class);
+                Mockito.eq(ATTACHMENT))).thenThrow(InvalidEntryException.class);
 
-        UserAlreadyRepliedException error = Assert.assertThrows(UserAlreadyRepliedException.class, () ->
-                userAnswerService.create(USER, THREAD, BODY, BYTES_LIST));
-
-        Assert.assertNotNull(error);
+        userAnswerService.create(USER, THREAD, BODY, BYTES_LIST);
     }
 
     @Test
-    public void testFindById(){
+    public void testFindById() {
         Mockito.when(userAnswerDaoMock.findById(ID)).thenReturn(
-                Optional.of(new UserAnswer(ID, ID, ID, BODY, CREATED_AT)));
+                Optional.of(answer));
 
-        Optional<UserAnswer> userAnswer = userAnswerService.findById(ID);
+        Optional<UserAnswer> maybeAnswer = userAnswerService.findById(ID);
 
-        Assert.assertTrue(userAnswer.isPresent());
-
-        Assert.assertEquals(USER.getId().longValue(), userAnswer.get().getUserId());
-        Assert.assertEquals(THREAD.getId(), userAnswer.get().getThreadId());
-        Assert.assertEquals(BODY, userAnswer.get().getBody());
-        Assert.assertThrows(IllegalStateException.class, () -> userAnswer.get().getAttachments());
+        Assert.assertTrue(maybeAnswer.isPresent());
+        Assert.assertEquals(answer, maybeAnswer.get());
     }
 
     @Test
-    public void testFindByIdEmpty(){
+    public void testFindByIdEmpty() {
         Mockito.when(userAnswerDaoMock.findById(ID)).thenReturn(
                 Optional.empty());
 
@@ -109,23 +108,25 @@ public class UserAnswerServiceImplTest {
     }
 
     @Test
-    public void testFindByThread(){
-        Mockito.when(userAnswerDaoMock.findByThreadId(ID)).thenReturn(
-                List.of(new UserAnswer(ID, ID, ID, BODY, CREATED_AT), new UserAnswer(ID2, ID2, ID, BODY2, CREATED_AT)));
+    public void testFindByThread() {
+        final String BODY2 = "Testing random body 2";
+        final long ID2 = 2L;
+
+        final UserAnswer answer2 = new UserAnswer(ID2, ID2, ID, BODY2, CREATED_AT);
+        answer2.setAttachments(ATTACHMENTS_ID);
+
+        Mockito.when(userAnswerDaoMock.findByThreadId(ID)).thenReturn(List.of(answer, answer2));
 
         List<UserAnswer> userAnswers = userAnswerService.findByThread(THREAD);
 
         Assert.assertEquals(2, userAnswers.size());
-
         for (UserAnswer userAnswer : userAnswers) {
-            Assert.assertEquals(THREAD.getId(), userAnswer.getThreadId());
-            Assert.assertTrue(userAnswer.equals(new UserAnswer(ID, ID, ID, BODY, CREATED_AT)) ||
-                    userAnswer.equals(new UserAnswer(ID2, ID2, ID, BODY2, CREATED_AT)));
+            Assert.assertTrue(answer.equals(userAnswer) || answer2.equals(userAnswer));
         }
     }
 
     @Test
-    public void testFindByThreadEmpty(){
+    public void testFindByThreadEmpty() {
         Mockito.when(userAnswerDaoMock.findByThreadId(ID)).thenReturn(
                 List.of());
 
