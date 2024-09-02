@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
 
 @Service
 public class UserAnswerServiceImpl implements UserAnswerService {
@@ -35,11 +34,10 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             throw new IllegalArgumentException("Answer cannot be empty");
         }
 
+        List<Image> images = attachments.stream().map(imageService::create).toList();
+
         try {
-            List<Image> images = attachments.stream().map(imageService::create).toList();
             return userAnswerDao.create(user, thread, answer, images);
-        } catch (IllegalArgumentException e) {
-            throw new InvalidAttachmentTypeException("Unsupported image format", e);
         } catch (InvalidEntryException e) {
             throw new UserAlreadyRepliedException("User already replied this thread", e);
         }
