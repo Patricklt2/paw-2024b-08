@@ -74,12 +74,21 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     public Optional<UserAnswer> findById(final long id) {
         return jdbcTemplate
                 .query("SELECT id, user_id, thread_id, body, created_at FROM answers WHERE id = ?", ROW_MAPPER, id)
-                .stream().findFirst();
+                .stream().map(this::searchAttributes).findFirst();
     }
 
     @Override
     public List<UserAnswer> findByThreadId(final long id) {
         return jdbcTemplate.query("SELECT id, user_id, thread_id, body, created_at FROM answers WHERE thread_id = ?",
-                ROW_MAPPER, id);
+                ROW_MAPPER, id).stream().map(this::searchAttributes).toList();
+    }
+
+    private UserAnswer searchAttributes(UserAnswer ua) {
+        List<Long> attachments = jdbcTemplate.query(
+                "SELECT image_id FROM answer_attachments WHERE answer_id = ?",
+                (rs, rowNum) -> rs.getLong("image_id"), ua.getId());
+        ua.setAttachments(attachments);
+
+        return ua;
     }
 }

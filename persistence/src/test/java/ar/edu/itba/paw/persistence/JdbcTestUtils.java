@@ -34,10 +34,11 @@ public class JdbcTestUtils {
             JdbcTestUtils.Preexisting.Threads.SIMPLE.setTags(List.of());
             JdbcTestUtils.Preexisting.Threads.SIMPLE.setAttachments(List.of());
 
-            JdbcTestUtils.Preexisting.Threads.NO_CORRECT.setTags(List.of());
+            JdbcTestUtils.Preexisting.Threads.NO_CORRECT.setTags(List.of(JdbcTestUtils.Preexisting.Tags.TAG));
             JdbcTestUtils.Preexisting.Threads.NO_CORRECT.setAttachments(List.of());
 
-            JdbcTestUtils.Preexisting.Threads.FULL.setTags(List.of(JdbcTestUtils.Preexisting.Tags.TAG));
+            JdbcTestUtils.Preexisting.Threads.FULL
+                    .setTags(List.of(JdbcTestUtils.Preexisting.Tags.TAG, JdbcTestUtils.Preexisting.Tags.TAG2));
             JdbcTestUtils.Preexisting.Threads.FULL
                     .setAttachments(List.of(JdbcTestUtils.Preexisting.Images.USED.getId()));
 
@@ -52,6 +53,7 @@ public class JdbcTestUtils {
 
         public class Tags {
             public static final Tag TAG = new Tag(1, "tag1");
+            public static final Tag TAG2 = new Tag(2, "tag2");
         }
 
         public class Users {

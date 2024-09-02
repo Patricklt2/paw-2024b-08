@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.persistence;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -88,16 +90,39 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public Optional<UserThread> findById(long id) {
-        return jdbcTemplate.query("SELECT * FROM threads WHERE id = ?", ROW_MAPPER, id).stream().findFirst();
+        final Optional<UserThread> ut = jdbcTemplate.query("SELECT * FROM threads WHERE id = ?", ROW_MAPPER, id)
+                .stream()
+                .findFirst();
+
+        ut.ifPresent(thread -> {
+            searchAttributes(thread);
+        });
+
+        return ut;
     }
 
     @Override
     public List<UserThread> findByUserId(long id) {
-        return jdbcTemplate.query("SELECT * FROM threads WHERE user_id = ?", ROW_MAPPER, id);
+        final List<UserThread> uts = jdbcTemplate.query("SELECT * FROM threads WHERE user_id = ?", ROW_MAPPER, id);
+        return uts.stream().map(this::searchAttributes).toList();
     }
 
     @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
         jdbcTemplate.update("UPDATE threads SET correct = ? WHERE id = ?", answer.getId(), thread.getId());
+    }
+
+    private UserThread searchAttributes(UserThread ut) {
+        List<Tag> tags = jdbcTemplate.query(
+                "SELECT * FROM tags WHERE id IN (SELECT tag_id FROM thread_tags WHERE thread_id = ?)",
+                (rs, rowNum) -> new Tag(rs.getLong("id"), rs.getString("tag")), ut.getId());
+        ut.setTags(tags);
+
+        List<Long> attachments = jdbcTemplate.query(
+                "SELECT image_id FROM thread_attachments WHERE thread_id = ?",
+                (rs, rowNum) -> rs.getLong("image_id"), ut.getId());
+        ut.setAttachments(attachments);
+
+        return ut;
     }
 }
