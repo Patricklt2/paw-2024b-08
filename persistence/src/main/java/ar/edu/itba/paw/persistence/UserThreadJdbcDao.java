@@ -112,6 +112,27 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
+    public List<UserThread> findByTagsIds(List<Long> tags) {
+        if (tags.isEmpty()) {
+            throw new IllegalArgumentException("Empty tags list");
+        }
+
+        // PAIN
+        final String tags_rows = String.join(",",
+                new ArrayList<>(Collections.nCopies(tags.size(), "(CAST(? AS BIGINT))")));
+
+        // Division, as Leti taught us
+        final List<UserThread> uts = jdbcTemplate.query(
+                String.format("SELECT * FROM threads WHERE NOT EXISTS (" +
+                        "(SELECT * FROM (VALUES %s)) EXCEPT " +
+                        "(SELECT tag_id FROM thread_tags WHERE thread_tags.thread_id = threads.id))",
+                        tags_rows),
+                ROW_MAPPER, tags.toArray());
+
+        return uts.stream().map(this::searchAttributes).toList();
+    }
+
+    @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
         jdbcTemplate.update("UPDATE threads SET correct = ? WHERE id = ?", answer.getId(), thread.getId());
     }

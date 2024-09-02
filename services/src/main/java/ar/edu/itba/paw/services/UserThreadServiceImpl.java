@@ -56,6 +56,11 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
+    public List<UserThread> findByTags(List<Tag> tags) {
+        return userThreadDao.findByTagsIds(tags.stream().map(Tag::getId).toList());
+    }
+
+    @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
         if (!Objects.equals(thread.getId(), answer.getThreadId())) {
             throw new IllegalArgumentException("Answer doesn't belong to the thread");

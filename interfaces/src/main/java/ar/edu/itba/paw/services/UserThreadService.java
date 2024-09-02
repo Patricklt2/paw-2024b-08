@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import java.util.List;
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
@@ -42,6 +43,15 @@ public interface UserThreadService {
      * @return A list of threads that the user has created.
      */
     List<UserThread> findByUser(final User user);
+
+    /**
+     * Retrieves the threads that have all the specified tags in the service
+     *
+     * @param tags The tags to search for.
+     * @return A list of threads that have the specified tags.
+     * @throws IllegalArgumentException If the tags list is empty.
+     */
+    List<UserThread> findByTags(final List<Tag> tags);
 
     /**
      * Marks the answer as correct in the service

@@ -191,6 +191,38 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
+    public void testFindByTagsIds() {
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao.findByTagsIds(List.of(tag.getId()));
+
+        Assert.assertEquals(2, threads.size());
+        Assert.assertTrue(
+                threads.stream().anyMatch(t -> Objects.equals(t.getId(), noCorrect.getId())));
+        Assert.assertTrue(
+                threads.stream().anyMatch(t -> Objects.equals(t.getId(), full.getId())));
+    }
+
+    @Test
+    public void testFindBy2TagsIds() {
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao.findByTagsIds(List.of(tag.getId(), tag2.getId()));
+
+        Assert.assertEquals(1, threads.size());
+        Assert.assertEquals(full.getId(), threads.stream().findFirst().get().getId());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testFindByNoTagsIds() {
+        threadDao.findByTagsIds(List.of());
+    }
+
+    @Test
     public void testMarkCorrect() {
         final UserThread incorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
         final UserAnswer offtopic = JdbcTestUtils.Preexisting.Answers.OFFTOPIC;
