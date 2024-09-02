@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistence.UserThreadJdbcDao;
+
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -14,6 +15,9 @@ import org.mockito.junit.MockitoJUnitRunner;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
+
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
 @RunWith(MockitoJUnitRunner.class)
 public class UserThreadServiceImplTest {
@@ -40,7 +44,6 @@ public class UserThreadServiceImplTest {
     private final static List<Long> ATTACHMENTS_ID = ATTACHMENT.stream().map(Image::getId).toList();
     private final static List<Tag> TAGS = List.of(TAG);
 
-
     @InjectMocks
     private UserThreadServiceImpl userThreadService;
 
@@ -54,7 +57,7 @@ public class UserThreadServiceImplTest {
     private TagService tagServiceMock;
 
     @BeforeClass
-    public static void setUp(){
+    public static void setUp() {
         THREAD.setAttachments(ATTACHMENTS_ID);
         THREAD.setTags(TAGS);
     }
@@ -71,8 +74,20 @@ public class UserThreadServiceImplTest {
         Assert.assertEquals(THREAD, userThread);
     }
 
+    @Test(expected = NotFoundException.class)
+    public void testCreateInvalidUser() {
+        Mockito.when(tagServiceMock.findByName(TAG.getTag())).thenReturn(Optional.of(TAG));
+        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
+        Mockito.when(userThreadDaoMock.create(USER, TITLE, BODY, TAGS, ATTACHMENT))
+                .thenThrow(InvalidEntryException.class);
+
+        userThreadService.create(USER, TITLE, BODY, List.of(TAG.getTag()), BYTES_LIST);
+    }
+
     @Test(expected = IllegalArgumentException.class)
-    public void testCreateInvalidTag(){
+    public void testCreateInvalidTag() {
+        Mockito.when(tagServiceMock.findByName(Mockito.eq("AAA"))).thenReturn(Optional.empty());
+
         userThreadService.create(USER, TITLE, BODY, List.of("AAA"), BYTES_LIST);
     }
 
@@ -86,30 +101,30 @@ public class UserThreadServiceImplTest {
     }
 
     @Test
-    public void testFindByUser(){
+    public void testFindByUser() {
         Mockito.when(userThreadDaoMock.findByUserId(ID)).thenReturn(List.of(THREAD));
         List<UserThread> userThreads = userThreadService.findByUser(USER);
 
-        Assert.assertEquals(1 ,userThreads.size());
+        Assert.assertEquals(1, userThreads.size());
         Assert.assertEquals(THREAD, userThreads.getFirst());
     }
 
     @Test
-    public void testFindByTags(){
+    public void testFindByTags() {
         Mockito.when(userThreadDaoMock.findByTagsIds(List.of(ID))).thenReturn(List.of(THREAD));
         List<UserThread> userThreads = userThreadService.findByTags(TAGS);
 
-        Assert.assertEquals(1 ,userThreads.size());
+        Assert.assertEquals(1, userThreads.size());
         Assert.assertEquals(THREAD, userThreads.getFirst());
     }
 
     @Test
-    public void testMarkCorrect(){
+    public void testMarkCorrect() {
         userThreadService.markCorrect(THREAD, ANSWER);
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void testMarkCorrectInvalid(){
+    public void testMarkCorrectInvalid() {
         userThreadService.markCorrect(THREAD, new UserAnswer(ID, ID, 2L, BODY, CREATED_AT));
     }
 }

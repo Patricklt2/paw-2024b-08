@@ -65,7 +65,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 attachmentsJdbcInsert.execute(imageData);
             });
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Unexpected error adding attachments", e);
+            throw new InvalidEntryException("Attachment not found in DB", e);
         }
 
         UserAnswer ua = new UserAnswer(id, user.getId(), thread.getId(), answer, createdAt);

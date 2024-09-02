@@ -39,6 +39,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
         try {
             return userAnswerDao.create(user, thread, answer, images);
         } catch (InvalidEntryException e) {
+            // TODO: If an Image isn't found in the DB, it throws the same error
             throw new UserAlreadyRepliedException("User already replied this thread", e);
         }
     }

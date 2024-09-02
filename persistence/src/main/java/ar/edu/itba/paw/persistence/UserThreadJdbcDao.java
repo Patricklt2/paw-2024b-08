@@ -73,7 +73,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 tagsJdbcInsert.execute(tagData);
             });
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Unexpected error adding tags", e);
+            throw new InvalidEntryException("Tags not found in DB", e);
         }
 
         try {
@@ -82,7 +82,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 attachmentsJdbcInsert.execute(imageData);
             });
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Unexpected error adding attachments", e);
+            throw new InvalidEntryException("Attachment not found in DB", e);
         }
 
         UserThread ut = new UserThread(id, user.getId(), title, body, createdAt, null);
