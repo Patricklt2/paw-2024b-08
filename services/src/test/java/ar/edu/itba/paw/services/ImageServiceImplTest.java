@@ -1,26 +1,25 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.persistence.ImageDao;
+
 import org.junit.Assert;
 import org.junit.Test;
-import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
-import org.mockito.ArgumentMatcher;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.util.Arrays;
 import java.util.Optional;
+
+import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ImageServiceImplTest {
     private static final long ID = 1L;
-    private static final byte[] BYTES = { (byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47, (byte) 0x40};
+    private static final byte[] BYTES = { (byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47, (byte) 0x40 };
 
     private static final Image IMG = new Image(ID, BYTES);
 
@@ -31,7 +30,7 @@ public class ImageServiceImplTest {
     private ImageDao imageDaoMock;
 
     @Test
-    public void testCreate(){
+    public void testCreate() {
         Mockito.when(imageDaoMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
         Image img = imageService.create(BYTES);
 
@@ -39,13 +38,13 @@ public class ImageServiceImplTest {
         Assert.assertEquals(IMG, img);
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testCreateInvalid(){
-        imageService.create(new byte[] {(byte) 0x40});
+    @Test(expected = InvalidAttachmentTypeException.class)
+    public void testCreateInvalid() {
+        imageService.create(new byte[] { (byte) 0x40 });
     }
 
     @Test
-    public void testFindById(){
+    public void testFindById() {
         Mockito.when(imageDaoMock.findById(Mockito.eq(ID))).thenReturn(Optional.of(IMG));
         Optional<Image> img = imageService.findById(ID);
 
@@ -54,12 +53,12 @@ public class ImageServiceImplTest {
     }
 
     @Test
-    public void testDelete(){
+    public void testDelete() {
         imageService.delete(ID);
     }
 
     @Test(expected = NotFoundException.class)
-    public void testDeleteNotFound(){
+    public void testDeleteNotFound() {
         Mockito.doThrow(NotFoundException.class).when(imageDaoMock).delete(ID);
         imageService.delete(ID);
     }
