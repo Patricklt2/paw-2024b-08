@@ -25,14 +25,23 @@ public class Image extends Identified<Long> {
         return content;
     }
 
+    /**
+     * @implNote Super slow equals method, checks both image contents are equal.
+     *           DON'T USE THIS IN PRODUCTION.
+     */
     @Override
-    public boolean equals(final Object o){
-        if(this == o) return true;
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
 
-        if (!(o instanceof Image other)) return false;
+        if (!(super.equals(obj) && obj instanceof Image other))
+            return false;
 
+        return Arrays.equals(content, other.getContent());
+    }
 
-        return Objects.equals(this.getId(), other.getId()) &&
-                Arrays.equals(this.getContent(), other.getContent());
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId());
     }
 }

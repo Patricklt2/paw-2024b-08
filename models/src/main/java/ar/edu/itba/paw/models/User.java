@@ -40,12 +40,18 @@ public class User extends Identified<Long> {
     }
 
     @Override
-    public boolean equals(final Object o) {
-        if (this == o) return true;
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
 
-        if (o == null || getClass() != o.getClass()) return false;
+        if (!(super.equals(obj) && obj instanceof User other))
+            return false;
 
-        User user = (User) o;
-        return this.email.equals(user.email) && Objects.equals(this.getId(), user.getId());
+        return Objects.equals(email, other.getEmail());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId(), email);
     }
 }

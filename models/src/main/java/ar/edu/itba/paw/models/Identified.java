@@ -25,12 +25,18 @@ public abstract class Identified<ID> {
     }
 
     @Override
-    public boolean equals(final Object obj) {
-        if (this == obj) return true;
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
 
-        if (obj == null || getClass() != obj.getClass()) return false;
+        if (!(obj instanceof Identified<?> other))
+            return false;
 
-        Identified<?> other = (Identified<?>) obj;
         return Objects.equals(id, other.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 }

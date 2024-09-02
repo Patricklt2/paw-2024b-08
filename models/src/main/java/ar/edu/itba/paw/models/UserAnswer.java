@@ -32,15 +32,17 @@ public class UserAnswer extends UserContentWithAttachments {
 
     @Override
     public boolean equals(final Object obj) {
-        if (this == obj) return true;
+        if (this == obj)
+            return true;
 
-        if (obj == null || getClass() != obj.getClass()) return false;
+        if (!(super.equals(obj) && obj instanceof UserAnswer other))
+            return false;
 
-        UserAnswer other = (UserAnswer) obj;
-        return Objects.equals(this.getId(), other.getId()) &&
-                Objects.equals(this.getUserId(), other.getUserId()) &&
-                Objects.equals(this.getThreadId(), other.getThreadId()) &&
-                Objects.equals(this.getBody(), other.getBody()) &&
-                Objects.equals(this.getCreatedAt(), other.getCreatedAt());
+        return Objects.equals(threadId, other.getThreadId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId(), getUserId(), getBody(), getCreatedAt(), threadId);
     }
 }

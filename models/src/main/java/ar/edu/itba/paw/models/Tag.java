@@ -25,13 +25,18 @@ public class Tag extends Identified<Long> {
     }
 
     @Override
-    public boolean equals(final Object o) {
-        if (this == o) return true;
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
 
-        if (o == null || getClass() != o.getClass()) return false;
+        if (!(super.equals(obj) && obj instanceof Tag other))
+            return false;
 
-        Tag tag = (Tag) o;
-        return Objects.equals(this.getId(), tag.getId()) &&
-                Objects.equals(this.tag, tag.tag);
+        return Objects.equals(tag, other.getTag());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId(), tag);
     }
 }

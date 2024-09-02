@@ -76,17 +76,19 @@ public class UserThread extends UserContentWithAttachments {
 
     @Override
     public boolean equals(final Object obj) {
-        if (this == obj) return true;
+        if (this == obj)
+            return true;
 
-        if (obj == null || getClass() != obj.getClass()) return false;
+        if (!(super.equals(obj) && obj instanceof UserThread other))
+            return false;
 
-        UserThread other = (UserThread) obj;
-        return Objects.equals(this.getId(), other.getId()) &&
-                Objects.equals(this.getUserId(), other.getUserId()) &&
-                Objects.equals(this.getTitle(), other.getTitle()) &&
-                Objects.equals(this.getBody(), other.getBody()) &&
-                Objects.equals(this.getCreatedAt(), other.getCreatedAt()) &&
-                Objects.equals(this.getCorrect(), other.getCorrect()) &&
-                Objects.equals(this.getTags(), other.getTags());
+        return Objects.equals(title, other.getTitle()) &&
+                Objects.equals(correct, other.getCorrect()) &&
+                Objects.equals(tags, other.getTags());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId(), getUserId(), getBody(), getCreatedAt(), title, correct, tags);
     }
 }
