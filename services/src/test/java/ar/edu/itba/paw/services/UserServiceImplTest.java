@@ -1,8 +1,10 @@
 package ar.edu.itba.paw.services;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.Assert;
+import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -10,6 +12,7 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
@@ -22,12 +25,18 @@ public class UserServiceImplTest {
     private static final String PASSWORD = "123";
 
     private static final User USER = new User(ID, EMAIL);
+    private static final List<Roles> roles = List.of(Roles.USER);
 
     @InjectMocks
     private UserServiceImpl userService;
 
     @Mock
     private UserJdbcDao userDaoMock;
+
+    @BeforeClass
+    public static void setup() {
+        USER.setRoles(roles);
+    }
 
     @Test
     public void testCreate() {

@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
+import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
@@ -32,23 +33,28 @@ public class UserJdbcDao implements UserDao {
     public User create(String email, String password) {
         Map<String, String> data = Map.of("email", email, "password", password);
 
+        long id;
         try {
-            Number id = jdbcInsert.executeAndReturnKey(data);
-            return new User(id.longValue(), email);
+            id = jdbcInsert.executeAndReturnKey(data).longValue();
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("User with that email already exists", e);
         }
+
+        User user = new User(id, email);
+
+        return user;
     }
 
     @Override
     public Optional<User> findById(long id) {
-        return jdbcTemplate.query("SELECT id, email FROM users WHERE id = ?", ROW_MAPPER, id).stream().findFirst();
+        return jdbcTemplate.query("SELECT id, email FROM users WHERE id = ?", ROW_MAPPER, id)
+                .stream().map(this::searchAttributes).findFirst();
     }
 
     @Override
     public Optional<User> findByEmail(String email) {
-        return jdbcTemplate.query("SELECT id, email FROM users WHERE email = ?", ROW_MAPPER, email).stream()
-                .findFirst();
+        return jdbcTemplate.query("SELECT id, email FROM users WHERE email = ?", ROW_MAPPER, email)
+                .stream().map(this::searchAttributes).findFirst();
     }
 
     @Override
@@ -56,5 +62,14 @@ public class UserJdbcDao implements UserDao {
         return jdbcTemplate.query("SELECT password FROM users WHERE id = ?",
                 (rs, rowNum) -> rs.getString("password"), id)
                 .stream().findFirst();
+    }
+
+    private User searchAttributes(User u) {
+        List<Roles> roles = jdbcTemplate.query(
+                "SELECT role FROM user_roles JOIN roles ON user_roles.role_id = roles.id WHERE user_id = ?",
+                (rs, rowNum) -> Roles.valueOf(rs.getString("role")), u.getId());
+        u.setRoles(roles);
+
+        return u;
     }
 }

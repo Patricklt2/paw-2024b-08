@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
@@ -33,6 +34,9 @@ public class JdbcTestUtils {
         private static final Timestamp EPOCH_GMT_M3 = new Timestamp(10_800_000);
 
         public static void setup() {
+            JdbcTestUtils.Preexisting.Users.HUMAN.setRoles(List.of(Roles.USER, Roles.ADMIN));
+            JdbcTestUtils.Preexisting.Users.BOT.setRoles(List.of(Roles.USER));
+
             JdbcTestUtils.Preexisting.Threads.SIMPLE.setTags(List.of());
             JdbcTestUtils.Preexisting.Threads.SIMPLE.setAttachments(List.of());
 

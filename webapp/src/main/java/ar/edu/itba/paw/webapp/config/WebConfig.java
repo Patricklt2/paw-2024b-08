@@ -40,6 +40,9 @@ public class WebConfig {
     @Value("classpath:tags.sql")
     private Resource tags;
 
+    @Value("classpath:roles.sql")
+    private Resource roles;
+
     @Autowired
     private Environment env;
 
@@ -102,6 +105,7 @@ public class WebConfig {
 
         dbp.addScript(schema);
         dbp.addScript(tags);
+        dbp.addScript(roles);
 
         return dbp;
     }
