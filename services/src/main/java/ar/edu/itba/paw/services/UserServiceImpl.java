@@ -45,7 +45,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public boolean verify(String email, String password) {
-        return userDao.verify(email, password);
+    public Optional<String> getPasswordHash(User user) {
+        return userDao.getPasswordHash(user.getId());
     }
 }

@@ -33,12 +33,10 @@ public interface UserDao {
     Optional<User> findByEmail(String email);
 
     /**
-     * Verify the user credentials in the DB
+     * Get the user's hashed password.
      *
-     * @hidden
-     * @param email    The user's email.
-     * @param password The password to verify.
-     * @return True if valid, false otherwise.
+     * @param id The user's id.
+     * @return The user's hashed password if found.
      */
-    boolean verify(String email, String password);
+    Optional<String> getPasswordHash(long id);
 }

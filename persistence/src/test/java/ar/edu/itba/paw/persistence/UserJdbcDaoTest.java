@@ -77,4 +77,14 @@ public class UserJdbcDaoTest {
         Assert.assertTrue(maybeUser.isPresent());
         Assert.assertEquals(user.getEmail(), maybeUser.get().getEmail());
     }
+
+    @Test
+    public void testGetPasswordHash() throws SQLException {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+
+        Optional<String> maybePswd = userDao.getPasswordHash(user.getId());
+
+        Assert.assertTrue(maybePswd.isPresent());
+        Assert.assertEquals(JdbcTestUtils.Preexisting.Users.PASSWORD, maybePswd.get());
+    }
 }

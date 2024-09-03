@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -51,7 +52,9 @@ public class UserJdbcDao implements UserDao {
     }
 
     @Override
-    public boolean verify(String email, String password) {
-        return false;
+    public Optional<String> getPasswordHash(long id) {
+        return jdbcTemplate.query("SELECT password FROM users WHERE id = ?",
+                (rs, rowNum) -> rs.getString("password"), id)
+                .stream().findFirst();
     }
 }
