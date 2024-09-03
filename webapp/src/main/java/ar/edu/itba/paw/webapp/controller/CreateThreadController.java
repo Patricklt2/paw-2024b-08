@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.services.TagService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
+import ar.edu.itba.paw.webapp.form.CreateThreadForm;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,33 +37,19 @@ public class CreateThreadController {
         return Optional.ofNullable(tagService.getAll());
     }
 
-    @RequestMapping(path="/create_thread", method = RequestMethod.GET)
-    public ModelAndView openThread() {
+    @RequestMapping(path="/createThread", method = RequestMethod.GET)
+    public ModelAndView openThread(@ModelAttribute("createThread") CreateThreadForm form) {
         final ModelAndView mav = new ModelAndView("createthread");
         tagList().ifPresent(tagList -> mav.addObject("tagList", tagList));
         return mav;
     }
 
-    @RequestMapping(path = "/createPost", method = RequestMethod.POST)
-    public String createPost(
-            @RequestParam("title") String title,
-            @RequestParam("content") String body,
-            @RequestParam("mail") String mail,
-            @RequestParam("password") String password,
-            @RequestParam("tags") List<String> tags,
-            RedirectAttributes redirectAttributes) {
+    @RequestMapping(path = "/createThread", method = RequestMethod.POST)
+    public String createThreadPost(@ModelAttribute("createThread") CreateThreadForm form) {
 
-        Optional<User> userOptional = userService.findByEmail(mail);
 
-        User user;
+        userThreadService.create()
 
-        user = userOptional.orElseGet(() -> userService.create(mail, password));
-        userThreadService.create(user, title, body, tags, new ArrayList<>());
-
-        // Optionally, add a success message or other attributes to be passed to the redirect page
-        redirectAttributes.addFlashAttribute("message", "Post created successfully!");
-
-        // Redirect to another page, e.g., the list of posts or the created post's page
         return "redirect:/";
     }
 }
