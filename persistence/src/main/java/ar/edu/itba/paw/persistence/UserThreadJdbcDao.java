@@ -73,7 +73,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 tagsJdbcInsert.execute(tagData);
             });
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Unexpected error adding tags", e);
+            throw new InvalidEntryException("Tags not found in DB", e);
         }
 
         try {
@@ -82,7 +82,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 attachmentsJdbcInsert.execute(imageData);
             });
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Unexpected error adding attachments", e);
+            throw new InvalidEntryException("Attachment not found in DB", e);
         }
 
         UserThread ut = new UserThread(id, user.getId(), title, body, createdAt, null);
@@ -90,6 +90,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
         ut.setAttachments(attachments.stream().map(Image::getId).toList());
 
         return ut;
+    }
+
+    @Override
+    public long count() {
+        return Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads", Long.class));
+    }
+
+    @Override
+    public List<UserThread> get(int page, int pageSize) {
+        final List<UserThread> uts = jdbcTemplate.query(
+                "SELECT * FROM threads ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                ROW_MAPPER, pageSize, (page - 1) * pageSize);
+        return uts.stream().map(this::searchAttributes).toList();
     }
 
     @Override

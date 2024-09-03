@@ -20,13 +20,30 @@ public interface UserThreadDao {
      * @param body        The thread's body.
      * @param tags        The thread's tags.
      * @param attachments The thread's attachments.
-     * @throws IllegalStateException If the generated key is not found.
      * @throws InvalidEntryException If the user doesn't exist.
-     * @throws InvalidEntryException If the tag doesn't exist.
+     * @throws IllegalStateException If the generated key is not found.
+     * @throws InvalidEntryException If a tag doesn't exist.
+     * @throws InvalidEntryException If an attchment doesn't exist.
      * @return The newly created thread.
      */
     UserThread create(final User user, final String title, final String body, final List<Tag> tags,
             final List<Image> attachments);
+
+    /**
+     * Retrieves the total number of threads in the DB
+     *
+     * @return The total number of threads.
+     */
+    long count();
+
+    /**
+     * Retrieves a page of the most recent threads in the DB
+     *
+     * @param page     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of threads in the specified page.
+     */
+    List<UserThread> get(final int page, final int pageSize);
 
     /**
      * Retrieve a UserThread by its id in the DB

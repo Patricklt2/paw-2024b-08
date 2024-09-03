@@ -25,6 +25,7 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Rollback
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
+@Sql(scripts = "classpath:roles.sql")
 @Sql(scripts = "classpath:users.sql")
 public class UserJdbcDaoTest {
     @Autowired
@@ -76,6 +77,16 @@ public class UserJdbcDaoTest {
 
         Assert.assertTrue(maybeUser.isPresent());
         Assert.assertEquals(user.getEmail(), maybeUser.get().getEmail());
+    }
+
+    @Test
+    public void testGetPasswordHash() throws SQLException {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+
+        Optional<String> maybePswd = userDao.getPasswordHash(user.getId());
+
+        Assert.assertTrue(maybePswd.isPresent());
+        Assert.assertEquals(JdbcTestUtils.Preexisting.Users.PASSWORD, maybePswd.get());
     }
 }
 

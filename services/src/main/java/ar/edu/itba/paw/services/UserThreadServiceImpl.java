@@ -11,6 +11,8 @@ import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.persistence.UserThreadDao;
 
 @Service
@@ -42,7 +44,25 @@ public class UserThreadServiceImpl implements UserThreadService {
 
         final List<Image> images = attachments.stream().map(imageService::create).toList();
 
-        return userThreadDao.create(user, title, body, t, images);
+        try {
+            return userThreadDao.create(user, title, body, t, images);
+        } catch (InvalidEntryException e) {
+            throw new NotFoundException("User, Tag or Image (most probably User)", e);
+        }
+    }
+
+    @Override
+    public long count() {
+        return userThreadDao.count();
+    }
+
+    @Override
+    public List<UserThread> get(int page, int pageSize) {
+        if (page < 1 || pageSize < 1) {
+            throw new IllegalArgumentException("Page and pageSize must be greater than 0");
+        }
+
+        return userThreadDao.get(page, pageSize);
     }
 
     @Override
