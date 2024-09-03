@@ -44,7 +44,9 @@ CREATE TABLE IF NOT EXISTS thread_tags(
     thread_id BIGINT,
     tag_id BIGINT,
 
-    PRIMARY KEY(thread_id, tag_id)
+    PRIMARY KEY(thread_id, tag_id),
+    FOREIGN KEY(thread_id) REFERENCES threads(id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY(tag_id) REFERENCES tags(id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS images(
@@ -53,8 +55,8 @@ CREATE TABLE IF NOT EXISTS images(
 );
 
 CREATE TABLE IF NOT EXISTS thread_attachments(
-    thread_id BIGINT NOT NULL,
-    image_id BIGINT NOT NULL,
+    thread_id BIGINT,
+    image_id BIGINT,
 
     PRIMARY KEY(thread_id, image_id),
     FOREIGN KEY(thread_id) REFERENCES threads(id) ON DELETE RESTRICT ON UPDATE RESTRICT,
