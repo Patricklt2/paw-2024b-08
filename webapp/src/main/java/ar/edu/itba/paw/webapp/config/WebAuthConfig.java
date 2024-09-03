@@ -17,7 +17,7 @@ import org.springframework.security.config.annotation.web.configuration.WebSecur
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import ar.edu.itba.paw.webapp.config.auth.UserDetailsService;
+import ar.edu.itba.paw.webapp.config.auth.WebUserDetailsService;
 
 @EnableWebSecurity
 @ComponentScan({ "ar.edu.itba.paw.webapp.config.auth" })
@@ -29,7 +29,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     private Environment env;
 
     @Autowired
-    private UserDetailsService userDetailsService;
+    private WebUserDetailsService userDetailsService;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
