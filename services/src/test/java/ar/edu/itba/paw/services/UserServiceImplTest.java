@@ -103,4 +103,15 @@ public class UserServiceImplTest {
 
         Assert.assertTrue(user.isEmpty());
     }
+
+    @Test
+    public void testGetPasswordHash(){
+        final String HASH = "ASDJOIasdasd61238209s098dasidie9887987sdujaisuda8576534jkasd";
+        Mockito.when(userDaoMock.getPasswordHash(ID)).thenReturn(Optional.of(HASH));
+
+        Optional<String> hash = userService.getPasswordHash(USER);
+
+        Assert.assertTrue(hash.isPresent());
+        Assert.assertEquals(HASH, hash.get());
+    }
 }

@@ -28,7 +28,7 @@ public class UserServiceImpl implements UserService {
         }
 
         try {
-            return userDao.create(email, password);
+            return userDao.create(email.toLowerCase(), password);
         } catch (InvalidEntryException e) {
             throw new UserExistsException(e);
         }
