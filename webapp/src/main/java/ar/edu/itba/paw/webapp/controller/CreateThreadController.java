@@ -33,7 +33,7 @@ public class CreateThreadController {
         this.userThreadService = userThreadService;
     }
 
-    public User loggedUser() {
+    private User loggedUser() {
         Authentication session = SecurityContextHolder.getContext().getAuthentication();
 
         if (session != null && session.getPrincipal() instanceof WebUserDetails details) {
@@ -62,7 +62,7 @@ public class CreateThreadController {
 
         User user = loggedUser();
         if (user == null) {
-            return new ModelAndView("redirect:/register");
+            return new ModelAndView("redirect:/register"); //TODO agregar mensaje de error
         }
 
         userThreadService.create(user, form.getTitle(), form.getBody(), form.getTags(), Collections.emptyList());

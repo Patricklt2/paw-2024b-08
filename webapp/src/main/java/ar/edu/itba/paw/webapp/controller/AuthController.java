@@ -27,7 +27,7 @@ public class AuthController {
     @RequestMapping(path = "/register", method = RequestMethod.POST)
     public ModelAndView registerUserPost(@ModelAttribute("register") RegisterForm form, BindingResult errors) {
         if( errors.hasErrors() || userService.findByEmail(form.getEmail()).isPresent() || !form.getPassword().equals(form.getPasswordConfirmation())) {
-            return registerUser(form);
+            return registerUser(form); //TODO agregar mensaje de error (y hacer que funcione)
         }
 
         userService.create(form.getEmail(), form.getPassword());
