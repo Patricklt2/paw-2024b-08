@@ -80,4 +80,5 @@ public interface UserThreadService {
      * @throws IllegalArgumentException If the answer doesn't belong to the thread.
      */
     void markCorrect(final UserThread thread, final UserAnswer answer);
+
 }

@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,8 +43,10 @@ public class CreateThreadController {
 
     @RequestMapping(path = "/createThread", method = RequestMethod.POST)
     public ModelAndView createThreadPost(@ModelAttribute("createThread") CreateThreadForm form) {
-
-        //userThreadService.create();
+        if (form.getTags() == null) {
+            form.setTags(Collections.emptyList());
+        }
+        //userThreadService.create( INSERT USER HERE, form.getTitle(), form.getBody(), form.getTags(), Collections.emptyList());
 
         return new ModelAndView("redirect:/");
     }

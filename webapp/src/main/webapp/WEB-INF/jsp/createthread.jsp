@@ -24,7 +24,8 @@
         <label for="${tag.id}">${tag.tag}</label><br>
     </c:forEach>
 
-    <input type="submit" value="Create Thread">
+    <input type="submit" value="Open Thread">
+
 </form>
 
 </body>

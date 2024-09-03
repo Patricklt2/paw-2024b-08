@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.services.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,12 +20,8 @@ public class LandingController {
     private final UserAnswerService ua;
 
     @ModelAttribute("userthread")
-    public Optional<UserThread[]> userthread() {
-        UserThread[] threads = new UserThread[2];
-
-        threads[0] = ut.findById(1).get();
-        threads[1] = ut.findById(2).get();
-
+    public Optional<List<UserThread>> userthread() {
+        List<UserThread> threads = ut.get(1, 15);//harcoded until properly implemented
         return Optional.of(threads);
     }
 
