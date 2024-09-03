@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -7,6 +8,8 @@ import java.util.Objects;
  */
 public class User extends Identified<Long> {
     private final String email;
+
+    private List<Roles> roles;
 
     /**
      * @param id    The identifier of the user.
@@ -39,6 +42,35 @@ public class User extends Identified<Long> {
         return email.substring(0, at);
     }
 
+    /**
+     * @param roles The user's roles.
+     * @throws IllegalStateException    If the roles are already set.
+     * @throws IllegalArgumentException If the roles are null.
+     */
+    public void setRoles(final List<Roles> roles) {
+        if (this.roles != null) {
+            throw new IllegalStateException("Roles is already set");
+        }
+
+        if (roles == null) {
+            throw new IllegalArgumentException("Roles cannot be null");
+        }
+
+        this.roles = roles;
+    }
+
+    /**
+     * @return The user's roles.
+     * @throws IllegalStateException If the roles are not set.
+     */
+    public List<Roles> getRoles() {
+        if (roles == null) {
+            throw new IllegalStateException("Roles not set");
+        }
+
+        return roles;
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj)
@@ -47,11 +79,11 @@ public class User extends Identified<Long> {
         if (!(super.equals(obj) && obj instanceof User other))
             return false;
 
-        return Objects.equals(email, other.getEmail());
+        return Objects.equals(email, other.getEmail()) && Objects.equals(roles, other.getRoles());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), email);
+        return Objects.hash(getId(), email, roles);
     }
 }

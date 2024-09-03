@@ -7,7 +7,8 @@ import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
 public interface UserThreadService {
     /**
@@ -18,15 +19,33 @@ public interface UserThreadService {
      * @param body        The thread's body.
      * @param tags        The thread's tags.
      * @param attachments The thread's attachments.
-     * @throws IllegalStateException    If a DB layer exception happens (check
-     *                                  {@code UserThreadDao}).
-     * @throws InvalidEntryException    If the user doesn't exist.
-     * @throws IllegalArgumentException If a tag doesn't exist.
-     * @throws IllegalArgumentException If an attachment isn't an image.
+     * @throws IllegalArgumentException       If a tag doesn't exist.
+     * @throws InvalidAttachmentTypeException If an attachment isn't an image.
+     * @throws IllegalStateException          If a DB layer exception happens
+     *                                        ({@see UserThreadDao})
+     * @throws NotFoundException              If the user, tag or image doesn't
+     *                                        exist in the DB (most probably User).
      * @return The newly created thread.
      */
     UserThread create(final User user, final String title, final String body, final List<String> tags,
             final List<byte[]> attachments);
+
+    /**
+     * Retrieves the total number of threads in the service
+     *
+     * @return The total number of threads.
+     */
+    long count();
+
+    /**
+     * Retrieves a page of the most recent threads in the service
+     *
+     * @param page     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of threads in the specified page.
+     * @throws IllegalArgumentException If the page or pageSize are less than 1.
+     */
+    List<UserThread> get(final int page, final int pageSize);
 
     /**
      * Get the UserThread by id in the service
@@ -61,4 +80,5 @@ public interface UserThreadService {
      * @throws IllegalArgumentException If the answer doesn't belong to the thread.
      */
     void markCorrect(final UserThread thread, final UserAnswer answer);
+
 }

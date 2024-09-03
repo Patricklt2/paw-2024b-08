@@ -32,6 +32,7 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Rollback
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
+@Sql(scripts = "classpath:roles.sql")
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:images.sql")
 @Sql(scripts = "classpath:tags.sql")
@@ -139,6 +140,27 @@ public class UserThreadJdbcDaoTest {
 
         Assert.assertEquals(1, thread.getAttachments().size());
         Assert.assertEquals(img.getId(), thread.getAttachments().get(0));
+    }
+
+    @Test
+    public void testCount() {
+        Assert.assertEquals(3, threadDao.count());
+    }
+
+    @Test
+    public void testGet() {
+        List<UserThread> threads = threadDao.get(1, 10);
+
+        Assert.assertEquals(3, threads.size());
+        Assert.assertEquals(JdbcTestUtils.Preexisting.Threads.FULL, threads.getFirst());
+    }
+
+    @Test
+    public void testGetSmoll() {
+        List<UserThread> threads = threadDao.get(1, 1);
+
+        Assert.assertEquals(1, threads.size());
+        Assert.assertEquals(JdbcTestUtils.Preexisting.Threads.FULL, threads.getFirst());
     }
 
     @Test

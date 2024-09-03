@@ -5,9 +5,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
+
 import org.springframework.stereotype.Service;
 
 import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
 import ar.edu.itba.paw.persistence.ImageDao;
 
 @Service
@@ -27,7 +31,7 @@ public class ImageServiceImpl implements ImageService {
     @Override
     public Image create(final byte[] image) {
         if (!validImageType(image)) {
-            throw new IllegalArgumentException("The bytes do not represent an image.");
+            throw new InvalidAttachmentTypeException("Unsupported image format");
         }
 
         return imageDao.create(image);
@@ -40,7 +44,11 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     public void delete(final long id) {
-        imageDao.delete(id);
+        try {
+            imageDao.delete(id);
+        } catch (InvalidEntryException e) {
+            throw new NotFoundException("Image", e);
+        }
     }
 
     private static boolean validImageType(final byte[] data) {

@@ -10,19 +10,13 @@
 
 <h2>Create a New Post</h2>
 
-<form action="createPost" method="post">
+<form action="createThread" method="post">
     <%--@declare id="tags"--%>
     <label for="title">Title:</label><br>
     <input type="text" id="title" name="title" required><br><br>
 
-    <label for="content">Description:</label><br>
-    <textarea id="content" name="content" rows="10" cols="50" required></textarea><br><br>
-
-    <label for="mail">Mail:</label><br>
-    <input type="text" id="mail" name="mail" required><br><br>
-
-    <label for="password">Password:</label><br>
-    <input type="text" id="password" name="password" required><br><br>
+    <label for="body">Description:</label><br>
+    <textarea id="body" name="body" rows="10" cols="50" required></textarea><br><br>
 
     <label for="tags">Tags:</label><br>
     <c:forEach var="tag" items="${tagList}">
@@ -30,7 +24,8 @@
         <label for="${tag.id}">${tag.tag}</label><br>
     </c:forEach>
 
-    <input type="submit" value="Create Post">
+    <input type="submit" value="Open Thread">
+
 </form>
 
 </body>

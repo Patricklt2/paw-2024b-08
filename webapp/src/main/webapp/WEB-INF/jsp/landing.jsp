@@ -10,7 +10,9 @@
 <main>
     <div>
         <div class="button-position">
+            <a href="${pageContext.request.contextPath}/createThread">
             <button class="ask-question-button"> Ask question </button>
+            </a>
         </div>
         <section class="questions-list">
         <h1 class="featured">Featured Questions</h1>

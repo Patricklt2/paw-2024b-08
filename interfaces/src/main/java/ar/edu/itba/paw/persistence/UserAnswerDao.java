@@ -18,8 +18,9 @@ public interface UserAnswerDao {
      * @param answer      The answer body.
      * @param attachments The answer's attachments.
      * @return The newly created answer.
-     * @throws IllegalArgumentException If the answer is empty.
-     * @throws InvalidEntryException    If the user already replied to the thread.
+     * @throws InvalidEntryException If the user already replied to the thread.
+     * @throws IllegalStateException If the generated key is not found.
+     * @throws InvalidEntryException If an attchment doesn't exist.
      */
     UserAnswer create(final User user, final UserThread thread, final String answer, final List<Image> attachments);
 

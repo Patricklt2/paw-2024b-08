@@ -28,7 +28,7 @@ public class UserServiceImpl implements UserService {
         }
 
         try {
-            return userDao.create(email, password);
+            return userDao.create(email.toLowerCase(), password);
         } catch (InvalidEntryException e) {
             throw new UserExistsException(e);
         }
@@ -45,7 +45,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public boolean verify(String email, String password) {
-        return userDao.verify(email, password);
+    public Optional<String> getPasswordHash(User user) {
+        return userDao.getPasswordHash(user.getId());
     }
 }
