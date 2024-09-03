@@ -4,7 +4,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link href="${pageContext.request.contextPath}/css/styles.css" rel="stylesheet"/>
+    <link href="${pageContext.request.contextPath}/css/landing.css" rel="stylesheet"/>
 </head>
 <body>
 <main>
@@ -17,16 +17,16 @@
         <c:forEach var="thread" items="${userthread}">
 
             <article class="question">
-                <div class="question-header">
+                <div class="left-side">
                     <img class="tick" src="${pageContext.request.contextPath}/resources/tick.png" alt="tick">
-                    <h2><a>${thread.title}</a></h2>
-                </div>
-                <div class="comment-section">
                     <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment">
-                    <p>${thread.body}</p>
                 </div>
-                <div class="meta-info">
-                    <span>Asked by ${thread.userId}</span>
+                <div class="right-side">
+                    <h2><a>${thread.title}</a></h2>
+                    <p>${thread.body}</p>
+                    <div class="meta-info">
+                        <span>Asked by ${thread.userId}</span>
+                    </div>
                 </div>
             </article>
 
