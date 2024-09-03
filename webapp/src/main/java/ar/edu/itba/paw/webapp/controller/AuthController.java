@@ -32,6 +32,8 @@ public class AuthController {
 
         userService.create(form.getEmail(), form.getPassword());
 
+        //TODO login user
+
         return new ModelAndView("redirect:/");
     }
 }

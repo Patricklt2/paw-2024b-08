@@ -1,17 +1,21 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.Tag;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.services.TagService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
+import ar.edu.itba.paw.webapp.config.auth.WebUserDetails;
 import ar.edu.itba.paw.webapp.form.CreateThreadForm;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +31,15 @@ public class CreateThreadController {
         this.tagService = tagService;
         this.userService = userService;
         this.userThreadService = userThreadService;
+    }
+
+    public User loggedUser() {
+        Authentication session = SecurityContextHolder.getContext().getAuthentication();
+
+        if (session != null && session.getPrincipal() instanceof WebUserDetails details) {
+            details.getUser();
+        }
+        return null;
     }
 
     @ModelAttribute("tagList")
@@ -46,7 +59,13 @@ public class CreateThreadController {
         if (form.getTags() == null) {
             form.setTags(Collections.emptyList());
         }
-        //userThreadService.create( INSERT USER HERE, form.getTitle(), form.getBody(), form.getTags(), Collections.emptyList());
+
+        User user = loggedUser();
+        if (user == null) {
+            return new ModelAndView("redirect:/register");
+        }
+
+        userThreadService.create(user, form.getTitle(), form.getBody(), form.getTags(), Collections.emptyList());
 
         return new ModelAndView("redirect:/");
     }

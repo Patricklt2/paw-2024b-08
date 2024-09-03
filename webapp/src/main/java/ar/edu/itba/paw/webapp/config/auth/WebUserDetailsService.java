@@ -12,11 +12,11 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.services.UserService;
 
 @Component
-public class UserDetailsService implements org.springframework.security.core.userdetails.UserDetailsService {
+public class WebUserDetailsService implements org.springframework.security.core.userdetails.UserDetailsService {
     private final UserService us;
 
     @Autowired
-    public UserDetailsService(final UserService us) {
+    public WebUserDetailsService(final UserService us) {
         this.us = us;
     }
 
@@ -29,6 +29,6 @@ public class UserDetailsService implements org.springframework.security.core.use
         Collection<SimpleGrantedAuthority> authorities = user.getRoles().stream()
                 .map(Object::toString).map(SimpleGrantedAuthority::new).collect(Collectors.toSet());
 
-        return new UserDetails(user, pswd, authorities);
+        return new WebUserDetails(user, pswd, authorities);
     }
 }
