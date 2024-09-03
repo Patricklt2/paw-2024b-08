@@ -41,6 +41,7 @@ public class UserJdbcDao implements UserDao {
         }
 
         User user = new User(id, email);
+        user.setRoles(List.of());
 
         return user;
     }
