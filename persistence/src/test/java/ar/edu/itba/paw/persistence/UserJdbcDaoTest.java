@@ -25,6 +25,7 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Rollback
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
+@Sql(scripts = "classpath:roles.sql")
 @Sql(scripts = "classpath:users.sql")
 public class UserJdbcDaoTest {
     @Autowired
