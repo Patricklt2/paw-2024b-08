@@ -1,8 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.Tag;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.services.TagService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
@@ -11,11 +9,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,11 +40,10 @@ public class CreateThreadController {
     }
 
     @RequestMapping(path = "/createThread", method = RequestMethod.POST)
-    public String createThreadPost(@ModelAttribute("createThread") CreateThreadForm form) {
+    public ModelAndView createThreadPost(@ModelAttribute("createThread") CreateThreadForm form) {
 
+        //userThreadService.create();
 
-        userThreadService.create()
-
-        return "redirect:/";
+        return new ModelAndView("redirect:/");
     }
 }
