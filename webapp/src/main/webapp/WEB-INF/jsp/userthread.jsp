@@ -25,7 +25,7 @@
                 <div class="right-side">
                     <p>${answer.body}</p>
                     <div class="meta-info">
-                        <span>Asked by ${answer.userId}</span>
+                        <span>Asked by ${answer.user.username}</span>
                     </div>
                 </div>
             </article>
