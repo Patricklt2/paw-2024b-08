@@ -21,6 +21,18 @@
     box-shadow: 5px 5px 18px rgba(0, 0, 0, 0.4);
 }
 
+.q-title {
+    color: #015689;
+    text-decoration: none;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.q-title:hover {
+    text-decoration: none;
+    color: #002e44;
+}
+
 .question {
     background-color: #ffffff;
     border-color: #000000;
