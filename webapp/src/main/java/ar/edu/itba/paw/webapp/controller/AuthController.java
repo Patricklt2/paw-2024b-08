@@ -15,6 +15,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.validation.Valid;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,16 +40,18 @@ public class AuthController {
 
     @RequestMapping(path="/register", method = RequestMethod.GET)
     public ModelAndView registerUser(@ModelAttribute("register") RegisterForm form) {
+        User user = loggedUser();
+        if (user != null) {
+            return new ModelAndView("redirect:/");
+        }
         return new ModelAndView("register");
     }
 
     @RequestMapping(path = "/register", method = RequestMethod.POST)
-    public ModelAndView registerUserPost(@ModelAttribute("register") RegisterForm form, BindingResult errors) {
-        if( errors.hasErrors() || userService.findByEmail(form.getEmail()).isPresent() || !form.getPassword().equals(form.getPasswordConfirmation())) {
-            return registerUser(form); //TODO agregar mensaje de error (y hacer que funcione)
+    public ModelAndView registerUserPost(@Valid @ModelAttribute("register") RegisterForm form, BindingResult errors) {
+        if( errors.hasErrors() || !form.getPassword().equals(form.getPasswordConfirmation())) {
+            return registerUser(form); //TODO agregar mensaje de error
         }
-
-
 
         User user = userService.create(form.getEmail(), form.getPassword());
 
@@ -61,23 +64,10 @@ public class AuthController {
 
     @RequestMapping(path="/login", method = RequestMethod.GET)
     public ModelAndView loginUser(@ModelAttribute("login") LoginForm form) {
-       return new ModelAndView("login");
-    }
-
-    @RequestMapping(path = "/login", method = RequestMethod.POST)
-    public ModelAndView loginUserPost(@ModelAttribute("login") LoginForm form, BindingResult errors) {
-        final Optional<User> tempUser;
-
-        if(errors.hasErrors() || (tempUser = userService.findByEmail(form.getEmail())).isEmpty()) {
-            return loginUser(form);
+        User user = loggedUser();
+        if (user != null) {
+            return new ModelAndView("redirect:/");
         }
-
-        final Optional<String> tempPass = userService.getPasswordHash(tempUser.get());
-
-        if (tempPass.isEmpty() || !tempPass.get().equals(form.getPassword())) {
-            return loginUser(form);
-        }
-
-        return new ModelAndView("redirect:/");
+        return new ModelAndView("login");
     }
 }
