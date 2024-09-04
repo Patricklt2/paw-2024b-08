@@ -20,12 +20,13 @@
         <form:label path="password">Password: </form:label><br>
         <form:input type="password" id="password" path="password"/><br><br>
         <form:errors path="password" element="p" cssStyle="color:red"/>
-        <form:label path="passwordConfirmation">Password: </form:label><br>
+        <form:label path="passwordConfirmation">Confirm password: </form:label><br>
         <form:input type="password" id="passwordConfirmation" path="passwordConfirmation"/><br><br>
         <form:errors path="passwordConfirmation" element="p" cssStyle="color:red"/>
+        <form:errors path="" element="p" cssStyle="color:red"/>
         <p><a href="${pageContext.request.contextPath}/login">Already have an account?</a></p>
 
-    <button type="submit">Register</button>
+    <form:button type="submit">Register</form:button>
 </form:form>
 
 </body>

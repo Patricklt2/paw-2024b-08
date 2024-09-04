@@ -7,7 +7,7 @@ import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
-@FieldMatch(first = "password", second = "repeatPassword")
+@FieldMatch(first = "password", second = "passwordConfirmation")
 public class RegisterForm {
 
     @NotNull
