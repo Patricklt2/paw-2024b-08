@@ -1,11 +1,13 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<jsp:include page="navbar.jsp" />
 <html>
 <head>
-    <title>${thread.title}</title>
+    <link href="${pageContext.request.contextPath}/css/userthread.css" rel="stylesheet"/>
 </head>
 <body>
-<div>
+<title>${thread.title}</title>
+<main>
     <section class="questions-list">
         <article class="question">
             <div class="left-side">
@@ -20,18 +22,22 @@
             </div>
         </article>
         <c:forEach var="answer" items="${answers}">
-
-            <article class="question">
-                <div class="right-side">
+            <article class="answer">
+                <div class="answer-content">
                     <p>${answer.body}</p>
+                </div>
+                <div class="answer-meta">
+                    <a href="#" class="answer-button">Mark as correct</a>
                     <div class="meta-info">
                         <span>Asked by ${answer.user.username}</span>
                     </div>
                 </div>
             </article>
-
         </c:forEach>
     </section>
-</div>
+</main>
+<jsp:include page="footer.jsp" />
 </body>
 </html>
+
+
