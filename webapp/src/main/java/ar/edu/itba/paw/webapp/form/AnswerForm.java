@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.form;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.util.List;
 
@@ -10,7 +11,8 @@ public class AnswerForm {
     @Size(max=255)
     private String body;
 
-    List<byte[]> attachments;
+    @NotNull
+    private List<byte[]> attachments;
 
     public List<byte[]> getAttachments() {
         return attachments;

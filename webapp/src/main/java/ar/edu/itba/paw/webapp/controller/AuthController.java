@@ -48,6 +48,8 @@ public class AuthController {
             return registerUser(form); //TODO agregar mensaje de error (y hacer que funcione)
         }
 
+
+
         User user = userService.create(form.getEmail(), form.getPassword());
 
         WebUserDetails details = new WebUserDetails(user, form.getPassword(), List.of());

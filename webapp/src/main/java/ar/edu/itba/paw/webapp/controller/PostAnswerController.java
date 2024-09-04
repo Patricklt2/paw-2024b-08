@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.config.auth.WebUserDetails;
@@ -15,11 +16,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.Collections;
+
 @Controller
 public class PostAnswerController {
 
-    private UserAnswerService userAnswerService;
-    private UserThreadService userThreadService;
+    private final UserAnswerService userAnswerService;
+    private final UserThreadService userThreadService;
+
+    public PostAnswerController(UserAnswerService userAnswerService, UserThreadService userThreadService) {
+        this.userAnswerService = userAnswerService;
+        this.userThreadService = userThreadService;
+    }
 
     private User loggedUser() {
         Authentication session = SecurityContextHolder.getContext().getAuthentication();
@@ -51,7 +59,11 @@ public class PostAnswerController {
             return new ModelAndView("redirect:/"); //TODO agregar mensaje de error
         }
 
-        userAnswerService.create(user, thread, form.getBody(), form.getAttachments());
+        try {
+            userAnswerService.create(user, thread, form.getBody(), Collections.emptyList());//TODO handle attachments
+        } catch(UserAlreadyRepliedException e) {
+            return new ModelAndView("redirect:/");//TODO handle error message
+        }
 
         return new ModelAndView("redirect:/");
     }
