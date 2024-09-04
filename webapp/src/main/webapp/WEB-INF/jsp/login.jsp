@@ -19,6 +19,8 @@
         <label for="password">Password: </label><br>
         <input type="password" id="password" name="password" required><br><br>
 
+        <p><a href="${pageContext.request.contextPath}/register">Don't have an account?</a></p>
+
         <input type="submit" value="Login">
 </form>
 

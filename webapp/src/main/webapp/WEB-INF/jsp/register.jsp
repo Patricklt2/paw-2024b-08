@@ -22,6 +22,8 @@
         <label for="passwordConfirmation">Confirm Password: </label><br>
         <input type="password" id="passwordConfirmation" name="passwordConfirmation" required><br><br>
 
+        <p><a href="${pageContext.request.contextPath}/login">Already have an account?</a></p>
+
         <input type="submit" value="Register">
 </form>
 

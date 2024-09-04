@@ -39,6 +39,10 @@ public class AuthController {
 
     @RequestMapping(path="/register", method = RequestMethod.GET)
     public ModelAndView registerUser(@ModelAttribute("register") RegisterForm form) {
+        User user = loggedUser();
+        if (user != null) {
+            return new ModelAndView("redirect:/");
+        }
         return new ModelAndView("register");
     }
 
@@ -47,8 +51,6 @@ public class AuthController {
         if( errors.hasErrors() || userService.findByEmail(form.getEmail()).isPresent() || !form.getPassword().equals(form.getPasswordConfirmation())) {
             return registerUser(form); //TODO agregar mensaje de error (y hacer que funcione)
         }
-
-
 
         User user = userService.create(form.getEmail(), form.getPassword());
 
@@ -61,23 +63,10 @@ public class AuthController {
 
     @RequestMapping(path="/login", method = RequestMethod.GET)
     public ModelAndView loginUser(@ModelAttribute("login") LoginForm form) {
-       return new ModelAndView("login");
-    }
-
-    @RequestMapping(path = "/login", method = RequestMethod.POST)
-    public ModelAndView loginUserPost(@ModelAttribute("login") LoginForm form, BindingResult errors) {
-        final Optional<User> tempUser;
-
-        if(errors.hasErrors() || (tempUser = userService.findByEmail(form.getEmail())).isEmpty()) {
-            return loginUser(form);
+        User user = loggedUser();
+        if (user != null) {
+            return new ModelAndView("redirect:/");
         }
-
-        final Optional<String> tempPass = userService.getPasswordHash(tempUser.get());
-
-        if (tempPass.isEmpty() || !tempPass.get().equals(form.getPassword())) {
-            return loginUser(form);
-        }
-
-        return new ModelAndView("redirect:/");
+        return new ModelAndView("login");
     }
 }
