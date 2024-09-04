@@ -17,7 +17,7 @@
         <h2>Login</h2>
 
         <form:label path="email">Email: </form:label><br>
-        <form:input type="text" id="email" path="email"/><br><br>
+        <form:input type="email" id="email" path="email"/><br><br>
         <form:errors path="email" element="p" cssStyle="color:red"/>
         <form:label path="password">Password: </form:label><br>
         <form:input type="password" id="password" path="password"/><br><br>

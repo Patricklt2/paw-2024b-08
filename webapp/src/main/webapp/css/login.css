@@ -12,9 +12,24 @@ article {
 form {
     display: flex;
     flex-direction: column;
+    gap: 10px;
     width: 100%;
 }
 
 h2, p {
     text-align: center;
+}
+
+input[type="email"], input[type="password"] {
+    border: none;
+    border-bottom: 1px solid black;
+    outline: none;
+}
+
+input[type="email"]:invalid, input[type="password"]:invalid {
+    border-bottom: 1px solid red;
+}
+
+input[type="email"]:focus, input[type="password"]:focus {
+    border-bottom: 1px solid blue;
 }
