@@ -8,6 +8,11 @@
 <body>
 <title>${thread.title}</title>
 <main>
+    <div class="button-position">
+        <a href="${pageContext.request.contextPath}/thread/${thread.id}/postAnswer">
+            <button class="add-answer-button"> Add answer </button>
+        </a>
+    </div>
     <section class="questions-list">
         <article class="question">
             <div class="left-side">
