@@ -4,7 +4,7 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Registesr</title>
+    <title>Register</title>
 </head>
 <body>
 

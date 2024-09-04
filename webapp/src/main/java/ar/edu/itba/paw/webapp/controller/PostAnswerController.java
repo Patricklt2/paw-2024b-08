@@ -15,11 +15,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.Collections;
+
 @Controller
 public class PostAnswerController {
 
-    private UserAnswerService userAnswerService;
-    private UserThreadService userThreadService;
+    private final UserAnswerService userAnswerService;
+    private final UserThreadService userThreadService;
+
+    public PostAnswerController(UserAnswerService userAnswerService, UserThreadService userThreadService) {
+        this.userAnswerService = userAnswerService;
+        this.userThreadService = userThreadService;
+    }
 
     private User loggedUser() {
         Authentication session = SecurityContextHolder.getContext().getAuthentication();
@@ -51,7 +58,7 @@ public class PostAnswerController {
             return new ModelAndView("redirect:/"); //TODO agregar mensaje de error
         }
 
-        userAnswerService.create(user, thread, form.getBody(), form.getAttachments());
+        userAnswerService.create(user, thread, form.getBody(), Collections.emptyList());//TODO handle attachments
 
         return new ModelAndView("redirect:/");
     }
