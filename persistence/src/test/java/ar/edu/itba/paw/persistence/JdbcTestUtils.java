@@ -3,14 +3,8 @@ package ar.edu.itba.paw.persistence;
 import java.sql.Timestamp;
 import java.util.List;
 
+import ar.edu.itba.paw.models.*;
 import org.springframework.jdbc.core.JdbcTemplate;
-
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.Roles;
-import ar.edu.itba.paw.models.Tag;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
 
 public class JdbcTestUtils {
     public static int countRowsInTableWhere(JdbcTemplate jdbcTemplate, String table, String where) {
@@ -73,31 +67,33 @@ public class JdbcTestUtils {
 
         public class Threads {
             private static final long HUMAN_ID = Preexisting.Users.HUMAN.getId();
+            private static final String HUMAN_EMAIL = Preexisting.Users.HUMAN.getEmail();
 
-            public static final UserThread SIMPLE = new UserThread(1, HUMAN_ID, "No answer", "Body", EPOCH_GMT_M3,
+            public static final UserThread SIMPLE = new UserThread(1, new UserWithoutRoles(HUMAN_ID, HUMAN_EMAIL), "No answer", "Body", EPOCH_GMT_M3,
                     null);
 
-            public static final UserThread NO_CORRECT = new UserThread(2, HUMAN_ID, "1 answer", "Body",
+            public static final UserThread NO_CORRECT = new UserThread(2, new UserWithoutRoles(HUMAN_ID, HUMAN_EMAIL), "1 answer", "Body",
                     EPOCH_GMT_M3, null);
 
-            public static final UserThread FULL = new UserThread(3, HUMAN_ID, "2 answers and 1 correct",
+            public static final UserThread FULL = new UserThread(3, new UserWithoutRoles(HUMAN_ID, HUMAN_EMAIL), "2 answers and 1 correct",
                     "Body with images and tags", new Timestamp(EPOCH_GMT_M3.getTime() + 1000), 3L);
         }
 
         public class Answers {
             private static final long BOT_ID = Preexisting.Users.BOT.getId();
             private static final long HUMAN_ID = Preexisting.Users.HUMAN.getId();
-
+            private static final String HUMAN_EMAIL = Preexisting.Users.HUMAN.getEmail();
+            private static final String BOT_EMAIL = Preexisting.Users.BOT.getEmail();
             private static final long NO_CORRECT_ID = Preexisting.Threads.FULL.getId();
             private static final long FULL_ID = Preexisting.Threads.FULL.getId();
 
-            public static final UserAnswer OFFTOPIC = new UserAnswer(1, BOT_ID, NO_CORRECT_ID,
+            public static final UserAnswer OFFTOPIC = new UserAnswer(1, new UserWithoutRoles(BOT_ID, BOT_EMAIL), NO_CORRECT_ID,
                     "Off topic", EPOCH_GMT_M3);
 
-            public static final UserAnswer WRONG = new UserAnswer(2, BOT_ID, FULL_ID, "Wrong",
+            public static final UserAnswer WRONG = new UserAnswer(2, new UserWithoutRoles(BOT_ID, BOT_EMAIL), FULL_ID, "Wrong",
                     EPOCH_GMT_M3);
 
-            public static final UserAnswer RIGHT = new UserAnswer(3, HUMAN_ID, FULL_ID,
+            public static final UserAnswer RIGHT = new UserAnswer(3, new UserWithoutRoles(HUMAN_ID, HUMAN_EMAIL), FULL_ID,
                     "Correct and with images", EPOCH_GMT_M3);
         }
     }

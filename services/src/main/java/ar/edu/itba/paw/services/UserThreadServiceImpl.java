@@ -4,13 +4,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.*;
 import org.springframework.stereotype.Service;
 
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.Tag;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.persistence.UserThreadDao;
@@ -30,8 +26,8 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
-    public UserThread create(final User user, final String title, final String body, final List<String> tags,
-            final List<byte[]> attachments) {
+    public UserThread create(final UserWithoutRoles user, final String title, final String body, final List<String> tags,
+                             final List<byte[]> attachments) {
         final List<Tag> t = tags.stream().map(name -> {
             Optional<Tag> tag = tagService.findByName(name);
 

@@ -3,10 +3,7 @@ package ar.edu.itba.paw.services;
 import java.util.List;
 import java.util.Optional;
 
-import ar.edu.itba.paw.models.Tag;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
@@ -27,8 +24,8 @@ public interface UserThreadService {
      *                                        exist in the DB (most probably User).
      * @return The newly created thread.
      */
-    UserThread create(final User user, final String title, final String body, final List<String> tags,
-            final List<byte[]> attachments);
+    UserThread create(final UserWithoutRoles user, final String title, final String body, final List<String> tags,
+                      final List<byte[]> attachments);
 
     /**
      * Retrieves the total number of threads in the service

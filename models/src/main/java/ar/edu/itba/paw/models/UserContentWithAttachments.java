@@ -17,7 +17,7 @@ public abstract class UserContentWithAttachments extends UserContent {
      * @param body      The body of the content.
      * @param createdAt The creation date of the content.
      */
-    public UserContentWithAttachments(final long id, final User user, final String body,
+    public UserContentWithAttachments(final long id, final UserWithoutRoles user, final String body,
             final Timestamp createdAt) {
         super(id, user, body, createdAt);
     }

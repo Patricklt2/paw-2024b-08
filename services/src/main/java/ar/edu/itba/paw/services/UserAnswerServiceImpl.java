@@ -1,8 +1,6 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.UserAnswerDao;
@@ -11,8 +9,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
-
-import ar.edu.itba.paw.models.Image;
 
 @Service
 public class UserAnswerServiceImpl implements UserAnswerService {
@@ -27,9 +23,9 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
-    public UserAnswer create(final User user, final UserThread thread,
-            final String answer,
-            final List<byte[]> attachments) {
+    public UserAnswer create(final UserWithoutRoles user, final UserThread thread,
+                             final String answer,
+                             final List<byte[]> attachments) {
         if (answer.isBlank()) {
             throw new IllegalArgumentException("Answer cannot be empty");
         }

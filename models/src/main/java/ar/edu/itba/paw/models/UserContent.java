@@ -8,17 +8,17 @@ import java.util.Objects;
  * {@code createdAt} timestamp.
  */
 public abstract class UserContent extends Identified<Long> {
-    private final User user;
+    private final UserWithoutRoles user;
     private final String body;
     private final Timestamp createdAt;
 
     /**
      * @param id        The identifier of the user created content.
-     * @param userId    The user that created the content.
+     * @param user    The user that created the content.
      * @param body      The body of the content.
      * @param createdAt The creation date of the content.
      */
-    public UserContent(final long id, final User user, final String body, final Timestamp createdAt) {
+    public UserContent(final long id, final UserWithoutRoles user, final String body, final Timestamp createdAt) {
         super(id);
 
         this.user = user;
@@ -29,7 +29,7 @@ public abstract class UserContent extends Identified<Long> {
     /**
      * @return The identifier of the user that created the content.
      */
-    public User getUser() {
+    public UserWithoutRoles getUser() {
         return user;
     }
 
@@ -62,6 +62,6 @@ public abstract class UserContent extends Identified<Long> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), userId, body, createdAt);
+        return Objects.hash(getId(), user, body, createdAt);
     }
 }

@@ -33,9 +33,9 @@ public class UserThreadServiceImplTest {
 
     private final static Timestamp CREATED_AT = new Timestamp(0);
 
-    private final static User USER = new User(ID, EMAIL);
-    private final static UserThread THREAD = new UserThread(ID, ID, TITLE, BODY, CREATED_AT, CORRECT);
-    private final static UserAnswer ANSWER = new UserAnswer(ID, ID, ID, BODY, CREATED_AT);
+    private final static UserWithoutRoles USER = new UserWithoutRoles(ID, EMAIL);
+    private final static UserThread THREAD = new UserThread(ID, USER, TITLE, BODY, CREATED_AT, CORRECT);
+    private final static UserAnswer ANSWER = new UserAnswer(ID, USER, ID, BODY, CREATED_AT);
     private final static Image IMG = new Image(ID, BYTES);
     private final static Tag TAG = new Tag(ID, "Logica");
 
@@ -127,7 +127,7 @@ public class UserThreadServiceImplTest {
     @Test
     public void testFindByUser() {
         Mockito.when(userThreadDaoMock.findByUserId(ID)).thenReturn(List.of(THREAD));
-        List<UserThread> userThreads = userThreadService.findByUser(USER);
+        List<UserThread> userThreads = userThreadService.findByUser(new User(USER.getId(),USER.getEmail()));
 
         Assert.assertEquals(1, userThreads.size());
         Assert.assertEquals(THREAD, userThreads.getFirst());
@@ -149,6 +149,6 @@ public class UserThreadServiceImplTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void testMarkCorrectInvalid() {
-        userThreadService.markCorrect(THREAD, new UserAnswer(ID, ID, 2L, BODY, CREATED_AT));
+        userThreadService.markCorrect(THREAD, new UserAnswer(ID, USER, 2L, BODY, CREATED_AT));
     }
 }

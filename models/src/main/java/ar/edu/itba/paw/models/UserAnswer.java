@@ -11,12 +11,12 @@ public class UserAnswer extends UserContentWithAttachments {
 
     /**
      * @param id        The identifier of the answer.
-     * @param userId    The user that created the answer.
+     * @param user    The user that created the answer.
      * @param threadId  The identifier of the thread that the answer belongs to.
      * @param body      The body of the answer.
      * @param createdAt The creation date of the answer.
      */
-    public UserAnswer(final long id, final User user, final long threadId, final String body,
+    public UserAnswer(final long id, final UserWithoutRoles user, final long threadId, final String body,
             final Timestamp createdAt) {
         super(id, user, body, createdAt);
 

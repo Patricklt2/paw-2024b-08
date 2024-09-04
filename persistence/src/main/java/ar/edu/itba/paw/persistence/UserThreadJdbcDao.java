@@ -10,17 +10,13 @@ import java.util.Optional;
 
 import javax.sql.DataSource;
 
+import ar.edu.itba.paw.models.*;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.Tag;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 @Repository
@@ -34,7 +30,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     private static final RowMapper<UserThread> ROW_MAPPER = (rs, rowNum) -> new UserThread(
             rs.getLong("id"),
-            rs.getLong("user_id"),
+            new UserWithoutRoles(rs.getLong("user_id"),
+                    rs.getString("email")),
             rs.getString("title"),
             rs.getString("body"),
             rs.getTimestamp("created_at"),
@@ -50,7 +47,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
-    public UserThread create(User user, String title, String body, List<Tag> tags, List<Image> attachments) {
+    public UserThread create(UserWithoutRoles user, String title, String body, List<Tag> tags, List<Image> attachments) {
         Map<String, Object> data = Map.of("user_id", user.getId(), "title", title, "body", body);
 
         long id;
@@ -85,7 +82,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
             throw new InvalidEntryException("Attachment not found in DB", e);
         }
 
-        UserThread ut = new UserThread(id, user.getId(), title, body, createdAt, null);
+        UserThread ut = new UserThread(id, user, title, body, createdAt, null);
         ut.setTags(tags);
         ut.setAttachments(attachments.stream().map(Image::getId).toList());
 
@@ -100,27 +97,25 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public List<UserThread> get(int page, int pageSize) {
         final List<UserThread> uts = jdbcTemplate.query(
-                "SELECT * FROM threads ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                "SELECT *, u.email FROM threads JOIN users u ON t.user_id = u.id ORDER BY created_at DESC LIMIT ? OFFSET ?",
                 ROW_MAPPER, pageSize, (page - 1) * pageSize);
         return uts.stream().map(this::searchAttributes).toList();
     }
 
     @Override
     public Optional<UserThread> findById(long id) {
-        final Optional<UserThread> ut = jdbcTemplate.query("SELECT * FROM threads WHERE id = ?", ROW_MAPPER, id)
+        final Optional<UserThread> ut = jdbcTemplate.query("SELECT *, u.email FROM threads JOIN users u ON t.user_id = u.id WHERE id = ?", ROW_MAPPER, id)
                 .stream()
                 .findFirst();
 
-        ut.ifPresent(thread -> {
-            searchAttributes(thread);
-        });
+        ut.ifPresent(this::searchAttributes);
 
         return ut;
     }
 
     @Override
     public List<UserThread> findByUserId(long id) {
-        final List<UserThread> uts = jdbcTemplate.query("SELECT * FROM threads WHERE user_id = ?", ROW_MAPPER, id);
+        final List<UserThread> uts = jdbcTemplate.query("SELECT *, u.email FROM threads JOIN users u ON t.user_id = u.id WHERE user_id = ?", ROW_MAPPER, id);
         return uts.stream().map(this::searchAttributes).toList();
     }
 
@@ -136,7 +131,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         // Division, as Leti taught us
         final List<UserThread> uts = jdbcTemplate.query(
-                String.format("SELECT * FROM threads WHERE NOT EXISTS (" +
+                String.format("SELECT *, u.email FROM threads JOIN users u ON t.user_id = u.id WHERE NOT EXISTS (" +
                         "(SELECT * FROM (VALUES %s)) EXCEPT " +
                         "(SELECT tag_id FROM thread_tags WHERE thread_tags.thread_id = threads.id))",
                         tags_rows),

@@ -66,7 +66,7 @@ public class UserThreadJdbcDaoTest {
         UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(), List.of());
 
         Assert.assertNotNull(thread);
-        Assert.assertEquals(user.getId().longValue(), thread.getUserId());
+        Assert.assertEquals(user.getId().longValue(), thread.getUser().getId().longValue());
 
         Assert.assertEquals(NEW_TITLE, thread.getTitle());
         Assert.assertEquals(NEW_BODY, thread.getBody());
@@ -90,7 +90,7 @@ public class UserThreadJdbcDaoTest {
         UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(tag), List.of());
 
         Assert.assertNotNull(thread);
-        Assert.assertEquals(user.getId().longValue(), thread.getUserId());
+        Assert.assertEquals(user.getId().longValue(), thread.getUser().getId().longValue());
 
         Assert.assertEquals(NEW_TITLE, thread.getTitle());
         Assert.assertEquals(NEW_BODY, thread.getBody());
@@ -110,7 +110,7 @@ public class UserThreadJdbcDaoTest {
                 List.of(img));
 
         Assert.assertNotNull(thread);
-        Assert.assertEquals(user.getId().longValue(), thread.getUserId());
+        Assert.assertEquals(user.getId().longValue(), thread.getUser().getId().longValue());
 
         Assert.assertEquals(NEW_TITLE, thread.getTitle());
         Assert.assertEquals(NEW_BODY, thread.getBody());
@@ -130,7 +130,7 @@ public class UserThreadJdbcDaoTest {
         UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(tag), List.of(img));
 
         Assert.assertNotNull(thread);
-        Assert.assertEquals(user.getId().longValue(), thread.getUserId());
+        Assert.assertEquals(user.getId().longValue(), thread.getUser().getId().longValue());
 
         Assert.assertEquals(NEW_TITLE, thread.getTitle());
         Assert.assertEquals(NEW_BODY, thread.getBody());
