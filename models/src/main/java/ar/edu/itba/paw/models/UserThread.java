@@ -46,6 +46,10 @@ public class UserThread extends UserContentWithAttachments {
     }
 
     /**
+     * @return The username of the owner of the thread.
+     */
+    public String getOwner(){return getUser().getUsername();}
+    /**
      * @param tags The tags of the thread.
      * @throws IllegalStateException    If the tags are already set.
      * @throws IllegalArgumentException If the tags are null.

@@ -97,14 +97,14 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public List<UserThread> get(int page, int pageSize) {
         final List<UserThread> uts = jdbcTemplate.query(
-                "SELECT *, u.email FROM threads JOIN users u ON t.user_id = u.id ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                "SELECT *, u.email FROM threads t JOIN users u ON t.user_id = u.id ORDER BY created_at DESC LIMIT ? OFFSET ?",
                 ROW_MAPPER, pageSize, (page - 1) * pageSize);
         return uts.stream().map(this::searchAttributes).toList();
     }
 
     @Override
     public Optional<UserThread> findById(long id) {
-        final Optional<UserThread> ut = jdbcTemplate.query("SELECT *, u.email FROM threads JOIN users u ON t.user_id = u.id WHERE id = ?", ROW_MAPPER, id)
+        final Optional<UserThread> ut = jdbcTemplate.query("SELECT *, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE t.id = ?", ROW_MAPPER, id)
                 .stream()
                 .findFirst();
 
@@ -115,7 +115,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public List<UserThread> findByUserId(long id) {
-        final List<UserThread> uts = jdbcTemplate.query("SELECT *, u.email FROM threads JOIN users u ON t.user_id = u.id WHERE user_id = ?", ROW_MAPPER, id);
+        final List<UserThread> uts = jdbcTemplate.query("SELECT *, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE t.user_id = ?", ROW_MAPPER, id);
         return uts.stream().map(this::searchAttributes).toList();
     }
 
@@ -131,7 +131,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         // Division, as Leti taught us
         final List<UserThread> uts = jdbcTemplate.query(
-                String.format("SELECT *, u.email FROM threads JOIN users u ON t.user_id = u.id WHERE NOT EXISTS (" +
+                String.format("SELECT *, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE NOT EXISTS (" +
                         "(SELECT * FROM (VALUES %s)) EXCEPT " +
                         "(SELECT tag_id FROM thread_tags WHERE thread_tags.thread_id = threads.id))",
                         tags_rows),

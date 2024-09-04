@@ -28,7 +28,7 @@
                     <h2><a href="${pageContext.request.contextPath}/thread/${thread.id}">${thread.title}</a></h2>
                     <p>${thread.body}</p>
                     <div class="meta-info">
-                        <span>Asked by ${thread.userId}</span>
+                        <span>Asked by ${thread.user.username}</span>
                     </div>
                 </div>
             </article>

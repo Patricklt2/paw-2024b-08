@@ -79,7 +79,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     @Override
     public List<UserAnswer> findByThreadId(final long id) {
-        return jdbcTemplate.query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email FROM answers a JOIN users u ON a.user_id = u.id WHERE thread_id = ?",
+        return jdbcTemplate.query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email FROM answers a JOIN users u ON a.user_id = u.id WHERE a.thread_id = ?",
                 ROW_MAPPER, id).stream().map(this::searchAttributes).toList();
     }
 
