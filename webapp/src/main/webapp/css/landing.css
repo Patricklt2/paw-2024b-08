@@ -13,12 +13,12 @@
     font-weight: bold;
     width: 250px;
     height: 60px;
-    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2); /* Añade una sombra */
-    transition: box-shadow 0.3s ease; /* Para una transición suave al pasar el mouse */
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
+    transition: box-shadow 0.3s ease;
 }
 
 .ask-question-button:hover {
-    box-shadow: 3px 3px 15px rgba(0, 0, 0, 0.4); /* Cambia la sombra al pasar el mouse */
+    box-shadow: 5px 5px 18px rgba(0, 0, 0, 0.4);
 }
 
 .question {
@@ -94,16 +94,6 @@
     margin-right: 10px;
     padding-right: 12px;
     padding-top: 30px;
-}
-
-footer {
-    background-color: #f6f6f6;
-    padding-left: 20px;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    width: 100%;
-    box-sizing: border-box;
-    text-align: center;
 }
 
 html, body {
