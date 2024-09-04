@@ -1,6 +1,7 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <jsp:include page="navbar.jsp" />
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,7 +16,7 @@
             </a>
         </div>
         <section class="questions-list">
-        <h1 class="featured">Featured Questions</h1>
+        <h1 class="featured">Recent Questions</h1>
         <c:forEach var="thread" items="${userthread}">
 
             <article class="question">
@@ -37,9 +38,7 @@
     </div>
 </main>
 
-<footer>
-    <p>&copy; 2024 ITBA Exchange. All rights reserved.</p>
-</footer>
+<jsp:include page="footer.jsp" />
 
 </body>
 </html>
