@@ -131,9 +131,9 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         // Division, as Leti taught us
         final List<UserThread> uts = jdbcTemplate.query(
-                String.format("SELECT *, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE NOT EXISTS (" +
-                        "(SELECT * FROM (VALUES %s)) EXCEPT " +
-                        "(SELECT tag_id FROM thread_tags WHERE thread_tags.thread_id = threads.id))",
+                String.format("SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE NOT EXISTS (" +
+                        "(SELECT * FROM (VALUES %s) AS v) EXCEPT " +
+                        "(SELECT tag_id FROM thread_tags WHERE thread_tags.thread_id = t.id))",
                         tags_rows),
                 ROW_MAPPER, tags.toArray());
 

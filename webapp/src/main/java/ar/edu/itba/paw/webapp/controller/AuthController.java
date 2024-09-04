@@ -5,8 +5,7 @@ import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.config.auth.WebUserDetails;
 import ar.edu.itba.paw.webapp.form.LoginForm;
 import ar.edu.itba.paw.webapp.form.RegisterForm;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -16,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -38,7 +38,7 @@ public class AuthController {
         return null;
     }
 
-    @RequestMapping(path="/register", method = RequestMethod.GET)
+    @RequestMapping(path = "/register", method = RequestMethod.GET)
     public ModelAndView registerUser(@ModelAttribute("register") RegisterForm form) {
         User user = loggedUser();
         if (user != null) {
@@ -49,8 +49,8 @@ public class AuthController {
 
     @RequestMapping(path = "/register", method = RequestMethod.POST)
     public ModelAndView registerUserPost(@Valid @ModelAttribute("register") RegisterForm form, BindingResult errors) {
-        if( errors.hasErrors() || !form.getPassword().equals(form.getPasswordConfirmation())) {
-            return registerUser(form); //TODO agregar mensaje de error
+        if (errors.hasErrors() || !form.getPassword().equals(form.getPasswordConfirmation())) {
+            return registerUser(form); // TODO agregar mensaje de error
         }
 
         User user = userService.create(form.getEmail(), form.getPassword());
@@ -62,12 +62,14 @@ public class AuthController {
         return new ModelAndView("redirect:/");
     }
 
-    @RequestMapping(path="/login", method = RequestMethod.GET)
+    @RequestMapping(path = "/login", method = RequestMethod.GET)
     public ModelAndView loginUser(@ModelAttribute("login") LoginForm form) {
-        User user = loggedUser();
-        if (user != null) {
+        Optional<User> user = userService.getCurrentUser();
+
+        if (user.isPresent()) {
             return new ModelAndView("redirect:/");
         }
+
         return new ModelAndView("login");
     }
 }
