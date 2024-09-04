@@ -8,20 +8,20 @@ import java.util.Objects;
  * {@code createdAt} timestamp.
  */
 public abstract class UserContent extends Identified<Long> {
-    private final long userId;
+    private final UserWithoutRoles user;
     private final String body;
     private final Timestamp createdAt;
 
     /**
      * @param id        The identifier of the user created content.
-     * @param userId    The identifier of the user that created the content.
+     * @param user    The user that created the content.
      * @param body      The body of the content.
      * @param createdAt The creation date of the content.
      */
-    public UserContent(final long id, final long userId, final String body, final Timestamp createdAt) {
+    public UserContent(final long id, final UserWithoutRoles user, final String body, final Timestamp createdAt) {
         super(id);
 
-        this.userId = userId;
+        this.user = user;
         this.body = body;
         this.createdAt = createdAt;
     }
@@ -29,8 +29,8 @@ public abstract class UserContent extends Identified<Long> {
     /**
      * @return The identifier of the user that created the content.
      */
-    public long getUserId() {
-        return userId;
+    public UserWithoutRoles getUser() {
+        return user;
     }
 
     /**
@@ -55,13 +55,13 @@ public abstract class UserContent extends Identified<Long> {
         if (!(super.equals(obj) && obj instanceof UserContent other))
             return false;
 
-        return Objects.equals(userId, other.getUserId()) &&
+        return Objects.equals(user, other.getUser()) &&
                 Objects.equals(body, other.getBody()) &&
                 Objects.equals(createdAt, other.getCreatedAt());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), userId, body, createdAt);
+        return Objects.hash(getId(), user, body, createdAt);
     }
 }

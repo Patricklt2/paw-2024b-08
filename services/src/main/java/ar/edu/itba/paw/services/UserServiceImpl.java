@@ -2,6 +2,9 @@ package ar.edu.itba.paw.services;
 
 import java.util.Optional;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import ar.edu.itba.paw.models.User;
@@ -13,12 +16,17 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 public class UserServiceImpl implements UserService {
     private final UserDao userDao;
 
-    public UserServiceImpl(final UserDao userDao) {
+    private final PasswordEncoder passwordEncoder;
+
+    public UserServiceImpl(final UserDao userDao, final PasswordEncoder passwordEncoder) {
         this.userDao = userDao;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public User create(String email, String password) {
+        email = email.toLowerCase();
+
         if (email.isBlank() || password.isBlank()) {
             throw new IllegalArgumentException("Email and password cannot be empty");
         }
@@ -28,7 +36,7 @@ public class UserServiceImpl implements UserService {
         }
 
         try {
-            return userDao.create(email.toLowerCase(), password);
+            return userDao.create(email, passwordEncoder.encode(password));
         } catch (InvalidEntryException e) {
             throw new UserExistsException(e);
         }
@@ -41,11 +49,22 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Optional<User> findByEmail(String email) {
-        return userDao.findByEmail(email);
+        return userDao.findByEmail(email.toLowerCase());
     }
 
     @Override
     public Optional<String> getPasswordHash(User user) {
         return userDao.getPasswordHash(user.getId());
+    }
+
+    @Override
+    public Optional<User> getCurrentUser() {
+        Authentication session = SecurityContextHolder.getContext().getAuthentication();
+
+        if (session != null) {
+            return userDao.findByEmail(session.getName());
+        }
+
+        return Optional.empty();
     }
 }

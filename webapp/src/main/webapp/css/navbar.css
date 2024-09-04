@@ -1,0 +1,86 @@
+body {
+    font-family: "Calibri", sans-serif;
+    background-color: #f6f6f6;
+}
+
+header {
+    background-color: #f6f6f6;
+    padding-left: 20px;
+    padding-top: 20px;
+}
+header nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #d0d0d0;
+    margin-bottom: -5px;
+}
+
+header nav ul {
+    list-style-type: none;
+    margin: 0;
+    display: flex;
+}
+
+header nav ul li {
+    margin-right: 0px;
+    width: auto;
+    padding-top: 17px;
+}
+
+.not-selected {
+    text-decoration: none;
+    color: #015689;
+    font-size: 27px;
+    font-weight: bold;
+    padding: 5px 30px;
+    border-radius: 20px 20px 0 0;
+}
+
+.selected {
+    border-radius: 20px 20px 0 0;
+    background-color: #015689;
+    color: #f6f6f6;
+    text-decoration: none;
+    font-size: 27px;
+    font-weight: bold;
+    padding: 5px 30px;
+}
+
+.buttons-container{
+    margin-bottom: 30px;
+    padding-right: 40px;
+}
+
+.buttons-container a {
+    text-decoration: none;
+    font-size: 24px;
+    font-weight: bold;
+    padding: 10px 20px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.login-button{
+    color: #015689;
+    background-color: #ffffff;
+    border: 2px solid #015689;
+    margin-right: 20px;
+}
+
+.signup-button{
+    color: #ffffff;
+    background-color: #015689;
+    border: 2px solid #015689;
+}
+
+.login-button:hover{
+    background-color: #015689;
+    color: #f6f6f6;
+}
+.signup-button:hover {
+    background-color: #ffffff;
+    color: #015689;
+    border: 2px solid #015689;
+}

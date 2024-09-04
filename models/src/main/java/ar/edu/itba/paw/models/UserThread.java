@@ -15,16 +15,16 @@ public class UserThread extends UserContentWithAttachments {
 
     /**
      * @param id        The identifier of the thread.
-     * @param userId    The identifier of the user that created the thread.
+     * @param user      The user that created the thread.
      * @param title     The title of the thread.
      * @param body      The body of the thread.
      * @param createdAt The creation date of the thread.
      * @param correct   The identifier of the correct answer to the thread, or
      *                  null if there is no correct answer.
      */
-    public UserThread(final long id, final long userId, final String title, final String body,
+    public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
             final Timestamp createdAt, final Long correct) {
-        super(id, userId, body, createdAt);
+        super(id, user, body, createdAt);
 
         this.title = title;
         this.correct = correct;
@@ -45,6 +45,10 @@ public class UserThread extends UserContentWithAttachments {
         return correct;
     }
 
+    /**
+     * @return The username of the owner of the thread.
+     */
+    public String getOwner(){return getUser().getUsername();}
     /**
      * @param tags The tags of the thread.
      * @throws IllegalStateException    If the tags are already set.
@@ -89,6 +93,6 @@ public class UserThread extends UserContentWithAttachments {
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getUserId(), getBody(), getCreatedAt(), title, correct, tags);
+        return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), title, correct, tags);
     }
 }

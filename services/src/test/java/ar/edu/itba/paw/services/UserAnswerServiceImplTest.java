@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.persistence.UserAnswerJdbcDao;
@@ -42,10 +39,10 @@ public class UserAnswerServiceImplTest {
     private final static List<Image> ATTACHMENT = List.of(new Image(ID, BYTES));
     private final static List<Long> ATTACHMENTS_ID = ATTACHMENT.stream().map(Image::getId).toList();
 
-    private final static User USER = new User(ID, EMAIL);
-    private final static UserThread THREAD = new UserThread(ID, ID, TITLE, BODY, CREATED_AT, CORRECT);
+    private final static UserWithoutRoles USER = new UserWithoutRoles(ID, EMAIL);
+    private final static UserThread THREAD = new UserThread(ID, USER, TITLE, BODY, CREATED_AT, CORRECT);
 
-    private final static UserAnswer answer = new UserAnswer(ID, ID, ID, BODY, CREATED_AT);
+    private final static UserAnswer answer = new UserAnswer(ID, USER, ID, BODY, CREATED_AT);
 
     @InjectMocks
     private UserAnswerServiceImpl userAnswerService;
@@ -112,7 +109,7 @@ public class UserAnswerServiceImplTest {
         final String BODY2 = "Testing random body 2";
         final long ID2 = 2L;
 
-        final UserAnswer answer2 = new UserAnswer(ID2, ID2, ID, BODY2, CREATED_AT);
+        final UserAnswer answer2 = new UserAnswer(ID2, new UserWithoutRoles(ID2,"testing@itba.edu.ar"), ID, BODY2, CREATED_AT);
         answer2.setAttachments(ATTACHMENTS_ID);
 
         Mockito.when(userAnswerDaoMock.findByThreadId(ID)).thenReturn(List.of(answer, answer2));

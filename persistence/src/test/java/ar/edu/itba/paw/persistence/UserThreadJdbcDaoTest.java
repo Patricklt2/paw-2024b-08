@@ -25,6 +25,7 @@ import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.UserWithoutRoles;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 
@@ -66,7 +67,7 @@ public class UserThreadJdbcDaoTest {
         UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(), List.of());
 
         Assert.assertNotNull(thread);
-        Assert.assertEquals(user.getId().longValue(), thread.getUserId());
+        Assert.assertEquals(user.getId().longValue(), thread.getUser().getId().longValue());
 
         Assert.assertEquals(NEW_TITLE, thread.getTitle());
         Assert.assertEquals(NEW_BODY, thread.getBody());
@@ -90,7 +91,7 @@ public class UserThreadJdbcDaoTest {
         UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(tag), List.of());
 
         Assert.assertNotNull(thread);
-        Assert.assertEquals(user.getId().longValue(), thread.getUserId());
+        Assert.assertEquals(user.getId().longValue(), thread.getUser().getId().longValue());
 
         Assert.assertEquals(NEW_TITLE, thread.getTitle());
         Assert.assertEquals(NEW_BODY, thread.getBody());
@@ -110,7 +111,7 @@ public class UserThreadJdbcDaoTest {
                 List.of(img));
 
         Assert.assertNotNull(thread);
-        Assert.assertEquals(user.getId().longValue(), thread.getUserId());
+        Assert.assertEquals(user.getId().longValue(), thread.getUser().getId().longValue());
 
         Assert.assertEquals(NEW_TITLE, thread.getTitle());
         Assert.assertEquals(NEW_BODY, thread.getBody());
@@ -130,7 +131,7 @@ public class UserThreadJdbcDaoTest {
         UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(tag), List.of(img));
 
         Assert.assertNotNull(thread);
-        Assert.assertEquals(user.getId().longValue(), thread.getUserId());
+        Assert.assertEquals(user.getId().longValue(), thread.getUser().getId().longValue());
 
         Assert.assertEquals(NEW_TITLE, thread.getTitle());
         Assert.assertEquals(NEW_BODY, thread.getBody());
@@ -179,7 +180,7 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByUserIdUser() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
         final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
         final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
@@ -205,7 +206,7 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByUserIdBot() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOT;
+        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.BOT;
 
         List<UserThread> threads = threadDao.findByUserId(user.getId());
 

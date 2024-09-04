@@ -13,13 +13,13 @@ public abstract class UserContentWithAttachments extends UserContent {
 
     /**
      * @param id        The identifier of the user created content.
-     * @param userId    The identifier of the user that created the content.
+     * @param user      The user that created the content.
      * @param body      The body of the content.
      * @param createdAt The creation date of the content.
      */
-    public UserContentWithAttachments(final long id, final long userId, final String body,
+    public UserContentWithAttachments(final long id, final UserWithoutRoles user, final String body,
             final Timestamp createdAt) {
-        super(id, userId, body, createdAt);
+        super(id, user, body, createdAt);
     }
 
     /**
@@ -59,6 +59,6 @@ public abstract class UserContentWithAttachments extends UserContent {
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getUserId(), getBody(), getCreatedAt(), attachments);
+        return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), attachments);
     }
 }

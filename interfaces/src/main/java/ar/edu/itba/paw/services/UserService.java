@@ -41,4 +41,6 @@ public interface UserService {
      * @return The user's hashed password if found.
      */
     Optional<String> getPasswordHash(User user);
+
+    public Optional<User> getCurrentUser();
 }

@@ -3,11 +3,7 @@ package ar.edu.itba.paw.persistence;
 import java.util.List;
 import java.util.Optional;
 
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.Tag;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 public interface UserThreadDao {
@@ -26,8 +22,8 @@ public interface UserThreadDao {
      * @throws InvalidEntryException If an attchment doesn't exist.
      * @return The newly created thread.
      */
-    UserThread create(final User user, final String title, final String body, final List<Tag> tags,
-            final List<Image> attachments);
+    UserThread create(final UserWithoutRoles user, final String title, final String body, final List<Tag> tags,
+                      final List<Image> attachments);
 
     /**
      * Retrieves the total number of threads in the DB

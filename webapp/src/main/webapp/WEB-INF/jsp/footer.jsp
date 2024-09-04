@@ -1,0 +1,13 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/footer.css">
+</head>
+<body>
+<footer class="footer">
+    <p>&copy; 2024 ITBA Exchange. All rights reserved.</p>
+</footer>
+</body>
+</html>
+
