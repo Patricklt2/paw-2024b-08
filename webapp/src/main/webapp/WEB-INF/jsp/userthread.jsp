@@ -32,7 +32,10 @@
                     <p>${answer.body}</p>
                 </div>
                 <div class="answer-meta">
-                    <a href="#" class="answer-button">Mark as correct</a>
+                    <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}">
+                        <input type="hidden" value="${answer.id}" name="selectedAnswer"/>
+                        <button class="answer-button">Mark as correct</button>
+                    </form>
                     <div class="meta-info">
                         <span>Asked by ${answer.user.username}</span>
                     </div>
