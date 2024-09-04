@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import java.util.Optional;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import ar.edu.itba.paw.models.User;
@@ -13,8 +14,11 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 public class UserServiceImpl implements UserService {
     private final UserDao userDao;
 
-    public UserServiceImpl(final UserDao userDao) {
+    private final PasswordEncoder passwordEncoder;
+
+    public UserServiceImpl(final UserDao userDao, final PasswordEncoder passwordEncoder) {
         this.userDao = userDao;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -28,7 +32,7 @@ public class UserServiceImpl implements UserService {
         }
 
         try {
-            return userDao.create(email, password);
+            return userDao.create(email, passwordEncoder.encode(password));
         } catch (InvalidEntryException e) {
             throw new UserExistsException(e);
         }
