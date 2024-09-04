@@ -32,10 +32,17 @@
                     <p>${answer.body}</p>
                 </div>
                 <div class="answer-meta">
-                    <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}">
-                        <input type="hidden" value="${answer.id}" name="selectedAnswer"/>
-                        <button class="answer-button">Mark as correct</button>
-                    </form>
+                    <c:choose>
+                        <c:when test="${thread.correct == answer.id}">
+                            <img height="42px" width="42px" src="${pageContext.request.contextPath}/resources/tick.png"/>
+                        </c:when>
+                        <c:otherwise>
+                            <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}">
+                                <input type="hidden" value="${answer.id}" name="selectedAnswer"/>
+                                <button class="answer-button">Mark as correct</button>
+                            </form>
+                        </c:otherwise>
+                    </c:choose>
                     <div class="meta-info">
                         <span>Asked by ${answer.user.username}</span>
                     </div>
