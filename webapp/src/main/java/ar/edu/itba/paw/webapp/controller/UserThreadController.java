@@ -6,10 +6,7 @@ import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserThreadService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
@@ -39,6 +36,12 @@ public class UserThreadController {
 
         mav.addObject("thread", thread);
         mav.addObject("answers", answerList);
+        return mav;
+    }
+
+    @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.POST)
+    public ModelAndView threadViewPost(@PathVariable long threadId, @RequestParam("selectedAnswer") long selectedAnswer) {
+        ModelAndView mav = new ModelAndView("userthread");
         return mav;
     }
 }

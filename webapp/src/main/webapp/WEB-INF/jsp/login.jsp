@@ -10,7 +10,7 @@
 
 <h2>Login</h2>
 
-<form action="login" method="post">
+<form action="${pageContext.request.contextPath}/login" method="post">
     <%--@declare id="tags"--%>
 
         <label for="email">Email: </label><br>
