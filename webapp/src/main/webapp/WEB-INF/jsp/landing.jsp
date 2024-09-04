@@ -2,8 +2,8 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <jsp:include page="navbar.jsp" />
 
-<!DOCTYPE html>
-<html lang="en">
+
+<html>
 <head>
     <link href="${pageContext.request.contextPath}/css/landing.css" rel="stylesheet"/>
 </head>
