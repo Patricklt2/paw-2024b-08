@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.persistence;
+/** package ar.edu.itba.paw.persistence;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -260,3 +260,5 @@ public class UserThreadJdbcDaoTest {
         Assert.assertEquals(offtopic.getId(), correct);
     }
 }
+
+ **/

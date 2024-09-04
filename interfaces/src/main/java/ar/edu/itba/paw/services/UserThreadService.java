@@ -46,7 +46,7 @@ public interface UserThreadService {
 
     /**
      * Get the UserThread by id in the service
-     * 
+     *
      * @param id The thread's id to search for.
      * @return The thread if found.
      */
@@ -77,4 +77,5 @@ public interface UserThreadService {
      * @throws IllegalArgumentException If the answer doesn't belong to the thread.
      */
     void markCorrect(final UserThread thread, final UserAnswer answer);
+
 }

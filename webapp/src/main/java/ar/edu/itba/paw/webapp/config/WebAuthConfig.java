@@ -58,7 +58,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .invalidSessionUrl("/login"))
                 .authorizeHttpRequests(requests -> requests
                         // TODO: Change variables to corresponding ones
-                        // .requestMatchers("/login", "/create").anonymous()
+                         .requestMatchers("/login", "/create").anonymous()
                         // .requestMatchers("/settings").hasRole("USER")
                         // .requestMatchers("/admin").hasRole("ADMIN")
                         // .requestMatchers(HttpMethod.POST, "/api/**").permitAll()
