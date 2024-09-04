@@ -10,19 +10,20 @@
 
 <h2>Login</h2>
 
-<form action="${pageContext.request.contextPath}/login" method="post">
-    <%--@declare id="tags"--%>
+<form:form action="${pageContext.request.contextPath}/login" method="post" modelAttribute="login">
+        <%--@declare id="tags"--%>
 
-        <label for="email">Email: </label><br>
-        <input type="text" id="email" name="email" required><br><br>
+        <form:label path="email">Email: </form:label><br>
+        <form:input type="text" id="email" path="email"/><br><br>
+        <form:errors path="email" element="p" cssStyle="color:red"/>
+        <form:label path="password">Password: </form:label><br>
+        <form:input type="password" id="password" path="password"/><br><br>
+        <form:errors path="password" element="p" cssStyle="color:red"/>
+        <p><a href="${pageContext.request.contextPath}/login">Don't have an account?</a></p>
 
-        <label for="password">Password: </label><br>
-        <input type="password" id="password" name="password" required><br><br>
+        <button type="submit">Log in</button>
+</form:form>
 
-        <p><a href="${pageContext.request.contextPath}/register">Don't have an account?</a></p>
-
-        <input type="submit" value="Login">
-</form>
 
 </body>
 </html>
