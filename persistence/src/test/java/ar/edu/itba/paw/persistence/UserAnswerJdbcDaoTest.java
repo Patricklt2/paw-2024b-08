@@ -57,7 +57,7 @@ public class UserAnswerJdbcDaoTest {
         UserAnswer answer = answerDao.create(user, thread, body, List.of());
 
         Assert.assertNotNull(answer);
-        Assert.assertEquals(user.getId().longValue(), answer.getUserId());
+        Assert.assertEquals(user.getId().longValue(), answer.getUser().getId().longValue());
         Assert.assertEquals(thread.getId(), answer.getThreadId());
         Assert.assertEquals(body, answer.getBody());
         Assert.assertTrue(answer.getAttachments().isEmpty());

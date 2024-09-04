@@ -1,8 +1,8 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.UserWithoutRoles;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 
 import java.util.List;
@@ -23,7 +23,7 @@ public interface UserAnswerService {
      * @throws UserAlreadyRepliedException If the user already replied to the
      *                                     thread.
      */
-    UserAnswer create(final User user, final UserThread thread, final String answer, final List<byte[]> attachments);
+    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer, final List<byte[]> attachments);
 
     /**
      * Get the UserAnswer by id in the service

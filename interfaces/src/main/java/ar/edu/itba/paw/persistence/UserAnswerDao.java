@@ -3,10 +3,7 @@ package ar.edu.itba.paw.persistence;
 import java.util.List;
 import java.util.Optional;
 
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 public interface UserAnswerDao {
@@ -22,7 +19,7 @@ public interface UserAnswerDao {
      * @throws IllegalStateException If the generated key is not found.
      * @throws InvalidEntryException If an attchment doesn't exist.
      */
-    UserAnswer create(final User user, final UserThread thread, final String answer, final List<Image> attachments);
+    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer, final List<Image> attachments);
 
     /**
      * Get the UserAnswer by id in the DB

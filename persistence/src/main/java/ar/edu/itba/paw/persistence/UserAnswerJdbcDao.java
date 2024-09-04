@@ -1,8 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -19,8 +17,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-import ar.edu.itba.paw.models.Image;
-
 @Repository
 public class UserAnswerJdbcDao implements UserAnswerDao {
     private final JdbcTemplate jdbcTemplate;
@@ -30,7 +26,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     private static final RowMapper<UserAnswer> ROW_MAPPER = (rs, rowNum) -> new UserAnswer(
             rs.getLong("id"),
-            rs.getLong("user_id"),
+            new UserWithoutRoles(rs.getLong("user_id"),rs.getString("email")),
             rs.getLong("thread_id"),
             rs.getString("body"),
             rs.getTimestamp("created_at"));
@@ -43,7 +39,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     }
 
     @Override
-    public UserAnswer create(final User user, final UserThread thread, final String answer,
+    public UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer,
             final List<Image> attachments) {
         Map<String, Object> data = Map.of("user_id", user.getId(), "thread_id", thread.getId(), "body", answer);
 
@@ -68,7 +64,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
             throw new InvalidEntryException("Attachment not found in DB", e);
         }
 
-        UserAnswer ua = new UserAnswer(id, user.getId(), thread.getId(), answer, createdAt);
+        UserAnswer ua = new UserAnswer(id, user, thread.getId(), answer, createdAt);
         ua.setAttachments(attachments.stream().map(Image::getId).toList());
 
         return ua;
@@ -77,13 +73,13 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public Optional<UserAnswer> findById(final long id) {
         return jdbcTemplate
-                .query("SELECT id, user_id, thread_id, body, created_at FROM answers WHERE id = ?", ROW_MAPPER, id)
+                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email FROM answers a JOIN users u ON a.user_id = u.id WHERE a.user_id = ?", ROW_MAPPER, id)
                 .stream().map(this::searchAttributes).findFirst();
     }
 
     @Override
     public List<UserAnswer> findByThreadId(final long id) {
-        return jdbcTemplate.query("SELECT id, user_id, thread_id, body, created_at FROM answers WHERE thread_id = ?",
+        return jdbcTemplate.query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email FROM answers a JOIN users u ON a.user_id = u.id WHERE a.thread_id = ?",
                 ROW_MAPPER, id).stream().map(this::searchAttributes).toList();
     }
 
