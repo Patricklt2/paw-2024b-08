@@ -183,9 +183,10 @@ footer {
     background-color: #b9ebff;
     border-radius: 12px;
     padding: 5px 10px;
-    font-size: 20px;
+    font-size: 21px;
     color: #2846a4;
     text-decoration: none;
     border-width: 1px;
     border-color: #2846a4;
+    font-weight: bold;
 }
