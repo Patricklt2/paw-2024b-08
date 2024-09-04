@@ -13,6 +13,10 @@
             <li><a href="questions" class="not-selected">Questions</a></li>
             <li><a href="tags" class="not-selected">Tags</a></li>
         </ul>
+        <div class="buttons-container">
+            <a href="${pageContext.request.contextPath}/login" class="login-button">Log in</a>
+            <a href="${pageContext.request.contextPath}/register" class="signup-button">Sign Up</a>
+        </div>
     </nav>
 </header>
 
