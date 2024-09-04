@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
@@ -12,7 +13,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.services.UserService;
 
 @Component
-public class WebUserDetailsService implements org.springframework.security.core.userdetails.UserDetailsService {
+public class WebUserDetailsService implements UserDetailsService {
     private final UserService us;
 
     @Autowired
@@ -21,7 +22,7 @@ public class WebUserDetailsService implements org.springframework.security.core.
     }
 
     @Override
-    public org.springframework.security.core.userdetails.UserDetails loadUserByUsername(String email)
+    public WebUserDetails loadUserByUsername(String email)
             throws UsernameNotFoundException {
         User user = us.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User not found"));
         String pswd = us.getPasswordHash(user).orElseThrow(() -> new UsernameNotFoundException("User not found"));

@@ -8,16 +8,15 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
-import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import ar.edu.itba.paw.webapp.config.auth.WebUserDetailsService;
 
 @EnableWebSecurity
 @ComponentScan({ "ar.edu.itba.paw.webapp.config.auth" })
@@ -29,7 +28,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     private Environment env;
 
     @Autowired
-    private WebUserDetailsService userDetailsService;
+    private UserDetailsService userDetailsService;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -41,6 +40,12 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         auth.userDetailsService(userDetailsService).passwordEncoder(passwordEncoder());
     }
 
+    @Bean
+    @Override
+    public AuthenticationManager authenticationManagerBean() throws Exception {
+        return super.authenticationManagerBean();
+    }
+
     @Override
     public void configure(WebSecurity web) throws Exception {
         web.ignoring().requestMatchers("/css/**", "/js/**", "/resources/**", "/403");
@@ -48,22 +53,23 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     @Override
     protected void configure(HttpSecurity http) throws Exception {
-        http.sessionManagement(management -> management
-                .invalidSessionUrl("/login"))
+        http
+                .sessionManagement(management -> management
+                        .invalidSessionUrl("/login"))
                 .authorizeHttpRequests(requests -> requests
                         // TODO: Change variables to corresponding ones
-                        .antMatchers("/login", "/create").anonymous()
-                        .antMatchers("/settings").hasRole("USER")
-                        .antMatchers("/admin").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api").permitAll()
-                        .requestMatchers(HttpMethod.DELETE, "/api").denyAll()
-                        .anyRequest().authenticated())
+                        // .requestMatchers("/login", "/create").anonymous()
+                        // .requestMatchers("/settings").hasRole("USER")
+                        // .requestMatchers("/admin").hasRole("ADMIN")
+                        // .requestMatchers(HttpMethod.POST, "/api/**").permitAll()
+                        .anyRequest().permitAll())
                 .formLogin(login -> login
                         // TODO: Change variables to corresponding ones
                         .usernameParameter("username")
                         .passwordParameter("password")
                         .loginPage("/login")
                         .defaultSuccessUrl("/"))
+                .userDetailsService(userDetailsService)
                 .rememberMe(me -> me
                         .rememberMeParameter("remember_me")
                         .userDetailsService(userDetailsService)
