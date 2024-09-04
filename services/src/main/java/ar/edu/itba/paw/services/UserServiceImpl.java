@@ -65,6 +65,6 @@ public class UserServiceImpl implements UserService {
             return userDao.findByEmail(session.getName());
         }
 
-        return null;
+        return Optional.empty();
     }
 }
