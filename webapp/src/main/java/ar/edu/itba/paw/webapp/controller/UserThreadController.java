@@ -39,4 +39,10 @@ public class UserThreadController {
         mav.addObject("answers", answerList);
         return mav;
     }
+
+    @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.POST)
+    public ModelAndView threadViewPost(@PathVariable long threadId, @RequestParam("selectedAnswer") long selectedAnswer) {
+        ModelAndView mav = new ModelAndView("userthread");
+        return mav;
+    }
 }

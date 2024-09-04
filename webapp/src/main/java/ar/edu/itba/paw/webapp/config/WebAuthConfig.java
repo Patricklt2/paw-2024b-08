@@ -65,7 +65,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .anyRequest().permitAll())
                 .formLogin(login -> login
                         // TODO: Change variables to corresponding ones
-                        .usernameParameter("username")
+                        .usernameParameter("email")
                         .passwordParameter("password")
                         .loginPage("/login")
                         .defaultSuccessUrl("/"))

@@ -1,4 +1,5 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
 <html>
@@ -10,22 +11,22 @@
 
 <h2>Register</h2>
 
-<form action="register" method="post">
+<form:form action="register" method="post" modelAttribute="register">
     <%--@declare id="tags"--%>
 
-        <label for="email">Email: </label><br>
-        <input type="text" id="email" name="email" required><br><br>
-
-        <label for="password">Password: </label><br>
-        <input type="password" id="password" name="password" required><br><br>
-
-        <label for="passwordConfirmation">Confirm Password: </label><br>
-        <input type="password" id="passwordConfirmation" name="passwordConfirmation" required><br><br>
-
+        <form:label path="email">Email: </form:label><br>
+        <form:input type="text" id="email" path="email"/><br><br>
+        <form:errors path="email" element="p" cssStyle="color:red"/>
+        <form:label path="password">Password: </form:label><br>
+        <form:input type="password" id="password" path="password"/><br><br>
+        <form:errors path="password" element="p" cssStyle="color:red"/>
+        <form:label path="passwordConfirmation">Password: </form:label><br>
+        <form:input type="password" id="passwordConfirmation" path="passwordConfirmation"/><br><br>
+        <form:errors path="passwordConfirmation" element="p" cssStyle="color:red"/>
         <p><a href="${pageContext.request.contextPath}/login">Already have an account?</a></p>
 
-        <input type="submit" value="Register">
-</form>
+    <button type="submit">Register</button>
+</form:form>
 
 </body>
 </html>
