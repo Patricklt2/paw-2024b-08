@@ -30,7 +30,7 @@ public class LandingController {
                              final UserThreadService ut, final UserAnswerService ua) {
         this.us = us;
         this.ut = ut;
-        this.ua=ua;
+        this.ua = ua;
     }
 
     public LandingController(UserService us, UserThreadService ut, UserAnswerService ua) {

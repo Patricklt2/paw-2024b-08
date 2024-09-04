@@ -24,7 +24,7 @@
                     <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment">
                 </div>
                 <div class="right-side">
-                    <h2><a>${thread.title}</a></h2>
+                    <h2><a href="${pageContext.request.contextPath}/thread/${thread.userId}/">${thread.title}</a></h2>
                     <p>${thread.body}</p>
                     <div class="meta-info">
                         <span>Asked by ${thread.userId}</span>

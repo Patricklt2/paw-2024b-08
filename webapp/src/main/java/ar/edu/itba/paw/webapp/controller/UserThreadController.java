@@ -1,21 +1,44 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.models.UserAnswer;
+import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.services.UserAnswerService;
+import ar.edu.itba.paw.services.UserThreadService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.servlet.ModelAndView;
+
+import java.util.List;
 
 @Controller
 public class UserThreadController {
-    @RequestMapping(path = "/api/thread", method = RequestMethod.POST)
-    public ResponseEntity<String> create(@RequestBody String entity) {
-        return ResponseEntity.ok("Pong");
+
+    private final UserThreadService userThreadService;
+    private final UserAnswerService userAnswerService;
+
+    public UserThreadController(UserAnswerService userAnswerService, UserThreadService userThreadService) {
+        this.userAnswerService = userAnswerService;
+        this.userThreadService = userThreadService;
     }
 
-    @RequestMapping(path = "/api/thread/{id}", method = RequestMethod.DELETE)
-    public ResponseEntity<String> delete(@PathVariable String id) {
-        return ResponseEntity.ok("Deleted " + id);
+    @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.GET)
+    public ModelAndView threadView(@PathVariable long threadId) {
+        ModelAndView mav = new ModelAndView("userthread");
+        UserThread thread = userThreadService.findById(threadId).isPresent()
+                ? userThreadService.findById(threadId).get() : null;
+
+        if (thread == null) {
+            return new ModelAndView("redirect:/");
+        }
+
+        List<UserAnswer> answerList = userAnswerService.findByThread(thread);
+
+        mav.addObject("thread", thread);
+        mav.addObject("answers", answerList);
+        return mav;
     }
 }
