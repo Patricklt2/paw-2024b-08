@@ -1,0 +1,166 @@
+package ar.edu.itba.paw.persistence;
+
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+
+import javax.sql.DataSource;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.stereotype.Repository;
+
+import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.models.Tag;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserAnswer;
+import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+
+@Repository
+public class UserThreadJdbcDao implements UserThreadDao {
+    private final JdbcTemplate jdbcTemplate;
+    private final SimpleJdbcInsert jdbcInsert;
+
+    private final SimpleJdbcInsert tagsJdbcInsert;
+
+    private final SimpleJdbcInsert attachmentsJdbcInsert;
+
+    private static final RowMapper<UserThread> ROW_MAPPER = (rs, rowNum) -> new UserThread(
+            rs.getLong("id"),
+            rs.getLong("user_id"),
+            rs.getString("title"),
+            rs.getString("body"),
+            rs.getTimestamp("created_at"),
+            rs.getLong("correct"));
+
+    public UserThreadJdbcDao(final DataSource ds) {
+        jdbcTemplate = new JdbcTemplate(ds);
+        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("threads").usingGeneratedKeyColumns("id", "created_at");
+
+        tagsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_tags");
+
+        attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_attachments");
+    }
+
+    @Override
+    public UserThread create(User user, String title, String body, List<Tag> tags, List<Image> attachments) {
+        Map<String, Object> data = Map.of("user_id", user.getId(), "title", title, "body", body);
+
+        long id;
+        try {
+            id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
+                    .longValue();
+        } catch (DataIntegrityViolationException e) {
+            // I _think_ that's the only possible reason for a
+            // DataIntegrityViolationException here
+            throw new InvalidEntryException("User doesn't exists", e);
+        } catch (NullPointerException e) {
+            throw new IllegalStateException("Unexpected error creating thread (KeyHolder is null)", e);
+        }
+
+        Timestamp createdAt = new Timestamp(System.currentTimeMillis());
+
+        try {
+            tags.forEach(tag -> {
+                Map<String, Long> tagData = Map.of("thread_id", id, "tag_id", tag.getId());
+                tagsJdbcInsert.execute(tagData);
+            });
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Tags not found in DB", e);
+        }
+
+        try {
+            attachments.forEach(attch -> {
+                Map<String, Long> imageData = Map.of("thread_id", id, "image_id", attch.getId());
+                attachmentsJdbcInsert.execute(imageData);
+            });
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Attachment not found in DB", e);
+        }
+
+        UserThread ut = new UserThread(id, user.getId(), title, body, createdAt, null);
+        ut.setTags(tags);
+        ut.setAttachments(attachments.stream().map(Image::getId).toList());
+
+        return ut;
+    }
+
+    @Override
+    public long count() {
+        return Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads", Long.class));
+    }
+
+    @Override
+    public List<UserThread> get(int page, int pageSize) {
+        final List<UserThread> uts = jdbcTemplate.query(
+                "SELECT * FROM threads ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                ROW_MAPPER, pageSize, (page - 1) * pageSize);
+        return uts.stream().map(this::searchAttributes).toList();
+    }
+
+    @Override
+    public Optional<UserThread> findById(long id) {
+        final Optional<UserThread> ut = jdbcTemplate.query("SELECT * FROM threads WHERE id = ?", ROW_MAPPER, id)
+                .stream()
+                .findFirst();
+
+        ut.ifPresent(thread -> {
+            searchAttributes(thread);
+        });
+
+        return ut;
+    }
+
+    @Override
+    public List<UserThread> findByUserId(long id) {
+        final List<UserThread> uts = jdbcTemplate.query("SELECT * FROM threads WHERE user_id = ?", ROW_MAPPER, id);
+        return uts.stream().map(this::searchAttributes).toList();
+    }
+
+    @Override
+    public List<UserThread> findByTagsIds(List<Long> tags) {
+        if (tags.isEmpty()) {
+            throw new IllegalArgumentException("Empty tags list");
+        }
+
+        // PAIN
+        final String tags_rows = String.join(",",
+                new ArrayList<>(Collections.nCopies(tags.size(), "(CAST(? AS BIGINT))")));
+
+        // Division, as Leti taught us
+        final List<UserThread> uts = jdbcTemplate.query(
+                String.format("SELECT * FROM threads WHERE NOT EXISTS (" +
+                        "(SELECT * FROM (VALUES %s)) EXCEPT " +
+                        "(SELECT tag_id FROM thread_tags WHERE thread_tags.thread_id = threads.id))",
+                        tags_rows),
+                ROW_MAPPER, tags.toArray());
+
+        return uts.stream().map(this::searchAttributes).toList();
+    }
+
+    @Override
+    public void markCorrect(UserThread thread, UserAnswer answer) {
+        jdbcTemplate.update("UPDATE threads SET correct = ? WHERE id = ?", answer.getId(), thread.getId());
+    }
+
+    private UserThread searchAttributes(UserThread ut) {
+        List<Tag> tags = jdbcTemplate.query(
+                "SELECT * FROM tags WHERE id IN (SELECT tag_id FROM thread_tags WHERE thread_id = ?)",
+                (rs, rowNum) -> new Tag(rs.getLong("id"), rs.getString("tag")), ut.getId());
+        ut.setTags(tags);
+
+        List<Long> attachments = jdbcTemplate.query(
+                "SELECT image_id FROM thread_attachments WHERE thread_id = ?",
+                (rs, rowNum) -> rs.getLong("image_id"), ut.getId());
+        ut.setAttachments(attachments);
+
+        return ut;
+    }
+}

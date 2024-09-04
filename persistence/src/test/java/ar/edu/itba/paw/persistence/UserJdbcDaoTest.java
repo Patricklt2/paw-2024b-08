@@ -1,0 +1,91 @@
+package ar.edu.itba.paw.persistence;
+
+import java.sql.SQLException;
+import java.util.Optional;
+
+import javax.sql.DataSource;
+
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.annotation.Rollback;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.transaction.annotation.Transactional;
+
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+import ar.edu.itba.paw.persistence.config.TestConfig;
+
+@Transactional
+@Rollback
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration(classes = TestConfig.class)
+@Sql(scripts = "classpath:roles.sql")
+@Sql(scripts = "classpath:users.sql")
+public class UserJdbcDaoTest {
+    @Autowired
+    private UserJdbcDao userDao;
+
+    @Autowired
+    private DataSource ds;
+
+    private JdbcTemplate jdbcTemplate;
+
+    @Before
+    public void setup() {
+        jdbcTemplate = new JdbcTemplate(ds);
+    }
+
+    @Test
+    public void testCreate() throws SQLException {
+        final String NEW_EMAIL = "test@itba.edu.ar";
+        final String NEW_PSWD = "123";
+
+        User user = userDao.create(NEW_EMAIL, NEW_PSWD);
+
+        Assert.assertNotNull(user);
+        Assert.assertEquals(NEW_EMAIL, user.getEmail());
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "users",
+                String.format("email = '%s'", NEW_EMAIL)));
+    }
+
+    @Test(expected = InvalidEntryException.class)
+    public void testCreateDuplicated() throws SQLException {
+        userDao.create(JdbcTestUtils.Preexisting.Users.HUMAN.getEmail(), "pswd");
+    }
+
+    @Test
+    public void testFindById() throws SQLException {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+
+        Optional<User> maybeUser = userDao.findById(user.getId());
+
+        Assert.assertTrue(maybeUser.isPresent());
+        Assert.assertEquals(user.getId(), maybeUser.get().getId());
+    }
+
+    @Test
+    public void testFindByEmail() throws SQLException {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+
+        Optional<User> maybeUser = userDao.findByEmail(user.getEmail());
+
+        Assert.assertTrue(maybeUser.isPresent());
+        Assert.assertEquals(user.getEmail(), maybeUser.get().getEmail());
+    }
+
+    @Test
+    public void testGetPasswordHash() throws SQLException {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+
+        Optional<String> maybePswd = userDao.getPasswordHash(user.getId());
+
+        Assert.assertTrue(maybePswd.isPresent());
+        Assert.assertEquals(JdbcTestUtils.Preexisting.Users.PASSWORD, maybePswd.get());
+    }
+}

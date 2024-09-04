@@ -1,0 +1,31 @@
+package ar.edu.itba.paw.services;
+
+import java.util.List;
+import java.util.Optional;
+
+import ar.edu.itba.paw.models.Tag;
+
+public interface TagService {
+    /**
+     * Retrieve a tag by its id in the service
+     *
+     * @param id The id to search for.
+     * @return A Tag if found.
+     */
+    Optional<Tag> findById(long id);
+
+    /**
+     * Retrieve a tag by its name in the service
+     *
+     * @param name The name to search for.
+     * @return A Tag if found.
+     */
+    Optional<Tag> findByName(String name);
+
+    /**
+     * Retrieve all tags in the service
+     *
+     * @return A list of all tags.
+     */
+    List<Tag> getAll();
+}

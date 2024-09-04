@@ -16,7 +16,9 @@ import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.transaction.TransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
-@ComponentScan({ "ar.edu.itba.paw.persistance" })
+import ar.edu.itba.paw.persistence.JdbcTestUtils;
+
+@ComponentScan({ "ar.edu.itba.paw.persistence" })
 @Configuration
 @EnableTransactionManagement
 public class TestConfig {
@@ -49,9 +51,11 @@ public class TestConfig {
 
     private DatabasePopulator dbPopulator() {
         final ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
+
         populator.addScript(pgsql);
         populator.addScript(schema);
-        // populator.addScript(appointmentsSql);
+        JdbcTestUtils.Preexisting.setup();
+
         return populator;
     }
 

@@ -1,0 +1,43 @@
+package ar.edu.itba.paw.services;
+
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserAnswer;
+import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface UserAnswerService {
+    /**
+     * Adds a new answer to the thread in the service
+     * 
+     * @param user        The user that is answering.
+     * @param thread      The thread to add the answer to.
+     * @param answer      The answer body.
+     * @param attachments The answer's attachments.
+     * @return The newly created answer.
+     * @throws IllegalArgumentException    If the answer is empty.
+     * @throws IllegalStateException       If a DB layer exception happens
+     *                                     ({@see UserAnswerDao})
+     * @throws UserAlreadyRepliedException If the user already replied to the
+     *                                     thread.
+     */
+    UserAnswer create(final User user, final UserThread thread, final String answer, final List<byte[]> attachments);
+
+    /**
+     * Get the UserAnswer by id in the service
+     *
+     * @param id The answer's id to search for.
+     * @return The thread if found.
+     */
+    Optional<UserAnswer> findById(final long id);
+
+    /**
+     * Get the answers to a thread in the service
+     *
+     * @param id The answer's id to search for.
+     * @return The thread if found.
+     */
+    List<UserAnswer> findByThread(final UserThread id);
+}
