@@ -25,6 +25,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User create(String email, String password) {
+        email = email.toLowerCase();
+
         if (email.isBlank() || password.isBlank()) {
             throw new IllegalArgumentException("Email and password cannot be empty");
         }
@@ -47,7 +49,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Optional<User> findByEmail(String email) {
-        return userDao.findByEmail(email);
+        return userDao.findByEmail(email.toLowerCase());
     }
 
     @Override
