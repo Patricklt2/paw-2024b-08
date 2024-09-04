@@ -9,10 +9,10 @@
     border-radius: 50px;
     text-decoration: none;
     float: right;
-    font-size: 26px;
+    font-size: 18px;
     font-weight: bold;
-    width: 250px;
-    height: 60px;
+    width: 180px;
+    height: 40px;
     box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
     transition: box-shadow 0.3s ease;
     margin-top: 2%;
@@ -41,7 +41,7 @@
 }
 
 .questions-list h1 {
-    font-size: 38px;
+    font-size: 30px;
 }
 
 .question-header, .comment-section {
@@ -64,29 +64,29 @@
 
 .right-side h2 {
     margin: 0;
-    font-size: 32px;
+    font-size: 26px;
     color: #015689;
     padding-left: 10px;
 }
 
 .right-side p {
     padding-left: 12px;
-    font-size: 26px;
+    font-size: 18px;
 }
 
 .meta-info {
     padding-left: 60px;
-    padding-right: 50px;
+    padding-right: 30px;
     padding-bottom: 4px;
-    font-size: 20px;
+    font-size: 14px;
     color: #999;
     text-align: right;
     margin-right: 20px;
 }
 
 .tick {
-    width: 42px;
-    height: 42px;
+    width: 32px;
+    height: 32px;
     margin-right: 10px;
     padding-right: 12px;
 }
@@ -125,18 +125,19 @@ footer {
 
 .answer-content p {
     padding-left: 40px;
-    font-size: 26px;
+    font-size: 18px;
 }
 .answer {
     background-color: #dde8ee;
     border-radius: 50px;
     width: 50%;
-    margin-left: 19.5%;
+    margin-left: 19.25%;
     display: flex;
-    flex-direction: row; /* Asegura que el contenido y el meta se alineen horizontalmente */
+    flex-direction: row;
     padding: 10px;
     align-items: flex-start;
     height: auto;
+    margin-top: 10px;
 }
 
 .answer-content {
@@ -156,14 +157,14 @@ footer {
     background-color: #ffffff;
     border: 2px solid #015689;
     text-decoration: none;
-    font-size: 24px;
+    font-size: 16px;
     font-weight: bold;
-    padding: 10px 20px;
+    padding: 5px 15px;
     border-radius: 50px;
     cursor: pointer;
     transition: background-color 0.3s ease, color 0.3s ease;
-    margin-bottom: 10px;
-    margin-right: 20px;
+    margin-bottom: 6px;
+    margin-right: 16px;
 }
 
 .answer-button:hover {
@@ -183,7 +184,7 @@ footer {
     background-color: #b9ebff;
     border-radius: 12px;
     padding: 5px 10px;
-    font-size: 21px;
+    font-size: 16px;
     color: #2846a4;
     text-decoration: none;
     border-width: 1px;
