@@ -11,6 +11,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
@@ -23,6 +24,7 @@ public class UserServiceImplTest {
     private static final long ID = 1L;
     private static final String EMAIL = "user@itba.edu.ar";
     private static final String PASSWORD = "123";
+    private static final String HASHED = "321";
 
     private static final User USER = new User(ID, EMAIL);
     private static final List<Roles> roles = List.of(Roles.USER);
@@ -33,6 +35,9 @@ public class UserServiceImplTest {
     @Mock
     private UserJdbcDao userDaoMock;
 
+    @Mock
+    private PasswordEncoder encoderMock;
+
     @BeforeClass
     public static void setup() {
         USER.setRoles(roles);
@@ -40,7 +45,8 @@ public class UserServiceImplTest {
 
     @Test
     public void testCreate() {
-        Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(PASSWORD))).thenReturn(USER);
+        Mockito.when(encoderMock.encode(Mockito.eq(PASSWORD))).thenReturn(HASHED);
+        Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(HASHED))).thenReturn(USER);
 
         User user = userService.create(EMAIL, PASSWORD);
 
@@ -60,7 +66,8 @@ public class UserServiceImplTest {
 
     @Test(expected = UserExistsException.class)
     public void testCreateDuplicated() {
-        Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(PASSWORD)))
+        Mockito.when(encoderMock.encode(Mockito.eq(PASSWORD))).thenReturn(HASHED);
+        Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(HASHED)))
                 .thenThrow(InvalidEntryException.class);
 
         userService.create(EMAIL, PASSWORD);
