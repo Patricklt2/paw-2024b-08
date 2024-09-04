@@ -19,7 +19,7 @@
         <form:label path="password">Password: </form:label><br>
         <form:input type="password" id="password" path="password"/><br><br>
         <form:errors path="password" element="p" cssStyle="color:red"/>
-        <p><a href="${pageContext.request.contextPath}/login">Don't have an account?</a></p>
+        <p><a href="${pageContext.request.contextPath}/register">Don't have an account?</a></p>
 
         <button type="submit">Log in</button>
 </form:form>
