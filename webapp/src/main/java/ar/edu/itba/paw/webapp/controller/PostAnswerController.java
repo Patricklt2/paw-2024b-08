@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.config.auth.WebUserDetails;
@@ -58,7 +59,11 @@ public class PostAnswerController {
             return new ModelAndView("redirect:/"); //TODO agregar mensaje de error
         }
 
-        userAnswerService.create(user, thread, form.getBody(), Collections.emptyList());//TODO handle attachments
+        try {
+            userAnswerService.create(user, thread, form.getBody(), Collections.emptyList());//TODO handle attachments
+        } catch(UserAlreadyRepliedException e) {
+            return new ModelAndView("redirect:/");//TODO handle error message
+        }
 
         return new ModelAndView("redirect:/");
     }
