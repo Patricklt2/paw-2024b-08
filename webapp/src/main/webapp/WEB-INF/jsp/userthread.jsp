@@ -24,6 +24,11 @@
                 <div class="meta-info">
                     <span>Asked by ${thread.userId}</span>
                 </div>
+                <div class="tags-container">
+                    <c:forEach var="tag" items="${thread.tags}">
+                        <span class="tag">#${tag.tag}</span>
+                    </c:forEach>
+                </div>
             </div>
         </article>
         <c:forEach var="answer" items="${answers}">
@@ -44,5 +49,6 @@
 <jsp:include page="footer.jsp" />
 </body>
 </html>
+
 
 
