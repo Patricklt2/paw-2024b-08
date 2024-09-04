@@ -2,6 +2,8 @@ package ar.edu.itba.paw.services;
 
 import java.util.Optional;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -51,5 +53,16 @@ public class UserServiceImpl implements UserService {
     @Override
     public Optional<String> getPasswordHash(User user) {
         return userDao.getPasswordHash(user.getId());
+    }
+
+    @Override
+    public Optional<User> getCurrentUser() {
+        Authentication session = SecurityContextHolder.getContext().getAuthentication();
+
+        if (session != null) {
+            return userDao.findByEmail(session.getName());
+        }
+
+        return null;
     }
 }
