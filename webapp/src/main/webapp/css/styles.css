@@ -15,11 +15,11 @@ header nav ul {
     margin: 0;
     display: flex;
     border-bottom: 1px solid #d0d0d0;
-    padding: 0 0 5px;
+    padding: 0px;
 }
 
 header nav ul li {
-    margin-right: 15px;
+    margin-right: 0px;
 }
 
 .not-selected {
@@ -27,13 +27,13 @@ header nav ul li {
     color: #015689;
     font-size: 24px;
     font-weight: bold;
-    padding-right: 30px;
-    padding-left: 30px;
-    padding-top: 5px;
-    adding-bottom: 5px;
+    padding: 5px 30px;
+    border-radius: 20px 20px 0 0;
+    width: 10%;
 }
 
 .selected {
+    width: 20%;
     border-radius: 20px 20px 0 0;
     background-color: #015689;
     color: #f6f6f6;
@@ -41,4 +41,16 @@ header nav ul li {
     font-size: 24px;
     font-weight: bold;
     padding: 5px 30px;
+}
+
+.menu-button{
+    width: 10%;
+    border-radius: 20px 20px 0 0;
+    border-width: 0px;
+    transition: box-shadow 0.3s ease;
+    padding: 5px 30px;
+}
+
+.menu-button:hover {
+    box-shadow: 3px 3px 15px rgba(0, 0, 0, 0.4);
 }
