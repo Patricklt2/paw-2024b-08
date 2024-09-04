@@ -42,7 +42,13 @@ public class UserThreadController {
 
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.POST)
     public ModelAndView threadViewPost(@PathVariable long threadId, @RequestParam("selectedAnswer") long selectedAnswer) {
-        ModelAndView mav = new ModelAndView("userthread");
-        return mav;
+
+        Optional<UserThread> thread = userThreadService.findById(threadId);
+        Optional<UserAnswer> answer = userAnswerService.findById(selectedAnswer);
+
+        if (answer.isPresent() && thread.isPresent()) {
+            userThreadService.markCorrect(thread.get(), answer.get());
+        }
+        return threadView(threadId);
     }
 }

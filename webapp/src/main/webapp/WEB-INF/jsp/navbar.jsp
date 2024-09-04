@@ -10,8 +10,9 @@
     <nav class="nav">
         <ul>
             <li><a href="${pageContext.request.contextPath}/" class="selected">Home</a></li>
-            <li><a href="questions" class="not-selected">Questions</a></li>
-            <li><a href="tags" class="not-selected">Tags</a></li>
+            <!-- <li><a href="questions" class="not-selected">Questions</a></li>
+            <li><a href="tags" class="not-selected">Tags</a></li> -->
+
         </ul>
         <div class="buttons-container">
             <a href="${pageContext.request.contextPath}/login" class="login-button">Log in</a>

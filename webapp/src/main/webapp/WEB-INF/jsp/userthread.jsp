@@ -24,6 +24,11 @@
                 <div class="meta-info">
                     <span>Asked by ${thread.user.username}</span>
                 </div>
+                <div class="tags-container">
+                    <c:forEach var="tag" items="${thread.tags}">
+                        <span class="tag">#${tag.tag}</span>
+                    </c:forEach>
+                </div>
             </div>
         </article>
         <c:forEach var="answer" items="${answers}">
@@ -32,7 +37,17 @@
                     <p>${answer.body}</p>
                 </div>
                 <div class="answer-meta">
-                    <a href="#" class="answer-button">Mark as correct</a>
+                    <c:choose>
+                        <c:when test="${thread.correct == answer.id}">
+                            <img height="42px" width="42px" src="${pageContext.request.contextPath}/resources/tick.png"/>
+                        </c:when>
+                        <c:otherwise>
+                            <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}">
+                                <input type="hidden" value="${answer.id}" name="selectedAnswer"/>
+                                <button class="answer-button">Mark as correct</button>
+                            </form>
+                        </c:otherwise>
+                    </c:choose>
                     <div class="meta-info">
                         <span>Asked by ${answer.user.username}</span>
                     </div>
@@ -44,5 +59,6 @@
 <jsp:include page="footer.jsp" />
 </body>
 </html>
+
 
 

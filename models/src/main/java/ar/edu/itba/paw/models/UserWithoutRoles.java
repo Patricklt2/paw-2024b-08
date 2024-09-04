@@ -41,7 +41,7 @@ public class UserWithoutRoles extends Identified<Long>{
         if (this == obj)
             return true;
 
-        if (!(super.equals(obj) && obj instanceof User other))
+        if (!(super.equals(obj) && obj instanceof UserWithoutRoles other))
             return false;
 
         return Objects.equals(email, other.getEmail());
