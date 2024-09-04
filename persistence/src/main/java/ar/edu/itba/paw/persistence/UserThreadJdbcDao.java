@@ -47,7 +47,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
-    public UserThread create(UserWithoutRoles user, String title, String body, List<Tag> tags, List<Image> attachments) {
+    public UserThread create(UserWithoutRoles user, String title, String body, List<Tag> tags,
+            List<Image> attachments) {
         Map<String, Object> data = Map.of("user_id", user.getId(), "title", title, "body", body);
 
         long id;
@@ -97,14 +98,16 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public List<UserThread> get(int page, int pageSize) {
         final List<UserThread> uts = jdbcTemplate.query(
-                "SELECT *, u.email FROM threads t JOIN users u ON t.user_id = u.id ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                "SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id ORDER BY created_at DESC LIMIT ? OFFSET ?",
                 ROW_MAPPER, pageSize, (page - 1) * pageSize);
         return uts.stream().map(this::searchAttributes).toList();
     }
 
     @Override
     public Optional<UserThread> findById(long id) {
-        final Optional<UserThread> ut = jdbcTemplate.query("SELECT *, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE t.id = ?", ROW_MAPPER, id)
+        final Optional<UserThread> ut = jdbcTemplate
+                .query("SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE t.id = ?", ROW_MAPPER,
+                        id)
                 .stream()
                 .findFirst();
 
@@ -115,7 +118,9 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public List<UserThread> findByUserId(long id) {
-        final List<UserThread> uts = jdbcTemplate.query("SELECT *, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE t.user_id = ?", ROW_MAPPER, id);
+        final List<UserThread> uts = jdbcTemplate.query(
+                "SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE t.user_id = ?", ROW_MAPPER,
+                id);
         return uts.stream().map(this::searchAttributes).toList();
     }
 

@@ -1,4 +1,4 @@
-/** package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -25,6 +25,7 @@ import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.UserWithoutRoles;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 
@@ -179,7 +180,7 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByUserIdUser() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
         final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
         final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
@@ -205,7 +206,7 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByUserIdBot() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOT;
+        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.BOT;
 
         List<UserThread> threads = threadDao.findByUserId(user.getId());
 
@@ -260,5 +261,3 @@ public class UserThreadJdbcDaoTest {
         Assert.assertEquals(offtopic.getId(), correct);
     }
 }
-
- **/

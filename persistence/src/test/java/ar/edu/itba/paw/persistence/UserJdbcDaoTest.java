@@ -1,4 +1,4 @@
-/** package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence;
 
 import java.sql.SQLException;
 import java.util.Optional;
@@ -89,5 +89,3 @@ public class UserJdbcDaoTest {
         Assert.assertEquals(JdbcTestUtils.Preexisting.Users.PASSWORD, maybePswd.get());
     }
 }
-
- **/
