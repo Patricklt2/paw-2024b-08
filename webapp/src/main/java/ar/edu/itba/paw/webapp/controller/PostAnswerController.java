@@ -25,7 +25,7 @@ public class PostAnswerController {
         Authentication session = SecurityContextHolder.getContext().getAuthentication();
 
         if (session != null && session.getPrincipal() instanceof WebUserDetails details) {
-            details.getUser();
+            return details.getUser();
         }
         return null;
     }
