@@ -13,6 +13,12 @@
     font-weight: bold;
     width: 250px;
     height: 60px;
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2); /* Añade una sombra */
+    transition: box-shadow 0.3s ease; /* Para una transición suave al pasar el mouse */
+}
+
+.ask-question-button:hover {
+    box-shadow: 3px 3px 15px rgba(0, 0, 0, 0.4); /* Cambia la sombra al pasar el mouse */
 }
 
 .question {
