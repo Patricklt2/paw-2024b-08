@@ -29,7 +29,7 @@
                 <div class="answer-meta">
                     <a href="#" class="answer-button">Mark as correct</a>
                     <div class="meta-info">
-                        <span>Answer by ${answer.userId}</span>
+                        <span>Asked by ${answer.user.username}</span>
                     </div>
                 </div>
             </article>
