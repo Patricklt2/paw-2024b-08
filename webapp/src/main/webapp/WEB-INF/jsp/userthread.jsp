@@ -27,20 +27,9 @@
                 </div>
             </div>
         </article>
-        <div class="button-position">
-            <a href="#answerModal" class="add-answer-button">Add answer</a>
-        </div>
-        <div id="answerModal" class="modal">
-            <div class="modal-content">
-                <a href="#" class="close">&times;</a>
-                <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}/postAnswer">
-                    <label>
-                        <textarea name="body" id="body" placeholder="Type your answer here..." required></textarea>
-                    </label>
-                    <button type="submit" class="submit-answer-button">Submit</button>
-                </form>
-            </div>
-        </div>
+        <article>
+
+        </article>
         <c:forEach var="answer" items="${answers}">
             <article class="answer">
                 <div class="answer-content">
@@ -64,11 +53,43 @@
                 </div>
             </article>
         </c:forEach>
+        <div class="button-position">
+            <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">Add answer</a>
+        </div>
+        <div id="answerModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}/postAnswer">
+                    <label>
+                        <textarea name="body" id="body" placeholder="Type your answer here..." required></textarea>
+                    </label>
+                    <button type="submit" class="submit-answer-button">Submit</button>
+                </form>
+            </div>
+        </div>
     </section>
 </main>
 <jsp:include page="footer.jsp" />
 </body>
 </html>
+
+<script>
+    function openModal() {
+        document.getElementById("answerModal").style.display = "block";
+    }
+
+    function closeModal() {
+        document.getElementById("answerModal").style.display = "none";
+    }
+
+    // Cerrar el modal si se hace clic fuera de él
+    window.onclick = function(event) {
+        const modal = document.getElementById("answerModal");
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+</script>
 
 
 
