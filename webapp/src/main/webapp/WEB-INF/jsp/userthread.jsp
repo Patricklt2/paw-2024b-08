@@ -35,7 +35,7 @@
                 <a href="#" class="close">&times;</a>
                 <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}/postAnswer">
                     <label>
-                        <textarea name="answer" placeholder="Type your answer here..." required></textarea>
+                        <textarea name="body" id="body" placeholder="Type your answer here..." required></textarea>
                     </label>
                     <button type="submit" class="submit-answer-button">Submit</button>
                 </form>
