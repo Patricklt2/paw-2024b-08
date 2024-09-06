@@ -16,7 +16,7 @@
             </a>
         </div>
         <section class="questions-list">
-        <h1 class="featured">Recent Questions</h1>
+        <h2 class="featured">Recent Questions</h2>
         <c:forEach var="thread" items="${userthread}">
 
             <article class="question">
