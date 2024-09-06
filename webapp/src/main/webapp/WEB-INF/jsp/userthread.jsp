@@ -8,11 +8,7 @@
 <body>
 <title>${thread.title}</title>
 <main>
-    <div class="button-position">
-        <a href="${pageContext.request.contextPath}/thread/${thread.id}/postAnswer">
-            <button class="add-answer-button"> Add answer </button>
-        </a>
-    </div>
+
     <section class="questions-list">
         <article class="question">
             <div class="left-side">
@@ -31,6 +27,20 @@
                 </div>
             </div>
         </article>
+        <div class="button-position">
+            <a href="#answerModal" class="add-answer-button">Add answer</a>
+        </div>
+        <div id="answerModal" class="modal">
+            <div class="modal-content">
+                <a href="#" class="close">&times;</a>
+                <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}/postAnswer">
+                    <label>
+                        <textarea name="answer" placeholder="Type your answer here..." required></textarea>
+                    </label>
+                    <button type="submit" class="submit-answer-button">Submit</button>
+                </form>
+            </div>
+        </div>
         <c:forEach var="answer" items="${answers}">
             <article class="answer">
                 <div class="answer-content">
