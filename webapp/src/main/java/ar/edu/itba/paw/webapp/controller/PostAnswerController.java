@@ -50,7 +50,7 @@ public class PostAnswerController {
 
         User user = loggedUser();
         if (user == null) {
-            return new ModelAndView("redirect:/register"); //TODO agregar mensaje de error
+            return new ModelAndView("redirect:/login"); //TODO agregar mensaje de error
         }
         UserThread thread = userThreadService.findById(threadId).isPresent() ?
                 userThreadService.findById(threadId).get() : null;
@@ -62,10 +62,10 @@ public class PostAnswerController {
         try {
             userAnswerService.create(user, thread, form.getBody(), Collections.emptyList());//TODO handle attachments
         } catch(UserAlreadyRepliedException e) {
-            return new ModelAndView("redirect:/");//TODO handle error message
+            return new ModelAndView("redirect:/thread/{threadId}");//TODO handle error message
         }
 
-        return new ModelAndView("redirect:/");
+        return new ModelAndView("redirect:/thread/{threadId}");
     }
 
 }
