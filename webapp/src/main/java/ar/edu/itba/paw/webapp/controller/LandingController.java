@@ -2,49 +2,42 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.services.*;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
-import java.util.Optional;
+
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class LandingController {
-
     private final UserService us;
-    private final UserThreadService ut;
-    private final UserAnswerService ua;
-
-    @ModelAttribute("userthread")
-    public Optional<List<UserThread>> userthread() {
-        List<UserThread> threads = ut.get(1, 15);//harcoded until properly implemented
-        return Optional.of(threads);
-    }
+    private final TagService ts;
+    private final UserThreadService uts;
+    private final UserAnswerService uas;
 
     @Autowired
-    public LandingController(final UserService us, final ImageService is, final TagService ts,
-                             final UserThreadService ut, final UserAnswerService ua) {
+    public LandingController(final UserService us, final TagService ts,
+            final UserThreadService uts, final UserAnswerService uas) {
         this.us = us;
-        this.ut = ut;
-        this.ua = ua;
+        this.ts = ts;
+        this.uts = uts;
+        this.uas = uas;
     }
 
-    public LandingController(UserService us, UserThreadService ut, UserAnswerService ua) {
-        this.us = us;
-        this.ut = ut;
-        this.ua = ua;
+    public List<UserThread> userthread(final int page) {
+        // Harcoded until properly implemented
+        return uts.get(page, 15);
     }
 
     @RequestMapping(path = "/", method = RequestMethod.GET)
-    public ModelAndView landing() {
-
+    public ModelAndView landing(@RequestParam(defaultValue = "1") Integer page) {
         final ModelAndView mav = new ModelAndView("landing");
-        userthread().ifPresent(thread -> mav.addObject("userthread", thread));
+        mav.addObject("userthread", userthread(page));
         return mav;
     }
-
 }
