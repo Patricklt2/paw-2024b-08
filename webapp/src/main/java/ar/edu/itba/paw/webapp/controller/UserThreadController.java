@@ -71,7 +71,7 @@ public class UserThreadController {
     public ModelAndView threadView(@PathVariable long threadId,
                                    @ModelAttribute("postAnswer") AnswerForm answerForm,
                                    BindingResult errors) {
-        ModelAndView mav = new ModelAndView("userthread");
+        ModelAndView mav = new ModelAndView("userThread");
         UserThread thread = userThreadService.findById(threadId).orElse(null);
 
         if (thread == null) {

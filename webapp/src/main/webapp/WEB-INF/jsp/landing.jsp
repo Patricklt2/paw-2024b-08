@@ -10,7 +10,7 @@
 </head>
 <body>
 <main>
-    <jsp:include page="navbar.jsp" />
+    <jsp:include page="components/navbar.jsp" />
     <div>
         <div class="button-position">
             <a href="${pageContext.request.contextPath}/createThread">
@@ -40,7 +40,7 @@
     </div>
 </main>
 
-<jsp:include page="footer.jsp" />
+<jsp:include page="components/footer.jsp" />
 
 </body>
 </html>

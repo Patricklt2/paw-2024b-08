@@ -4,7 +4,7 @@
 <head>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/navbar.css">
 </head>
-<body>
+
 <header class="header">
     <a href="${pageContext.request.contextPath}/">
         <img class="img" src="${pageContext.request.contextPath}/resources/logo-blanco.png" alt="<spring:message code='itbaexchange.logo'/>">

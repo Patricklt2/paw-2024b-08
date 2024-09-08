@@ -45,7 +45,7 @@ public class CreateThreadController {
             return new ModelAndView("redirect:/login");
         }
 
-        final ModelAndView mav = new ModelAndView("createthread");
+        final ModelAndView mav = new ModelAndView("createThread");
 
         mav.addObject("tagList", tagList());
         return mav;

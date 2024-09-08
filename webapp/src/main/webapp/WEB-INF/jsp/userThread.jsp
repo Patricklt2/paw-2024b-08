@@ -1,6 +1,6 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<jsp:include page="navbar.jsp" />
+<jsp:include page="components/navbar.jsp" />
 <html>
 <head>
     <link href="${pageContext.request.contextPath}/css/userthread.css" rel="stylesheet"/>
@@ -56,14 +56,14 @@
         <div id="answerModal" class="modal">
             <div class="modal-content">
                 <span class="close" onclick="closeModal()">&times;</span>
-                <jsp:include page="postanswer.jsp">
+                <jsp:include page="components/postAnswerForm.jsp">
                     <jsp:param name="threadId" value="${thread.id}"/>
                 </jsp:include>
             </div>
         </div>
     </section>
 </main>
-<jsp:include page="footer.jsp" />
+<jsp:include page="components/footer.jsp" />
 </body>
 </html>
 

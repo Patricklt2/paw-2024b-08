@@ -1,7 +1,7 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<jsp:include page="navbar.jsp" />
+<jsp:include page="components/navbar.jsp" />
 <!DOCTYPE html>
 <html>
 <head>
@@ -35,5 +35,5 @@
 </form:form>
 
 </body>
-<jsp:include page="footer.jsp" />
+<jsp:include page="components/footer.jsp" />
 </html>
