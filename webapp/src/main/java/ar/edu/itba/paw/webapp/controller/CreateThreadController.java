@@ -5,11 +5,9 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.services.TagService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
-import ar.edu.itba.paw.webapp.config.auth.WebUserDetails;
 import ar.edu.itba.paw.webapp.form.CreateThreadForm;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,51 +16,47 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
+
+import javax.validation.Valid;
 
 @Controller
 public class CreateThreadController {
-
     private final TagService tagService;
     private final UserService userService;
     private final UserThreadService userThreadService;
 
-    public CreateThreadController(final TagService tagService, UserService userService, final UserThreadService userThreadService) {
+    @Autowired
+    public CreateThreadController(final TagService tagService, UserService userService,
+            final UserThreadService userThreadService) {
         this.tagService = tagService;
         this.userService = userService;
         this.userThreadService = userThreadService;
     }
 
-    private User loggedUser() {
-        Authentication session = SecurityContextHolder.getContext().getAuthentication();
-
-        if (session != null && session.getPrincipal() instanceof WebUserDetails details) {
-            return details.getUser();
-        }
-        return null;
-    }
-
     @ModelAttribute("tagList")
-    public Optional<List<Tag>> tagList() {
-        return Optional.ofNullable(tagService.getAll());
+    public List<Tag> tagList() {
+        return tagService.getAll();
     }
 
-    @RequestMapping(path="/createThread", method = RequestMethod.GET)
+    @RequestMapping(path = "/createThread", method = RequestMethod.GET)
     public ModelAndView openThread(@ModelAttribute("createThread") CreateThreadForm form) {
+        if (userService.getCurrentUser().isEmpty()) {
+            return new ModelAndView("redirect:/login");
+        }
+
         final ModelAndView mav = new ModelAndView("createthread");
-        tagList().ifPresent(tagList -> mav.addObject("tagList", tagList));
         return mav;
     }
 
     @RequestMapping(path = "/createThread", method = RequestMethod.POST)
-    public ModelAndView createThreadPost(@ModelAttribute("createThread") CreateThreadForm form) {
+    public ModelAndView createThreadPost(@Valid @ModelAttribute("createThread") CreateThreadForm form) {
         if (form.getTags() == null) {
             form.setTags(Collections.emptyList());
         }
 
-        User user = loggedUser();
+        User user = userService.getCurrentUser().orElse(null);
         if (user == null) {
-            return new ModelAndView("redirect:/register"); //TODO agregar mensaje de error
+            return new ModelAndView("redirect:/login"); // TODO agregar mensaje de error
         }
 
         userThreadService.create(user, form.getTitle(), form.getBody(), form.getTags(), Collections.emptyList());

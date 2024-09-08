@@ -4,7 +4,8 @@ import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserThreadService;
-import org.springframework.http.ResponseEntity;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -14,10 +15,10 @@ import java.util.Optional;
 
 @Controller
 public class UserThreadController {
-
     private final UserThreadService userThreadService;
     private final UserAnswerService userAnswerService;
 
+    @Autowired
     public UserThreadController(UserAnswerService userAnswerService, UserThreadService userThreadService) {
         this.userAnswerService = userAnswerService;
         this.userThreadService = userThreadService;
@@ -26,8 +27,7 @@ public class UserThreadController {
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.GET)
     public ModelAndView threadView(@PathVariable long threadId) {
         ModelAndView mav = new ModelAndView("userthread");
-        UserThread thread = userThreadService.findById(threadId).isPresent()
-                ? userThreadService.findById(threadId).get() : null;
+        UserThread thread = userThreadService.findById(threadId).orElse(null);
 
         if (thread == null) {
             return new ModelAndView("redirect:/");
@@ -41,7 +41,8 @@ public class UserThreadController {
     }
 
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.POST)
-    public ModelAndView threadViewPost(@PathVariable long threadId, @RequestParam("selectedAnswer") long selectedAnswer) {
+    public ModelAndView threadViewPost(@PathVariable long threadId,
+            @RequestParam("selectedAnswer") long selectedAnswer) {
 
         Optional<UserThread> thread = userThreadService.findById(threadId);
         Optional<UserAnswer> answer = userAnswerService.findById(selectedAnswer);
@@ -49,6 +50,7 @@ public class UserThreadController {
         if (answer.isPresent() && thread.isPresent()) {
             userThreadService.markCorrect(thread.get(), answer.get());
         }
+
         return threadView(threadId);
     }
 }

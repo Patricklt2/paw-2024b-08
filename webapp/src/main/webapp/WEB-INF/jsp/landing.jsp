@@ -1,15 +1,16 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
-<jsp:include page="navbar.jsp" />
-
+<!DOCTYPE html>
 
 <html>
 <head>
+    <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/landing.css" rel="stylesheet"/>
     <title>ITBA Exchange</title>
 </head>
 <body>
 <main>
+    <jsp:include page="navbar.jsp" />
     <div>
         <div class="button-position">
             <a href="${pageContext.request.contextPath}/createThread">
