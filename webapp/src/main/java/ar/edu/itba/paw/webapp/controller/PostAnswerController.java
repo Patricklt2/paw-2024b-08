@@ -53,8 +53,8 @@ public class PostAnswerController {
             return new ModelAndView("redirect:/"); // TODO agregar mensaje de error
         }
 
-        userAnswerService.create(user, thread, form.getBody(), Collections.emptyList());// TODO handle attachments
+        userAnswerService.create(user, thread, form.getBody(), Collections.emptyList()); // TODO handle attachments
 
-        return new ModelAndView("redirect:/thread/" + id);
+        return new ModelAndView("redirect:/thread/{threadId}");
     }
 }
