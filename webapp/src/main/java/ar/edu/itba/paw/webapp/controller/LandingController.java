@@ -29,7 +29,7 @@ public class LandingController {
         this.uas = uas;
     }
 
-    private static final int PAGE_SIZE = 2;
+    private static final int PAGE_SIZE = 25;
 
     public List<UserThread> userthread(final int page) {
         return uts.get(page, PAGE_SIZE);
