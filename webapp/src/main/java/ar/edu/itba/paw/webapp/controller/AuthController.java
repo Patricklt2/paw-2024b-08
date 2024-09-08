@@ -17,10 +17,6 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
 
-import java.util.List;
-
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-
 import ar.edu.itba.paw.webapp.config.auth.WebUserDetailsService;
 
 @Controller
