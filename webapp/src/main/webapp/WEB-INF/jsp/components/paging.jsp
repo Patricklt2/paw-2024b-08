@@ -8,7 +8,7 @@
 
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/paging.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/components/paging.css">
 
 <c:set var="cpg" value="${
     (param.page == null || param.page < 1)
