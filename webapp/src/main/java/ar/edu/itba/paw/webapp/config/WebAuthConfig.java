@@ -8,6 +8,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -58,11 +59,12 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .invalidSessionUrl("/login"))
                 .authorizeHttpRequests(requests -> requests
                         // TODO: Change variables to corresponding ones
-                         .requestMatchers("/login", "/create").anonymous()
-                        // .requestMatchers("/settings").hasRole("USER")
+                        .requestMatchers("/createThread").hasRole("USER")
+                        .requestMatchers(HttpMethod.POST, "/thread/**")
+                        .hasRole("USER")
                         // .requestMatchers("/admin").hasRole("ADMIN")
                         // .requestMatchers(HttpMethod.POST, "/api/**").permitAll()
-                        .anyRequest().permitAll())
+                        .requestMatchers("/").permitAll())
                 .formLogin(login -> login
                         // TODO: Change variables to corresponding ones
                         .usernameParameter("email")

@@ -27,9 +27,20 @@ public class WebUserDetailsService implements UserDetailsService {
         User user = us.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User not found"));
         String pswd = us.getPasswordHash(user).orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
+        return getWebUserDetails(user, pswd);
+    }
+
+    /**
+     * Returns a WebUserDetails object with the given user and hash.
+     *
+     * @param user User object
+     * @param hash The hash of the user's password
+     * @return WebUserDetails object
+     */
+    public WebUserDetails getWebUserDetails(User user, String hash) {
         Collection<SimpleGrantedAuthority> authorities = user.getRoles().stream()
                 .map(Object::toString).map(SimpleGrantedAuthority::new).collect(Collectors.toSet());
 
-        return new WebUserDetails(user, pswd, authorities);
+        return new WebUserDetails(user, hash, authorities);
     }
 }
