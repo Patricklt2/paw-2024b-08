@@ -29,15 +29,17 @@ public class LandingController {
         this.uas = uas;
     }
 
+    private static final int PAGE_SIZE = 2;
+
     public List<UserThread> userthread(final int page) {
-        // Harcoded until properly implemented
-        return uts.get(page, 15);
+        return uts.get(page, PAGE_SIZE);
     }
 
     @RequestMapping(path = "/", method = RequestMethod.GET)
     public ModelAndView landing(@RequestParam(defaultValue = "1") Integer page) {
         final ModelAndView mav = new ModelAndView("landing");
         mav.addObject("userthread", userthread(page));
+        mav.addObject("totalPages", (int) Math.ceil(uts.count() / (double) PAGE_SIZE));
         return mav;
     }
 }
