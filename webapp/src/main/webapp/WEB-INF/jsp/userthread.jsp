@@ -27,9 +27,6 @@
                 </div>
             </div>
         </article>
-        <article>
-
-        </article>
         <c:forEach var="answer" items="${answers}">
             <article class="answer">
                 <div class="answer-content">
@@ -60,7 +57,7 @@
             <div class="modal-content">
                 <span class="close" onclick="closeModal()">&times;</span>
                 <jsp:include page="postanswer.jsp">
-                    <jsp:param name="threadId" value="${threadId}"/>
+                    <jsp:param name="threadId" value="${thread.id}"/>
                 </jsp:include>
             </div>
         </div>
@@ -79,14 +76,18 @@
         document.getElementById("answerModal").style.display = "none";
     }
 
-    // Cerrar el modal si se hace clic fuera de él
+    //Cerrar el modal si se hace click fuera de él
     window.onclick = function(event) {
         const modal = document.getElementById("answerModal");
         if (event.target == modal) {
             modal.style.display = "none";
         }
     }
+
+    window.onload = function() {
+        const showModal = '${showModal}';
+        if (showModal === 'true') {
+            openModal();
+        }
+    }
 </script>
-
-
-

@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
@@ -14,6 +15,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.util.Collections;
 import java.util.List;
@@ -35,9 +37,11 @@ public class UserThreadController {
     @RequestMapping(path = "/thread/{id:\\d+}/postAnswer", method = RequestMethod.POST)
     public ModelAndView createAnswerPost(@PathVariable Long id,
                                          @Valid @ModelAttribute("postAnswer") AnswerForm form,
-                                         BindingResult errors) {
+                                         BindingResult errors, HttpServletRequest request) {
         if (errors.hasErrors()) {
-            return threadView(id, form, errors);
+            ModelAndView mav = threadView(id, form, errors);
+            mav.addObject("showModal", true);
+            return mav;
         }
 
         User user = userService.getCurrentUser().orElse(null);
@@ -54,8 +58,13 @@ public class UserThreadController {
             return mav;
         }
 
-        userAnswerService.create(user, thread, form.getBody(), Collections.emptyList());
-        return new ModelAndView("redirect:/thread/" + id);
+        try {
+            userAnswerService.create(user, thread, form.getBody(), Collections.emptyList());
+        } catch (UserAlreadyRepliedException e) {
+            ModelAndView mav = new ModelAndView("redirect:/thread/{id}");
+        }
+
+        return new ModelAndView("redirect:/thread/{id}");
     }
 
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.GET)
@@ -74,7 +83,9 @@ public class UserThreadController {
         mav.addObject("thread", thread);
         mav.addObject("answers", answerList);
 
+
         mav.addObject("errors", errors);
+        mav.addObject("showModal", false);
         return mav;
     }
 
