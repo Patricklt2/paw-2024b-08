@@ -23,7 +23,7 @@
 
                 <article class="question">
                     <div class="left-side">
-                        <img class="tick" src="${pageContext.request.contextPath}/resources/tick.png" alt="tick">
+                        <img class="tick" src="${pageContext.request.contextPath}/resources/in-progress-tick.png" alt="tick">
                         <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment">
                     </div>
                     <div class="right-side">
