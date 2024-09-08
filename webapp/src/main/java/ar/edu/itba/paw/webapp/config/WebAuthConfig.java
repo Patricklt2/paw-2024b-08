@@ -61,8 +61,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         // TODO: Change variables to corresponding ones
                         //.requestMatchers("/createThread").hasRole("USER")
                         // TODO: remove comment on code above this once I finish refactoring the jsps
-                        .requestMatchers(HttpMethod.POST, "/thread/**")
-                        .hasRole("USER")
+                        //.requestMatchers(HttpMethod.POST, "/thread/**")
+                        //.hasRole("USER")
+                        // TODO: remove comment on code above this once I finish refactoring the jsps
                         // .requestMatchers("/admin").hasRole("ADMIN")
                         // .requestMatchers(HttpMethod.POST, "/api/**").permitAll()
                         .requestMatchers("/").permitAll())

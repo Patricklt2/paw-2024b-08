@@ -59,12 +59,9 @@
         <div id="answerModal" class="modal">
             <div class="modal-content">
                 <span class="close" onclick="closeModal()">&times;</span>
-                <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}/postAnswer">
-                    <label>
-                        <textarea name="body" id="body" placeholder="Type your answer here..." required></textarea>
-                    </label>
-                    <button type="submit" class="submit-answer-button">Submit</button>
-                </form>
+                <jsp:include page="postanswer.jsp">
+                    <jsp:param name="threadId" value="${threadId}"/>
+                </jsp:include>
             </div>
         </div>
     </section>
