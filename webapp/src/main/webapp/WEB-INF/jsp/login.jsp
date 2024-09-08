@@ -7,22 +7,24 @@
 <head>
     <meta charset="UTF-8">
     <title>Login</title>
-    <link href="${pageContext.request.contextPath}/css/login.css" rel="stylesheet" />
+    <link href="${pageContext.request.contextPath}/css/loginregister.css" rel="stylesheet" />
 </head>
 
 <body>
 <article>
+    <img class="img" src="${pageContext.request.contextPath}/resources/logo.png" alt="<spring:message code='itbaexchange.logo'/>">
     <form:form action="${pageContext.request.contextPath}/login" method="post" modelAttribute="login">
-        <%--@declare id="tags"--%>
-        <h2>Login</h2>
+        <h2 class="form-title">Login</h2>
 
-        <form:label path="email">Email: </form:label><br>
-        <form:input type="email" id="email" path="email"/><br><br>
+        <a class="field-titles"><form:label path="email">Email: </form:label></a>
+        <form:input type="email" id="email" path="email" cssClass="form-input"/>
         <form:errors path="email" element="p" cssStyle="color:red"/>
-        <form:label path="password">Password: </form:label><br>
-        <form:input type="password" id="password" path="password"/><br><br>
+
+        <a class="field-titles"><form:label path="password">Password: </form:label></a>
+        <form:input type="password" id="password" path="password" cssClass="form-input"/>
         <form:errors path="password" element="p" cssStyle="color:red"/>
-        <p><a href="${pageContext.request.contextPath}/register">Don't have an account?</a></p>
+
+        <p><a href="${pageContext.request.contextPath}/register" class="redirect">Don't have an account?</a></p>
 
         <button type="submit">Log in</button>
     </form:form>

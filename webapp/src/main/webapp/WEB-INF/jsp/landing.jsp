@@ -6,6 +6,7 @@
 <html>
 <head>
     <link href="${pageContext.request.contextPath}/css/landing.css" rel="stylesheet"/>
+    <title>ITBA Exchange</title>
 </head>
 <body>
 <main>
