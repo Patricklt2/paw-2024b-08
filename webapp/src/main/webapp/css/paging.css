@@ -1,0 +1,31 @@
+.paging-container {
+    width: 100%;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: stretch;
+}
+
+.paging-container a {
+    display: inline-block;
+    padding: 10px;
+    margin: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    text-decoration: none;
+    color: #333;
+    transition: all 0.3s;
+}
+
+.paging-container a:hover,
+.paging-container a:active,
+.paging-container a:focus,
+.paging-container .current-page {
+    background-color: #015689;
+    color: white;
+}
+
+.paging-container a:hover:not(.current-page),
+.paging-container a:active:not(.current-page),
+.paging-container a:focus:not(.current-page) {
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
