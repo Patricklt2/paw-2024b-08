@@ -55,6 +55,6 @@ public class PostAnswerController {
 
         userAnswerService.create(user, thread, form.getBody(), Collections.emptyList()); // TODO handle attachments
 
-        return new ModelAndView("redirect:/thread/{threadId}");
+        return new ModelAndView("redirect:/thread/{id}");
     }
 }
