@@ -59,7 +59,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .invalidSessionUrl("/login"))
                 .authorizeHttpRequests(requests -> requests
                         // TODO: Change variables to corresponding ones
-                        .requestMatchers("/createThread").hasRole("USER")
+                        //.requestMatchers("/createThread").hasRole("USER")
+                        // TODO: remove comment on code above this once I finish refactoring the jsps
                         .requestMatchers(HttpMethod.POST, "/thread/**")
                         .hasRole("USER")
                         // .requestMatchers("/admin").hasRole("ADMIN")

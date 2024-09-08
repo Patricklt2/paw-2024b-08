@@ -9,6 +9,7 @@ import ar.edu.itba.paw.webapp.form.CreateThreadForm;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -27,7 +28,7 @@ public class CreateThreadController {
 
     @Autowired
     public CreateThreadController(final TagService tagService, UserService userService,
-            final UserThreadService userThreadService) {
+                                  final UserThreadService userThreadService) {
         this.tagService = tagService;
         this.userService = userService;
         this.userThreadService = userThreadService;
@@ -39,17 +40,24 @@ public class CreateThreadController {
     }
 
     @RequestMapping(path = "/createThread", method = RequestMethod.GET)
-    public ModelAndView openThread(@ModelAttribute("createThread") CreateThreadForm form) {
+    public ModelAndView openThread(@ModelAttribute("createThread") CreateThreadForm form, BindingResult errors) {
         if (userService.getCurrentUser().isEmpty()) {
             return new ModelAndView("redirect:/login");
         }
 
         final ModelAndView mav = new ModelAndView("createthread");
+
+        mav.addObject("tagList", tagList());
         return mav;
     }
 
     @RequestMapping(path = "/createThread", method = RequestMethod.POST)
-    public ModelAndView createThreadPost(@Valid @ModelAttribute("createThread") CreateThreadForm form) {
+    public ModelAndView createThreadPost(@Valid @ModelAttribute("createThread") CreateThreadForm form, BindingResult errors) {
+
+        if (errors.hasErrors()) {
+            return openThread(form, errors); // TODO agregar mensaje de error
+        }
+
         if (form.getTags() == null) {
             form.setTags(Collections.emptyList());
         }
