@@ -59,10 +59,10 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .invalidSessionUrl("/login"))
                 .authorizeHttpRequests(requests -> requests
                         // TODO: Change variables to corresponding ones
-                        .requestMatchers("/createThread").hasRole("USER")
+                        .requestMatchers("/createThread").hasAuthority("USER")
                         .requestMatchers(HttpMethod.POST, "/thread/**")
-                        .hasRole("USER")
-                        // .requestMatchers("/admin").hasRole("ADMIN")
+                        .hasAuthority("USER")
+                        // .requestMatchers("/admin").hasAuthority("ADMIN")
                         // .requestMatchers(HttpMethod.POST, "/api/**").permitAll()
                         .requestMatchers("/").permitAll())
                 .formLogin(login -> login
