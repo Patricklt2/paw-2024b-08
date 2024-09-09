@@ -5,33 +5,35 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <link href="${pageContext.request.contextPath}/css/createthread.css" rel="stylesheet"/>
+    <link href="<c:out value='${pageContext.request.contextPath}'/>/css/createthread.css" rel="stylesheet"/>
     <meta charset="UTF-8">
-    <title>Create New Thread</title>
+    <title><c:out value="Create New Thread"/></title>
 </head>
 <body>
 
 <form:form action="${pageContext.request.contextPath}/createThread" method="post" modelAttribute="createThread">
-    <h2 class="form-title">Create a New Post</h2>
+    <h2 class="form-title"><c:out value="Create a New Post"/></h2>
 
     <a class="field-titles"><form:label path="title">Title:</form:label></a>
-    <form:input type="title" id="title" path="title"/>
+    <form:input type="text" id="title" path="title"/>
     <form:errors path="title" element="p" cssStyle="color:red"/>
 
     <a class="field-titles"><form:label path="body">Description:</form:label></a>
-    <form:textarea type="body" id="body" rows="10" cols="50" path="body"/>
+    <form:textarea id="body" rows="10" cols="50" path="body"/>
     <form:errors path="body" element="p" cssStyle="color:red"/>
 
-    <a class="field-titles"><form:label path="tags">Title:</form:label></a>
-        <div class="tags-container">
-            <c:forEach var="tag" items="${tagList}">
-                <form:checkbox path="tags" id="${tag.id}" value="${tag.tag}"/>
-                <form:label for="${tag.id}" class="tag" path="tags">${tag.tag}</form:label>
-            </c:forEach>
-        </div>
+    <a class="field-titles"><form:label path="tags">Tags:</form:label></a>
+    <div class="tags-container">
+        <c:forEach var="tag" items="${tagList}">
+            <form:checkbox path="tags" id="${tag.id}" value="${tag.tag}"/>
+            <form:label for="${tag.id}" class="tag" path="tags">
+                <c:out value="${tag.tag}"/>
+            </form:label>
+        </c:forEach>
+    </div>
     <form:errors path="tags" element="p" cssStyle="color:red"/>
 
-    <button type="submit">Post Thread </button>
+    <button type="submit">Post Thread</button>
 </form:form>
 
 </body>
