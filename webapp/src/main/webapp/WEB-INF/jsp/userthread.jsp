@@ -8,11 +8,7 @@
 <body>
 <title>${thread.title}</title>
 <main>
-    <div class="button-position">
-        <a href="${pageContext.request.contextPath}/thread/${thread.id}/postAnswer">
-            <button class="add-answer-button"> Add answer </button>
-        </a>
-    </div>
+
     <section class="questions-list">
         <article class="question">
             <div class="left-side">
@@ -30,6 +26,9 @@
                     </c:forEach>
                 </div>
             </div>
+        </article>
+        <article>
+
         </article>
         <c:forEach var="answer" items="${answers}">
             <article class="answer">
@@ -54,11 +53,43 @@
                 </div>
             </article>
         </c:forEach>
+        <div class="button-position">
+            <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">Add answer</a>
+        </div>
+        <div id="answerModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}/postAnswer">
+                    <label>
+                        <textarea name="body" id="body" placeholder="Type your answer here..." required></textarea>
+                    </label>
+                    <button type="submit" class="submit-answer-button">Submit</button>
+                </form>
+            </div>
+        </div>
     </section>
 </main>
 <jsp:include page="footer.jsp" />
 </body>
 </html>
+
+<script>
+    function openModal() {
+        document.getElementById("answerModal").style.display = "block";
+    }
+
+    function closeModal() {
+        document.getElementById("answerModal").style.display = "none";
+    }
+
+    // Cerrar el modal si se hace clic fuera de él
+    window.onclick = function(event) {
+        const modal = document.getElementById("answerModal");
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+</script>
 
 
 
