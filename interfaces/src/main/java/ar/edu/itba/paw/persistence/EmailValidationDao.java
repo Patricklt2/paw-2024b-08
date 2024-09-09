@@ -25,6 +25,14 @@ public interface EmailValidationDao {
     Optional<EmailValidation> findById(final long id);
 
     /**
+     * Retrieve an Email Validation by its token in the DB.
+     *
+     * @param token The token of the user to be validated.
+     * @return An emailValidation if found in the DB.
+     */
+    Optional<EmailValidation> findByToken(final String token);
+
+    /**
      * Retrieve an Email Validation Token by its ID in the DB.
      *
      * @param id The ID of the user to be validated.
@@ -38,4 +46,11 @@ public interface EmailValidationDao {
      * @param id The ID of the user that has already been validated.
      */
     void deleteById(final long id);
+
+    /**
+     * Delete an Email Validation by its token from the DB.
+     *
+     * @param token The token of the user that has already been validated.
+     */
+    void deleteByToken(final String token);
 }

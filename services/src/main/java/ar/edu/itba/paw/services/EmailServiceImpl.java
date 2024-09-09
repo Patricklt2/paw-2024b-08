@@ -44,9 +44,9 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendSimpleMessageTemplate(String to, String subject, Map<String, Object> templateModel,
             String templateName) {
+
         Context context = new Context();
         context.setVariables(templateModel);
-
         String body = templateEngine.process(templateName, context);
 
         try {

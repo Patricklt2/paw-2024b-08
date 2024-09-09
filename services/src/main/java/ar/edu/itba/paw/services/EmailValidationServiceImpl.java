@@ -1,12 +1,14 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.EmailValidation;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.EmailValidationDao;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Base64.Encoder;
+import java.util.Map;
 import java.util.Optional;
 
 
@@ -20,27 +22,47 @@ public class EmailValidationServiceImpl implements EmailValidationService {
         this.es = es;
     }
 
-    public EmailValidation create(final long id){
-
+    public EmailValidation create(final long id, final String email){
+        try {
+            String token = generateSafeToken();
+            es.sendSimpleMessageTemplate(email,"Please verify your ITBA Exchange account",
+                    Map.of("url", getUrl(token))
+                    ,"verificationEmailTemplate");
+            return evDao.create(id, token);
+        } catch (InvalidEntryException e) {
+            throw new IllegalArgumentException("Email validation for user already exists.", e);
+        }
     }
 
     public Optional<EmailValidation> findById(final long id){
+        return evDao.findById(id);
+    }
 
+    public Optional<EmailValidation> findByToken(final String token){
+        return evDao.findByToken(token);
     }
 
     public Optional<String> getToken(final long id){
-
+        return evDao.getToken(id);
     }
 
     public void deleteById(final long id){
-
+        evDao.deleteById(id);
     }
 
-    private String generateSafeToken(final long id) {
+    public void deleteByToken(final String token){
+        evDao.deleteByToken(token);
+    }
+
+    private String generateSafeToken() {
         final SecureRandom random = new SecureRandom();
         final byte[] bytes = new byte[40];
         random.nextBytes(bytes);
         final Encoder encoder = Base64.getUrlEncoder().withoutPadding();
         return encoder.encodeToString(bytes);
+    }
+
+    private String getUrl(final String token) {
+        return "http://localhost:8080/webapp_war/verify/"+token;
     }
 }

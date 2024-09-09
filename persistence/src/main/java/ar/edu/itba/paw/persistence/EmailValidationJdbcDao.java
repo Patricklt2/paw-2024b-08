@@ -55,6 +55,11 @@ public class EmailValidationJdbcDao implements EmailValidationDao {
                 ROW_MAPPER, id).stream().findFirst();
     }
 
+    @Override
+    public Optional<EmailValidation> findByToken(String token){
+        return jdbcTemplate.query("SELECT * FROM email_validation WHERE token = ?",
+                ROW_MAPPER, token).stream().findFirst();
+    }
 
     @Override
     public Optional<String> getToken(long id){
@@ -62,9 +67,13 @@ public class EmailValidationJdbcDao implements EmailValidationDao {
                 (rs, rowNum) -> rs.getString("token"),id).stream().findFirst();
     }
 
-
     @Override
     public void deleteById(long id){
         jdbcTemplate.update("DELETE FROM email_validation WHERE user_id = ?", id);
+    }
+
+    @Override
+    public void deleteByToken(String token){
+        jdbcTemplate.update("DELETE FROM email_validation WHERE token = ?", token);
     }
 }

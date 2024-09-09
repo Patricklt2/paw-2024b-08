@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.models.EmailValidation;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.services.EmailValidationService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.config.auth.WebUserDetails;
 import ar.edu.itba.paw.webapp.form.LoginForm;
@@ -23,9 +25,13 @@ import java.util.Optional;
 public class AuthController {
 
     private final UserService userService;
+    private final EmailValidationService es;
+    private final UserController userController;
 
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService, EmailValidationService es, UserController userController) {
         this.userService = userService;
+        this.es = es;
+        this.userController = userController;
     }
 
     private User loggedUser() {
@@ -47,6 +53,20 @@ public class AuthController {
         return new ModelAndView("register");
     }
 
+    @RequestMapping(path = "/verify/{token}", method = RequestMethod.GET)
+    public ModelAndView verifyUser(@PathVariable String token) {
+        final User user = loggedUser();
+
+        Optional<EmailValidation> val = (user != null ? es.findById(user.getId()) : es.findByToken(token));
+
+        if(val.isPresent()) {
+            es.deleteById(val.get().getId());
+            return new ModelAndView("verifyUser");
+        }
+
+        return new ModelAndView("landing");
+    }
+
     @RequestMapping(path = "/register", method = RequestMethod.POST)
     public ModelAndView registerUserPost(@Valid @ModelAttribute("register") RegisterForm form, BindingResult errors) {
         if (errors.hasErrors() || !form.getPassword().equals(form.getPasswordConfirmation())) {
@@ -54,7 +74,7 @@ public class AuthController {
         }
 
         User user = userService.create(form.getEmail(), form.getPassword());
-
+        es.create(user.getId(), user.getEmail());
         WebUserDetails details = new WebUserDetails(user, form.getPassword(), List.of());
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(details, null, List.of());
         SecurityContextHolder.getContext().setAuthentication(token);
