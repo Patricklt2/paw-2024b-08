@@ -70,15 +70,15 @@ public class UserJdbcDao implements UserDao {
     @Override
     public void setUserRole(long id, String role){
 
-       final Long role_id = jdbcTemplate.query("SELECT id FROM roles WHERE role = ?",
-               (rs, rowNum) -> rs.getLong("id"), role).stream().findFirst().orElse(null);
+       final Long role_id = jdbcTemplate.query("SELECT id FROM roles WHERE LOWER(role) = ?",
+               (rs, rowNum) -> rs.getLong("id"), role.toLowerCase()).stream().findFirst().orElse(null);
 
        if(role_id != null) {
            Map<String, Object> data = Map.of("user_id", id, "role_id", role_id);
-           jdbcInsertRoles.executeAndReturnKey(data);
+           jdbcInsertRoles.execute(data);
+       } else {
+           throw new InvalidEntryException("Intended Role does not exist", null);
        }
-
-       throw new InvalidEntryException("Intended Role does not exist", null);
     }
 
     private User searchAttributes(User u) {

@@ -60,10 +60,12 @@ public class AuthController {
 
         if (val.isPresent()) {
             es.deleteById(val.get().getId());
+            userService.setUserRole(val.get().getId(), "USER");
             return new ModelAndView("verifyUser");
-        }
+        } else {
 
-        return new ModelAndView("landing");
+            return new ModelAndView("landing");
+        }
     }
 
     @RequestMapping(path = "/register", method = RequestMethod.POST)
