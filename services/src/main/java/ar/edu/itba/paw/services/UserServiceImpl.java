@@ -64,6 +64,15 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void setUserRole(long id, String role){
+        try {
+            userDao.setUserRole(id, role);
+        } catch (InvalidEntryException e) {
+            throw new IllegalArgumentException("Invalid user role");
+        }
+    }
+
+    @Override
     public Optional<User> getCurrentUser() {
         Authentication session = SecurityContextHolder.getContext().getAuthentication();
 
