@@ -8,6 +8,7 @@ import ar.edu.itba.paw.webapp.config.auth.WebUserDetails;
 import ar.edu.itba.paw.webapp.form.LoginForm;
 import ar.edu.itba.paw.webapp.form.RegisterForm;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,15 +24,13 @@ import java.util.Optional;
 
 @Controller
 public class AuthController {
-
     private final UserService userService;
     private final EmailValidationService es;
-    private final UserController userController;
 
-    public AuthController(UserService userService, EmailValidationService es, UserController userController) {
+    @Autowired
+    public AuthController(final UserService userService, final EmailValidationService es) {
         this.userService = userService;
         this.es = es;
-        this.userController = userController;
     }
 
     private User loggedUser() {
@@ -59,7 +58,7 @@ public class AuthController {
 
         Optional<EmailValidation> val = (user != null ? es.findById(user.getId()) : es.findByToken(token));
 
-        if(val.isPresent()) {
+        if (val.isPresent()) {
             es.deleteById(val.get().getId());
             return new ModelAndView("verifyUser");
         }
@@ -74,7 +73,7 @@ public class AuthController {
         }
 
         User user = userService.create(form.getEmail(), form.getPassword());
-        es.create(user.getId(), user.getEmail());
+
         WebUserDetails details = new WebUserDetails(user, form.getPassword(), List.of());
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(details, null, List.of());
         SecurityContextHolder.getContext().setAuthentication(token);

@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.models.EmailValidation;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.EmailValidationDao;
+
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
@@ -10,6 +11,8 @@ import java.util.Base64;
 import java.util.Base64.Encoder;
 import java.util.Map;
 import java.util.Optional;
+
+import ar.edu.itba.paw.models.UserWithoutRoles;
 
 @Service
 public class EmailValidationServiceImpl implements EmailValidationService {
@@ -22,12 +25,17 @@ public class EmailValidationServiceImpl implements EmailValidationService {
     }
 
     @Override
-    public EmailValidation create(final long id, final String email) {
+    public EmailValidation create(final UserWithoutRoles user) {
         try {
             String token = generateSafeToken();
-            es.sendSimpleMessageTemplate(email, "Please verify your ITBA Exchange account",
-                    Map.of("url", getUrl(token)), "verificationEmailTemplate");
-            return evDao.create(id, token);
+
+            es.sendSimpleMessageTemplate(
+                    user.getEmail(),
+                    "Verificá tu cuenta de ITBA Exchange",
+                    Map.of("url", getUrl(token), "username", user.getUsername()),
+                    "verificationEmailTemplate");
+
+            return evDao.create(user.getId(), token);
         } catch (InvalidEntryException e) {
             throw new IllegalArgumentException("Email validation for user already exists.", e);
         }

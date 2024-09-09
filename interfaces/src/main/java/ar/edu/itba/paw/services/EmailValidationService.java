@@ -4,17 +4,18 @@ import ar.edu.itba.paw.models.EmailValidation;
 
 import java.util.Optional;
 
-public interface EmailValidationService {
+import ar.edu.itba.paw.models.UserWithoutRoles;
 
+public interface EmailValidationService {
     /**
      * Add a new pending emailValidation in the Service.
      *
-     * @param id The ID of the user to be validated.
-     * @param email The email of the user to be validated.
+     * @param user The user to be validated.
      * @return The newly created EmailValidation.
-     * @throws IllegalArgumentException If an email validation for that User already exists.
+     * @throws IllegalArgumentException If an email validation for that User already
+     *                                  exists.
      */
-    EmailValidation create(final long id, final String email);
+    EmailValidation create(final UserWithoutRoles user);
 
     /**
      * Retrieve an Email Validation by its ID in the Service.
