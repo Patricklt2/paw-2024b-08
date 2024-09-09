@@ -51,9 +51,9 @@
         </div>
         <div class="tags-container">
             <c:forEach var="tag" items="${requestScope.thread_tags}">
-                <span class="tag">
+                <a href="${pageContext.request.contextPath}/tags?t=${tag.tag}" class="tag">
                     #<c:out value="${tag.tag}" />
-                </span>
+                </a>
             </c:forEach>
         </div>
     </div>
