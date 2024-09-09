@@ -12,7 +12,7 @@
     <section class="questions-list">
         <article class="question">
             <div class="left-side">
-                <img class="tick" src="${pageContext.request.contextPath}/resources/tick.png" alt="tick">
+                <img class="tick" src="${pageContext.request.contextPath}/resources/in-progress-tick.png" alt="tick">
             </div>
             <div class="right-side">
                 <h2><a>${thread.title}</a></h2>
@@ -38,7 +38,7 @@
                 <div class="answer-meta">
                     <c:choose>
                         <c:when test="${thread.correct == answer.id}">
-                            <img height="42px" width="42px" src="${pageContext.request.contextPath}/resources/tick.png"/>
+                            <img height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
                         </c:when>
                         <c:otherwise>
                             <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}">

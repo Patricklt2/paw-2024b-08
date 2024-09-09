@@ -7,7 +7,7 @@
 <body>
 <header class="header">
     <a href="${pageContext.request.contextPath}/">
-        <img class="img" src="${pageContext.request.contextPath}/resources/logo.png" alt="<spring:message code='itbaexchange.logo'/>">
+        <img class="img" src="${pageContext.request.contextPath}/resources/logo-blanco.png" alt="<spring:message code='itbaexchange.logo'/>">
     </a>
     <nav class="nav">
         <ul>
