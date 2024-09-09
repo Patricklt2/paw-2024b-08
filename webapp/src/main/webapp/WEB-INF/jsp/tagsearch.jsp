@@ -1,0 +1,47 @@
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Search by Tags</title>
+    <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
+</head>
+<body>
+    <jsp:include page="navbar.jsp" />
+    <main>
+        <h2>Search by Tags</h2>
+        <form action="${pageContext.request.contextPath}/tags" method="get">
+            <c:forEach var="tag" items="${tags}">
+                <input type="checkbox" id="${tag.id}" name="t" value="${tag.tag}" ${query.contains(tag.tag) ? "checked" : ""}>
+                <label for="${tag.id}">${tag.tag}</label>
+            </c:forEach>
+            <input type="submit" value="Search">
+        </form>
+        <div class="results">
+            <c:if test="${!empty threads && !empty query}">
+                <c:forEach var="thread" items="${threads}">
+                    <c:set var="thread_tags" value="${thread.tags}" scope="request" />
+                    <jsp:include page="components/thread.jsp" >
+                        <jsp:param name="id" value="${thread.id}" />
+                        <jsp:param name="title" value="${thread.title}" />
+                        <jsp:param name="body" value="${thread.body}" />
+                        <jsp:param name="username" value="${thread.user.username}" />
+                        <jsp:param name="linked" value="true" />
+                        <jsp:param name="answered" value="${thread.correct != 0}" />
+                    </jsp:include>
+                </c:forEach>
+            </c:if>
+            <c:if test="${empty threads && !empty query}">
+                <p>No threads found.</p>
+                <p>Try searching for a different set of tags.</p>
+            </c:if>
+            <c:if test="${empty query}">
+                <p>Search for threads by selecting tags.</p>
+            </c:if>
+        </div>
+    </main>
+    <jsp:include page="footer.jsp" />
+</body>
+</html>

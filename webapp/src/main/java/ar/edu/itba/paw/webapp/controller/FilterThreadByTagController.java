@@ -7,9 +7,9 @@ import ar.edu.itba.paw.services.UserThreadService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
@@ -25,16 +25,30 @@ public class FilterThreadByTagController {
         this.ts = ts;
     }
 
-    @RequestMapping(path = "/tags/{tagList}", method = RequestMethod.GET)
-    public ModelAndView tagFilterView(@PathVariable String tagList) {
-        ModelAndView mav = new ModelAndView("tags");
+    // private static final int PAGE_SIZE = 25;
 
-        List<String> tagStrs = List.of(tagList.split("\\+"));
-        List<Tag> TAGS = ts.getAll().stream()
-                .filter(tag -> tagStrs.contains(tag.getTag())).toList();
+    @RequestMapping(path = "/tags", method = RequestMethod.GET)
+    public ModelAndView tagFilterView(@RequestParam(name = "t", required = false) List<String> query,
+            @RequestParam(defaultValue = "1") Integer page) {
+        ModelAndView mav = new ModelAndView("tagsearch");
 
-        List<UserThread> userThreads = uts.findByTags(TAGS);
-        mav.addObject("userThreads", userThreads);
+        List<Tag> TAGS = ts.getAll();
+
+        if (query != null) {
+            if (query.size() > TAGS.size()) {
+                return new ModelAndView("redirect:/tags");
+            }
+
+            List<Tag> filteredTagList = TAGS.stream()
+                    .filter(tag -> query.contains(tag.getTag())).toList();
+            List<UserThread> threads = uts.findByTags(filteredTagList);
+
+            mav.addObject("query", filteredTagList.stream().map(Tag::getTag).toList());
+            mav.addObject("threads", threads);
+        }
+
+        mav.addObject("tags", TAGS);
+        mav.addObject("totalPages", 1);
 
         return mav;
     }
