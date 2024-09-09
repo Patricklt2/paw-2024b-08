@@ -18,8 +18,8 @@
             </a>
         </div>
         <section class="questions-list">
-        <h2 class="featured">Recent Questions</h2>
-        <c:forEach var="thread" items="${userthread}">
+            <h2 class="featured">Recent Questions</h2>
+            <c:forEach var="thread" items="${userthread}">
 
             <article class="question">
                 <div class="left-side">
@@ -35,8 +35,13 @@
                 </div>
             </article>
 
-        </c:forEach>
-    </section>
+            </c:forEach>
+
+            <jsp:include page="components/paging.jsp" >
+                <jsp:param name="urlPath" value="" />
+                <jsp:param name="totalPages" value="${totalPages}" />
+            </jsp:include>
+        </section>
     </div>
 </main>
 
