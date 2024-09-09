@@ -64,5 +64,6 @@ public class EmailValidationServiceImpl implements EmailValidationService {
 
     private String getUrl(final String token) {
         return "http://localhost:8080/webapp_war/verify/"+token;
+        // TODO: Change to production url
     }
 }
