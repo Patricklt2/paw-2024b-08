@@ -141,27 +141,33 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         // Division, as Leti taught us
         final List<UserThread> uts = jdbcTemplate.query(
-                String.format("SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE NOT EXISTS (" +
-                                "(SELECT * FROM (VALUES %s) AS v) EXCEPT " +
-                                "(SELECT tag_id FROM thread_tags WHERE thread_tags.thread_id = t.id)) LIMIT ? OFFSET ?",
+                String.format("SELECT t.*, u.email " +
+                                "FROM threads t " +
+                                "JOIN users u ON t.user_id = u.id " +
+                                "JOIN thread_tags tt ON t.id = tt.thread_id " +
+                                "WHERE tt.tag_id IN (SELECT tag_id FROM (VALUES %s) AS v(tag_id)) " +
+                                "GROUP BY t.id, u.email " +
+                                "LIMIT ? OFFSET ?; ",
                         tags_rows),
                 ROW_MAPPER, tags.toArray(), pageSize, (pageNum - 1) * pageSize).stream().map(this::searchAttributes).toList();
 
         final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(
-                String.format("SELECT COUNT(*) FROM threads t WHERE NOT EXISTS (" +
-                        "(SELECT * FROM (VALUES %s) AS v) EXCEPT " +
-                        "(SELECT tag_id FROM thread_tags WHERE thread_tags.thread_id = t.id))", tags_rows),
+                String.format("SELECT COUNT(*) " +
+                        "FROM threads t " +
+                        "JOIN thread_tags tt ON t.id = tt.thread_id " +
+                        "WHERE tt.tag_id IN (SELECT tag_id FROM (VALUES %s) AS v(tag_id)) " +
+                        "GROUP BY t.id" +
+                        "LIMIT ? OFFSET ?; ", tags_rows),
                 Long.class));
 
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
 
     @Override
-    public List<SearchHit> searchByText(final String query){
-
+    public List<SearchHit> searchByText(final String queryText){
         return jdbcTemplate.query("SELECT title, ts_rank_cd(to_tsvector('english', title || ' ' || body), query) AS RANK " +
-                "FROM threads, websearch_to_tsquery('english', 'Out Wild') query " +
-                "WHERE query @@ to_tsvector('english', title || ' ' || body)" +
+                "FROM threads, to_tsquery('english', ? ) query " +
+                "WHERE query @@ to_tsvector('english', title || ' ' || body) " +
                 "ORDER BY RANK DESC" +
                 " LIMIT 10;",(rs, rowNum) -> new SearchHit(rs.getString("title"),
                 rs.getLong("RANK")));

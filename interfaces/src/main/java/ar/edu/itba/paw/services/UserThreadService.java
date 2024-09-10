@@ -36,6 +36,13 @@ public interface UserThreadService {
      */
     Optional<UserThread> findById(final long id);
 
+    /**
+     * Search the threads by text in the DB
+     *
+     * @param queryText The text for which hits will be searched for.
+     * @return A list of SearchHits.
+     */
+    List<SearchHit> searchByText(final String queryText);
 
     /**
      * Retrieves the threads that have all the specified tags in the Service

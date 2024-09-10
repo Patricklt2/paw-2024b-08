@@ -76,7 +76,11 @@ public class UserThreadServiceImpl implements UserThreadService {
         userThreadDao.markCorrect(thread, answer);
     }
 
-
+    @Override
+    public List<SearchHit> searchByText(final String queryText){
+        return userThreadDao.searchByText(queryText);
+    }
+    
     //Everything below this line is deprecated and will be deleted in the near future
 
     @Override
