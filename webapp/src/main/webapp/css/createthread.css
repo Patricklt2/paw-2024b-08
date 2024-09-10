@@ -1,7 +1,3 @@
-body {
-    font-family: Calibri;
-}
-
 h2, p {
     text-align: center;
 }
@@ -61,10 +57,10 @@ button:hover, input[type="submit"]:hover {
     display: flex;
     gap: 10px;
     overflow-x: auto;
-    padding: 10px;
     width: 60%;
     box-sizing: border-box;
     justify-content: flex-start;
+    padding: 10px 10px 10px 40px;
 }
 
 .tag {

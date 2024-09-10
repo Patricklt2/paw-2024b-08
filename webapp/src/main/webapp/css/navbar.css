@@ -2,6 +2,9 @@ body {
     font-family: "Calibri", sans-serif;
     background-color: #f6f6f6;
     margin: 0px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
 header {
@@ -73,7 +76,6 @@ header nav ul li {
 .login-button{
     color: #015689;
     background-color: #ffffff;
-
     margin-right: 20px;
 }
 
@@ -90,5 +92,24 @@ header nav ul li {
 .signup-button:hover {
     background-color: #ffffff;
     color: #015689;
-
 }
+
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+main {
+    flex: 1;
+}
+
+footer {
+    background-color: #f1f1f1;
+    padding: 10px;
+    text-align: center;
+    border-top: 1px solid #d0d0d0;
+    width: 100%;
+    position: relative;
+    bottom: 0;
+}
+

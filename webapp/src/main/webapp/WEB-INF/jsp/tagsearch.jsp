@@ -5,21 +5,28 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link href="${pageContext.request.contextPath}/css/tagsearch.css" rel="stylesheet"/>
     <title>Search by Tags</title>
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
 </head>
 <body>
     <jsp:include page="navbar.jsp" />
     <main>
-        <h2>Search by Tags</h2>
-        <form action="${pageContext.request.contextPath}/tags" method="get">
-            <c:forEach var="tag" items="${tags}">
-                <input type="checkbox" id="${tag.id}" name="t" value="${tag.tag}" ${query.contains(tag.tag) ? "checked" : ""}>
-                <label for="${tag.id}">${tag.tag}</label>
-            </c:forEach>
-            <input type="submit" value="Search">
-        </form>
-        <div class="results">
+        <h2 class="tagsearch-title">Search by Tags</h2>
+        <div class="tag-list">
+            <form action="${pageContext.request.contextPath}/tags" method="get">
+                <div class="tags-container">
+                    <c:forEach var="tag" items="${tags}">
+                        <input type="checkbox" id="${tag.id}" name="t" class="tag-checkbox" style="display:none;" value="${tag.tag}" ${query.contains(tag.tag) ? "checked" : ""}>
+                        <label class="tag" for="${tag.id}">${tag.tag}</label>
+                    </c:forEach>
+                </div>
+                <div class="search-button-container">
+                    <input class="search-button" type="submit" value="Search">
+                </div>
+            </form>
+        </div>
+        <div>
             <c:if test="${!empty threads && !empty query}">
                 <c:forEach var="thread" items="${threads}">
                     <c:set var="thread_tags" value="${thread.tags}" scope="request" />
@@ -34,11 +41,11 @@
                 </c:forEach>
             </c:if>
             <c:if test="${empty threads && !empty query}">
-                <p>No threads found.</p>
-                <p>Try searching for a different set of tags.</p>
+                <p class="results">No threads found.</p>
+                <p class="results">Try searching for a different set of tags.</p>
             </c:if>
             <c:if test="${empty query}">
-                <p>Search for threads by selecting tags.</p>
+                <p class="results">Search for threads by selecting tags.</p>
             </c:if>
         </div>
         <jsp:include page="components/paging.jsp" >
