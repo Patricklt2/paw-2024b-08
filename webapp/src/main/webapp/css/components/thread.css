@@ -22,6 +22,7 @@
     display: flex;
     flex-direction: column;
     flex: 1;
+    margin-right: 30px;
 }
 
 .right-side h2 {
@@ -37,13 +38,13 @@
 }
 
 .meta-info {
-    padding-left: 60px;
-    padding-right: 30px;
-    padding-bottom: 4px;
+    margin-bottom: 1rem;
     font-size: 14px;
     color: #999;
     text-align: right;
-    margin-right: 20px;
+    display: grid;
+    grid-template-columns: 80% 20%;
+    align-items: end;
 }
 
 .tags-container {
