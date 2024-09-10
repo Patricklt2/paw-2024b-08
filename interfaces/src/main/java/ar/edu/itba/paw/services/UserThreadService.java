@@ -81,7 +81,7 @@ public interface UserThreadService {
     void markCorrect(final UserThread thread, final UserAnswer answer);
 
     //Everything below this line is deprecated and will be deleted in the near future
-    
+
     /**
      * Retrieves the total number of threads in the service
      *

@@ -157,6 +157,17 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
+    public List<SearchHit> searchByText(final String query){
+
+        return jdbcTemplate.query("SELECT title, ts_rank_cd(to_tsvector('english', title || ' ' || body), query) AS RANK " +
+                "FROM threads, websearch_to_tsquery('english', 'Out Wild') query " +
+                "WHERE query @@ to_tsvector('english', title || ' ' || body)" +
+                "ORDER BY RANK DESC" +
+                " LIMIT 10;",(rs, rowNum) -> new SearchHit(rs.getString("title"),
+                rs.getLong("RANK")));
+    }
+
+    @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
         jdbcTemplate.update("UPDATE threads SET correct = ? WHERE id = ?", answer.getId(), thread.getId());
     }

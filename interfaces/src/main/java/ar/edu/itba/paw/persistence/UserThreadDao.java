@@ -35,6 +35,8 @@ public interface UserThreadDao {
      */
     Optional<UserThread> findById(final long id);
 
+    List<SearchHit> searchByText(final String query);
+
     /**
      * Retrieves the threads that have all the specified tags in the DB
      *
