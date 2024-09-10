@@ -90,11 +90,15 @@ public class UserThreadJdbcDao implements UserThreadDao {
         return ut;
     }
 
+    //TBP
+    @Deprecated
     @Override
     public long count() {
         return Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads", Long.class));
     }
 
+    //TBP
+    @Deprecated
     @Override
     public List<UserThread> get(int page, int pageSize) {
         final List<UserThread> uts = jdbcTemplate.query(
@@ -116,6 +120,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
         return ut;
     }
 
+    //TBP
+    @Deprecated
     @Override
     public List<UserThread> findByUserId(long id) {
         final List<UserThread> uts = jdbcTemplate.query(
@@ -124,6 +130,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
         return uts.stream().map(this::searchAttributes).toList();
     }
 
+    //TBP
+    @Deprecated
     @Override
     public List<UserThread> findByTagsIds(List<Long> tags) {
         if (tags.isEmpty()) {

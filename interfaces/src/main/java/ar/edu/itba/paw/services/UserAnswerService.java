@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.services;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.UserWithoutRoles;
@@ -39,5 +40,17 @@ public interface UserAnswerService {
      * @param id The answer's id to search for.
      * @return The thread if found.
      */
+    @Deprecated
     List<UserAnswer> findByThread(final UserThread id);
+
+    /**
+     * Get the answers to a thread by the thread's id in the Service.
+     *
+     * @param threadId The thread to search answers from.
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return The Paginated thread if found.
+     */
+    Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize);
+
 }

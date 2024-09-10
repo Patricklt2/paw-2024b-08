@@ -66,7 +66,7 @@ public class Pagination<T> {
         if (this == obj)
             return true;
 
-        if (!(super.equals(obj) && obj instanceof Pagination other))
+        if (!(super.equals(obj) && obj instanceof Pagination<?> other))
             return false;
 
         return Objects.equals(content, other.getContent()) &&

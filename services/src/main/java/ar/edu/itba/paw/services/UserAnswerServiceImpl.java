@@ -46,7 +46,13 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
+    @Deprecated
     public List<UserAnswer> findByThread(final UserThread thread) {
         return userAnswerDao.findByThreadId(thread.getId());
+    }
+
+    @Override
+    public Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize){
+        return userAnswerDao.findByThreadIdPaginated(threadId, pageNum, pageSize);
     }
 }
