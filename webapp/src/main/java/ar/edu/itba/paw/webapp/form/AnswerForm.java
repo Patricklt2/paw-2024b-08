@@ -8,6 +8,7 @@ import java.util.List;
 public class AnswerForm {
 
     @NotBlank
+    @NotNull
     @Size(max=255)
     private String body;
 
@@ -22,11 +23,11 @@ public class AnswerForm {
         this.attachments = attachments;
     }
 
-    public @NotBlank @Size(max = 255) String getBody() {
+    public @NotBlank @NotNull @Size(max = 255) String getBody() {
         return body;
     }
 
-    public void setBody(@NotBlank @Size(max = 255) String body) {
+    public void setBody(@NotBlank @NotNull @Size(max = 255) String body) {
         this.body = body;
     }
 }
