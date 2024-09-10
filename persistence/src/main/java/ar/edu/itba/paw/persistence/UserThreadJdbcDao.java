@@ -173,7 +173,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "WHERE query @@ to_tsvector('english', title || ' ' || body) " +
                 "ORDER BY RANK DESC" +
                 " LIMIT 10;",(rs, rowNum) -> new SearchHit(rs.getString("title"),
-                rs.getLong("RANK")), processedQueryStr);
+                rs.getDouble("RANK")), processedQueryStr);
     }
 
     @Override

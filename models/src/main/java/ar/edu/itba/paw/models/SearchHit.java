@@ -4,16 +4,16 @@ import java.util.Objects;
 
 public class SearchHit {
     private final String threadTitle;
-    private final long scoreRank;
+    private final double scoreRank;
 
-    public SearchHit(final String threadTitle, final long scoreRank) {
+    public SearchHit(final String threadTitle, final double scoreRank) {
         this.threadTitle = threadTitle;
         this.scoreRank = scoreRank;
     }
     
     public String getThreadTitle() {return threadTitle;}
     
-    public long getScoreRank() {return scoreRank;}
+    public double getScoreRank() {return scoreRank;}
     
     @Override
     public boolean equals(final Object o) {
