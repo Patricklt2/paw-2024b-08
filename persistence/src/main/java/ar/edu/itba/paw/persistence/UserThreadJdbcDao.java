@@ -156,8 +156,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         "FROM threads t " +
                         "JOIN thread_tags tt ON t.id = tt.thread_id " +
                         "WHERE tt.tag_id IN (SELECT tag_id FROM (VALUES %s) AS v(tag_id)) " +
-                        "GROUP BY t.id" +
-                        "LIMIT ? OFFSET ?; ", tags_rows),
+                        "GROUP BY t.id", tags_rows),
                 Long.class));
 
         return new Pagination<>(uts, pageNum, pageSize, total);
