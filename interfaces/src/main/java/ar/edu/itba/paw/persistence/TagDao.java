@@ -25,17 +25,20 @@ public interface TagDao {
 
     /**
      * Retrieve all tags in the DB
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return A list of all tags paginated.
+     */
+    Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize);
+
+    //Everything below this line is deprecated and will be deleted in the near future
+
+    /**
+     * Retrieve all tags in the DB
      *
      * @return A list of all tags.
      */
     @Deprecated
     List<Tag> getAll();
 
-    /**
-     * Retrieve all tags in the DB
-     * @param pageNum  Page number required.
-     * @param pageSize Maximum page size.
-     * @return A list of all tags paginated.
-     */
-    Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize);
 }

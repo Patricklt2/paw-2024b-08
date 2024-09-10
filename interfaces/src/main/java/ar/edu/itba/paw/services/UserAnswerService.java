@@ -34,14 +34,6 @@ public interface UserAnswerService {
      */
     Optional<UserAnswer> findById(final long id);
 
-    /**
-     * Get the answers to a thread in the service
-     *
-     * @param id The answer's id to search for.
-     * @return The thread if found.
-     */
-    @Deprecated
-    List<UserAnswer> findByThread(final UserThread id);
 
     /**
      * Get the answers to a thread by the thread's id in the Service.
@@ -53,5 +45,16 @@ public interface UserAnswerService {
      * @throws IllegalArgumentException If the page or pageSize are less than 1.
      */
     Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int pageNum, final int pageSize);
+
+    //Everything below this line is deprecated and will be deleted in the near future
+
+    /**
+     * Get the answers to a thread in the service
+     *
+     * @param id The answer's id to search for.
+     * @return The thread if found.
+     */
+    @Deprecated
+    List<UserAnswer> findByThread(final UserThread id);
 
 }

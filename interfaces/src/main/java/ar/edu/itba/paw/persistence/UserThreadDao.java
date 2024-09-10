@@ -25,23 +25,7 @@ public interface UserThreadDao {
     UserThread create(final UserWithoutRoles user, final String title, final String body, final List<Tag> tags,
                       final List<Image> attachments);
 
-    /**
-     * Retrieves the total number of threads in the DB
-     *
-     * @return The total number of threads.
-     */
-    @Deprecated
-    long count();
 
-    /**
-     * Retrieves a page of the most recent threads in the DB
-     *
-     * @param page     The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of threads in the specified page.
-     */
-    @Deprecated
-    List<UserThread> get(final int page, final int pageSize);
 
     /**
      * Retrieve a UserThread by its id in the DB
@@ -50,25 +34,6 @@ public interface UserThreadDao {
      * @return The thread if found.
      */
     Optional<UserThread> findById(final long id);
-
-    /**
-     * Retrieve the threads by the user's id in the DB
-     * 
-     * @param id The user's id to search for.
-     * @return A list of threads that the user has created.
-     */
-    @Deprecated
-    List<UserThread> findByUserId(final long id);
-
-    /**
-     * Retrieves the threads that have all the specified tags in the DB
-     *
-     * @param tags The tags' ids to search for.
-     * @return A list of threads that have the specified tags.
-     * @throws IllegalArgumentException If the tags list is empty.
-     */
-    @Deprecated
-    List<UserThread> findByTagsIds(final List<Long> tags);
 
     /**
      * Retrieves the threads that have all the specified tags in the DB
@@ -109,4 +74,44 @@ public interface UserThreadDao {
      * @param answer The answer to mark as correct.
      */
     void markCorrect(final UserThread thread, final UserAnswer answer);
+
+    //Everything below this line is deprecated and will be deleted in the near future
+
+    /**
+     * Retrieves the total number of threads in the DB
+     *
+     * @return The total number of threads.
+     */
+    @Deprecated
+    long count();
+
+    /**
+     * Retrieves a page of the most recent threads in the DB
+     *
+     * @param page     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of threads in the specified page.
+     */
+    @Deprecated
+    List<UserThread> get(final int page, final int pageSize);
+
+    /**
+     * Retrieve the threads by the user's id in the DB
+     *
+     * @param id The user's id to search for.
+     * @return A list of threads that the user has created.
+     */
+    @Deprecated
+    List<UserThread> findByUserId(final long id);
+
+    /**
+     * Retrieves the threads that have all the specified tags in the DB
+     *
+     * @param tags The tags' ids to search for.
+     * @return A list of threads that have the specified tags.
+     * @throws IllegalArgumentException If the tags list is empty.
+     */
+    @Deprecated
+    List<UserThread> findByTagsIds(final List<Long> tags);
+
 }

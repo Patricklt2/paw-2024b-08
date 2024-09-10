@@ -29,14 +29,7 @@ public interface UserAnswerDao {
      */
     Optional<UserAnswer> findById(final long id);
 
-    /**
-     * Get the answers to a thread by the thread's id in the DB
-     * 
-     * @param id The answer's id to search for.
-     * @return The thread if found.
-     */
-    @Deprecated
-    List<UserAnswer> findByThreadId(final long id);
+
 
     /**
      * Get the answers to a thread by the thread's id in the DB
@@ -47,4 +40,15 @@ public interface UserAnswerDao {
      * @return The Paginated thread if found.
      */
     Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize);
+
+    //Everything below this line is deprecated and will be deleted in the near future
+
+    /**
+     * Get the answers to a thread by the thread's id in the DB
+     *
+     * @param id The answer's id to search for.
+     * @return The thread if found.
+     */
+    @Deprecated
+    List<UserAnswer> findByThreadId(final long id);
 }
