@@ -27,13 +27,14 @@ public class EmailValidationServiceImpl implements EmailValidationService {
     @Override
     public EmailValidation create(final UserWithoutRoles user) {
         try {
-            String token = generateSafeToken();
+            final String token = generateSafeToken();
+            final String template = "verificationEmailTemplate";
 
             es.sendSimpleMessageTemplate(
                     user.getEmail(),
                     "Verificá tu cuenta de ITBA Exchange",
                     Map.of("url", getUrl(token), "username", user.getUsername()),
-                    "verificationEmailTemplate");
+                    template);
 
             return evDao.create(user.getId(), token);
         } catch (InvalidEntryException e) {
@@ -68,7 +69,7 @@ public class EmailValidationServiceImpl implements EmailValidationService {
 
     private String generateSafeToken() {
         final SecureRandom random = new SecureRandom();
-        final byte[] bytes = new byte[40];
+        final byte[] bytes = new byte[80];
         random.nextBytes(bytes);
         final Encoder encoder = Base64.getUrlEncoder().withoutPadding();
         return encoder.encodeToString(bytes);

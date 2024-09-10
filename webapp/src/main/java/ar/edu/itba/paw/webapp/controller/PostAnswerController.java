@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
+import ar.edu.itba.paw.services.EmailService;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.config.auth.WebUserDetails;
@@ -17,16 +18,19 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.Collections;
+import java.util.Map;
 
 @Controller
 public class PostAnswerController {
 
     private final UserAnswerService userAnswerService;
     private final UserThreadService userThreadService;
+    private final EmailService emailService;
 
-    public PostAnswerController(UserAnswerService userAnswerService, UserThreadService userThreadService) {
+    public PostAnswerController(UserAnswerService userAnswerService, UserThreadService userThreadService, EmailService emailService) {
         this.userAnswerService = userAnswerService;
         this.userThreadService = userThreadService;
+        this.emailService = emailService;
     }
 
     private User loggedUser() {
@@ -41,8 +45,7 @@ public class PostAnswerController {
 
     @RequestMapping(path="/thread/{threadId}/postAnswer", method = RequestMethod.GET)
     public ModelAndView openThread(@ModelAttribute("postAnswer") AnswerForm form) {
-        final ModelAndView mav = new ModelAndView("postanswer");
-        return mav;
+        return new ModelAndView("postanswer");
     }
 
     @RequestMapping(path = "/thread/{threadId}/postAnswer", method = RequestMethod.POST)
@@ -65,7 +68,21 @@ public class PostAnswerController {
             return new ModelAndView("redirect:/");//TODO handle error message
         }
 
+        //If all services worked as intended then a notification email will be sent
+        try {
+            final String templateName = "responseEmailTemplate";
+            emailService.sendSimpleMessageTemplate(thread.getUser().getEmail(),"A thread you own has been replied to!"
+                    ,Map.of("thread_name",thread.getTitle(),"answer_body",form.getBody(),"url",getThreadUrl(threadId))
+                    ,templateName);
+        } catch (IllegalArgumentException e) {
+            return new ModelAndView("redirect:/");
+        }
+
         return new ModelAndView("redirect:/");
     }
 
+    private String getThreadUrl(final long threadId) {
+        //TODO MODIFY TO PRODUCTION URL
+        return "http://localhost:8080/webapp_war/thread/" + threadId;
+    }
 }
