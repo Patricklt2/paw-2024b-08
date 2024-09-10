@@ -57,6 +57,10 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     public List<UserAnswer> get(final long threadID, final int page, final int pageSize){
+        if (page < 1 || pageSize < 1) {
+            throw new IllegalArgumentException("Page and pageSize must be greater than 0");
+        }
+
         return userAnswerDao.get(threadID, page, pageSize);
     }
 }

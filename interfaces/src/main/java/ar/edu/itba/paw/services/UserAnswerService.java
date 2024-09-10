@@ -55,6 +55,7 @@ public interface UserAnswerService {
      * @param page     The page number to retrieve (1-indexed).
      * @param pageSize The number of answers per page.
      * @return A list of answers in the specified page.
+     * @throws IllegalArgumentException If the page or pageSize are less than 1.
      */
     List<UserAnswer> get(final long threadID, final int page, final int pageSize);
 
