@@ -230,13 +230,35 @@ public class UserThreadJdbcDaoTest {
         Pagination<UserThread> pThread = threadDao.findByTagsIdsPaginated(List.of(tag.getId()),1,10);
         List<UserThread> threads = pThread.getContent();
 
-        System.out.println(threads.size());
-
         Assert.assertEquals(2, threads.size());
         Assert.assertTrue(
                 threads.stream().anyMatch(t -> Objects.equals(t.getId(), noCorrect.getId())));
         Assert.assertTrue(
                 threads.stream().anyMatch(t -> Objects.equals(t.getId(), full.getId())));
+    }
+
+    @Test
+    public void testFindBy2TagsIdsP() {
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        Pagination<UserThread> pThreads = threadDao.findByTagsIdsPaginated(List.of(tag.getId(), tag2.getId()), 1, 10);
+        List<UserThread> threads = pThreads.getContent();
+
+        Assert.assertEquals(2, threads.size());
+        Assert.assertTrue(threads.stream().findFirst().isPresent());
+        Assert.assertTrue(threads.contains(full));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testFindByNoTagsIdsP() {
+        threadDao.findByTagsIdsPaginated(List.of(),1,10);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testFindByTagIdsWrongPageNum() {
+        threadDao.findByTagsIdsPaginated(List.of(),0,10);
     }
     //Everything below this line is deprecated and will be deleted in the near future.
 

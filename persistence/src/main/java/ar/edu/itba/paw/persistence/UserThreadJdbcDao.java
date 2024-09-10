@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import javax.sql.DataSource;
 
@@ -135,28 +136,36 @@ public class UserThreadJdbcDao implements UserThreadDao {
             throw new IllegalArgumentException("Empty tags list");
         }
 
-        // PAIN
-        final String tags_rows = String.join(",",
-                new ArrayList<>(Collections.nCopies(tags.size(), "(CAST(? AS BIGINT))")));
+        final String tagsRows = String.join(",",
+                tags.stream().map(tag -> String.format("(CAST(%d AS BIGINT))", tag))
+                        .collect(Collectors.joining(",")));
 
-        // Division, as Leti taught us
+
+        final String sql = String.format("SELECT t.*, u.email " +
+                "FROM threads t " +
+                "JOIN users u ON t.user_id = u.id " +
+                "JOIN thread_tags tt ON t.id = tt.thread_id " +
+                "WHERE tt.tag_id IN (SELECT tag_id FROM (VALUES %s) AS v(tag_id)) " +
+                "GROUP BY t.id, u.email " +
+                "LIMIT ? OFFSET ?", tagsRows);
+
         final List<UserThread> uts = jdbcTemplate.query(
-                String.format("SELECT t.*, u.email " +
-                                "FROM threads t " +
-                                "JOIN users u ON t.user_id = u.id " +
-                                "JOIN thread_tags tt ON t.id = tt.thread_id " +
-                                "WHERE tt.tag_id IN (SELECT tag_id FROM (VALUES %s) AS v(tag_id)) " +
-                                "GROUP BY t.id, u.email " +
-                                "LIMIT ? OFFSET ?",
-                        tags_rows),
-                ROW_MAPPER, tags.toArray(), pageSize, (pageNum - 1) * pageSize).stream().map(this::searchAttributes).toList();
+                        sql,
+                        ROW_MAPPER,
+                        pageSize,
+                        (pageNum - 1) * pageSize)
+                .stream()
+                .map(this::searchAttributes)
+                .toList();
+
+
+        final String countSql = String.format("SELECT COUNT(*) " +
+                "FROM threads t " +
+                "JOIN thread_tags tt ON t.id = tt.thread_id " +
+                "WHERE tt.tag_id IN (SELECT tag_id FROM (VALUES %s) AS v(tag_id)) ", tagsRows);
 
         final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(
-                String.format("SELECT COUNT(*) " +
-                        "FROM threads t " +
-                        "JOIN thread_tags tt ON t.id = tt.thread_id " +
-                        "WHERE tt.tag_id IN (SELECT tag_id FROM (VALUES %s) AS v(tag_id)) " +
-                        "GROUP BY t.id", tags_rows),
+                countSql,
                 Long.class));
 
         return new Pagination<>(uts, pageNum, pageSize, total);
