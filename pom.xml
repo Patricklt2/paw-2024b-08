@@ -21,6 +21,7 @@
     <org.postgresql.version>42.7.3</org.postgresql.version>
     <hibernate-validator.version>6.2.4.Final</hibernate-validator.version>
     <thymeleaf.version>3.1.2.RELEASE</thymeleaf.version>
+    <commons-fileupload.version>1.3.2</commons-fileupload.version>
 
     <junit.version>4.13.2</junit.version>
     <mockito-core.version>2.25.1</mockito-core.version>
@@ -108,6 +109,12 @@
         <groupId>org.thymeleaf</groupId>
         <artifactId>thymeleaf-spring5</artifactId>
         <version>${thymeleaf.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>commons-fileupload</groupId>
+        <artifactId>commons-fileupload</artifactId>
+        <version>${commons-fileupload.version}</version>
       </dependency>
 
       <dependency>
