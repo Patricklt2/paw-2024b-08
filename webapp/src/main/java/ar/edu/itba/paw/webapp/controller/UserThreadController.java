@@ -9,6 +9,7 @@ import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 
 import ar.edu.itba.paw.webapp.form.AnswerForm;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -17,7 +18,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
-import java.util.Collections;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -28,7 +29,8 @@ public class UserThreadController {
     private final UserService userService;
 
     @Autowired
-    public UserThreadController(UserAnswerService userAnswerService, UserThreadService userThreadService, UserService userService) {
+    public UserThreadController(UserAnswerService userAnswerService, UserThreadService userThreadService,
+            UserService userService) {
         this.userAnswerService = userAnswerService;
         this.userThreadService = userThreadService;
         this.userService = userService;
@@ -36,8 +38,8 @@ public class UserThreadController {
 
     @RequestMapping(path = "/thread/{id:\\d+}/postAnswer", method = RequestMethod.POST)
     public ModelAndView createAnswerPost(@PathVariable Long id,
-                                         @Valid @ModelAttribute("postAnswer") AnswerForm form,
-                                         BindingResult errors, HttpServletRequest request) {
+            @Valid @ModelAttribute("postAnswer") AnswerForm form,
+            BindingResult errors, HttpServletRequest request) {
         if (errors.hasErrors()) {
             ModelAndView mav = threadView(id, form, errors);
             mav.addObject("showModal", true);
@@ -59,9 +61,9 @@ public class UserThreadController {
         }
 
         try {
-            userAnswerService.create(user, thread, form.getBody(), Collections.emptyList());
+            userAnswerService.create(user, thread, form.getBody(), form.getAttachmentsBytes());
         } catch (UserAlreadyRepliedException e) {
-            ModelAndView mav = new ModelAndView("redirect:/thread/{id}");
+            return new ModelAndView("redirect:/thread/{id}?error=You%20already%20replied");
         }
 
         return new ModelAndView("redirect:/thread/{id}");
@@ -69,8 +71,8 @@ public class UserThreadController {
 
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.GET)
     public ModelAndView threadView(@PathVariable long threadId,
-                                   @ModelAttribute("postAnswer") AnswerForm answerForm,
-                                   BindingResult errors) {
+            @ModelAttribute("postAnswer") AnswerForm answerForm,
+            BindingResult errors) {
         ModelAndView mav = new ModelAndView("userThread");
         UserThread thread = userThreadService.findById(threadId).orElse(null);
 
@@ -83,7 +85,6 @@ public class UserThreadController {
         mav.addObject("thread", thread);
         mav.addObject("answers", answerList);
 
-
         mav.addObject("errors", errors);
         mav.addObject("showModal", false);
         return mav;
@@ -91,9 +92,9 @@ public class UserThreadController {
 
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.POST)
     public ModelAndView threadViewPost(@PathVariable long threadId,
-                                       @RequestParam("selectedAnswer") long selectedAnswer,
-                                       @ModelAttribute("postAnswer") AnswerForm answerForm,
-                                       BindingResult errors) {
+            @RequestParam("selectedAnswer") long selectedAnswer,
+            @ModelAttribute("postAnswer") AnswerForm answerForm,
+            BindingResult errors) {
 
         Optional<UserThread> thread = userThreadService.findById(threadId);
         Optional<UserAnswer> answer = userAnswerService.findById(selectedAnswer);
