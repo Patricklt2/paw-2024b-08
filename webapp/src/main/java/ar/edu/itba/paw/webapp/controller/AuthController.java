@@ -54,9 +54,7 @@ public class AuthController {
 
     @RequestMapping(path = "/verify/{token}", method = RequestMethod.GET)
     public ModelAndView verifyUser(@PathVariable String token) {
-        final User user = loggedUser();
-
-        Optional<EmailValidation> val = (user != null ? es.findById(user.getId()) : es.findByToken(token));
+        Optional<EmailValidation> val = es.findByToken(token);
 
         if (val.isPresent()) {
             es.deleteById(val.get().getId());
