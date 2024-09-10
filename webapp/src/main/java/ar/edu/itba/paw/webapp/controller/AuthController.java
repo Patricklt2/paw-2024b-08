@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.models.EmailValidation;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.services.EmailValidationService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.config.auth.WebUserDetails;
 import ar.edu.itba.paw.webapp.form.LoginForm;
@@ -23,12 +25,15 @@ import ar.edu.itba.paw.webapp.config.auth.WebUserDetailsService;
 public class AuthController {
     private final UserService us;
     private final WebUserDetailsService wuds;
+    private final EmailValidationService es;
 
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public AuthController(UserService userService, WebUserDetailsService wuds, PasswordEncoder passwordEncoder) {
-        this.us = userService;
+    public AuthController(final UserService us, final EmailValidationService es, final WebUserDetailsService wuds,
+            final PasswordEncoder passwordEncoder) {
+        this.us = us;
+        this.es = es;
         this.wuds = wuds;
         this.passwordEncoder = passwordEncoder;
     }
@@ -40,6 +45,20 @@ public class AuthController {
         }
 
         return new ModelAndView("register");
+    }
+
+    @RequestMapping(path = "/verify/{token}", method = RequestMethod.GET)
+    public ModelAndView verifyUser(@PathVariable String token) {
+        Optional<EmailValidation> val = es.findByToken(token);
+
+        if (val.isPresent()) {
+            es.deleteById(val.get().getId());
+            userService.setUserRole(val.get().getId(), "USER");
+            return new ModelAndView("verifyUser");
+        } else {
+
+            return new ModelAndView("landing");
+        }
     }
 
     @RequestMapping(path = "/register", method = RequestMethod.POST)
