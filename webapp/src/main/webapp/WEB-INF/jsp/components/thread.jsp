@@ -47,14 +47,14 @@
             <c:out value="${param.body}" />
         </p>
         <div class="meta-info">
+            <div class="tags-container">
+                <c:forEach var="tag" items="${requestScope.thread_tags}">
+                    <a href="${pageContext.request.contextPath}/tags?t=${tag.tag}" class="tag">
+                        #<c:out value="${tag.tag}" />
+                    </a>
+                </c:forEach>
+            </div>
             <span>Asked by <c:out value="${param.username}" /></span>
-        </div>
-        <div class="tags-container">
-            <c:forEach var="tag" items="${requestScope.thread_tags}">
-                <a href="${pageContext.request.contextPath}/tags?t=${tag.tag}" class="tag">
-                    #<c:out value="${tag.tag}" />
-                </a>
-            </c:forEach>
         </div>
     </div>
 </article>

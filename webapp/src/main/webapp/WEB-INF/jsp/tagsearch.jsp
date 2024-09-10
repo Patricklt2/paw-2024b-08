@@ -41,6 +41,10 @@
                 <p>Search for threads by selecting tags.</p>
             </c:if>
         </div>
+        <jsp:include page="components/paging.jsp" >
+            <jsp:param name="urlPath" value="tag" />
+            <jsp:param name="totalPages" value="${totalPages}" />
+        </jsp:include>
     </main>
     <jsp:include page="footer.jsp" />
 </body>
