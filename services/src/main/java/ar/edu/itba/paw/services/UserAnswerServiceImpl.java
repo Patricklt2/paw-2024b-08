@@ -52,7 +52,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
-    public Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize){
-        return userAnswerDao.findByThreadIdPaginated(threadId, pageNum, pageSize);
+    public Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int pageNum, final int pageSize){
+        return userAnswerDao.findByThreadIdPaginated(thread.getId(), pageNum, pageSize);
     }
 }

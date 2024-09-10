@@ -30,6 +30,7 @@ public interface UserThreadDao {
      *
      * @return The total number of threads.
      */
+    @Deprecated
     long count();
 
     /**
@@ -39,6 +40,7 @@ public interface UserThreadDao {
      * @param pageSize The number of threads per page.
      * @return A list of threads in the specified page.
      */
+    @Deprecated
     List<UserThread> get(final int page, final int pageSize);
 
     /**
@@ -55,6 +57,7 @@ public interface UserThreadDao {
      * @param id The user's id to search for.
      * @return A list of threads that the user has created.
      */
+    @Deprecated
     List<UserThread> findByUserId(final long id);
 
     /**
@@ -64,7 +67,38 @@ public interface UserThreadDao {
      * @return A list of threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
+    @Deprecated
     List<UserThread> findByTagsIds(final List<Long> tags);
+
+    /**
+     * Retrieves the threads that have all the specified tags in the DB
+     *
+     * @param tags The tags' ids to search for.
+     * @param pageNum     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that have the specified tags.
+     * @throws IllegalArgumentException If the tags list is empty.
+     */
+   Pagination<UserThread> findByTagsIdsPaginated(final List<Long> tags, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve the threads by the user's id in the DB
+     *
+     * @param id The user's id to search for.
+     * @param pageNum     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that the user has created.
+     */
+   Pagination<UserThread> findByUserIdPaginated(final long id, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves a page of the most recent threads in the DB
+     *
+     * @param pageNum     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads in the specified page.
+     */
+   Pagination<UserThread> getPaginated(final int pageNum, final int pageSize);
 
     /**
      * Marks the answer as correct in the DB

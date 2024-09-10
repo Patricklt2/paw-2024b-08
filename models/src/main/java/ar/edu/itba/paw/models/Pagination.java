@@ -9,28 +9,6 @@ public class Pagination<T> {
     private final long pageSize;
     private final long total;
 
-    /**
-     * Exampel usage:
-     * {@snippet :
-     * private final Pagination<Thread> getUserThreads(long userId, long pageNumber, long pageSize) {
-     *     List<Thread> users = jdbcTemplate.query("SELECT * FROM threads WHERE user_id = ? LIMIT ? OFFSET ?",
-     *             ROW_MAPPER,
-     *             userId,
-     *             pageSize,
-     *             (pageNumber - 1) * pageSize);
-     * 
-     *     long total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads WHERE user_id = ?", Long.class, 1);
-     * 
-     *     return new Pagination<>(users, pageNumber, pageSize, total);
-     * }
-     * }
-     * 
-     * @param content    The content of the page
-     * @param pageNumber The number of the page
-     * @param pageSize   The number of elements per page (NOT content.size())
-     * @param total      The total number of elements across all pages
-     * @throws IllegalArgumentException If pageNumber or pageSize are less than 1
-     */
     public Pagination(List<T> content, long pageNumber, long pageSize, long total) {
         if (pageNumber < 1 || pageSize < 1)
             throw new IllegalArgumentException("Invalid Pagination parameters");

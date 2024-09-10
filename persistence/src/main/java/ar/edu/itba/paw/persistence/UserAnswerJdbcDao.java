@@ -95,10 +95,10 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 ROW_MAPPER, threadId, pageSize, (pageNum - 1) * pageSize).stream()
                 .map(this::searchAttributes).toList();
 
-        Long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT count(*) FROM answers WHERE thread_id = ?",
+        long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT count(*) FROM answers WHERE thread_id = ?",
                 Long.class, threadId));
 
-        return new Pagination<>(answers, total, pageNum, pageSize);
+        return new Pagination<>(answers, pageNum, pageSize, total);
     }
 
     private UserAnswer searchAttributes(UserAnswer ua) {

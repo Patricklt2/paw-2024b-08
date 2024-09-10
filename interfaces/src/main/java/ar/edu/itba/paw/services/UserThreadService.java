@@ -32,6 +32,7 @@ public interface UserThreadService {
      *
      * @return The total number of threads.
      */
+    @Deprecated
     long count();
 
     /**
@@ -42,6 +43,7 @@ public interface UserThreadService {
      * @return A list of threads in the specified page.
      * @throws IllegalArgumentException If the page or pageSize are less than 1.
      */
+    @Deprecated
     List<UserThread> get(final int page, final int pageSize);
 
     /**
@@ -58,6 +60,7 @@ public interface UserThreadService {
      * @param user The user's threads to search for.
      * @return A list of threads that the user has created.
      */
+    @Deprecated
     List<UserThread> findByUser(final User user);
 
     /**
@@ -67,7 +70,42 @@ public interface UserThreadService {
      * @return A list of threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
+    @Deprecated
     List<UserThread> findByTags(final List<Tag> tags);
+
+    /**
+     * Retrieves the threads that have all the specified tags in the Service
+     *
+     * @param tags The tags to search for.
+     * @param pageNum     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that have the specified tags.
+     * @throws IllegalArgumentException If the tags list is empty.
+     * @throws IllegalArgumentException If the page or pageSize are less than 1.
+     */
+    Pagination<UserThread> findByTagsPaginated(final List<Tag> tags, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve the threads by the user's id in the Service
+     *
+     * @param user The user's threads to search for.
+     * @param pageNum     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that the user has created.
+     * @throws IllegalArgumentException If the page or pageSize are less than 1.
+     */
+    Pagination<UserThread> findByUserPaginated(final User user, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves a page of the most recent threads in the Service
+     *
+     * @param pageNum     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads in the specified page.
+     * @throws IllegalArgumentException If the page or pageSize are less than 1.
+     */
+    Pagination<UserThread> getPaginated(final int pageNum, final int pageSize);
+
 
     /**
      * Marks the answer as correct in the service

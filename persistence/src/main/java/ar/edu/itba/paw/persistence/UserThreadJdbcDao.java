@@ -108,6 +108,21 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
+    public Pagination<UserThread> getPaginated(final int pageNum, final int pageSize){
+        final List<UserThread> uts = jdbcTemplate.query(
+                "SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id " +
+                        "ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                ROW_MAPPER, pageSize, (pageNum - 1) * pageSize)
+                .stream().map(this::searchAttributes).toList();
+
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) " +
+                "FROM threads", Long.class));
+
+        return new Pagination<>(uts, pageNum, pageSize, total);
+    }
+
+
+    @Override
     public Optional<UserThread> findById(long id) {
         final Optional<UserThread> ut = jdbcTemplate
                 .query("SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE t.id = ?", ROW_MAPPER,
@@ -128,6 +143,18 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE t.user_id = ?", ROW_MAPPER,
                 id);
         return uts.stream().map(this::searchAttributes).toList();
+    }
+
+    @Override
+    public Pagination<UserThread> findByUserIdPaginated(final long id, final int pageNum, final int pageSize) {
+        final List<UserThread> uts = jdbcTemplate.query(
+                "SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE t.user_id = ? LIMIT ? OFFSET ?",
+                ROW_MAPPER,id ,pageSize, (pageNum - 1) * pageSize).stream().map(this::searchAttributes).toList();
+
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads " +
+                "WHERE user_id = ?", Long.class, id));
+
+        return new Pagination<>(uts, pageNum, pageSize, total);
     }
 
     //TBP
@@ -153,6 +180,32 @@ public class UserThreadJdbcDao implements UserThreadDao {
         return uts.stream().map(this::searchAttributes).toList();
     }
 
+    @Override
+    public Pagination<UserThread> findByTagsIdsPaginated(final List<Long> tags, final int pageNum, final int pageSize){
+        if (tags.isEmpty()) {
+            throw new IllegalArgumentException("Empty tags list");
+        }
+
+        // PAIN
+        final String tags_rows = String.join(",",
+                new ArrayList<>(Collections.nCopies(tags.size(), "(CAST(? AS BIGINT))")));
+
+        // Division, as Leti taught us
+        final List<UserThread> uts = jdbcTemplate.query(
+                String.format("SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE NOT EXISTS (" +
+                                "(SELECT * FROM (VALUES %s) AS v) EXCEPT " +
+                                "(SELECT tag_id FROM thread_tags WHERE thread_tags.thread_id = t.id)) LIMIT ? OFFSET ?",
+                        tags_rows),
+                ROW_MAPPER, tags.toArray(), pageSize, (pageNum - 1) * pageSize).stream().map(this::searchAttributes).toList();
+
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(
+                String.format("SELECT COUNT(*) FROM threads t WHERE NOT EXISTS (" +
+                        "(SELECT * FROM (VALUES %s) AS v) EXCEPT " +
+                        "(SELECT tag_id FROM thread_tags WHERE thread_tags.thread_id = t.id))", tags_rows),
+                Long.class));
+
+        return new Pagination<>(uts, pageNum, pageSize, total);
+    }
     @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
         jdbcTemplate.update("UPDATE threads SET correct = ? WHERE id = ?", answer.getId(), thread.getId());

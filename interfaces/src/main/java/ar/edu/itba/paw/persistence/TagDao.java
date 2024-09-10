@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistence;
 import java.util.List;
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 
 public interface TagDao {
@@ -27,5 +28,14 @@ public interface TagDao {
      *
      * @return A list of all tags.
      */
+    @Deprecated
     List<Tag> getAll();
+
+    /**
+     * Retrieve all tags in the DB
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return A list of all tags paginated.
+     */
+    Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize);
 }

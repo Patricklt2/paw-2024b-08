@@ -46,11 +46,12 @@ public interface UserAnswerService {
     /**
      * Get the answers to a thread by the thread's id in the Service.
      *
-     * @param threadId The thread to search answers from.
+     * @param thread The thread to search answers from.
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
      * @return The Paginated thread if found.
+     * @throws IllegalArgumentException If the page or pageSize are less than 1.
      */
-    Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize);
+    Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int pageNum, final int pageSize);
 
 }

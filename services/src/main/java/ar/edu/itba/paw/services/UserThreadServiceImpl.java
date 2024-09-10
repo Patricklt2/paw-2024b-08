@@ -48,11 +48,13 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
+    @Deprecated
     public long count() {
         return userThreadDao.count();
     }
 
     @Override
+    @Deprecated
     public List<UserThread> get(int page, int pageSize) {
         if (page < 1 || pageSize < 1) {
             throw new IllegalArgumentException("Page and pageSize must be greater than 0");
@@ -67,14 +69,32 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
+    @Deprecated
     public List<UserThread> findByUser(final User user) {
         return userThreadDao.findByUserId(user.getId());
     }
 
     @Override
+    @Deprecated
     public List<UserThread> findByTags(List<Tag> tags) {
         return userThreadDao.findByTagsIds(tags.stream().map(Tag::getId).toList());
     }
+
+    @Override
+    public Pagination<UserThread> findByTagsPaginated(final List<Tag> tags, final int pageNum, final int pageSize){
+        return userThreadDao.findByTagsIdsPaginated(tags.stream().map(Tag::getId).toList(), pageNum, pageSize);
+    }
+
+    @Override
+    public Pagination<UserThread> findByUserPaginated(final User user, final int pageNum, final int pageSize){
+        return userThreadDao.findByUserIdPaginated(user.getId(), pageNum, pageSize);
+    }
+
+    @Override
+    public Pagination<UserThread> getPaginated(final int pageNum, final int pageSize){
+        return userThreadDao.getPaginated(pageNum, pageSize);
+    }
+
 
     @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
@@ -84,4 +104,5 @@ public class UserThreadServiceImpl implements UserThreadService {
 
         userThreadDao.markCorrect(thread, answer);
     }
+
 }
