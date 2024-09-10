@@ -165,12 +165,15 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public List<SearchHit> searchByText(final String queryText){
+        final String processedQueryStr = queryText.trim().toLowerCase()
+                .replaceAll("\\s+", " | ") + ":*";
+
         return jdbcTemplate.query("SELECT title, ts_rank_cd(to_tsvector('english', title || ' ' || body), query) AS RANK " +
-                "FROM threads, to_tsquery('english', ? || ':*' ) query " +
+                "FROM threads, to_tsquery('english', ? ) query " +
                 "WHERE query @@ to_tsvector('english', title || ' ' || body) " +
                 "ORDER BY RANK DESC" +
                 " LIMIT 10;",(rs, rowNum) -> new SearchHit(rs.getString("title"),
-                rs.getLong("RANK")));
+                rs.getLong("RANK")), processedQueryStr);
     }
 
     @Override
