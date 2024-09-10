@@ -37,12 +37,13 @@ public interface UserThreadService {
     Optional<UserThread> findById(final long id);
 
     /**
-     * Search the threads by text in the DB
+     * Search the threads by text in the Service.
      *
+     * @param requireAllTerms Indicates whether search will be inclusive or exclusive.
      * @param queryText The text for which hits will be searched for.
      * @return A list of SearchHits.
      */
-    List<SearchHit> searchByText(final String queryText);
+    List<SearchHit> searchByText(final String queryText, final boolean requireAllTerms);
 
     /**
      * Retrieves the threads that have all the specified tags in the Service
