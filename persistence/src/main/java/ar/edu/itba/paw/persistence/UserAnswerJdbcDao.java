@@ -83,6 +83,18 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 ROW_MAPPER, id).stream().map(this::searchAttributes).toList();
     }
 
+    @Override
+    public List<UserAnswer> get(final long threadID, final int page, final int pageSize){
+        return jdbcTemplate.query(
+                "SELECT * FROM answers WHERE thread_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                ROW_MAPPER, threadID, pageSize, (page - 1) * pageSize).stream().map(this::searchAttributes).toList();
+    }
+
+    @Override
+    public long count(long threadId){
+        return Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM answers WHERE thread_id = ?", Long.class, threadId));
+    }
+
     private UserAnswer searchAttributes(UserAnswer ua) {
         List<Long> attachments = jdbcTemplate.query(
                 "SELECT image_id FROM answer_attachments WHERE answer_id = ?",

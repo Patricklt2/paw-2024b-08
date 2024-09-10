@@ -49,4 +49,14 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     public List<UserAnswer> findByThread(final UserThread thread) {
         return userAnswerDao.findByThreadId(thread.getId());
     }
+
+   @Override
+    public long count(long threadId){
+        return userAnswerDao.count(threadId);
+    }
+
+    @Override
+    public List<UserAnswer> get(final long threadID, final int page, final int pageSize){
+        return userAnswerDao.get(threadID, page, pageSize);
+    }
 }
