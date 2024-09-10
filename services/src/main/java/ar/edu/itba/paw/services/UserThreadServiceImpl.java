@@ -48,36 +48,8 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
-    @Deprecated
-    public long count() {
-        return userThreadDao.count();
-    }
-
-    @Override
-    @Deprecated
-    public List<UserThread> get(int page, int pageSize) {
-        if (page < 1 || pageSize < 1) {
-            throw new IllegalArgumentException("Page and pageSize must be greater than 0");
-        }
-
-        return userThreadDao.get(page, pageSize);
-    }
-
-    @Override
     public Optional<UserThread> findById(long id) {
         return userThreadDao.findById(id);
-    }
-
-    @Override
-    @Deprecated
-    public List<UserThread> findByUser(final User user) {
-        return userThreadDao.findByUserId(user.getId());
-    }
-
-    @Override
-    @Deprecated
-    public List<UserThread> findByTags(List<Tag> tags) {
-        return userThreadDao.findByTagsIds(tags.stream().map(Tag::getId).toList());
     }
 
     @Override
@@ -95,7 +67,6 @@ public class UserThreadServiceImpl implements UserThreadService {
         return userThreadDao.getPaginated(pageNum, pageSize);
     }
 
-
     @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
         if (!Objects.equals(thread.getId(), answer.getThreadId())) {
@@ -105,4 +76,34 @@ public class UserThreadServiceImpl implements UserThreadService {
         userThreadDao.markCorrect(thread, answer);
     }
 
+
+    //Everything below this line is deprecated and will be deleted in the near future
+
+    @Override
+    @Deprecated
+    public List<UserThread> findByUser(final User user) {
+        return userThreadDao.findByUserId(user.getId());
+    }
+
+    @Override
+    @Deprecated
+    public List<UserThread> findByTags(List<Tag> tags) {
+        return userThreadDao.findByTagsIds(tags.stream().map(Tag::getId).toList());
+    }
+
+    @Override
+    @Deprecated
+    public long count() {
+        return userThreadDao.count();
+    }
+
+    @Override
+    @Deprecated
+    public List<UserThread> get(int page, int pageSize) {
+        if (page < 1 || pageSize < 1) {
+            throw new IllegalArgumentException("Page and pageSize must be greater than 0");
+        }
+
+        return userThreadDao.get(page, pageSize);
+    }
 }

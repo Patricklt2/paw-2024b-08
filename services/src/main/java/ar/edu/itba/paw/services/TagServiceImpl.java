@@ -20,12 +20,15 @@ public class TagServiceImpl implements TagService {
     @Override
     public Optional<Tag> findByName(String name){return tagDao.findByName(name);}
 
-    @Override
-    @Deprecated
-    public List<Tag> getAll(){return tagDao.getAll();}
 
     @Override
     public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize){
         return tagDao.getAllPaginated(pageNum, pageSize);
     }
+
+    //Everything below this line is deprecated and will be deleted in the near future
+    @Override
+    @Deprecated
+    public List<Tag> getAll(){return tagDao.getAll();}
+
 }
