@@ -6,15 +6,16 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Login</title>
-    <link href="${pageContext.request.contextPath}/css/loginregister.css" rel="stylesheet" />
+    <title><c:out value="Login"/></title>
+    <link href="<c:out value='${pageContext.request.contextPath}'/>/css/loginregister.css" rel="stylesheet" />
 </head>
 
 <body>
 <article>
-    <img class="img" src="${pageContext.request.contextPath}/resources/logo.png" alt="<spring:message code='itbaexchange.logo'/>">
+    <img class="img" src="<c:out value='${pageContext.request.contextPath}'/>/resources/logo.png" alt="<spring:message code='itbaexchange.logo'/>">
+
     <form:form action="${pageContext.request.contextPath}/login" method="post" modelAttribute="login">
-        <h2 class="form-title">Login</h2>
+        <h2 class="form-title"><c:out value="Login"/></h2>
 
         <a class="field-titles"><form:label path="email">Email: </form:label></a>
         <form:input type="email" id="email" path="email" cssClass="form-input"/>
@@ -24,7 +25,7 @@
         <form:input type="password" id="password" path="password" cssClass="form-input"/>
         <form:errors path="password" element="p" cssStyle="color:red"/>
 
-        <p><a href="${pageContext.request.contextPath}/register" class="redirect">Don't have an account?</a></p>
+        <p><a href="<c:out value='${pageContext.request.contextPath}'/>/register" class="redirect">Don't have an account?</a></p>
 
         <button type="submit">Log in</button>
     </form:form>
