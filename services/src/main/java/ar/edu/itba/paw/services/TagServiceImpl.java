@@ -26,10 +26,6 @@ public class TagServiceImpl implements TagService {
 
     @Override
     public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize){
-        if(pageNum < 1 || pageSize < 1){
-            throw new IllegalArgumentException("Page Size and Page Number must be greater than 0.");
-        }
-
         return tagDao.getAllPaginated(pageNum, pageSize);
     }
 }
