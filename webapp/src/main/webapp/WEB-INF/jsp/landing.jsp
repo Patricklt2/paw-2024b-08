@@ -6,7 +6,7 @@
 <head>
     <link rel="icon" href="<c:out value='${pageContext.request.contextPath}'/>/resources/favicon.ico" type="image/x-icon"/>
     <link href="<c:out value='${pageContext.request.contextPath}'/>/css/landing.css" rel="stylesheet"/>
-    <title><c:out value="ITBA Exchange"/></title>
+    <title>ITBA Exchange</title>
 </head>
 <body>
 <main>
@@ -18,7 +18,8 @@
             </a>
         </div>
         <section class="questions-list">
-            <h2 class="featured"><c:out value="Recent Questions"/></h2>
+            <h2 class="featured">Recent Questions</h2>
+            <c:forEach var="thread" items="${userthread}">
 
                 <c:set var="thread_tags" value="${thread.tags}" scope="request" />
                 <jsp:include page="components/thread.jsp" >

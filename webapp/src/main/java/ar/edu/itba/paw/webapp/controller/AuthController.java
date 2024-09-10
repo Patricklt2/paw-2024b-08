@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import java.util.Optional;
+
 import ar.edu.itba.paw.models.EmailValidation;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.services.EmailValidationService;
@@ -53,7 +55,7 @@ public class AuthController {
 
         if (val.isPresent()) {
             es.deleteById(val.get().getId());
-            userService.setUserRole(val.get().getId(), "USER");
+            us.setUserRole(val.get().getId(), "USER");
             return new ModelAndView("verifyUser");
         } else {
 

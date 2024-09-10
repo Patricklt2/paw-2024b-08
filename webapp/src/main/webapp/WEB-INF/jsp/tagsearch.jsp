@@ -9,7 +9,7 @@
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
 </head>
 <body>
-    <jsp:include page="navbar.jsp" />
+    <jsp:include page="components/navbar.jsp" />
     <main>
         <h2>Search by Tags</h2>
         <form action="${pageContext.request.contextPath}/tags" method="get">
@@ -46,6 +46,6 @@
             <jsp:param name="totalPages" value="${totalPages}" />
         </jsp:include>
     </main>
-    <jsp:include page="footer.jsp" />
+    <jsp:include page="components/footer.jsp" />
 </body>
 </html>
