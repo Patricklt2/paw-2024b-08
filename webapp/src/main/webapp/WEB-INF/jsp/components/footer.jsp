@@ -1,13 +1,7 @@
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet" href="<c:out value='${pageContext.request.contextPath}'/>/css/footer.css">
-</head>
-
+<link rel="stylesheet" href="<c:out value='${pageContext.request.contextPath}'/>/css/footer.css">
 <footer class="footer">
     <p>&copy; 2024 ITBA Exchange. All rights reserved.</p>
 </footer>
-</html>

@@ -1,9 +1,6 @@
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <link rel="stylesheet" href="<c:out value='${pageContext.request.contextPath}'/>/css/navbar.css">
-</head>
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
+
+<link rel="stylesheet" href="<c:out value='${pageContext.request.contextPath}'/>/css/navbar.css">
 
 <header class="header">
     <a href="<c:out value='${pageContext.request.contextPath}'/>/">
@@ -21,4 +18,3 @@
         </div>
     </nav>
 </header>
-</html>
