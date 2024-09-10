@@ -25,7 +25,7 @@
     <a class="field-titles"><form:label path="tags">Tags:</form:label></a>
     <div class="tags-container">
         <c:forEach var="tag" items="${tagList}">
-            <form:checkbox path="tags" id="${tag.id}" value="${tag.tag}"/>
+            <form:checkbox path="tags" id="${tag.id}" value="${tag.tag}"  style="display:none;" />
             <form:label for="${tag.id}" class="tag" path="tags">
                 <c:out value="${tag.tag}"/>
             </form:label>
