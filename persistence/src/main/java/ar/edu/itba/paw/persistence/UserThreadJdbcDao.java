@@ -147,7 +147,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                                 "JOIN thread_tags tt ON t.id = tt.thread_id " +
                                 "WHERE tt.tag_id IN (SELECT tag_id FROM (VALUES %s) AS v(tag_id)) " +
                                 "GROUP BY t.id, u.email " +
-                                "LIMIT ? OFFSET ?; ",
+                                "LIMIT ? OFFSET ?",
                         tags_rows),
                 ROW_MAPPER, tags.toArray(), pageSize, (pageNum - 1) * pageSize).stream().map(this::searchAttributes).toList();
 

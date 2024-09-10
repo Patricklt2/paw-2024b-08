@@ -34,6 +34,7 @@ public class TagServiceImplTest {
     private TagJdbcDao tagDaoMock;
 
     @Test
+    @Deprecated
     public void testGetAll() {
         Mockito.when(tagDaoMock.getAll()).thenReturn(List.of(TAG1, TAG2, TAG3));
         List<Tag> tags = tagService.getAll();
@@ -46,6 +47,7 @@ public class TagServiceImplTest {
     }
 
     @Test
+    @Deprecated
     public void testGetAllEmpty() {
         Mockito.when(tagDaoMock.getAll()).thenReturn(List.of());
         List<Tag> tags = tagService.getAll();

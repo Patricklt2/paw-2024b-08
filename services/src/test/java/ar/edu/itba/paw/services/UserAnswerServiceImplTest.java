@@ -105,6 +105,7 @@ public class UserAnswerServiceImplTest {
     }
 
     @Test
+    @Deprecated
     public void testFindByThread() {
         final String BODY2 = "Testing random body 2";
         final long ID2 = 2L;
@@ -123,6 +124,7 @@ public class UserAnswerServiceImplTest {
     }
 
     @Test
+    @Deprecated
     public void testFindByThreadEmpty() {
         Mockito.when(userAnswerDaoMock.findByThreadId(ID)).thenReturn(
                 List.of());

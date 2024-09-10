@@ -92,6 +92,7 @@ public class UserThreadServiceImplTest {
     }
 
     @Test
+    @Deprecated
     public void testCount() {
         Mockito.when(userThreadDaoMock.count()).thenReturn(1L);
 
@@ -101,6 +102,7 @@ public class UserThreadServiceImplTest {
     }
 
     @Test
+    @Deprecated
     public void testGet() {
         Mockito.when(userThreadDaoMock.get(1, 10)).thenReturn(List.of(THREAD));
 
@@ -111,6 +113,7 @@ public class UserThreadServiceImplTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
+    @Deprecated
     public void testGetInvalid() {
         userThreadService.get(0, 0);
     }
@@ -125,6 +128,7 @@ public class UserThreadServiceImplTest {
     }
 
     @Test
+    @Deprecated
     public void testFindByUser() {
         Mockito.when(userThreadDaoMock.findByUserId(ID)).thenReturn(List.of(THREAD));
         List<UserThread> userThreads = userThreadService.findByUser(new User(USER.getId(),USER.getEmail()));
@@ -134,6 +138,7 @@ public class UserThreadServiceImplTest {
     }
 
     @Test
+    @Deprecated
     public void testFindByTags() {
         Mockito.when(userThreadDaoMock.findByTagsIds(List.of(ID))).thenReturn(List.of(THREAD));
         List<UserThread> userThreads = userThreadService.findByTags(TAGS);
