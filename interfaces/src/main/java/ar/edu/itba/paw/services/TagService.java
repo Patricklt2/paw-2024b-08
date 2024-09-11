@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import java.util.List;
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 
 public interface TagService {
@@ -23,9 +24,22 @@ public interface TagService {
     Optional<Tag> findByName(String name);
 
     /**
+     * Retrieve all tags in the Service
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return A list of all tags paginated.
+     * @throws IllegalArgumentException If pageSize or pageNum < 1.
+     */
+    Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize);
+
+    //Everything below this line is deprecated and will be deleted in the near future
+
+    /**
      * Retrieve all tags in the service
      *
      * @return A list of all tags.
      */
+    @Deprecated
     List<Tag> getAll();
+
 }

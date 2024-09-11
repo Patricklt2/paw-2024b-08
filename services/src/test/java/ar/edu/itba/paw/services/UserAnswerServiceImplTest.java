@@ -105,6 +105,35 @@ public class UserAnswerServiceImplTest {
     }
 
     @Test
+    public void testFindByThreadP() {
+        final String BODY2 = "Testing random body 2";
+        final long ID2 = 2L;
+
+        final UserAnswer answer2 = new UserAnswer(ID2, new UserWithoutRoles(ID2,"testing@itba.edu.ar"), ID, BODY2, CREATED_AT);
+        answer2.setAttachments(ATTACHMENTS_ID);
+
+        Mockito.when(userAnswerDaoMock.findByThreadIdPaginated(ID,1,10)).thenReturn(new Pagination<>(List.of(answer, answer2),1,10,2));
+
+        Pagination<UserAnswer> userAnswers = userAnswerService.findByThreadPaginated(THREAD,1,10);
+
+        Assert.assertEquals(2, userAnswers.getContent().size());
+        for (UserAnswer userAnswer : userAnswers.getContent()) {
+            Assert.assertTrue(answer.equals(userAnswer) || answer2.equals(userAnswer));
+        }
+    }
+
+    @Test
+    public void testFindByThreadEmptyP() {
+        Mockito.when(userAnswerDaoMock.findByThreadIdPaginated(ID,1,10))
+                .thenReturn(new Pagination<>(List.of(),1,10,0));
+
+        Pagination<UserAnswer> userAnswer = userAnswerService.findByThreadPaginated(THREAD,1,10);
+        Assert.assertTrue(userAnswer.getContent().isEmpty());
+    }
+
+    //Everything below this line is deprecated and will be deleted in the near future
+    @Test
+    @Deprecated
     public void testFindByThread() {
         final String BODY2 = "Testing random body 2";
         final long ID2 = 2L;
@@ -123,6 +152,7 @@ public class UserAnswerServiceImplTest {
     }
 
     @Test
+    @Deprecated
     public void testFindByThreadEmpty() {
         Mockito.when(userAnswerDaoMock.findByThreadId(ID)).thenReturn(
                 List.of());
