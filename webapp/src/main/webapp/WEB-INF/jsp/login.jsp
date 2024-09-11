@@ -24,6 +24,9 @@
         <form:input type="password" id="password" path="password" cssClass="form-input"/>
         <form:errors path="password" element="p" cssStyle="color:red"/>
 
+        <a class="field-titles"><form:label path="remember_me">Mantener sesión abierta </form:label></a>
+        <form:input type="checkbox" id="remember_me" path="remember_me" />
+
         <p><a href="${pageContext.request.contextPath}/register" class="redirect">Don't have an account?</a></p>
 
         <button type="submit">Log in</button>
