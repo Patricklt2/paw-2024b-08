@@ -17,7 +17,6 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.sql.DataSource;
-import java.sql.Timestamp;
 import java.util.Optional;
 
 @Transactional
@@ -44,23 +43,23 @@ public class EmailValidationJdbcDaoTest {
     }
 
     @Test
-    public void testCreate(){
-       final  EmailValidation emailValidation = emailValidationDao.create(3L,"testToken");
+    public void testCreate() {
+        final EmailValidation emailValidation = emailValidationDao.create(3L, "testToken");
 
         Assert.assertNotNull(emailValidation);
         Assert.assertEquals("testToken", emailValidation.getToken());
-        Assert.assertEquals(Optional.of(3L).get(),emailValidation.getId());
+        Assert.assertEquals(3L, emailValidation.getId().longValue());
 
-        Assert.assertTrue(emailValidationDao.findById(3L).isPresent());
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "email_validation", "user_id = 3"));
     }
 
     @Test(expected = InvalidEntryException.class)
-    public void testCreateInvalid(){
-        final  EmailValidation emailValidation = emailValidationDao.create(2L,"testToken");
+    public void testCreateInvalid() {
+        emailValidationDao.create(2L, "testToken");
     }
 
     @Test
-    public void testFindById(){
+    public void testFindById() {
         final EmailValidation ev1 = JdbcTestUtils.Preexisting.EmailValidations.EV1;
 
         Optional<EmailValidation> emailValidation = emailValidationDao.findById(1L);
@@ -71,7 +70,7 @@ public class EmailValidationJdbcDaoTest {
     }
 
     @Test
-    public void testFindByToken(){
+    public void testFindByToken() {
         final EmailValidation ev1 = JdbcTestUtils.Preexisting.EmailValidations.EV1;
 
         Optional<EmailValidation> emailValidation = emailValidationDao.findByToken(ev1.getToken());
@@ -82,7 +81,7 @@ public class EmailValidationJdbcDaoTest {
     }
 
     @Test
-    public void testGetToken(){
+    public void testGetToken() {
         final EmailValidation ev1 = JdbcTestUtils.Preexisting.EmailValidations.EV1;
 
         Optional<String> tok = emailValidationDao.getToken(1L);
@@ -92,20 +91,20 @@ public class EmailValidationJdbcDaoTest {
     }
 
     @Test
-    public void testDeleteById(){
+    public void testDeleteById() {
         final EmailValidation ev1 = JdbcTestUtils.Preexisting.EmailValidations.EV1;
 
         emailValidationDao.deleteById(ev1.getId());
 
-        Assert.assertTrue(emailValidationDao.findById(ev1.getId()).isEmpty());
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "email_validation", "user_id = 1"));
     }
 
     @Test
-    public void testDeleteByToken(){
+    public void testDeleteByToken() {
         final EmailValidation ev1 = JdbcTestUtils.Preexisting.EmailValidations.EV1;
 
         emailValidationDao.deleteByToken(ev1.getToken());
 
-        Assert.assertTrue(emailValidationDao.findById(ev1.getId()).isEmpty());
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "email_validation", "user_id = 1"));
     }
 }
