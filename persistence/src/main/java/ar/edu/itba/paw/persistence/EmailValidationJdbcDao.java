@@ -37,14 +37,13 @@ public class EmailValidationJdbcDao implements EmailValidationDao {
     public EmailValidation create(long id, String token){
         Map<String, Object> data = Map.of("user_id", id, "token", token);
 
-        Timestamp timestamp;
         try {
-            timestamp = ((Timestamp) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data)
-                    .getKeys()).get("created_at"));
+            jdbcInsert.execute(data);
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("EmailValidation for user with that ID already exists.", e);
         }
 
+        final Timestamp timestamp = new Timestamp(System.currentTimeMillis());
         return new EmailValidation(id, token, timestamp);
     }
 
