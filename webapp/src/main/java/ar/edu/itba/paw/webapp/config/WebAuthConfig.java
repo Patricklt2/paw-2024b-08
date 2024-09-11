@@ -58,7 +58,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .sessionManagement(management -> management
                         .invalidSessionUrl("/login"))
                 .authorizeHttpRequests(requests -> requests
-                        // TODO: Change variables to corresponding ones
                         .requestMatchers("/createThread").hasRole("USER")
                         .requestMatchers(HttpMethod.POST, "/thread/**")
                         .hasRole("USER")
