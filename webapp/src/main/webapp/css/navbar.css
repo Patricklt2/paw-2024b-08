@@ -40,6 +40,13 @@ header nav ul li {
     font-weight: bold;
     padding: 5px 30px;
     border-radius: 20px 20px 0 0;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.not-selected:hover{
+        background-color: #013554;
+        color: #f6f6f6;
+        border-color: #013554;
 }
 
 .img{

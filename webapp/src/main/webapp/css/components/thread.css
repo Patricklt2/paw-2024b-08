@@ -7,9 +7,12 @@
     border-width: thin;
     width: 60%;
     margin: 20px auto;
-    display: flex;
+    display: grid;
+    grid-template-columns: 10% 70% 20%; /* Distribución en 3 columnas */
     padding-left: 20px;
     padding-top: 20px;
+    box-sizing: border-box;
+    overflow: hidden; /* Asegura que no haya desbordamiento visible */
 }
 
 .left-side {
@@ -23,6 +26,8 @@
     flex-direction: column;
     flex: 1;
     margin-right: 30px;
+    word-wrap: break-word; /* Ajusta el texto largo */
+    overflow-wrap: break-word; /* Fuerza a que las palabras largas se rompan */
 }
 
 .right-side h2 {
@@ -35,16 +40,8 @@
 .right-side p {
     padding-left: 12px;
     font-size: 18px;
-}
-
-.meta-info {
-    margin-bottom: 1rem;
-    font-size: 14px;
-    color: #999;
-    text-align: right;
-    display: grid;
-    grid-template-columns: 80% 20%;
-    align-items: end;
+    word-wrap: break-word; /* Ajusta el texto largo */
+    overflow-wrap: break-word; /* Fuerza a que las palabras largas se rompan */
 }
 
 .thread-tags-container {
@@ -52,12 +49,22 @@
     gap: 10px;
     overflow-x: auto;
     padding: 10px 10px 10px 10px;
-    width: 60%;
     box-sizing: border-box;
-    justify-content: flex-start;
 }
 
+.right-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: left;
+    height: 94%;
+    color: #999999;
+}
+
+
 .tag {
+    text-decoration: none;
     background-color: #b9ebff;
     border-radius: 12px;
     padding: 5px 10px;
@@ -68,15 +75,12 @@
     border: 1px solid #2846a4;
     cursor: pointer;
     transition: background-color 0.3s ease, color 0.3s ease;
-    text-align: center;
-    text-decoration: none;
 }
 
 .tick {
     width: 36px;
     height: 36px;
     margin-right: 10px;
-    padding-right: 12px;
 }
 
 .q-title {
@@ -86,6 +90,15 @@
     font-weight: bold;
 }
 
+.thread-title-grid{
+    grid-column: 2 / span 2;
+}
+
 .q-title.linked:hover {
     color: #002e44;
 }
+.question-content{
+    margin: 18px 0px;
+}
+
+

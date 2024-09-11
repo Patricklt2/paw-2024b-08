@@ -1,9 +1,8 @@
 .button-position {
     display: flex;
-    justify-content: center;
+    align-items: start;
     margin-bottom: 10px;
-    margin-top: 10px;
-    padding-right: 49.4%;
+    padding-left: 20%;
 }
 
 .add-answer-button {
@@ -55,33 +54,36 @@ footer {
     border-top: 1px solid #d0d0d0;
 }
 
-.answer-content p {
-    padding-left: 40px;
-    font-size: 18px;
-}
 .answer {
     background-color: #dde8ee;
     border-radius: 20px;
     width: 50%;
-    margin-left: 19.3%;
-    display: flex;
-    flex-direction: row;
+    margin-left: 20%;
+    display: grid;
+    grid-template-columns: 70% 30%; /* Configura el grid en 70% y 30% */
     padding: 10px;
-    align-items: flex-start;
-    height: auto;
-    margin-top: 10px;
+    align-items: center; /* Centra verticalmente los elementos dentro de las celdas de la grid */
+    gap: 10px; /* Añade espacio entre las columnas */
+    margin-bottom: 10px;
 }
 
 .answer-content {
-    flex: 1;
-    margin-right: 20px; /* Añade espacio a la derecha del contenido */
+    padding-left: 20px;
+}
+
+.answer-content p {
+    font-size: 18px;
+    margin: 0; /* Elimina el margen por defecto del párrafo */
+    word-wrap: break-word; /* Asegura que el contenido largo no se salga del contenedor */
 }
 
 .answer-meta {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    margin-top: 10px;
+    justify-content: center;
+    align-items: end;
+    padding-right: 20px;
+    height: 100%;
 }
 
 .answer-button {
@@ -95,14 +97,18 @@ footer {
     border-radius: 50px;
     cursor: pointer;
     transition: background-color 0.3s ease, color 0.3s ease;
-    margin-bottom: 6px;
-    margin-right: 16px;
+    margin-right: 0; /* Asegura que no haya margen derecho adicional */
 }
 
 .answer-button:hover {
     background-color: #015689;
     color: #ffffff;
-    border: 2px solid #015689;
+}
+
+.meta-info {
+    font-size: 14px;
+    color: #777;
+
 }
 
 .modal {

@@ -29,7 +29,7 @@
         </c:choose>
     </div>
     <div class="right-side">
-        <h2>
+        <h2 class="thread-title-grid">
             <c:choose>
                 <c:when test="${param.linked}">
                     <a href="${pageContext.request.contextPath}/thread/${param.id}" class="q-title linked">
@@ -43,21 +43,23 @@
                 </c:otherwise>
             </c:choose>
         </h2>
-        <p>
+        <p class="question-content">
             <c:out value="${param.body}" />
         </p>
-        <div class="meta-info">
-            <div class="thread-tags-container">
-                <c:forEach var="tag" items="${requestScope.thread_tags}">
-                    <a href="${pageContext.request.contextPath}/tags?t=${tag.tag}" class="tag">
-                        #<c:out value="${tag.tag}" />
-                    </a>
-                </c:forEach>
-            </div>
-            <span>Asked by <c:out value="${param.username}" /></span>
+        <div class="thread-tags-container">
+            <c:forEach var="tag" items="${requestScope.thread_tags}">
+                <a href="${pageContext.request.contextPath}/tags?t=${tag.tag}" class="tag">
+                    #<c:out value="${tag.tag}" />
+                </a>
+            </c:forEach>
         </div>
     </div>
+    <div class="right-info">
+        <span>Asked by</span>
+        <span><c:out value="${param.username}" /></span>
+    </div>
 </article>
+
 
 <%-- <article class="question">
     <div class="left-side">
