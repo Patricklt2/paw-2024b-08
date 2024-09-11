@@ -104,14 +104,14 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .sessionManagement(management -> management
                         .invalidSessionUrl("/login"))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers("/createThread").hasAuthority("USER")
+                        .requestMatchers("/createThread").hasAuthority(Roles.USER.toString())
                         .requestMatchers(HttpMethod.POST, "/thread/{id}")
                         .access((authentication, context) -> ownsThread(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
                         .requestMatchers(HttpMethod.POST, "/thread/{id}/postAnswer")
                         .access((authentication, context) -> canReplyThread(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
-                        // .requestMatchers("/admin").hasAuthority("ADMIN")
+                        // .requestMatchers("/admin").hasAuthority(Roles.ADMIN.toString())
                         // .requestMatchers(HttpMethod.POST, "/api/**").permitAll()
                         .requestMatchers("/", "/tags").permitAll())
                 .formLogin(login -> login
