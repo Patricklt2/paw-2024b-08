@@ -12,12 +12,12 @@ public class CreateThreadForm {
 
     @NotEmpty
     @NotNull
-    @Size(max=32)
+    @Size(max=255)
     private String title;
 
     @NotEmpty
     @NotNull
-    @Size(max=256)
+    @Size(max=1023)
     private String body;
 
     @NotEmpty

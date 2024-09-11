@@ -13,6 +13,7 @@
 <body>
 <article>
     <img class="img" src="${pageContext.request.contextPath}/resources/logo.png" alt="<spring:message code='itbaexchange.logo'/>">
+
     <form:form action="${pageContext.request.contextPath}/login" method="post" modelAttribute="login">
         <h2 class="form-title">Login</h2>
 
