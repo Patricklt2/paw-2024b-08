@@ -82,7 +82,9 @@ public class PostAnswerController {
     }
 
     private String getThreadUrl(final long threadId) {
-        //TODO MODIFY TO PRODUCTION URL
-        return "http://localhost:8080/webapp_war/thread/" + threadId;
+        //Use in local testing
+       // return "http://localhost:8080/webapp_war/thread/" + threadId;
+
+        return "pawserver.it.itba.edu.ar/paw-2024b-08/thread/" + threadId;
     }
 }
