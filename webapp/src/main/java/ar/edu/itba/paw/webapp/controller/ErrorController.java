@@ -27,9 +27,14 @@ public class ErrorController {
         this.uAS = userAnswerService;
     }
 
-    @RequestMapping(path = "/error", method = RequestMethod.GET)
-    public ModelAndView showUserProfile() {
+    @RequestMapping(path = "/error404", method = RequestMethod.GET)
+    public ModelAndView showError404() {
         ModelAndView mav = new ModelAndView("error404");
+        return mav;
+    }
+    @RequestMapping(path = "/error403", method = RequestMethod.GET)
+    public ModelAndView showError403() {
+        ModelAndView mav = new ModelAndView("error403");
         return mav;
     }
 }

@@ -6,7 +6,7 @@
 
 .error-404-gif{
     background-image: url(https://cdn.dribbble.com/users/285475/screenshots/2083086/dribbble_1.gif);
-    height: 580px;
+    height: 540px;
     background-position: center;
     margin-left: 25%;
     margin-right: 25%;
@@ -15,6 +15,7 @@
 .error-404-gif h1{
     font-size:72px;
     text-align: center;
+    margin-top: 0;
 }
 
 .button-404{
