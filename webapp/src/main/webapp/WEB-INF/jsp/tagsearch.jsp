@@ -10,7 +10,9 @@
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
 </head>
 <body>
-    <jsp:include page="navbar.jsp" />
+    <jsp:include page="navbar.jsp">
+        <jsp:param name="current" value="tags-search"/>
+    </jsp:include>
     <main>
         <h2 class="tagsearch-title">Search by Tags</h2>
         <div class="tag-list">
@@ -22,7 +24,7 @@
                     </c:forEach>
                 </div>
                 <div class="search-button-container">
-                    <input class="search-button" type="submit" value="Search">
+                    <input class="search-button" type="submit" value="Apply filters">
                 </div>
             </form>
         </div>

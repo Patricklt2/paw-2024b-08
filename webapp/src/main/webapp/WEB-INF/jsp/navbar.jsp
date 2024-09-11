@@ -11,9 +11,9 @@
     </a>
     <nav class="nav">
         <ul>
-            <li><a href="${pageContext.request.contextPath}/" class="selected">Home</a></li>
+            <li><a href="${pageContext.request.contextPath}/" class="${param.current == 'home' ? 'selected' : 'not-selected'}">Home</a></li>
             <li><a href="${pageContext.request.contextPath}/questions" class="not-selected">Questions</a></li>
-            <li><a href="${pageContext.request.contextPath}/tags" class="not-selected">Tags</a></li>
+            <li><a href="${pageContext.request.contextPath}/tags" class="${param.current == 'tags-search' ? 'selected' : 'not-selected'}">Tags</a></li>
 
         </ul>
         <div class="buttons-container">
