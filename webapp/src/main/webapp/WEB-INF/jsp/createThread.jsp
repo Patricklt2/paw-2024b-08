@@ -5,14 +5,14 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <link href="<c:out value='${pageContext.request.contextPath}'/>/css/createthread.css" rel="stylesheet"/>
+    <link href="${pageContext.request.contextPath}/css/createthread.css" rel="stylesheet"/>
     <meta charset="UTF-8">
-    <title><c:out value="Create New Thread"/></title>
+    <title>Create New Thread</title>
 </head>
 <body>
 
 <form:form action="${pageContext.request.contextPath}/createThread" method="post" modelAttribute="createThread">
-    <h2 class="form-title"><c:out value="Create a New Post"/></h2>
+    <h2 class="form-title">Create a New Post</h2>
 
     <a class="field-titles"><form:label path="title">Title:</form:label></a>
     <form:input type="text" id="title" path="title"/>

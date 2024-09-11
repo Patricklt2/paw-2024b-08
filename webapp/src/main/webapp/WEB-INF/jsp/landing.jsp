@@ -4,21 +4,21 @@
 
 <html>
 <head>
-    <link rel="icon" href="<c:out value='${pageContext.request.contextPath}'/>/resources/favicon.ico" type="image/x-icon"/>
-    <link href="<c:out value='${pageContext.request.contextPath}'/>/css/landing.css" rel="stylesheet"/>
-    <title><c:out value="ITBA Exchange"/></title>
+    <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
+    <link href="${pageContext.request.contextPath}/css/landing.css" rel="stylesheet"/>
+    <title>ITBA Exchange</title>
 </head>
 <body>
 <main>
     <jsp:include page="components/navbar.jsp" />
     <div>
         <div class="button-position">
-            <a href="<c:out value='${pageContext.request.contextPath}'/>/createThread">
+            <a href="${pageContext.request.contextPath}/createThread">
                 <button class="ask-question-button">Ask question</button>
             </a>
         </div>
         <section class="questions-list">
-            <h2 class="featured"><c:out value="Recent Questions"/></h2>
+            <h2 class="featured">Featured Questions</h2>
 
             <c:forEach var="thread" items="${userthread}">
                 <article class="question">
@@ -38,9 +38,9 @@
                 </article>
             </c:forEach>
 
-            <jsp:include page="components/paging.jsp">
-                <jsp:param name="urlPath" value="<c:out value='${urlPath}'/>"/>
-                <jsp:param name="totalPages" value="<c:out value='${totalPages}'/>"/>
+            <jsp:include page="components/paging.jsp" >
+                <jsp:param name="urlPath" value="" />
+                <jsp:param name="totalPages" value="${totalPages}" />
             </jsp:include>
         </section>
     </div>

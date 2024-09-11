@@ -3,10 +3,10 @@
 <jsp:include page="components/navbar.jsp" />
 <html>
 <head>
-    <link href="<c:out value='${pageContext.request.contextPath}'/>/css/userthread.css" rel="stylesheet"/>
+    <link href="${pageContext.request.contextPath}/css/userthread.css" rel="stylesheet"/>
+    <title><c:out value="${thread.title}"/></title>
 </head>
 <body>
-<title><c:out value="${thread.title}"/></title>
 <main>
     <section class="questions-list">
         <article class="question">
@@ -35,11 +35,11 @@
                 <div class="answer-meta">
                     <c:choose>
                         <c:when test="${thread.correct == answer.id}">
-                            <img height="32px" width="32px" src="<c:out value='${pageContext.request.contextPath}'/>/resources/tick.png"/>
+                            <img height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
                         </c:when>
                         <c:otherwise>
-                            <form method="post" action="<c:out value='${pageContext.request.contextPath}'/>/thread/<c:out value='${thread.id}'/>">
-                                <input type="hidden" value="<c:out value='${answer.id}'/>" name="selectedAnswer"/>
+                            <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}">
+                                <input type="hidden" value="${answer.id}" name="selectedAnswer"/>
                                 <button class="answer-button">Mark as correct</button>
                             </form>
                         </c:otherwise>
@@ -58,7 +58,7 @@
             <div class="modal-content">
                 <span class="close" onclick="closeModal()">&times;</span>
                 <jsp:include page="components/postAnswerForm.jsp">
-                    <jsp:param name="threadId" value="<c:out value='${thread.id}'/>"/>
+                    <jsp:param name="threadId" value="${thread.id}"/>
                 </jsp:include>
             </div>
         </div>
