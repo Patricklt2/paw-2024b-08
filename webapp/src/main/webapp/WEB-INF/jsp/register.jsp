@@ -12,26 +12,29 @@
 
 <body>
 
-    <article>
-        <img class="img" src="${pageContext.request.contextPath}/resources/logo.png" alt="<spring:message code='itbaexchange.logo'/>">
-        <form:form action="register" method="post" modelAttribute="register">
-            <%--@declare id="tags"--%>
-            <h2 class="form-title">Register</h2>
+<article>
+    <img class="img" src="${pageContext.request.contextPath}/resources/logo.png" alt="<spring:message code='itbaexchange.logo'/>">
 
-            <a class="field-titles"><form:label path="email">Email: </form:label></a>
-            <form:input type="email" id="email" path="email" cssClass="form-input"/>
-            <form:errors path="email" element="p" cssStyle="color:red" />
-            <a class="field-titles"><form:label path="password">Password: </form:label></a>
-            <form:input type="password" id="password" path="password" cssClass="form-input"/>
-            <form:errors path="password" element="p" cssStyle="color:red" />
-            <a class="field-titles"><form:label path="passwordConfirmation">Confirm password: </form:label></a>
-            <form:input type="password" id="passwordConfirmation" path="passwordConfirmation" cssClass="form-input" />
-            <form:errors path="passwordConfirmation" element="p" cssStyle="color:red" />
-            <p><a href="${pageContext.request.contextPath}/login" class="redirect">Already have an account?</a></p>
+    <form:form action="register" method="post" modelAttribute="register">
+        <h2 class="form-title">Register</h2>
 
-            <form:button type="submit">Register</form:button>
-        </form:form>
-    </article>
+        <a class="field-titles"><form:label path="email">Email: </form:label></a>
+        <form:input type="email" id="email" path="email" cssClass="form-input"/>
+        <form:errors path="email" element="p" cssStyle="color:red"/>
+
+        <a class="field-titles"><form:label path="password">Password: </form:label></a>
+        <form:input type="password" id="password" path="password" cssClass="form-input"/>
+        <form:errors path="password" element="p" cssStyle="color:red"/>
+
+        <a class="field-titles"><form:label path="passwordConfirmation">Confirm password: </form:label></a>
+        <form:input type="password" id="passwordConfirmation" path="passwordConfirmation" cssClass="form-input"/>
+        <form:errors path="passwordConfirmation" element="p" cssStyle="color:red"/>
+
+        <p><a href="${pageContext.request.contextPath}/login" class="redirect">Already have an account?</a></p>
+
+        <form:button type="submit">Register</form:button>
+    </form:form>
+</article>
 </body>
 
 <script defer>

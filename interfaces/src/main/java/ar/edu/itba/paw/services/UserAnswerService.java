@@ -24,7 +24,8 @@ public interface UserAnswerService {
      * @throws UserAlreadyRepliedException If the user already replied to the
      *                                     thread.
      */
-    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer, final List<byte[]> attachments);
+    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer,
+            final List<byte[]> attachments);
 
     /**
      * Get the UserAnswer by id in the service
@@ -34,11 +35,10 @@ public interface UserAnswerService {
      */
     Optional<UserAnswer> findById(final long id);
 
-
     /**
      * Get the answers to a thread by the thread's id in the Service.
      *
-     * @param thread The thread to search answers from.
+     * @param thread   The thread to search answers from.
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
      * @return The Paginated thread if found.
@@ -46,7 +46,8 @@ public interface UserAnswerService {
      */
     Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int pageNum, final int pageSize);
 
-    //Everything below this line is deprecated and will be deleted in the near future
+    // Everything below this line is deprecated and will be deleted in the near
+    // future
 
     /**
      * Get the answers to a thread in the service
@@ -57,4 +58,23 @@ public interface UserAnswerService {
     @Deprecated
     List<UserAnswer> findByThread(final UserThread id);
 
+    /**
+     * Retrieves the total number of answers to a thread in the Service.
+     *
+     * @param threadId The id of the thread.
+     * @return The total number of answers to a thread.
+     */
+    @Deprecated
+    long count(long threadId);
+
+    /**
+     * Retrieves a page of the most recent answers to a thread in the Service.
+     *
+     * @param page     The page number to retrieve (1-indexed).
+     * @param pageSize The number of answers per page.
+     * @return A list of answers in the specified page.
+     * @throws IllegalArgumentException If the page or pageSize are less than 1.
+     */
+    @Deprecated
+    List<UserAnswer> get(final long threadID, final int page, final int pageSize);
 }
