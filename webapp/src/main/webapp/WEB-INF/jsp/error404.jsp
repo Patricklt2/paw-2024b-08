@@ -6,7 +6,7 @@
     <link href="${pageContext.request.contextPath}/css/error404.css" rel="stylesheet"/>
 </head>
 <body>
-<jsp:include page="navbar.jsp"/>
+<jsp:include page="components/navbar.jsp"/>
 <section class="page_404">
     <div>
         <div class="error-404-gif">

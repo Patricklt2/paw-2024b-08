@@ -10,7 +10,7 @@
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
 </head>
 <body>
-    <jsp:include page="navbar.jsp">
+    <jsp:include page="components/navbar.jsp">
         <jsp:param name="current" value="tags-search"/>
     </jsp:include>
     <main>

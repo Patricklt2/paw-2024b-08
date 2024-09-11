@@ -6,7 +6,7 @@
     <link href="${pageContext.request.contextPath}/css/error403.css" rel="stylesheet"/>
 </head>
 <body>
-<jsp:include page="navbar.jsp"/>
+<jsp:include page="components/navbar.jsp"/>
 <h1 class="error-header">Error 403</h1>
 <section class="page_403">
     <div>
