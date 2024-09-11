@@ -47,6 +47,13 @@ public class TagServiceImplTest {
         Assert.assertTrue(tags.contains(TAG3));
     }
 
+    @Test
+    public void testGetAllEmptyP() {
+        Mockito.when(tagDaoMock.getAllPaginated(1,10)).thenReturn(new Pagination<>(List.of(),1,10,0));
+        Pagination<Tag> tags = tagService.getAllPaginated(1,10);
+
+        Assert.assertTrue(tags.getContent().isEmpty());
+    }
 
     @Test
     public void testFindById() {
