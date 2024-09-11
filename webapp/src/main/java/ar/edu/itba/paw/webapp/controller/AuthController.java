@@ -22,6 +22,8 @@ import javax.validation.Valid;
 
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.Roles;
+
 @Controller
 public class AuthController {
 
@@ -32,7 +34,8 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public AuthController(UserService userService, WebUserDetailsService wuds, PasswordEncoder passwordEncoder, EmailValidationService es) {
+    public AuthController(UserService userService, WebUserDetailsService wuds, PasswordEncoder passwordEncoder,
+            EmailValidationService es) {
         this.us = userService;
         this.wuds = wuds;
         this.passwordEncoder = passwordEncoder;
@@ -53,8 +56,8 @@ public class AuthController {
         Optional<EmailValidation> val = es.findByToken(token);
 
         if (val.isPresent()) {
+            us.setUserRole(val.get().getId(), Roles.USER);
             es.deleteById(val.get().getId());
-            us.setUserRole(val.get().getId(), "USER");
             return new ModelAndView("verifyUser");
         } else {
 

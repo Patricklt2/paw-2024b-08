@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
 
@@ -21,10 +22,10 @@ public interface UserService {
     /**
      * Set a user's role by its ID in the Service
      *
-     * @param id The ID of the user to set the role for.
+     * @param id   The ID of the user to set the role for.
      * @param role The role to be assigned to the user.
      */
-    void setUserRole(long id, String role);
+    void setUserRole(long id, Roles role);
 
     /**
      * Retrieve a user by its ID in the service
