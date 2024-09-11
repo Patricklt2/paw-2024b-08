@@ -1,8 +1,11 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.models.EmailValidation;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.services.EmailValidationService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.config.auth.WebUserDetails;
+import ar.edu.itba.paw.webapp.config.auth.WebUserDetailsService;
 import ar.edu.itba.paw.webapp.form.LoginForm;
 import ar.edu.itba.paw.webapp.form.RegisterForm;
 
@@ -17,20 +20,26 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
 
-import ar.edu.itba.paw.webapp.config.auth.WebUserDetailsService;
+import java.util.Optional;
+
+import ar.edu.itba.paw.models.Roles;
 
 @Controller
 public class AuthController {
+
     private final UserService us;
+    private final EmailValidationService es;
     private final WebUserDetailsService wuds;
 
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public AuthController(UserService userService, WebUserDetailsService wuds, PasswordEncoder passwordEncoder) {
+    public AuthController(UserService userService, WebUserDetailsService wuds, PasswordEncoder passwordEncoder,
+            EmailValidationService es) {
         this.us = userService;
         this.wuds = wuds;
         this.passwordEncoder = passwordEncoder;
+        this.es = es;
     }
 
     @RequestMapping(path = "/register", method = RequestMethod.GET)
@@ -40,6 +49,20 @@ public class AuthController {
         }
 
         return new ModelAndView("register");
+    }
+
+    @RequestMapping(path = "/verify/{token}", method = RequestMethod.GET)
+    public ModelAndView verifyUser(@PathVariable String token) {
+        Optional<EmailValidation> val = es.findByToken(token);
+
+        if (val.isPresent()) {
+            us.setUserRole(val.get().getId(), Roles.USER);
+            es.deleteById(val.get().getId());
+            return new ModelAndView("verifyUser");
+        } else {
+
+            return new ModelAndView("landing");
+        }
     }
 
     @RequestMapping(path = "/register", method = RequestMethod.POST)

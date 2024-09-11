@@ -92,54 +92,12 @@ public class UserThreadServiceImplTest {
     }
 
     @Test
-    public void testCount() {
-        Mockito.when(userThreadDaoMock.count()).thenReturn(1L);
-
-        long count = userThreadService.count();
-
-        Assert.assertEquals(1, count);
-    }
-
-    @Test
-    public void testGet() {
-        Mockito.when(userThreadDaoMock.get(1, 10)).thenReturn(List.of(THREAD));
-
-        List<UserThread> userThreads = userThreadService.get(1, 10);
-
-        Assert.assertEquals(1, userThreads.size());
-        Assert.assertEquals(THREAD, userThreads.getFirst());
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void testGetInvalid() {
-        userThreadService.get(0, 0);
-    }
-
-    @Test
     public void testFindById() {
         Mockito.when(userThreadDaoMock.findById(ID)).thenReturn(Optional.of(THREAD));
         Optional<UserThread> userThread = userThreadService.findById(ID);
 
         Assert.assertTrue(userThread.isPresent());
         Assert.assertEquals(THREAD, userThread.get());
-    }
-
-    @Test
-    public void testFindByUser() {
-        Mockito.when(userThreadDaoMock.findByUserId(ID)).thenReturn(List.of(THREAD));
-        List<UserThread> userThreads = userThreadService.findByUser(new User(USER.getId(),USER.getEmail()));
-
-        Assert.assertEquals(1, userThreads.size());
-        Assert.assertEquals(THREAD, userThreads.getFirst());
-    }
-
-    @Test
-    public void testFindByTags() {
-        Mockito.when(userThreadDaoMock.findByTagsIds(List.of(ID))).thenReturn(List.of(THREAD));
-        List<UserThread> userThreads = userThreadService.findByTags(TAGS);
-
-        Assert.assertEquals(1, userThreads.size());
-        Assert.assertEquals(THREAD, userThreads.getFirst());
     }
 
     @Test
@@ -150,5 +108,85 @@ public class UserThreadServiceImplTest {
     @Test(expected = IllegalArgumentException.class)
     public void testMarkCorrectInvalid() {
         userThreadService.markCorrect(THREAD, new UserAnswer(ID, USER, 2L, BODY, CREATED_AT));
+    }
+
+    @Test
+    public void testFindByUserP(){
+        Mockito.when(userThreadDaoMock.findByUserIdPaginated(ID,1,10))
+                .thenReturn(new Pagination<>(List.of(THREAD),1,10,1));
+        Pagination<UserThread> userThreads = userThreadService
+                .findByUserPaginated(new User(USER.getId(),USER.getEmail()),1,10);
+
+        Assert.assertEquals(1, userThreads.getContent().size());
+        Assert.assertEquals(THREAD, userThreads.getContent().getFirst());
+    }
+
+    @Test
+    public void testFindByTagsP(){
+        Mockito.when(userThreadDaoMock.findByTagsIdsPaginated(List.of(ID),1,10))
+                .thenReturn(new Pagination<>(List.of(THREAD),1,10,1));
+        Pagination<UserThread> userThreads = userThreadService.findByTagsPaginated(TAGS,1,10);
+
+        Assert.assertEquals(1, userThreads.getContent().size());
+        Assert.assertEquals(THREAD, userThreads.getContent().getFirst());
+    }
+
+    @Test
+    public void testGetP(){
+        Mockito.when(userThreadDaoMock.getPaginated(1, 10))
+                .thenReturn(new Pagination<>(List.of(THREAD),1,10,1));
+
+        Pagination<UserThread> userThreads = userThreadService.getPaginated(1, 10);
+
+        Assert.assertEquals(1, userThreads.getContent().size());
+        Assert.assertEquals(THREAD, userThreads.getContent().getFirst());
+    }
+
+    //Everything below this line is deprecated and will be deleted in the near future
+    @Test
+    @Deprecated
+    public void testFindByUser() {
+        Mockito.when(userThreadDaoMock.findByUserId(ID)).thenReturn(List.of(THREAD));
+        List<UserThread> userThreads = userThreadService.findByUser(new User(USER.getId(),USER.getEmail()));
+
+        Assert.assertEquals(1, userThreads.size());
+        Assert.assertEquals(THREAD, userThreads.getFirst());
+    }
+
+    @Test
+    @Deprecated
+    public void testFindByTags() {
+        Mockito.when(userThreadDaoMock.findByTagsIds(List.of(ID))).thenReturn(List.of(THREAD));
+        List<UserThread> userThreads = userThreadService.findByTags(TAGS);
+
+        Assert.assertEquals(1, userThreads.size());
+        Assert.assertEquals(THREAD, userThreads.getFirst());
+    }
+
+    @Test
+    @Deprecated
+    public void testCount() {
+        Mockito.when(userThreadDaoMock.count()).thenReturn(1L);
+
+        long count = userThreadService.count();
+
+        Assert.assertEquals(1, count);
+    }
+
+    @Test
+    @Deprecated
+    public void testGet() {
+        Mockito.when(userThreadDaoMock.get(1, 10)).thenReturn(List.of(THREAD));
+
+        List<UserThread> userThreads = userThreadService.get(1, 10);
+
+        Assert.assertEquals(1, userThreads.size());
+        Assert.assertEquals(THREAD, userThreads.getFirst());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    @Deprecated
+    public void testGetInvalid() {
+        userThreadService.get(0, 0);
     }
 }

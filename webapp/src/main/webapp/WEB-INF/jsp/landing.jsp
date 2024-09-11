@@ -10,20 +10,19 @@
 </head>
 <body>
 <main>
-
-    <jsp:include page="navbar.jsp">
+    <jsp:include page="components/navbar.jsp">
         <jsp:param name="current" value="home"/>
     </jsp:include>
     <div>
         <div class="button-position">
             <a href="${pageContext.request.contextPath}/createThread">
-            <button class="ask-question-button"> Ask question </button>
+                <button class="ask-question-button">Ask question</button>
             </a>
         </div>
         <section class="questions-list">
-            <h2 class="featured">Recent Questions</h2>
-            <c:forEach var="thread" items="${userthread}">
+            <h2 class="featured">Featured Questions</h2>
 
+            <c:forEach var="thread" items="${userthread}">
                 <c:set var="thread_tags" value="${thread.tags}" scope="request" />
                 <jsp:include page="components/thread.jsp" >
                     <jsp:param name="id" value="${thread.id}" />
@@ -34,7 +33,6 @@
                     <jsp:param name="linked" value="true" />
                     <jsp:param name="answered" value="${thread.correct != 0}" />
                 </jsp:include>
-
             </c:forEach>
 
             <br>
@@ -48,7 +46,7 @@
 
 </main>
 
-<jsp:include page="footer.jsp" />
+<jsp:include page="components/footer.jsp" />
 
 </body>
 </html>

@@ -22,6 +22,23 @@ public interface UserAnswerDao {
     UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer, final List<Image> attachments);
 
     /**
+     * Retrieves the total number of answers to a thread in the DB.
+     *
+     * @param threadId The id of the thread.
+     * @return The total number of answers to a thread.
+     */
+    long count(long threadId);
+
+    /**
+     * Retrieves a page of the most recent answers to a thread in the DB
+     *
+     * @param page     The page number to retrieve (1-indexed).
+     * @param pageSize The number of answers per page.
+     * @return A list of answers in the specified page.
+     */
+    List<UserAnswer> get(final long threadID, final int page, final int pageSize);
+
+    /**
      * Get the UserAnswer by id in the DB
      * 
      * @param id The answer's id to search for.
@@ -29,11 +46,26 @@ public interface UserAnswerDao {
      */
     Optional<UserAnswer> findById(final long id);
 
+
+
     /**
      * Get the answers to a thread by the thread's id in the DB
-     * 
+     *
+     * @param threadId The thread to search answers from.
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return The Paginated thread if found.
+     */
+    Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize);
+
+    //Everything below this line is deprecated and will be deleted in the near future
+
+    /**
+     * Get the answers to a thread by the thread's id in the DB
+     *
      * @param id The answer's id to search for.
      * @return The thread if found.
      */
+    @Deprecated
     List<UserAnswer> findByThreadId(final long id);
 }

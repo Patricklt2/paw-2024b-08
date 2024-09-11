@@ -19,6 +19,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import ar.edu.itba.paw.models.Roles;
+
 @EnableWebSecurity
 @ComponentScan({ "ar.edu.itba.paw.webapp.config.auth" })
 @PropertySource({ "classpath:application.properties" })
@@ -58,11 +60,10 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .sessionManagement(management -> management
                         .invalidSessionUrl("/login"))
                 .authorizeHttpRequests(requests -> requests
-                        // TODO: Change variables to corresponding ones
-                        .requestMatchers("/createThread").hasAuthority("USER")
+                        .requestMatchers("/createThread").hasAuthority(Roles.USER.toString())
                         .requestMatchers(HttpMethod.POST, "/thread/**")
-                        .hasAuthority("USER")
-                        // .requestMatchers("/admin").hasAuthority("ADMIN")
+                        .hasAuthority(Roles.USER.toString())
+                        // .requestMatchers("/admin").hasAuthority(Roles.ADMIN.toString())
                         // .requestMatchers(HttpMethod.POST, "/api/**").permitAll()
                         .requestMatchers("/", "/tags").permitAll())
                 .formLogin(login -> login

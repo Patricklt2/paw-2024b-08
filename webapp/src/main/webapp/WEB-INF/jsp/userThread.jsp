@@ -1,15 +1,16 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-
-<jsp:include page="navbar.jsp" />
+<!DOCTYPE html>
 <html>
 <head>
     <link href="${pageContext.request.contextPath}/css/userthread.css" rel="stylesheet"/>
-    <title>${thread.title}</title>
+    <title><c:out value="${thread.title}"/></title>
 </head>
 <body>
 <main>
-
+    <jsp:include page="components/navbar.jsp">
+        <jsp:param name="current" value="home"/>
+    </jsp:include>
     <section class="questions-list">
         <c:set var="thread_tags" value="${thread.tags}" scope="request" />
         <jsp:include page="components/thread.jsp" >
@@ -26,7 +27,7 @@
             <article class="answer">
                 <div class="answer-content">
                     <div class="meta-info">
-                        <span>Answer by ${answer.user.username}:</span>
+                        <span>Answer by <c:out value="${answer.user.username}" />:</span>
                     </div>
                     <p>${answer.body}</p>
                 </div>
@@ -45,23 +46,21 @@
                 </div>
             </article>
         </c:forEach>
+
         <div class="button-position">
             <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">Add answer</a>
         </div>
         <div id="answerModal" class="modal">
             <div class="modal-content">
                 <span class="close" onclick="closeModal()">&times;</span>
-                <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}/postAnswer">
-                    <label>
-                        <textarea name="body" id="body" placeholder="Type your answer here..." required></textarea>
-                    </label>
-                    <button type="submit" class="submit-answer-button">Submit</button>
-                </form>
+                <jsp:include page="components/postAnswerForm.jsp">
+                    <jsp:param name="threadId" value="${thread.id}"/>
+                </jsp:include>
             </div>
         </div>
     </section>
 </main>
-<jsp:include page="footer.jsp" />
+<jsp:include page="components/footer.jsp" />
 </body>
 </html>
 
@@ -74,14 +73,18 @@
         document.getElementById("answerModal").style.display = "none";
     }
 
-    // Cerrar el modal si se hace clic fuera de él
+    // Close the modal if clicked outside of it
     window.onclick = function(event) {
         const modal = document.getElementById("answerModal");
         if (event.target == modal) {
             modal.style.display = "none";
         }
     }
+
+    window.onload = function() {
+        const showModal = '<c:out value="${showModal}"/>';
+        if (showModal === 'true') {
+            openModal();
+        }
+    }
 </script>
-
-
-

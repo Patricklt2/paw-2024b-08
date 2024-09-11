@@ -32,7 +32,6 @@
             <p style="color:red">Jaja, nop</p>
         </c:if>
 
-
         <p><a href="${pageContext.request.contextPath}/register" class="redirect">Don't have an account?</a></p>
 
         <button type="submit">Log in</button>

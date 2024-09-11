@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence;
 
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
@@ -17,18 +18,26 @@ public interface UserDao {
     User create(String email, String password);
 
     /**
-     * Retrieve an user by its ID in the DB
+     * Retrieve a user by its ID in the DB
      *
      * @param id The ID to search for.
-     * @return An User if found in the DB.
+     * @return A User if found in the DB.
      */
     Optional<User> findById(long id);
 
     /**
-     * Retrieve an user by its email in the DB
+     * Set a user's role by its ID in the DB
+     *
+     * @param id   The ID of the user to set the role for.
+     * @param role The role to be assigned to the user.
+     */
+    void setUserRole(long id, Roles role);
+
+    /**
+     * Retrieve a user by its email in the DB
      *
      * @param email The email to search for.
-     * @return An User if found in the DB.
+     * @return A User if found in the DB.
      */
     Optional<User> findByEmail(String email);
 

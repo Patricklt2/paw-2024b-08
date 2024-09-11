@@ -77,10 +77,32 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .stream().map(this::searchAttributes).findFirst();
     }
 
+
     @Override
-    public List<UserAnswer> findByThreadId(final long id) {
-        return jdbcTemplate.query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email FROM answers a JOIN users u ON a.user_id = u.id WHERE a.thread_id = ?",
-                ROW_MAPPER, id).stream().map(this::searchAttributes).toList();
+    public Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize) {
+        List<UserAnswer> answers = jdbcTemplate.query("SELECT a.id, a.user_id, a.thread_id, " +
+                        "a.body, a.created_at, u.email " +
+                        "FROM answers a JOIN users u ON " +
+                        "a.user_id = u.id WHERE a.thread_id = ? LIMIT ? OFFSET ?",
+                ROW_MAPPER, threadId, pageSize, (pageNum - 1) * pageSize).stream()
+                .map(this::searchAttributes).toList();
+
+        long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT count(*) FROM answers WHERE thread_id = ?",
+                Long.class, threadId));
+
+        return new Pagination<>(answers, pageNum, pageSize, total);
+    }
+
+    @Override
+    public List<UserAnswer> get(final long threadID, final int page, final int pageSize){
+        return jdbcTemplate.query(
+                "SELECT * FROM answers WHERE thread_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                ROW_MAPPER, threadID, pageSize, (page - 1) * pageSize).stream().map(this::searchAttributes).toList();
+    }
+
+    @Override
+    public long count(long threadId){
+        return Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM answers WHERE thread_id = ?", Long.class, threadId));
     }
 
     private UserAnswer searchAttributes(UserAnswer ua) {
@@ -90,5 +112,14 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         ua.setAttachments(attachments);
 
         return ua;
+    }
+
+    //Everything below this line is deprecated and will be deleted in the near future
+
+    @Deprecated
+    @Override
+    public List<UserAnswer> findByThreadId(final long id) {
+        return jdbcTemplate.query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email FROM answers a JOIN users u ON a.user_id = u.id WHERE a.thread_id = ?",
+                ROW_MAPPER, id).stream().map(this::searchAttributes).toList();
     }
 }
