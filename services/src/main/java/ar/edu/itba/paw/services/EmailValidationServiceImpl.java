@@ -30,13 +30,15 @@ public class EmailValidationServiceImpl implements EmailValidationService {
             final String token = generateSafeToken();
             final String template = "verificationEmailTemplate";
 
+            EmailValidation validation = evDao.create(user.getId(), token);
+
             es.sendSimpleMessageTemplate(
                     user.getEmail(),
                     "Verificá tu cuenta de ITBA Exchange",
                     Map.of("url", getUrl(token), "username", user.getUsername()),
                     template);
 
-            return evDao.create(user.getId(), token);
+            return validation;
         } catch (InvalidEntryException e) {
             throw new IllegalArgumentException("Email validation for user already exists.", e);
         }
