@@ -1,37 +1,42 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<jsp:include page="navbar.jsp" />
+<jsp:include page="components/navbar.jsp" />
 <!DOCTYPE html>
 <html>
 <head>
-    <link href="${pageContext.request.contextPath}/css/createthread.css" rel="stylesheet"/>
+    <link href="${pageContext.request.contextPath}/css/createThread.css" rel="stylesheet"/>
     <meta charset="UTF-8">
-    <title>Create New Post</title>
+    <title>Create New Thread</title>
 </head>
 <body>
 
-<h2 class="form-title">Create a New Post</h2>
+<form:form action="${pageContext.request.contextPath}/createThread" method="post" modelAttribute="createThread">
+    <h2 class="form-title">Create a New Post</h2>
 
-<form action="createThread" method="post">
+    <a class="field-titles"><form:label path="title">Title:</form:label></a>
+    <form:input type="text" id="title" path="title"/>
+    <form:errors path="title" element="p" cssStyle="color:red"/>
 
-    <label for="title" class="field-titles">Title:</label>
-    <input type="text" id="title" name="title" required>
+    <a class="field-titles"><form:label path="body">Description:</form:label></a>
+    <form:textarea id="body" rows="10" cols="50" path="body"/>
+    <form:errors path="body" element="p" cssStyle="color:red"/>
 
-    <label for="body" class="field-titles">Description:</label>
-    <textarea id="body" name="body" rows="10" cols="50" required></textarea>
+    <a class="field-titles"><form:label path="tags">Tags:</form:label></a>
+    <div class="tags-container">
+        <c:forEach var="tag" items="${tagList}">
+            <input type="checkbox" id="${tag.id}" class="tag-checkbox" style="display:none" value="${tag.tag}" />
+            <label for="${tag.id}" class="tag">
+                <c:out value="${tag.tag}"/>
+            </label>
+        </c:forEach>
+    </div>
 
-    <label for="tags">Tags:</label>
-        <div class="tags-container">
-            <c:forEach var="tag" items="${tagList}">
-                <input type="checkbox" id="${tag.id}" name="tags" value="${tag.tag}" class="tag-checkbox" style="display:none;">
-                <label for="${tag.id}" class="tag">${tag.tag}</label>
-            </c:forEach>
-        </div>
+    <form:errors path="tags" element="p" cssStyle="color:red"/>
 
-    <input class="button" type="submit" value="Open Thread">
-
-</form>
+    <button type="submit">Post Thread</button>
+</form:form>
 
 </body>
-<jsp:include page="footer.jsp" />
+<jsp:include page="components/footer.jsp" />
 </html>

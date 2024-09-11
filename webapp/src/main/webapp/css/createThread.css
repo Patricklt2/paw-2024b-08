@@ -10,6 +10,17 @@ form {
     width: 100%;
 }
 
+.field-titles {
+    font-weight: bold;
+    font-size: 20px;
+    color: #02263d;
+    text-align: left;
+    margin-top: 10px;
+    width: 60%;
+    display: block; /* Asegura que las etiquetas ocupen el ancho de los inputs */
+    margin-bottom: -5px; /* Ajusta el espaciado para estar más cerca del input */
+}
+
 input, textarea {
     font-size: 14px;
     padding: 10px;
@@ -22,13 +33,14 @@ input, textarea {
 }
 
 label {
-    display: block;
     font-weight: bold;
     font-size: 20px;
     color: #02263d;
-    width: 60%;
     text-align: left;
     margin-top: 10px;
+    width: 60%;
+    display: block; /* Asegura que las etiquetas ocupen el ancho de los inputs */
+    margin-bottom: -5px; /* Ajusta el espaciado para estar más cerca del input */
 }
 
 textarea {
@@ -82,5 +94,7 @@ button:hover, input[type="submit"]:hover {
     color: white;
     border-color: #004a69;
 }
+
+
 
 
