@@ -23,8 +23,8 @@
             <c:forEach var="thread" items="${userthread}">
                 <article class="question">
                     <div class="left-side">
-                        <img class="tick" src="<c:out value='${pageContext.request.contextPath}'/>/resources/in-progress-tick.png" alt="tick">
-                        <img class="comment" src="<c:out value='${pageContext.request.contextPath}'/>/resources/comment.png" alt="comment">
+                        <img class="tick" src="${pageContext.request.contextPath}/resources/in-progress-tick.png" alt="tick">
+                        <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment">
                     </div>
                     <div class="right-side">
                         <h2><a href="<c:out value='${pageContext.request.contextPath}'/>/thread/<c:out value='${thread.id}'/>" class="q-title">
