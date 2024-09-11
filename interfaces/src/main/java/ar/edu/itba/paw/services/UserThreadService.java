@@ -27,22 +27,6 @@ public interface UserThreadService {
     UserThread create(final UserWithoutRoles user, final String title, final String body, final List<String> tags,
                       final List<byte[]> attachments);
 
-    /**
-     * Retrieves the total number of threads in the service
-     *
-     * @return The total number of threads.
-     */
-    long count();
-
-    /**
-     * Retrieves a page of the most recent threads in the service
-     *
-     * @param page     The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of threads in the specified page.
-     * @throws IllegalArgumentException If the page or pageSize are less than 1.
-     */
-    List<UserThread> get(final int page, final int pageSize);
 
     /**
      * Get the UserThread by id in the service
@@ -53,21 +37,47 @@ public interface UserThreadService {
     Optional<UserThread> findById(final long id);
 
     /**
-     * Get the threads by a user in the service
-     * 
-     * @param user The user's threads to search for.
-     * @return A list of threads that the user has created.
+     * Search the threads by text in the Service.
+     *
+     * @param requireAllTerms Indicates whether search will be inclusive or exclusive.
+     * @param queryText The text for which hits will be searched for.
+     * @return A list of SearchHits.
      */
-    List<UserThread> findByUser(final User user);
+    List<SearchHit> searchByText(final String queryText, final boolean requireAllTerms);
 
     /**
-     * Retrieves the threads that have all the specified tags in the service
+     * Retrieves the threads that have all the specified tags in the Service
      *
      * @param tags The tags to search for.
-     * @return A list of threads that have the specified tags.
+     * @param pageNum     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
+     * @throws IllegalArgumentException If the page or pageSize are less than 1.
      */
-    List<UserThread> findByTags(final List<Tag> tags);
+    Pagination<UserThread> findByTagsPaginated(final List<Tag> tags, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve the threads by the user's id in the Service
+     *
+     * @param user The user's threads to search for.
+     * @param pageNum     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that the user has created.
+     * @throws IllegalArgumentException If the page or pageSize are less than 1.
+     */
+    Pagination<UserThread> findByUserPaginated(final User user, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves a page of the most recent threads in the Service
+     *
+     * @param pageNum     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads in the specified page.
+     * @throws IllegalArgumentException If the page or pageSize are less than 1.
+     */
+    Pagination<UserThread> getPaginated(final int pageNum, final int pageSize);
+
 
     /**
      * Marks the answer as correct in the service
@@ -78,4 +88,43 @@ public interface UserThreadService {
      */
     void markCorrect(final UserThread thread, final UserAnswer answer);
 
+    //Everything below this line is deprecated and will be deleted in the near future
+
+    /**
+     * Retrieves the total number of threads in the service
+     *
+     * @return The total number of threads.
+     */
+    @Deprecated
+    long count();
+
+    /**
+     * Retrieves a page of the most recent threads in the service
+     *
+     * @param page     The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of threads in the specified page.
+     * @throws IllegalArgumentException If the page or pageSize are less than 1.
+     */
+    @Deprecated
+    List<UserThread> get(final int page, final int pageSize);
+
+    /**
+     * Get the threads by a user in the service
+     *
+     * @param user The user's threads to search for.
+     * @return A list of threads that the user has created.
+     */
+    @Deprecated
+    List<UserThread> findByUser(final User user);
+
+    /**
+     * Retrieves the threads that have all the specified tags in the service
+     *
+     * @param tags The tags to search for.
+     * @return A list of threads that have the specified tags.
+     * @throws IllegalArgumentException If the tags list is empty.
+     */
+    @Deprecated
+    List<UserThread> findByTags(final List<Tag> tags);
 }

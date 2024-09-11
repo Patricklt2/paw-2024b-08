@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import javax.sql.DataSource;
 
+import ar.edu.itba.paw.models.*;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -17,10 +18,6 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.annotation.Transactional;
 
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 
@@ -113,6 +110,7 @@ public class UserAnswerJdbcDaoTest {
     }
 
     @Test
+    @Deprecated
     public void testFindByThreadId() {
         final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
         final UserAnswer answer1 = JdbcTestUtils.Preexisting.Answers.RIGHT;
@@ -123,5 +121,21 @@ public class UserAnswerJdbcDaoTest {
         Assert.assertEquals(2, answers.size());
         Assert.assertTrue(answers.contains(answer1));
         Assert.assertTrue(answers.contains(answer2));
+    }
+
+    @Test
+    public void testFindByThreadIdPaginated() {
+        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+        final UserAnswer answer1 = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final UserAnswer answer2 = JdbcTestUtils.Preexisting.Answers.WRONG;
+
+        final int pageSize = 10;
+        final int pageNum = 1;
+
+        final Pagination<UserAnswer> answers = answerDao.findByThreadIdPaginated(thread.getId(),pageNum,pageSize);
+
+        Assert.assertEquals(2, answers.getContent().size());
+        Assert.assertTrue(answers.getContent().contains(answer1));
+        Assert.assertTrue(answers.getContent().contains(answer2));
     }
 }

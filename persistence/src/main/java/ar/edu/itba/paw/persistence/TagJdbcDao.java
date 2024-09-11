@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -7,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Repository
@@ -22,8 +24,13 @@ public class TagJdbcDao implements TagDao {
     }
 
     @Override
-    public List<Tag> getAll() {
-        return jdbcTemplate.query("SELECT * FROM tags", ROW_MAPPER);
+    public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize){
+        final List<Tag> tags = jdbcTemplate.query("SELECT * FROM tags LIMIT ? OFFSET ?", ROW_MAPPER, pageSize,
+                (pageNum - 1) * pageSize);
+
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM tags", Long.class));
+
+        return new Pagination<>(tags, pageNum, pageSize, total);
     }
 
     @Override
@@ -35,4 +42,13 @@ public class TagJdbcDao implements TagDao {
     public Optional<Tag> findByName(final String name) {
         return jdbcTemplate.query("SELECT id, tag FROM tags WHERE tag = ?", ROW_MAPPER, name).stream().findFirst();
     }
+
+    //Everything below this line is deprecated and will be deleted in the near future
+
+    @Override
+    @Deprecated
+    public List<Tag> getAll() {
+        return jdbcTemplate.query("SELECT * FROM tags", ROW_MAPPER);
+    }
+
 }

@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.services;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.persistence.TagDao;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,15 @@ public class TagServiceImpl implements TagService {
     @Override
     public Optional<Tag> findByName(String name){return tagDao.findByName(name);}
 
+
     @Override
+    public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize){
+        return tagDao.getAllPaginated(pageNum, pageSize);
+    }
+
+    //Everything below this line is deprecated and will be deleted in the near future
+    @Override
+    @Deprecated
     public List<Tag> getAll(){return tagDao.getAll();}
+
 }

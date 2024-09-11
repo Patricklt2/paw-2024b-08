@@ -10,31 +10,32 @@
 </head>
 <body>
 <main>
-    <jsp:include page="navbar.jsp" />
+    <jsp:include page="components/navbar.jsp" />
     <div>
         <div class="button-position">
             <a href="${pageContext.request.contextPath}/createThread">
-            <button class="ask-question-button"> Ask question </button>
+                <button class="ask-question-button">Ask question</button>
             </a>
         </div>
         <section class="questions-list">
-            <h2 class="featured">Recent Questions</h2>
-            <c:forEach var="thread" items="${userthread}">
+            <h2 class="featured">Featured Questions</h2>
 
+            <c:forEach var="thread" items="${userthread}">
                 <article class="question">
                     <div class="left-side">
                         <img class="tick" src="${pageContext.request.contextPath}/resources/in-progress-tick.png" alt="tick">
                         <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment">
                     </div>
                     <div class="right-side">
-                        <h2><a href="${pageContext.request.contextPath}/thread/${thread.id}" class="q-title">${thread.title}</a></h2>
-                        <p>${thread.body}</p>
+                        <h2><a href="<c:out value='${pageContext.request.contextPath}'/>/thread/<c:out value='${thread.id}'/>" class="q-title">
+                            <c:out value="${thread.title}"/>
+                        </a></h2>
+                        <p><c:out value="${thread.body}"/></p>
                         <div class="meta-info">
-                            <span>Asked by ${thread.user.username}</span>
+                            <span>Asked by <c:out value="${thread.user.username}"/></span>
                         </div>
                     </div>
                 </article>
-
             </c:forEach>
 
             <jsp:include page="components/paging.jsp" >
@@ -45,7 +46,7 @@
     </div>
 </main>
 
-<jsp:include page="footer.jsp" />
+<jsp:include page="components/footer.jsp" />
 
 </body>
 </html>

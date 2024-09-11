@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import javax.sql.DataSource;
 
+import ar.edu.itba.paw.models.Pagination;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -40,6 +41,7 @@ public class TagJdbcDaoTest {
     }
 
     @Test
+    @Deprecated
     public void testGetAll() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
 
@@ -47,6 +49,15 @@ public class TagJdbcDaoTest {
 
         Assert.assertEquals(JdbcTestUtils.countRowsInTable(jdbcTemplate, "tags"), tags.size());
         Assert.assertTrue(tags.stream().anyMatch(e -> e.getTag().equals(tag.getTag())));
+    }
+
+    @Test
+    public void testGetAllPaginated(){
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        Pagination<Tag> tags = tagDao.getAllPaginated(1,10);
+
+        Assert.assertEquals(JdbcTestUtils.countRowsInTable(jdbcTemplate, "tags"), tags.getContent().size());
+        Assert.assertTrue(tags.getContent().stream().anyMatch(e -> e.getTag().equals(tag.getTag())));
     }
 
     @Test

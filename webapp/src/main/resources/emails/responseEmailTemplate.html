@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+</head>
+
+<body style="font-family: 'Calibri'; font-size: large;">
+    <header style="width: 100%; padding: 5vh 0; background-color: #015689;">
+        <img src="http://pawserver.it.itba.edu.ar/paw-2024b-08/resources/logo-blanco.png" alt="ITBA Exchange Logo"
+            style="margin-left: 2.5%; height: 5vh;" />
+    </header>
+
+    <div style="margin: 0 5%;">
+        <h2 style="text-align: center;">Recibiste una respuesta a tu pregunta "<span th:text="${thread_name}"></span>"</h2>
+        <p th:text="${answer_body}"></p>
+        <div style="width: 100%; display: flex; text-align: center;">
+            <a th:href="${url}"
+                style="width: 30%; padding: 0.75rem; margin: 0 auto; font-size: large; text-decoration: none; border-radius: 2rem; color: white; background-color: #015689;">
+                Ver en la web
+            </a>
+        </div>
+    </div>
+
+    <footer style="width: 100%;">
+        <p style="text-align: center;">ITBA Exchange 2024</p>
+    </footer>
+</body>
+
+</html>

@@ -24,8 +24,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     public UserAnswer create(final UserWithoutRoles user, final UserThread thread,
-                             final String answer,
-                             final List<byte[]> attachments) {
+            final String answer,
+            final List<byte[]> attachments) {
         if (answer.isBlank()) {
             throw new IllegalArgumentException("Answer cannot be empty");
         }
@@ -46,7 +46,33 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
+    public Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int pageNum,
+            final int pageSize) {
+        return userAnswerDao.findByThreadIdPaginated(thread.getId(), pageNum, pageSize);
+    }
+
+    // Everything below this line is deprecated and will be deleted in the near
+    // future
+
+    @Override
+    @Deprecated
     public List<UserAnswer> findByThread(final UserThread thread) {
         return userAnswerDao.findByThreadId(thread.getId());
+    }
+
+    @Override
+    @Deprecated
+    public long count(long threadId) {
+        return userAnswerDao.count(threadId);
+    }
+
+    @Override
+    @Deprecated
+    public List<UserAnswer> get(final long threadID, final int page, final int pageSize) {
+        if (page < 1 || pageSize < 1) {
+            throw new IllegalArgumentException("Page and pageSize must be greater than 0");
+        }
+
+        return userAnswerDao.get(threadID, page, pageSize);
     }
 }

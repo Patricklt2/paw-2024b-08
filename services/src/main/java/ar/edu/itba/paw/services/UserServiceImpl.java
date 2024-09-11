@@ -7,6 +7,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
 import ar.edu.itba.paw.persistence.UserDao;
@@ -16,10 +17,14 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 public class UserServiceImpl implements UserService {
     private final UserDao userDao;
 
+    private final EmailValidationService es;
+
     private final PasswordEncoder passwordEncoder;
 
-    public UserServiceImpl(final UserDao userDao, final PasswordEncoder passwordEncoder) {
+    public UserServiceImpl(final UserDao userDao, final EmailValidationService es,
+            final PasswordEncoder passwordEncoder) {
         this.userDao = userDao;
+        this.es = es;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -36,7 +41,9 @@ public class UserServiceImpl implements UserService {
         }
 
         try {
-            return userDao.create(email, passwordEncoder.encode(password));
+            User user = userDao.create(email, passwordEncoder.encode(password));
+            es.create(user);
+            return user;
         } catch (InvalidEntryException e) {
             throw new UserExistsException(e);
         }
@@ -55,6 +62,15 @@ public class UserServiceImpl implements UserService {
     @Override
     public Optional<String> getPasswordHash(User user) {
         return userDao.getPasswordHash(user.getId());
+    }
+
+    @Override
+    public void setUserRole(long id, Roles role) {
+        try {
+            userDao.setUserRole(id, role);
+        } catch (InvalidEntryException e) {
+            throw new IllegalArgumentException("Invalid user role");
+        }
     }
 
     @Override
