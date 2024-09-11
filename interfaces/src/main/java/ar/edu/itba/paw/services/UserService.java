@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
 
@@ -19,25 +20,33 @@ public interface UserService {
     User create(String email, String password);
 
     /**
-     * Retrieve an user by its ID in the service
+     * Set a user's role by its ID in the Service
+     *
+     * @param id   The ID of the user to set the role for.
+     * @param role The role to be assigned to the user.
+     */
+    void setUserRole(long id, Roles role);
+
+    /**
+     * Retrieve a user by its ID in the service
      *
      * @param id The ID to search for.
-     * @return An User if found in the service.
+     * @return A User if found in the service.
      */
     Optional<User> findById(long id);
 
     /**
-     * Retrieve an user by its email in the service
+     * Retrieve a user by its email in the service
      *
      * @param email The email to search for.
-     * @return An User if found in the service.
+     * @return A User if found in the service.
      */
     Optional<User> findByEmail(String email);
 
     /**
      * Get the user's hashed password.
      *
-     * @param email The user's email.
+     * @param user The user.
      * @return The user's hashed password if found.
      */
     Optional<String> getPasswordHash(User user);

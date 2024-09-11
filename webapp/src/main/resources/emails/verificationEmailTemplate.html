@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+</head>
+
+<body style="font-family: 'Calibri'; font-size: large;">
+    <header style="width: 100%; padding: 5vh 0; background-color: #015689;">
+        <img src="http://pawserver.it.itba.edu.ar/paw-2024b-08/resources/logo-blanco.png" alt="ITBA Exchange Logo"
+            style="margin-left: 2.5%; height: 5vh;" />
+    </header>
+
+    <div style="margin: 0 5%;">
+        <h2 style="text-align: center;">Gracias por crearte una cuenta, <span th:text="${username}"></span></h2>
+        <p>¡Estás a un paso de potenciar tu experiencia universitaria!</p>
+        <p>
+            Para desbloquear todas las funcionalidades que una cuenta de ITBA Exchange te ofrece,
+            como abrir nuevos threads y contestar preguntas, es necesario que valides tu mail
+            haciendo click en el botón de abajo.
+        </p>
+        <div style="width: 100%; display: flex; text-align: center;">
+            <a th:href="${url}"
+                style="width: 30%; padding: 0.75rem; margin: 0 auto; font-size: large; text-decoration: none; border-radius: 2rem; color: white; background-color: #015689;">
+                Validar cuenta
+            </a>
+        </div>
+    </div>
+
+    <footer style="width: 100%;">
+        <p style="text-align: center;">¡Gracias por elegir ITBA Exchange!</p>
+    </footer>
+
+</body>
+
+</html>

@@ -20,6 +20,7 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 public class UserJdbcDao implements UserDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert jdbcInsert;
+    private final SimpleJdbcInsert jdbcInsertRoles;
 
     private static final RowMapper<User> ROW_MAPPER = (rs, rowNum) -> new User(rs.getLong("id"),
             rs.getString("email"));
@@ -27,6 +28,7 @@ public class UserJdbcDao implements UserDao {
     public UserJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
         jdbcInsert = new SimpleJdbcInsert(ds).withTableName("users").usingGeneratedKeyColumns("id");
+        jdbcInsertRoles = new SimpleJdbcInsert(ds).withTableName("user_roles");
     }
 
     @Override
@@ -63,6 +65,19 @@ public class UserJdbcDao implements UserDao {
         return jdbcTemplate.query("SELECT password FROM users WHERE id = ?",
                 (rs, rowNum) -> rs.getString("password"), id)
                 .stream().findFirst();
+    }
+
+    @Override
+    public void setUserRole(long id, Roles role) {
+        final Long role_id = jdbcTemplate.query("SELECT id FROM roles WHERE LOWER(role) = ?",
+                (rs, rowNum) -> rs.getLong("id"), role.toString().toLowerCase()).stream().findFirst().orElse(null);
+
+        if (role_id != null) {
+            Map<String, Object> data = Map.of("user_id", id, "role_id", role_id);
+            jdbcInsertRoles.execute(data);
+        } else {
+            throw new InvalidEntryException("Intended Role does not exist", null);
+        }
     }
 
     private User searchAttributes(User u) {

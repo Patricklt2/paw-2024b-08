@@ -65,6 +65,12 @@ public class JdbcTestUtils {
             public static final String PASSWORD = "123";
         }
 
+        public class EmailValidations {
+            public static final EmailValidation EV1 = new EmailValidation(1,"abcdefghijk", EPOCH_GMT_M3);
+            public static final EmailValidation EV2 = new EmailValidation(2,"abcdefg", EPOCH_GMT_M3);
+            public static final EmailValidation EV3 = new EmailValidation(3,"testToken", EPOCH_GMT_M3);
+        }
+
         public class Threads {
             private static final long HUMAN_ID = Preexisting.Users.HUMAN.getId();
             private static final String HUMAN_EMAIL = Preexisting.Users.HUMAN.getEmail();
