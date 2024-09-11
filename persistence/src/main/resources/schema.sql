@@ -93,10 +93,10 @@ CREATE TABLE IF NOT EXISTS answer_attachments(
     FOREIGN KEY(image_id) REFERENCES images(id) ON DELETE RESTRICT ON UPDATE RESTRICT
 );
 
-CREATE INDEX threads_idx_english
+CREATE INDEX IF NOT EXISTS threads_idx_english
 ON threads
 USING GIN (to_tsvector('english', title || ' ' || body));
 
-CREATE INDEX threads_idx_spanish
+CREATE INDEX IF NOT EXISTS threads_idx_spanish
 ON threads
 USING GIN (to_tsvector('spanish', title || ' ' || body));
