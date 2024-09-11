@@ -69,8 +69,8 @@ public class UserJdbcDao implements UserDao {
 
     @Override
     public void setUserRole(long id, Roles role) {
-        final Long role_id = jdbcTemplate.query("SELECT id FROM roles WHERE LOWER(role) = ?",
-                (rs, rowNum) -> rs.getLong("id"), role.toString().toLowerCase()).stream().findFirst().orElse(null);
+        final Long role_id = jdbcTemplate.query("SELECT id FROM roles WHERE role LIKE ?",
+                (rs, rowNum) -> rs.getLong("id"), role.toString()).stream().findFirst().orElse(null);
 
         if (role_id != null) {
             Map<String, Object> data = Map.of("user_id", id, "role_id", role_id);
