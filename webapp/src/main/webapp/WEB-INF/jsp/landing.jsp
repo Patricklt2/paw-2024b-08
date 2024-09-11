@@ -1,4 +1,4 @@
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <!DOCTYPE html>
 
@@ -10,7 +10,9 @@
 </head>
 <body>
 <main>
-    <jsp:include page="components/navbar.jsp" />
+    <jsp:include page="components/navbar.jsp">
+        <jsp:param name="current" value="home"/>
+    </jsp:include>
     <div>
         <div class="button-position">
             <a href="${pageContext.request.contextPath}/createThread">
@@ -21,22 +23,19 @@
             <h2 class="featured">Featured Questions</h2>
 
             <c:forEach var="thread" items="${userthread}">
-                <article class="question">
-                    <div class="left-side">
-                        <img class="tick" src="${pageContext.request.contextPath}/resources/in-progress-tick.png" alt="tick">
-                        <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment">
-                    </div>
-                    <div class="right-side">
-                        <h2><a href="<c:out value='${pageContext.request.contextPath}'/>/thread/<c:out value='${thread.id}'/>" class="q-title">
-                            <c:out value="${thread.title}"/>
-                        </a></h2>
-                        <p><c:out value="${thread.body}"/></p>
-                        <div class="meta-info">
-                            <span>Asked by <c:out value="${thread.user.username}"/></span>
-                        </div>
-                    </div>
-                </article>
+                <c:set var="thread_tags" value="${thread.tags}" scope="request" />
+                <jsp:include page="components/thread.jsp" >
+                    <jsp:param name="id" value="${thread.id}" />
+                    <jsp:param name="title" value="${thread.title}" />
+                    <jsp:param name="body" value="${thread.body}" />
+                    <jsp:param name="username" value="${thread.user.username}" />
+
+                    <jsp:param name="linked" value="true" />
+                    <jsp:param name="answered" value="${thread.correct != 0}" />
+                </jsp:include>
             </c:forEach>
+
+            <br>
 
             <jsp:include page="components/paging.jsp" >
                 <jsp:param name="urlPath" value="" />
@@ -44,6 +43,7 @@
             </jsp:include>
         </section>
     </div>
+
 </main>
 
 <jsp:include page="components/footer.jsp" />

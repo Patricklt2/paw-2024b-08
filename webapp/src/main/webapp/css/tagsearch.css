@@ -1,0 +1,67 @@
+.tagsearch-title{
+    padding: 0px 20px 5px;
+}
+
+.tag {
+    background-color: #b9ebff;
+    border-radius: 12px;
+    padding: 5px 10px;
+    font-size: 14px;
+    color: #2846a4;
+    font-weight: bold;
+    white-space: nowrap;
+    border: 1px solid #2846a4;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    text-align: center;
+}
+
+.tag-checkbox:checked + .tag {
+    background-color: #2b8eb4;
+    color: white;
+    border-color: #004a69;
+}
+.tags-container {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 0px 10px 10px 40px;
+    width: 60%;
+    box-sizing: border-box;
+    justify-content: flex-start;
+}
+
+.search-button-container {
+    padding-left: 40px; /* Alinea el botón con el inicio de los tags */
+    margin-top: 10px; /* Espacio entre los tags y el botón */
+}
+
+.search-button {
+    background-color: #015689;
+    color: white;
+    padding: 0px 10px 0px 10px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    width: 120px;
+    height: 30px;
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    text-align: center;
+}
+
+.search-button:hover {
+    background-color: #ffffff;
+    color: #015689;
+}
+
+.results{
+    text-align: center;
+}
+
+.tag-list{
+    align-items: start;
+}
+
+

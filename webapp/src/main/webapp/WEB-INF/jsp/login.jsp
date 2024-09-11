@@ -14,21 +14,28 @@
 <article>
     <img class="img" src="${pageContext.request.contextPath}/resources/logo.png" alt="<spring:message code='itbaexchange.logo'/>">
 
-    <form:form action="${pageContext.request.contextPath}/login" method="post" modelAttribute="login">
+    <form action="${pageContext.request.contextPath}/login" method="post">
         <h2 class="form-title">Login</h2>
 
-        <a class="field-titles"><form:label path="email">Email: </form:label></a>
-        <form:input type="email" id="email" path="email" cssClass="form-input"/>
-        <form:errors path="email" element="p" cssStyle="color:red"/>
+        <a class="field-titles"><label for="email">Email: </label></a>
+        <input type="email" name="email" id="email" class="form-input"/>
 
-        <a class="field-titles"><form:label path="password">Password: </form:label></a>
-        <form:input type="password" id="password" path="password" cssClass="form-input"/>
-        <form:errors path="password" element="p" cssStyle="color:red"/>
+        <a class="field-titles"><label for="password">Password: </label></a>
+        <input name="password" type="password" id="password" class="form-input"/>
+
+        <div style="display: flex; justify-content: space-between;">
+            <a class="field-titles"><label path="remember_me">Mantener sesión abierta</label></a>
+            <input type="checkbox" name="remember_me" id="remember_me" />
+        </div>
+
+        <c:if test="${param.error != null}">
+            <p style="color:red">Jaja, nop</p>
+        </c:if>
 
         <p><a href="${pageContext.request.contextPath}/register" class="redirect">Don't have an account?</a></p>
 
         <button type="submit">Log in</button>
-    </form:form>
+    </form>
 </article>
 </body>
 </html>

@@ -92,3 +92,11 @@ CREATE TABLE IF NOT EXISTS answer_attachments(
     FOREIGN KEY(answer_id) REFERENCES answers(id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     FOREIGN KEY(image_id) REFERENCES images(id) ON DELETE RESTRICT ON UPDATE RESTRICT
 );
+
+CREATE INDEX threads_idx_english
+ON threads
+USING GIN (to_tsvector('english', title || ' ' || body));
+
+CREATE INDEX threads_idx_spanish
+ON threads
+USING GIN (to_tsvector('spanish', title || ' ' || body));

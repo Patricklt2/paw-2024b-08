@@ -115,7 +115,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         // .requestMatchers(HttpMethod.POST, "/api/**").permitAll()
                         .requestMatchers("/", "/tags").permitAll())
                 .formLogin(login -> login
-                        // TODO: Change variables to corresponding ones
                         .usernameParameter("email")
                         .passwordParameter("password")
                         .loginPage("/login")
