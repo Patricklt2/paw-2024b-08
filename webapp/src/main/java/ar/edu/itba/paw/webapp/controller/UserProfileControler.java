@@ -20,13 +20,11 @@ import java.util.Optional;
 public class UserProfileControler {
     private final UserThreadService uTS;
     private final UserAnswerService uAS;
-    private final UserService uS;
 
     @Autowired
     public UserProfileControler(UserThreadService userThreadService, UserAnswerService userAnswerService, UserService userService) {
         this.uTS = userThreadService;
         this.uAS = userAnswerService;
-        this.uS = userService;
     }
 
     @RequestMapping(path = "/user/profile", method = RequestMethod.GET)
@@ -34,5 +32,4 @@ public class UserProfileControler {
         ModelAndView mav = new ModelAndView("userProfile");
         return mav;
     }
-
 }
