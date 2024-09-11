@@ -79,6 +79,6 @@ public class EmailValidationServiceImpl implements EmailValidationService {
         // Use in local deployment:
         // return "http://localhost:8080/webapp_war/thread/" + threadId;
 
-        return "pawserver.it.itba.edu.ar/paw-2024b-08/verify/" + token;
+        return "http://pawserver.it.itba.edu.ar/paw-2024b-08/verify/" + token;
     }
 }
