@@ -25,6 +25,9 @@
         <c:forEach var="answer" items="${answers}">
             <article class="answer">
                 <div class="answer-content">
+                    <div class="meta-info">
+                        <span>Answer by ${answer.user.username}:</span>
+                    </div>
                     <p>${answer.body}</p>
                 </div>
                 <div class="answer-meta">
@@ -39,9 +42,6 @@
                             </form>
                         </c:otherwise>
                     </c:choose>
-                    <div class="meta-info">
-                        <span>Asked by ${answer.user.username}</span>
-                    </div>
                 </div>
             </article>
         </c:forEach>
