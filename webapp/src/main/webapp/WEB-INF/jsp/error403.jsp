@@ -14,8 +14,8 @@
 
         </div>
         <div class="message-403">
-            <h3>Whoops! Looks like our dog tried to fetch the wrong page and ran into a 403!</h3>
-            <p>You don’t have permission to access this page. Head back to the homepage to keep the tail wagging!</p>
+            <h3>Beep-boop! Our robot launched but got denied access to this page</h3>
+            <p>Looks like this page is off-limits, even for high-flying bots. Head back to the homepage to continue your journey!</p>
             <a href="${pageContext.request.contextPath}/" class="button-403">Go to Homepage</a>
         </div>
     </div>
