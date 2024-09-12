@@ -55,6 +55,6 @@
             <jsp:param name="totalPages" value="${totalPages}" />
         </jsp:include>
     </main>
-    <jsp:include page="footer.jsp" />
+    <jsp:include page="components/footer.jsp" />
 </body>
 </html>
