@@ -100,3 +100,19 @@ USING GIN (to_tsvector('english', title || ' ' || body));
 CREATE INDEX IF NOT EXISTS threads_idx_spanish
 ON threads
 USING GIN (to_tsvector('spanish', title || ' ' || body));
+
+CREATE TABLE IF NOT EXISTS thread_closed(
+    thread_id BIGINT,
+
+    PRIMARY KEY(thread_id),
+    FOREIGN KEY(thread_id) REFERENCES threads(id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS answer_upvotes(
+    user_id BIGINT,
+    answer_id BIGINT,
+
+    PRIMARY KEY(user_id, answer_id),
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY(answer_id) REFERENCES answers(id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
