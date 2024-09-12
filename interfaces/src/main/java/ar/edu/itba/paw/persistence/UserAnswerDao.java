@@ -17,7 +17,7 @@ public interface UserAnswerDao {
      * @return The newly created answer.
      * @throws InvalidEntryException If the user already replied to the thread.
      * @throws IllegalStateException If the generated key is not found.
-     * @throws InvalidEntryException If an attchment doesn't exist.
+     * @throws InvalidEntryException If an attachment doesn't exist.
      */
     UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer, final List<Image> attachments);
 
@@ -30,25 +30,6 @@ public interface UserAnswerDao {
     long count(long threadId);
 
     /**
-     * Retrieves a page of the most recent answers to a thread in the DB
-     *
-     * @param page     The page number to retrieve (1-indexed).
-     * @param pageSize The number of answers per page.
-     * @return A list of answers in the specified page.
-     */
-    List<UserAnswer> get(final long threadID, final int page, final int pageSize);
-
-    /**
-     * Get the UserAnswer by id in the DB
-     * 
-     * @param id The answer's id to search for.
-     * @return The thread if found.
-     */
-    Optional<UserAnswer> findById(final long id);
-
-
-
-    /**
      * Get the answers to a thread by the thread's id in the DB
      *
      * @param threadId The thread to search answers from.
@@ -57,6 +38,23 @@ public interface UserAnswerDao {
      * @return The Paginated thread if found.
      */
     Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize);
+
+    /**
+     * Provides an upvote to a user answer by both userId and AnswerId in the DB.
+     *
+     * @param userId ID from user that upvote the answer.
+     * @param answerId ID from answer that will be upvoted.
+     * @throws InvalidEntryException If user has already voted the answer.
+     */
+    void upVote(final long userId, final long answerId);
+
+    /**
+     * Removes a vote from a user answer by both userId and AnswerId in the DB.
+     *
+     * @param userId ID from user that wants to remove their vote.
+     * @param answerId ID from answer that will have the vote removed.
+     */
+    void removeVote(final long userId, final long answerId);
 
     //Everything below this line is deprecated and will be deleted in the near future
 
@@ -68,4 +66,23 @@ public interface UserAnswerDao {
      */
     @Deprecated
     List<UserAnswer> findByThreadId(final long id);
+
+    /**
+     * Retrieves a page of the most recent answers to a thread in the DB
+     *
+     * @param page     The page number to retrieve (1-indexed).
+     * @param pageSize The number of answers per page.
+     * @return A list of answers in the specified page.
+     */
+    @Deprecated
+    List<UserAnswer> get(final long threadID, final int page, final int pageSize);
+
+    /**
+     * Get the UserAnswer by id in the DB
+     *
+     * @param id The answer's id to search for.
+     * @return The thread if found.
+     */
+    @Deprecated
+    Optional<UserAnswer> findById(final long id);
 }

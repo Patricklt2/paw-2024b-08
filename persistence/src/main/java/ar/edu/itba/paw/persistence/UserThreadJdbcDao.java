@@ -22,10 +22,10 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 @Repository
 public class UserThreadJdbcDao implements UserThreadDao {
     private final JdbcTemplate jdbcTemplate;
+
     private final SimpleJdbcInsert jdbcInsert;
-
+    private final SimpleJdbcInsert closedTJdbcInsert;
     private final SimpleJdbcInsert tagsJdbcInsert;
-
     private final SimpleJdbcInsert attachmentsJdbcInsert;
 
     private static final RowMapper<UserThread> ROW_MAPPER = (rs, rowNum) -> new UserThread(
@@ -39,10 +39,10 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     public UserThreadJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
+
         jdbcInsert = new SimpleJdbcInsert(ds).withTableName("threads").usingGeneratedKeyColumns("id", "created_at");
-
+        closedTJdbcInsert = new SimpleJdbcInsert(ds).withTableName("closed_threads");
         tagsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_tags");
-
         attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_attachments");
     }
 
@@ -215,6 +215,20 @@ public class UserThreadJdbcDao implements UserThreadDao {
         ut.setAttachments(attachments);
 
         return ut;
+    }
+
+    @Override
+    public void deleteByThreadId(final long threadId){
+        jdbcTemplate.update("DELETE FROM threads WHERE id = ?", threadId);
+    }
+
+    @Override
+    public void closeThreadById(final long threadId){
+        try {
+            closedTJdbcInsert.execute(Map.of("thread_id", threadId));
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Thread is already closed!",e);
+        }
     }
 
     // Everything below this line is deprecated and will be deleted in the near

@@ -22,6 +22,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert jdbcInsert;
 
+    private final SimpleJdbcInsert votesJdbcInsert;
     private final SimpleJdbcInsert attachmentsJdbcInsert;
 
     private static final RowMapper<UserAnswer> ROW_MAPPER = (rs, rowNum) -> new UserAnswer(
@@ -35,6 +36,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         jdbcTemplate = new JdbcTemplate(ds);
         jdbcInsert = new SimpleJdbcInsert(ds).withTableName("answers").usingGeneratedKeyColumns("id", "created_at");
 
+        votesJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_upvotes");
         attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_attachments");
     }
 
@@ -93,17 +95,18 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         return new Pagination<>(answers, pageNum, pageSize, total);
     }
 
-    @Override
-    public List<UserAnswer> get(final long threadID, final int page, final int pageSize){
-        return jdbcTemplate.query(
-                "SELECT * FROM answers WHERE thread_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
-                ROW_MAPPER, threadID, pageSize, (page - 1) * pageSize).stream().map(this::searchAttributes).toList();
+    public void upVote(final long userId, final long answerId){
+        try {
+            votesJdbcInsert.execute(Map.of("user_id", userId, "answer_id", answerId));
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("User has already voted this answer!", e);
+        }
     }
 
-    @Override
-    public long count(long threadId){
-        return Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM answers WHERE thread_id = ?", Long.class, threadId));
+    public void removeVote(final long userId, final long answerId){
+        jdbcTemplate.update("DELETE FROM answer_upvotes WHERE (answer_id = ? AND user_id = ?)", answerId, userId);
     }
+
 
     private UserAnswer searchAttributes(UserAnswer ua) {
         List<Long> attachments = jdbcTemplate.query(
@@ -121,5 +124,20 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     public List<UserAnswer> findByThreadId(final long id) {
         return jdbcTemplate.query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email FROM answers a JOIN users u ON a.user_id = u.id WHERE a.thread_id = ?",
                 ROW_MAPPER, id).stream().map(this::searchAttributes).toList();
+    }
+
+
+    @Override
+    @Deprecated
+    public List<UserAnswer> get(final long threadID, final int page, final int pageSize){
+        return jdbcTemplate.query(
+                "SELECT * FROM answers WHERE thread_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                ROW_MAPPER, threadID, pageSize, (page - 1) * pageSize).stream().map(this::searchAttributes).toList();
+    }
+
+    @Override
+    @Deprecated
+    public long count(long threadId){
+        return Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM answers WHERE thread_id = ?", Long.class, threadId));
     }
 }

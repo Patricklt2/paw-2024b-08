@@ -84,6 +84,22 @@ public interface UserThreadDao {
      */
     void markCorrect(final UserThread thread, final UserAnswer answer);
 
+
+    /**
+     * Deletes a thread in the DB.
+     *
+     * @param threadId ID of the thread to be deleted.
+     */
+    void deleteByThreadId(final long threadId);
+
+    /**
+     * Closes a thread in the DB.
+     *
+     * @param threadId ID of the thread to be closed.
+     * @throws InvalidEntryException If the thread is already closed.
+     */
+    void closeThreadById(final long threadId);
+
     //Everything below this line is deprecated and will be deleted in the near future
 
     /**
