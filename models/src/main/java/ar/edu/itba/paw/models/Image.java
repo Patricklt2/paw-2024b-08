@@ -44,4 +44,9 @@ public class Image extends Identified<Long> {
     public int hashCode() {
         return Objects.hash(getId());
     }
+
+    @Override
+    public String toString() {
+        return String.format("%s[ id=%s ]", getClass().getSimpleName(), getId().toString());
+    }
 }

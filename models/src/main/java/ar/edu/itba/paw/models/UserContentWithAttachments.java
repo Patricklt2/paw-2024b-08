@@ -61,4 +61,9 @@ public abstract class UserContentWithAttachments extends UserContent {
     public int hashCode() {
         return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), attachments);
     }
+
+    @Override
+    public String toString() {
+        return String.format("%s[id=%s, user=%s]", getClass().getSimpleName(), getId().toString(), getUser().getUsername());
+    }
 }

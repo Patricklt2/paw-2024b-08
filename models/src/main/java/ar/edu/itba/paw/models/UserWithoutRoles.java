@@ -51,4 +51,9 @@ public class UserWithoutRoles extends Identified<Long>{
     public int hashCode() {
         return Objects.hash(getId(), email);
     }
+
+    @Override
+    public String toString() {
+        return String.format("%s[id=%s, user=%s]", getClass().getSimpleName(), getId().toString(), getUsername());
+    }
 }

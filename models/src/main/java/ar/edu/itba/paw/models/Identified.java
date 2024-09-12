@@ -39,4 +39,9 @@ public abstract class Identified<ID> {
     public int hashCode() {
         return Objects.hash(id);
     }
+
+    @Override
+    public String toString() {
+        return String.format("%s[ id=%s ]", getClass().getSimpleName(), id.toString());
+    }
 }

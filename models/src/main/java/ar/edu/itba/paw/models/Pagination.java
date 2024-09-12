@@ -57,4 +57,9 @@ public class Pagination<T> {
     public int hashCode() {
         return Objects.hash(content, pageNumber, pageSize, total);
     }
+
+    @Override
+    public String toString() {
+        return String.format("%s[Type T = %s, PageNum = %d]", getClass().getSimpleName(), content.getFirst().getClass(), pageNumber);
+    }
 }

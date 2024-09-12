@@ -95,4 +95,10 @@ public class UserThread extends UserContentWithAttachments {
     public int hashCode() {
         return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), title, correct, tags);
     }
+
+    @Override
+    public String toString() {
+        return String.format("%s[id=%s, title=%s, user=%s]", getClass().getSimpleName()
+                , getId().toString(), title, getUser().getUsername());
+    }
 }

@@ -31,4 +31,9 @@ public class SearchHit {
     public int hashCode() {
         return Objects.hash(threadTitle, scoreRank);
     }
+
+    @Override
+    public String toString() {
+        return String.format("%s[ThreadTitle=%s, ScoreRank=%.2f]", getClass().getSimpleName(), threadTitle, scoreRank);
+    }
 }
