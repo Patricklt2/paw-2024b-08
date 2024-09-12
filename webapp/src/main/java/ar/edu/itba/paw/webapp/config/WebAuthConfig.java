@@ -111,6 +111,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers(HttpMethod.POST, "/thread/{id}/postAnswer")
                         .access((authentication, context) -> canReplyThread(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
+                        .requestMatchers("/logout").authenticated()
                         // .requestMatchers("/admin").hasAuthority(Roles.ADMIN.toString())
                         // .requestMatchers(HttpMethod.POST, "/api/**").permitAll()
                         .requestMatchers("/", "/tags").permitAll())
