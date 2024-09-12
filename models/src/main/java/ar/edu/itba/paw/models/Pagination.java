@@ -60,6 +60,6 @@ public class Pagination<T> {
 
     @Override
     public String toString() {
-        return String.format("%s[Type T = %s, PageNum = %d]", getClass().getSimpleName(), content.getFirst().getClass(), pageNumber);
+        return String.format("%s[Type T = %s, PageNum = %d]", getClass().getSimpleName(), content.getFirst().getClass().getSimpleName(), pageNumber);
     }
 }
