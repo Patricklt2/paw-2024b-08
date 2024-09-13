@@ -8,11 +8,11 @@
     width: 60%;
     margin: 20px auto;
     display: grid;
-    grid-template-columns: 10% 70% 20%; /* Distribución en 3 columnas */
+    grid-template-columns: 10% 70% 20%;
     padding-left: 20px;
     padding-top: 20px;
     box-sizing: border-box;
-    overflow: hidden; /* Asegura que no haya desbordamiento visible */
+    overflow: hidden;
 }
 
 .left-side {
@@ -26,8 +26,8 @@
     flex-direction: column;
     flex: 1;
     margin-right: 30px;
-    word-wrap: break-word; /* Ajusta el texto largo */
-    overflow-wrap: break-word; /* Fuerza a que las palabras largas se rompan */
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .right-side h2 {
@@ -40,8 +40,8 @@
 .right-side p {
     padding-left: 12px;
     font-size: 18px;
-    word-wrap: break-word; /* Ajusta el texto largo */
-    overflow-wrap: break-word; /* Fuerza a que las palabras largas se rompan */
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .thread-tags-container {

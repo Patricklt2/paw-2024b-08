@@ -32,8 +32,8 @@
 }
 
 .search-button-container {
-    padding-left: 40px; /* Alinea el botón con el inicio de los tags */
-    margin-top: 10px; /* Espacio entre los tags y el botón */
+    padding-left: 40px;
+    margin-top: 10px;
 }
 
 .search-button {

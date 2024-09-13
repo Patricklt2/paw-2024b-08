@@ -2,11 +2,13 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 
+<link href="${pageContext.request.contextPath}/css/components/postAnswerForm.css" rel="stylesheet"/>
+
 <form:form action="${pageContext.request.contextPath}/thread/${threadId}/postAnswer" method="post" modelAttribute="postAnswer">
     <h2 class="form-title">Add a new answer</h2>
     <a class="field-titles">
-        <form:textarea name="body" id="body" placeholder="Type your answer here..." path="body"/>
+        <form:textarea cssClass="textarea" name="body" id="body" placeholder="Type your answer here..." path="body"/>
     </a>
     <form:errors path="body" element="p" cssStyle="color:red"/>
-    <button type="submit">Post Answer</button>
+    <button class="submit-answer-button" type="submit">Post Answer</button>
 </form:form>
