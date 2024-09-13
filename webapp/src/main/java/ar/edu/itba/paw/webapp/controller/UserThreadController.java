@@ -67,7 +67,7 @@ public class UserThreadController {
         try {
             userAnswerService.create(user, thread, form.getBody(), Collections.emptyList());
         } catch (UserAlreadyRepliedException e) {
-            ModelAndView mav = new ModelAndView("redirect:/thread/{id}");
+            return new ModelAndView("redirect:/thread/{id}");
         }
 
         //If all services worked as intended then a notification email will be sent
