@@ -3,15 +3,15 @@ package ar.edu.itba.paw.models;
 import java.util.Objects;
 
 public class SearchHit {
-    private final String threadTitle;
+    private final UserThread thread;
     private final double scoreRank;
 
-    public SearchHit(final String threadTitle, final double scoreRank) {
-        this.threadTitle = threadTitle;
+    public SearchHit(final UserThread thread, final double scoreRank) {
+        this.thread = thread;
         this.scoreRank = scoreRank;
     }
     
-    public String getThreadTitle() {return threadTitle;}
+    public UserThread getThread() {return thread;}
     
     public double getScoreRank() {return scoreRank;}
     
@@ -23,17 +23,17 @@ public class SearchHit {
         if (!(super.equals(o) && o instanceof SearchHit other))
             return false;
 
-        return Objects.equals(threadTitle, other.getThreadTitle()) &&
+        return Objects.equals(thread, other.getThread()) &&
                 Objects.equals(scoreRank, other.getScoreRank());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(threadTitle, scoreRank);
+        return Objects.hash(thread, scoreRank);
     }
 
     @Override
     public String toString() {
-        return String.format("%s[ThreadTitle=%s, ScoreRank=%.2f]", getClass().getSimpleName(), threadTitle, scoreRank);
+        return String.format("%s[ThreadTitle=%s, ScoreRank=%.2f]", getClass().getSimpleName(), thread.getTitle(), scoreRank);
     }
 }

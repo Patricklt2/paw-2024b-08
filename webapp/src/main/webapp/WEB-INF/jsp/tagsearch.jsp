@@ -5,56 +5,56 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <link href="<c:out value='${pageContext.request.contextPath}/css/tagsearch.css' />" rel="stylesheet"/>
+    <link href="${pageContext.request.contextPath}/css/tagsearch.css" rel="stylesheet"/>
     <title>Search by Tags</title>
-    <link rel="icon" href="<c:out value='${pageContext.request.contextPath}/resources/favicon.ico' />" type="image/x-icon"/>
+    <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
 </head>
 <body>
-<jsp:include page="components/navbar.jsp">
-    <jsp:param name="current" value="tags-search"/>
-</jsp:include>
-<main>
-    <h2 class="tagsearch-title">Search by Tags</h2>
-    <div class="tag-list">
-        <form action="<c:out value='${pageContext.request.contextPath}/tags' />" method="get">
-            <div class="tags-container">
-                <c:forEach var="tag" items="${tags}">
-                    <input type="checkbox" id="<c:out value='${tag.id}' />" name="t" class="tag-checkbox" style="display:none;" value="<c:out value='${tag.tag}' />" <c:out value='${query.contains(tag.tag) ? "checked" : ""}' />>
-                    <label class="tag" for="<c:out value='${tag.id}' />"><c:out value="${tag.tag}"/></label>
-                </c:forEach>
-            </div>
-            <div class="search-button-container">
-                <input class="search-button" type="submit" value="Apply filters">
-            </div>
-        </form>
-    </div>
-    <div>
-        <c:if test="${!empty threads && !empty query}">
-            <c:forEach var="thread" items="${threads}">
-                <c:set var="thread_tags" value="${thread.tags}" scope="request" />
-                <jsp:include page="components/thread.jsp" >
-                    <jsp:param name="id" value="${thread.id}" />
-                    <jsp:param name="title" value="${thread.title}" />
-                    <jsp:param name="body" value="${thread.body}" />
-                    <jsp:param name="username" value="${thread.user.username}" />
-                    <jsp:param name="linked" value="true" />
-                    <jsp:param name="answered" value="${thread.correct != 0}" />
-                </jsp:include>
-            </c:forEach>
-        </c:if>
-        <c:if test="${empty threads && !empty query}">
-            <p class="results">No threads found.</p>
-            <p class="results">Try searching for a different set of tags.</p>
-        </c:if>
-        <c:if test="${empty query}">
-            <p class="results">Search for threads by selecting tags.</p>
-        </c:if>
-    </div>
-    <jsp:include page="components/paging.jsp" >
-        <jsp:param name="urlPath" value="tag" />
-        <jsp:param name="totalPages" value="<c:out value='${totalPages}' />" />
+    <jsp:include page="components/navbar.jsp">
+        <jsp:param name="current" value="tags-search"/>
     </jsp:include>
-</main>
-<jsp:include page="components/footer.jsp" />
+    <main>
+        <h2 class="tagsearch-title">Search by Tags</h2>
+        <div class="tag-list">
+            <form action="${pageContext.request.contextPath}/tags" method="get">
+                <div class="tags-container">
+                    <c:forEach var="tag" items="${tags}">
+                        <input type="checkbox" id="${tag.id}" name="t" class="tag-checkbox" style="display:none;" value="${tag.tag}" ${query.contains(tag.tag) ? "checked" : ""}>
+                        <label class="tag" for="${tag.id}">${tag.tag}</label>
+                    </c:forEach>
+                </div>
+                <div class="search-button-container">
+                    <input class="search-button" type="submit" value="Apply filters">
+                </div>
+            </form>
+        </div>
+        <div>
+            <c:if test="${!empty threads && !empty query}">
+                <c:forEach var="thread" items="${threads}">
+                    <c:set var="thread_tags" value="${thread.tags}" scope="request" />
+                    <jsp:include page="components/thread.jsp" >
+                        <jsp:param name="id" value="${thread.id}" />
+                        <jsp:param name="title" value="${thread.title}" />
+                        <jsp:param name="body" value="${thread.body}" />
+                        <jsp:param name="username" value="${thread.user.username}" />
+                        <jsp:param name="linked" value="true" />
+                        <jsp:param name="answered" value="${thread.correct != 0}" />
+                    </jsp:include>
+                </c:forEach>
+            </c:if>
+            <c:if test="${empty threads && !empty query}">
+                <p class="results">No threads found.</p>
+                <p class="results">Try searching for a different set of tags.</p>
+            </c:if>
+            <c:if test="${empty query}">
+                <p class="results">Search for threads by selecting tags.</p>
+            </c:if>
+        </div>
+        <jsp:include page="components/paging.jsp" >
+            <jsp:param name="urlPath" value="tag" />
+            <jsp:param name="totalPages" value="${totalPages}" />
+        </jsp:include>
+    </main>
+    <jsp:include page="components/footer.jsp" />
 </body>
 </html>

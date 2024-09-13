@@ -126,6 +126,11 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 (rs, rn) -> rs.getBoolean("value"),threadId, userId).getFirst();
     }
 
+    @Override
+    public boolean hasVoted(final long answerId, final long userId){
+        return jdbcTemplate.query("SELECT EXISTS(SELECT 1 FROM answer_upvotes WHERE answer_id = ? AND user_id = ?) AS value",
+                (rs, rn) -> rs.getBoolean("value"), answerId, userId).getFirst();
+    }
     private UserAnswer searchAttributes(UserAnswer ua) {
         List<Long> attachments = jdbcTemplate.query(
                 "SELECT image_id FROM answer_attachments WHERE answer_id = ?",

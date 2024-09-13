@@ -169,7 +169,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 countSql,
                 (rs, rowNum) -> rs.getLong(1),
                 tags.toArray())
-                .get(0);
+                .getFirst();
 
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
@@ -188,12 +188,20 @@ public class UserThreadJdbcDao implements UserThreadDao {
         }
 
         return jdbcTemplate.query(
-                "SELECT title, ts_rank_cd(to_tsvector('english', title || ' ' || body), query) AS RANK " +
-                        "FROM threads, to_tsquery('english', ? ) query " +
+                "SELECT t.*, u.email, ts_rank_cd(to_tsvector('english', title || ' ' || body), query) AS RANK " +
+                        "FROM threads t, users u, to_tsquery('english', ? ) query " +
+                        "JOIN users u ON t.user_id = u.id " +
                         "WHERE query @@ to_tsvector('english', title || ' ' || body) " +
                         "ORDER BY RANK DESC" +
                         " LIMIT 10;",
-                (rs, rowNum) -> new SearchHit(rs.getString("title"),
+                (rs, rowNum) -> new SearchHit( new UserThread(
+                        rs.getLong("id"),
+                        new UserWithoutRoles(rs.getLong("user_id"), rs.getString("email")),
+                        rs.getString("title"),
+                        rs.getString("body"),
+                        rs.getTimestamp("created_at"),
+                        rs.getLong("correct")
+                ),
                         rs.getDouble("RANK")),
                 processedQueryStr);
     }
