@@ -14,11 +14,14 @@
 </jsp:include>
 <main>
     <div>
-        <div class="button-position">
-            <a href="${pageContext.request.contextPath}/createThread">
-                <button class="ask-question-button">Ask question</button>
-            </a>
-        </div>
+        <c:if test="${user_data != null}">
+            <div class="button-position">
+                <a href="${pageContext.request.contextPath}/createThread">
+                    <button class="ask-question-button">Ask question</button>
+                </a>
+            </div>
+        </c:if>
+
         <section class="questions-list">
             <h2 class="featured">Featured Questions</h2>
 
