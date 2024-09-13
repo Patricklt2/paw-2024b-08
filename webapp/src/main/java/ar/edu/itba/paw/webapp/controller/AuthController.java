@@ -24,6 +24,9 @@ import java.util.Optional;
 
 import ar.edu.itba.paw.models.Roles;
 
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+
 @Controller
 public class AuthController {
 
@@ -90,5 +93,11 @@ public class AuthController {
         }
 
         return new ModelAndView("login");
+    }
+
+    @RequestMapping("/logout")
+    public ModelAndView requestMethodName() {
+        SecurityContextHolder.getContext().setAuthentication(null);
+        return new ModelAndView("redirect:/");
     }
 }

@@ -66,8 +66,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
-    public long findVotesByAnswerId(final long id){
-        return userAnswerDao.findVotesByAnswerId(id);
+    public boolean hasReplied(final UserThread thread, final UserWithoutRoles user){
+        return userAnswerDao.hasReplied(thread.getId(), user.getId());
     }
 
     // Everything below this line is deprecated and will be deleted in the near

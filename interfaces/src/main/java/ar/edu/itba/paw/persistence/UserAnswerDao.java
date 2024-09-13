@@ -56,13 +56,15 @@ public interface UserAnswerDao {
      */
     void removeVote(final long userId, final long answerId);
 
+
     /**
-     * Retrieve the votes count for a specific answer by its id.
+     * Get the existence of a user's answer to a thread exists in the DB.
      *
-     * @param id ID of the answer whose votes will be count.
-     * @return The amount of upvotes the answer has.
+     * @param threadId ID of the thread to check.
+     * @param userId ID of the user to check for.
+     * @return True if the user has replied to the thread. False if the user hasn't.
      */
-    long findVotesByAnswerId(final long id);
+    boolean hasReplied(final long threadId, final long userId);
 
     //Everything below this line is deprecated and will be deleted in the near future
 
