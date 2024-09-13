@@ -17,8 +17,8 @@ form {
     text-align: left;
     margin-top: 10px;
     width: 60%;
-    display: block; /* Asegura que las etiquetas ocupen el ancho de los inputs */
-    margin-bottom: -5px; /* Ajusta el espaciado para estar más cerca del input */
+    display: block; 
+    margin-bottom: -5px;
 }
 
 input, textarea {
@@ -39,8 +39,8 @@ label {
     text-align: left;
     margin-top: 10px;
     width: 60%;
-    display: block; /* Asegura que las etiquetas ocupen el ancho de los inputs */
-    margin-bottom: -5px; /* Ajusta el espaciado para estar más cerca del input */
+    display: block;
+    margin-bottom: -5px;
 }
 
 textarea {
@@ -89,7 +89,7 @@ button:hover, input[type="submit"]:hover {
     text-align: center;
 }
 
-.tag-checkbox:checked + .tag {
+.clicked {
     background-color: #2b8eb4;
     color: white;
     border-color: #004a69;

@@ -40,3 +40,19 @@
 </body>
 <jsp:include page="components/footer.jsp" />
 </html>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const tags = document.querySelectorAll('.tag');
+
+        tags.forEach(function(tag) {
+            tag.addEventListener('click', function() {
+                if (tag.classList.contains('clicked')) {
+                    tag.classList.remove('clicked');
+                } else {
+                    tag.classList.add('clicked');
+                }
+            });
+        });
+    });
+</script>
