@@ -52,7 +52,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
-    public void upVote(final User user, final UserAnswer answer){
+    public void upVote(final UserWithoutRoles user, final UserAnswer answer){
         try {
             userAnswerDao.upVote(user.getId(), answer.getId());
         } catch(InvalidEntryException e) {
@@ -61,13 +61,18 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
-    public void removeVote(final User user, final UserAnswer answer){
+    public void removeVote(final UserWithoutRoles user, final UserAnswer answer){
         userAnswerDao.removeVote(user.getId(),answer.getId());
     }
 
     @Override
     public boolean hasReplied(final UserThread thread, final UserWithoutRoles user){
         return userAnswerDao.hasReplied(thread.getId(), user.getId());
+    }
+
+    @Override
+    public boolean hasVoted(final UserAnswer answer, final UserWithoutRoles user){
+        return userAnswerDao.hasVoted(answer.getId(), user.getId());
     }
 
     // Everything below this line is deprecated and will be deleted in the near
