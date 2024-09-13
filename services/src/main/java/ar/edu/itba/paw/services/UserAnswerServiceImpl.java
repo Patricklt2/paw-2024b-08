@@ -51,6 +51,25 @@ public class UserAnswerServiceImpl implements UserAnswerService {
         return userAnswerDao.findByThreadIdPaginated(thread.getId(), pageNum, pageSize);
     }
 
+    @Override
+    public void upVote(final User user, final UserAnswer answer){
+        try {
+            userAnswerDao.upVote(user.getId(), answer.getId());
+        } catch(InvalidEntryException e) {
+            throw new IllegalArgumentException("User has already voted this answer.", e);
+        }
+    }
+
+    @Override
+    public void removeVote(final User user, final UserAnswer answer){
+        userAnswerDao.removeVote(user.getId(),answer.getId());
+    }
+
+    @Override
+    public long findVotesByAnswerId(final long id){
+        return userAnswerDao.findVotesByAnswerId(id);
+    }
+
     // Everything below this line is deprecated and will be deleted in the near
     // future
 

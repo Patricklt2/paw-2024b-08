@@ -1,9 +1,7 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.models.UserWithoutRoles;
+import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 
 import java.util.List;
@@ -45,6 +43,32 @@ public interface UserAnswerService {
      * @throws IllegalArgumentException If the page or pageSize are less than 1.
      */
     Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int pageNum, final int pageSize);
+
+    /**
+     * Provides an upvote to a user answer by both userId and AnswerId in the DB.
+     *
+     * @param user User that upvote the answer.
+     * @param answer Answer that will be upvoted.
+     * @throws IllegalArgumentException If user has already voted the answer.
+     */
+    void upVote(final User user, final UserAnswer answer);
+
+    /**
+     * Removes a vote from a user answer by both userId and AnswerId in the DB.
+     *
+     * @param user User that wants to remove their vote.
+     * @param answer Answer that will have the vote removed.
+     */
+    void removeVote(final User user, final UserAnswer answer);
+
+    /**
+     * Retrieve the votes count for a specific answer by its id.
+     *
+     * @param id ID of the answer whose votes will be count.
+     * @return The amount of upvotes the answer has.
+     */
+    long findVotesByAnswerId(final long id);
+
 
     // Everything below this line is deprecated and will be deleted in the near
     // future

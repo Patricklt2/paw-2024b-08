@@ -22,12 +22,12 @@ public interface UserAnswerDao {
     UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer, final List<Image> attachments);
 
     /**
-     * Retrieves the total number of answers to a thread in the DB.
+     * Get the UserAnswer by id in the DB
      *
-     * @param threadId The id of the thread.
-     * @return The total number of answers to a thread.
+     * @param id The answer's id to search for.
+     * @return The thread if found.
      */
-    long count(long threadId);
+    Optional<UserAnswer> findById(final long id);
 
     /**
      * Get the answers to a thread by the thread's id in the DB
@@ -42,8 +42,8 @@ public interface UserAnswerDao {
     /**
      * Provides an upvote to a user answer by both userId and AnswerId in the DB.
      *
-     * @param userId ID from user that upvote the answer.
-     * @param answerId ID from answer that will be upvoted.
+     * @param userId ID of the user that upvote the answer.
+     * @param answerId ID of the answer that will be upvoted.
      * @throws InvalidEntryException If user has already voted the answer.
      */
     void upVote(final long userId, final long answerId);
@@ -51,10 +51,18 @@ public interface UserAnswerDao {
     /**
      * Removes a vote from a user answer by both userId and AnswerId in the DB.
      *
-     * @param userId ID from user that wants to remove their vote.
-     * @param answerId ID from answer that will have the vote removed.
+     * @param userId ID of the user that wants to remove their vote.
+     * @param answerId ID of the answer that will have the vote removed.
      */
     void removeVote(final long userId, final long answerId);
+
+    /**
+     * Retrieve the votes count for a specific answer by its id.
+     *
+     * @param id ID of the answer whose votes will be count.
+     * @return The amount of upvotes the answer has.
+     */
+    long findVotesByAnswerId(final long id);
 
     //Everything below this line is deprecated and will be deleted in the near future
 
@@ -78,11 +86,11 @@ public interface UserAnswerDao {
     List<UserAnswer> get(final long threadID, final int page, final int pageSize);
 
     /**
-     * Get the UserAnswer by id in the DB
+     * Retrieves the total number of answers to a thread in the DB.
      *
-     * @param id The answer's id to search for.
-     * @return The thread if found.
+     * @param threadId The id of the thread.
+     * @return The total number of answers to a thread.
      */
     @Deprecated
-    Optional<UserAnswer> findById(final long id);
+    long count(long threadId);
 }

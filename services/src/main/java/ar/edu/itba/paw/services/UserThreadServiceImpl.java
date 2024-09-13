@@ -80,7 +80,21 @@ public class UserThreadServiceImpl implements UserThreadService {
     public List<SearchHit> searchByText(final String queryText, final boolean requireAllTerms){
         return userThreadDao.searchByText(queryText, requireAllTerms);
     }
-    
+
+    @Override
+    public void deleteByThreadId(final long threadId){
+        userThreadDao.deleteByThreadId(threadId);
+    }
+
+    @Override
+    public void closeThreadById(final long threadId){
+        try {
+            userThreadDao.closeThreadById(threadId);
+        } catch( InvalidEntryException e ) {
+            throw new IllegalArgumentException("Thread is already closed.", e);
+        }
+    }
+
     //Everything below this line is deprecated and will be deleted in the near future
 
     @Override

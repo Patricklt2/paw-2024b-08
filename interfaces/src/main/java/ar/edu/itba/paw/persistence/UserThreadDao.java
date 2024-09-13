@@ -84,7 +84,6 @@ public interface UserThreadDao {
      */
     void markCorrect(final UserThread thread, final UserAnswer answer);
 
-
     /**
      * Deletes a thread in the DB.
      *

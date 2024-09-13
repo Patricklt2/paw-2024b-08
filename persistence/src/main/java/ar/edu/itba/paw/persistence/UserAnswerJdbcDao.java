@@ -85,7 +85,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         List<UserAnswer> answers = jdbcTemplate.query("SELECT a.id, a.user_id, a.thread_id, " +
                         "a.body, a.created_at, u.email " +
                         "FROM answers a JOIN users u ON " +
-                        "a.user_id = u.id WHERE a.thread_id = ? LIMIT ? OFFSET ?",
+                        "a.user_id = u.id WHERE a.thread_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
                 ROW_MAPPER, threadId, pageSize, (pageNum - 1) * pageSize).stream()
                 .map(this::searchAttributes).toList();
 
@@ -95,6 +95,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         return new Pagination<>(answers, pageNum, pageSize, total);
     }
 
+    @Override
     public void upVote(final long userId, final long answerId){
         try {
             votesJdbcInsert.execute(Map.of("user_id", userId, "answer_id", answerId));
@@ -103,8 +104,17 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         }
     }
 
+    @Override
     public void removeVote(final long userId, final long answerId){
         jdbcTemplate.update("DELETE FROM answer_upvotes WHERE (answer_id = ? AND user_id = ?)", answerId, userId);
+    }
+
+    @Override
+    public long findVotesByAnswerId(final long id){
+        return Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) " +
+                "FROM answer_upvotes " +
+                "WHERE answer_id = ?",
+                Long.class, id));
     }
 
 

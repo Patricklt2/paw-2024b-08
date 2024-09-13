@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
 public interface UserThreadService {
@@ -77,6 +78,21 @@ public interface UserThreadService {
      * @throws IllegalArgumentException If the page or pageSize are less than 1.
      */
     Pagination<UserThread> getPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Deletes a thread in the Service.
+     *
+     * @param threadId ID of the thread to be deleted.
+     */
+    void deleteByThreadId(final long threadId);
+
+    /**
+     * Closes a thread in the Service.
+     *
+     * @param threadId ID of the thread to be closed.
+     * @throws IllegalArgumentException If the thread is already closed.
+     */
+    void closeThreadById(final long threadId);
 
 
     /**
