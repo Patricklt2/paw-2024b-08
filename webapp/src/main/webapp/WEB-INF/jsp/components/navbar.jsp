@@ -1,3 +1,10 @@
+<%-- Usage --%>
+<%--
+<jsp:include page="components/navbar.jsp" >
+    <jsp:param name="current" value="home" />
+</jsp:include>
+--%>
+
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/navbar.css">
@@ -13,8 +20,17 @@
             <li><a href="${pageContext.request.contextPath}/tags" class="${param.current == 'tags-search' ? 'selected' : 'not-selected'}">Tags</a></li>
         </ul>
         <div class="buttons-container">
-            <a href="${pageContext.request.contextPath}/login" class="login-button">Log in</a>
-            <a href="${pageContext.request.contextPath}/register" class="signup-button">Sign Up</a>
+            <c:choose>
+                <c:when test="${user_data != null}">
+                    <%-- Log out could be inside the TBD profile page IF the user profile id == user_data.id --%>
+                    <%-- <a href="${pageContext.request.contextPath}/profile/<c:out value="${user_data.username}" />" class="profile-button">Profile</a> --%>
+                    <a href="${pageContext.request.contextPath}/logout" class="login-button">Log out</a>
+                </c:when>
+                <c:otherwise>
+                    <a href="${pageContext.request.contextPath}/login" class="login-button">Log in</a>
+                    <a href="${pageContext.request.contextPath}/register" class="signup-button">Sign Up</a>
+                </c:otherwise>
+            </c:choose>
         </div>
     </nav>
 </header>
