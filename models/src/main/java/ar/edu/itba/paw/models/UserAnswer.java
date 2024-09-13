@@ -35,10 +35,7 @@ public class UserAnswer extends UserContentWithAttachments {
      */
     public UserAnswer(final long id, final UserWithoutRoles user, final long threadId, final String body,
                       final Timestamp createdAt) {
-        super(id, user, body, createdAt);
-        
-        this.threadId = threadId;
-        this.votesCount = 0;
+        this(id, user, threadId, body, createdAt, 0);
     }
 
     /**
