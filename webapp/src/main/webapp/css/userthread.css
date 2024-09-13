@@ -60,10 +60,10 @@ footer {
     width: 50%;
     margin-left: 20%;
     display: grid;
-    grid-template-columns: 70% 30%; /* Configura el grid en 70% y 30% */
+    grid-template-columns: 70% 30%;
     padding: 10px;
-    align-items: center; /* Centra verticalmente los elementos dentro de las celdas de la grid */
-    gap: 10px; /* Añade espacio entre las columnas */
+    align-items: center;
+    gap: 10px;
     margin-bottom: 10px;
 }
 
@@ -73,8 +73,8 @@ footer {
 
 .answer-content p {
     font-size: 18px;
-    margin: 0; /* Elimina el margen por defecto del párrafo */
-    word-wrap: break-word; /* Asegura que el contenido largo no se salga del contenedor */
+    margin: 0;
+    word-wrap: break-word;
 }
 
 .answer-meta {
@@ -97,7 +97,7 @@ footer {
     border-radius: 50px;
     cursor: pointer;
     transition: background-color 0.3s ease, color 0.3s ease;
-    margin-right: 0; /* Asegura que no haya margen derecho adicional */
+    margin-right: 0;
 }
 
 .answer-button:hover {
@@ -133,34 +133,18 @@ footer {
 }
 
 textarea {
-    width: 100%; /* Para ocupar todo el ancho disponible */
-    height: 150px; /* Ajusta la altura según prefieras */
-    margin-bottom: 20px; /* Espacio debajo del textarea */
-    padding: 10px; /* Espacio interno */
-    box-sizing: border-box; /* Para incluir el padding en el ancho */
-    font-size: 16px; /* Tamaño de texto */
-    border: 1px solid #ccc; /* Borde del textarea */
-    border-radius: 8px; /* Bordes redondeados */
-    resize: vertical; /* Solo permite cambiar el tamaño verticalmente */
-}
-
-.submit-answer-button {
-    background-color: #015689;
-    color: white;
+    width: 100%;
+    height: 150px;
+    margin-bottom: 20px;
     padding: 10px;
-    border-radius: 50px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    display: block; /* Asegura que esté en una nueva línea */
-    margin-top: 10px; /* Espacio entre el textarea y el botón */
-    width: 100%; /* Que ocupe el ancho del contenedor */
     box-sizing: border-box;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    resize: vertical;
 }
 
-.submit-answer-button:hover {
-    background-color: #013f5b;
-}
+
 
 .close {
     color: #aaa;

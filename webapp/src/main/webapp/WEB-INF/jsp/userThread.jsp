@@ -73,7 +73,7 @@
         document.getElementById("answerModal").style.display = "none";
     }
 
-    // Close the modal if clicked outside of it
+
     window.onclick = function(event) {
         const modal = document.getElementById("answerModal");
         if (event.target == modal) {
