@@ -7,14 +7,14 @@
 <head>
     <meta charset="UTF-8">
     <title>Login</title>
-    <link href="<c:out value='${pageContext.request.contextPath}/css/loginregister.css' />" rel="stylesheet" />
+    <link href="${pageContext.request.contextPath}/css/loginregister.css" rel="stylesheet" />
 </head>
 
 <body>
 <article>
-    <img class="img" src="<c:out value='${pageContext.request.contextPath}/resources/logo.png' />" alt="<spring:message code='itbaexchange.logo'/>">
+    <img class="img" src="${pageContext.request.contextPath}/resources/logo.png" alt="<spring:message code='itbaexchange.logo'/>">
 
-    <form action="<c:out value='${pageContext.request.contextPath}/login' />" method="post">
+    <form action="${pageContext.request.contextPath}/login" method="post">
         <h2 class="form-title">Login</h2>
 
         <a class="field-titles"><label for="email">Email: </label></a>
@@ -24,15 +24,15 @@
         <input name="password" type="password" id="password" class="form-input"/>
 
         <div style="display: flex; justify-content: space-between;">
-            <a class="field-titles"><label for="remember_me">Mantener sesión abierta</label></a>
+            <a class="field-titles"><label path="remember_me">Mantener sesión abierta</label></a>
             <input type="checkbox" name="remember_me" id="remember_me" />
         </div>
 
         <c:if test="${param.error != null}">
-            <p style="color:red"><c:out value='Jaja, nop' /></p>
+            <p style="color:red">Jaja, nop</p>
         </c:if>
 
-        <p><a href="<c:out value='${pageContext.request.contextPath}/register' />" class="redirect">Don't have an account?</a></p>
+        <p><a href="${pageContext.request.contextPath}/register" class="redirect">Don't have an account?</a></p>
 
         <button type="submit">Log in</button>
     </form>

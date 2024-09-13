@@ -15,26 +15,16 @@
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 
-<link rel="stylesheet" href="<c:out value='${pageContext.request.contextPath}/css/components/thread.css' />">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/components/thread.css">
 
 <article class="question">
     <div class="left-side">
         <c:choose>
             <c:when test="${param.answered}">
-                <img class="tick" src="<c:out value='${pageContext.request.contextPath}/resources/tick.png' />" alt="tick" />
+                <img class="tick" src="${pageContext.request.contextPath}/resources/tick.png" alt="tick" />
             </c:when>
             <c:otherwise>
-                <img class="tick-progress" src="<c:out value='${pageContext.request.contextPath}/resources/in-progress-tick.png' />" alt="tick-in-progress" />
-            </c:otherwise>
-        </c:choose>
-        <c:choose>
-            <c:when test="${param.current == 'home'}">
-                <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="tick" />
-                <p class="comment-count">8</p>
-            </c:when>
-            <c:otherwise>
-                <img class="comment-alternate" src="${pageContext.request.contextPath}/resources/comment.png" alt="tick" />
-                <p class="comment-count">8</p>
+                <img class="tick" src="${pageContext.request.contextPath}/resources/in-progress-tick.png" alt="tick" />
             </c:otherwise>
         </c:choose>
     </div>
@@ -42,7 +32,7 @@
         <h2 class="thread-title-grid">
             <c:choose>
                 <c:when test="${param.linked}">
-                    <a href="<c:out value='${pageContext.request.contextPath}/thread/${param.id}' />" class="q-title linked">
+                    <a href="${pageContext.request.contextPath}/thread/${param.id}" class="q-title linked">
                         <c:out value="${param.title}" />
                     </a>
                 </c:when>
@@ -53,38 +43,21 @@
                 </c:otherwise>
             </c:choose>
         </h2>
-        <c:choose>
-            <c:when test="${param.current == 'home'}">
-            </c:when>
-            <c:otherwise>
-                <p class="question-content">
-                    <c:out value="${param.body}" />
-                </p>
-            </c:otherwise>
-        </c:choose>
+        <p class="question-content">
+            <c:out value="${param.body}" />
+        </p>
         <div class="thread-tags-container">
             <c:forEach var="tag" items="${requestScope.thread_tags}">
-                <a href="<c:out value='${pageContext.request.contextPath}/tags?t=${tag.tag}' />" class="tag">
+                <a href="${pageContext.request.contextPath}/tags?t=${tag.tag}" class="tag">
                     #<c:out value="${tag.tag}" />
                 </a>
             </c:forEach>
         </div>
     </div>
-    <c:choose>
-        <c:when test="${param.current == 'home'}">
-            <div class="right-info">
-                <span>Asked by</span>
-                <span><c:out value="${param.username}" /></span>
-            </div>
-        </c:when>
-        <c:otherwise>
-            <div class="right-info-alternate">
-                <span>Asked by</span>
-                <span><c:out value="${param.username}" /></span>
-            </div>
-        </c:otherwise>
-    </c:choose>
-
+    <div class="right-info">
+        <span>Asked by</span>
+        <span><c:out value="${param.username}" /></span>
+    </div>
 </article>
 
 
