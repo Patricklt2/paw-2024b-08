@@ -48,11 +48,22 @@
     display: flex;
     gap: 10px;
     overflow-x: auto;
-    padding: 10px 10px 10px 10px;
+    padding: 16px 10px 10px 10px;
     box-sizing: border-box;
 }
 
 .right-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: left;
+    height: 94%;
+    color: #999999;
+    margin-top: -5px;
+}
+
+.right-info-alternate {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -77,10 +88,34 @@
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+.comment {
+    width: 36px;
+    height: 36px;
+    margin-right: 10px;
+    padding-right: 12px;
+    padding-top: 10px;
+}
+
+.comment-alternate {
+    width: 36px;
+    height: 36px;
+    margin-right: 10px;
+    padding-right: 12px;
+    padding-top: 30px;
+}
+
 .tick {
     width: 36px;
     height: 36px;
     margin-right: 10px;
+}
+
+.tick-progress {
+    width: 40px;
+    height: 40px;
+    margin-right: 10px;
+    margin-left: -1.6px;
+    margin-bottom: -3px;
 }
 
 .q-title {
@@ -88,6 +123,10 @@
     text-decoration: none;
     font-size: 26px;
     font-weight: bold;
+}
+
+.q-title.linked{
+    padding-bottom: 10px;
 }
 
 .thread-title-grid{
@@ -101,4 +140,9 @@
     margin: 18px 0px;
 }
 
-
+.comment-count{
+    text-align: left;
+    padding-bottom: 10px;
+    padding-left: 13px;
+    margin: -2px 0px 0px;
+}

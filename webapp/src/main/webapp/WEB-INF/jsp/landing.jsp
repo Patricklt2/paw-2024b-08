@@ -27,9 +27,8 @@
                 <jsp:include page="components/thread.jsp" >
                     <jsp:param name="id" value="${thread.id}" />
                     <jsp:param name="title" value="${thread.title}" />
-                    <jsp:param name="body" value="${thread.body}" />
                     <jsp:param name="username" value="${thread.user.username}" />
-
+                    <jsp:param name="current" value="home" />
                     <jsp:param name="linked" value="true" />
                     <jsp:param name="answered" value="${thread.correct != 0}" />
                 </jsp:include>
