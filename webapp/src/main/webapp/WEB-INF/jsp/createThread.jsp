@@ -5,13 +5,13 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <link href="${pageContext.request.contextPath}/css/createThread.css" rel="stylesheet"/>
+    <link href="<c:out value='${pageContext.request.contextPath}/css/createThread.css' />" rel="stylesheet"/>
     <meta charset="UTF-8">
     <title>Create New Thread</title>
 </head>
 <body>
 
-<form:form action="${pageContext.request.contextPath}/createThread" method="post" modelAttribute="createThread">
+<form:form action="<c:out value='${pageContext.request.contextPath}/createThread' />" method="post" modelAttribute="createThread">
     <h2 class="form-title">Create a New Post</h2>
 
     <a class="field-titles"><form:label path="title">Title:</form:label></a>
@@ -25,8 +25,8 @@
     <a class="field-titles"><form:label path="tags">Tags:</form:label></a>
     <div class="tags-container">
         <c:forEach var="tag" items="${tagList}">
-            <form:checkbox path="tags" id="${tag.id}" value="${tag.tag}"  style="display:none;" />
-            <form:label for="${tag.id}" class="tag" path="tags">
+            <form:checkbox path="tags" id="<c:out value='${tag.id}' />" value="<c:out value='${tag.tag}' />"  style="display:none;" />
+            <form:label for="<c:out value='${tag.id}' />" class="tag" path="tags">
                 <c:out value="${tag.tag}"/>
             </form:label>
         </c:forEach>

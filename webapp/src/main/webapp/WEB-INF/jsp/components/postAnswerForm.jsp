@@ -2,9 +2,9 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 
-<link href="${pageContext.request.contextPath}/css/components/postAnswerForm.css" rel="stylesheet"/>
+<link href="<c:out value='${pageContext.request.contextPath}/css/components/postAnswerForm.css' />" rel="stylesheet"/>
 
-<form:form action="${pageContext.request.contextPath}/thread/${threadId}/postAnswer" method="post" modelAttribute="postAnswer">
+<form:form action="<c:out value='${pageContext.request.contextPath}/thread/${threadId}/postAnswer' />" method="post" modelAttribute="postAnswer">
     <h2 class="form-title">Add a new answer</h2>
     <a class="field-titles">
         <form:textarea cssClass="textarea" name="body" id="body" placeholder="Type your answer here..." path="body"/>

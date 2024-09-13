@@ -7,13 +7,13 @@
 <head>
     <meta charset="UTF-8">
     <title>Register</title>
-    <link href="${pageContext.request.contextPath}/css/loginregister.css" rel="stylesheet" />
+    <link href="<c:out value='${pageContext.request.contextPath}/css/loginregister.css' />" rel="stylesheet" />
 </head>
 
 <body>
 
 <article>
-    <img class="img" src="${pageContext.request.contextPath}/resources/logo.png" alt="<spring:message code='itbaexchange.logo'/>">
+    <img class="img" src="<c:out value='${pageContext.request.contextPath}/resources/logo.png' />" alt="<spring:message code='itbaexchange.logo'/>">
 
     <form:form action="register" method="post" modelAttribute="register">
         <h2 class="form-title">Register</h2>
@@ -30,7 +30,7 @@
         <form:input type="password" id="passwordConfirmation" path="passwordConfirmation" cssClass="form-input"/>
         <form:errors path="passwordConfirmation" element="p" cssStyle="color:red"/>
 
-        <p><a href="${pageContext.request.contextPath}/login" class="redirect">Already have an account?</a></p>
+        <p><a href="<c:out value='${pageContext.request.contextPath}/login' />" class="redirect">Already have an account?</a></p>
 
         <form:button type="submit">Register</form:button>
     </form:form>

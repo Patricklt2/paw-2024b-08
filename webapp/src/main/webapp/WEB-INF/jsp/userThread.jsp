@@ -4,7 +4,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <link href="${pageContext.request.contextPath}/css/userthread.css" rel="stylesheet"/>
+    <link href="<c:out value='${pageContext.request.contextPath}/css/userthread.css' />" rel="stylesheet"/>
     <title><c:out value="${thread.title}"/></title>
 </head>
 <body>
@@ -15,13 +15,13 @@
     <section class="questions-list">
         <c:set var="thread_tags" value="${thread.tags}" scope="request" />
         <jsp:include page="components/thread.jsp" >
-            <jsp:param name="id" value="${thread.id}" />
-            <jsp:param name="title" value="${thread.title}" />
-            <jsp:param name="body" value="${thread.body}" />
-            <jsp:param name="username" value="${thread.user.username}" />
+            <jsp:param name="id" value="<c:out value='${thread.id}' />" />
+            <jsp:param name="title" value="<c:out value='${thread.title}' />" />
+            <jsp:param name="body" value="<c:out value='${thread.body}' />" />
+            <jsp:param name="username" value="<c:out value='${thread.user.username}' />" />
 
             <jsp:param name="linked" value="false" />
-            <jsp:param name="answered" value="${thread.correct != 0}" />
+            <jsp:param name="answered" value="<c:out value='${thread.correct != 0}' />" />
         </jsp:include>
 
         <c:forEach var="answer" items="${answers}">
@@ -30,16 +30,16 @@
                     <div class="meta-info">
                         <span>Answer by <c:out value="${answer.user.username}" />:</span>
                     </div>
-                    <p>${answer.body}</p>
+                    <p><c:out value="${answer.body}" /></p>
                 </div>
                 <div class="answer-meta">
                     <c:choose>
                         <c:when test="${thread.correct == answer.id}">
-                            <img height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
+                            <img height="32px" width="32px" src="<c:out value='${pageContext.request.contextPath}/resources/tick.png' />"/>
                         </c:when>
                         <c:when test="${user_data != null && thread.user.id == user_data.id}">
-                            <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}">
-                                <input type="hidden" value="${answer.id}" name="selectedAnswer"/>
+                            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}' />">
+                                <input type="hidden" value="<c:out value='${answer.id}' />" name="selectedAnswer"/>
                                 <button class="answer-button">Mark as correct</button>
                             </form>
                         </c:when>
@@ -57,7 +57,7 @@
                 <div class="modal-content">
                     <span class="close" onclick="closeModal()">&times;</span>
                     <jsp:include page="components/postAnswerForm.jsp">
-                        <jsp:param name="threadId" value="${thread.id}"/>
+                        <jsp:param name="threadId" value="<c:out value='${thread.id}' />"/>
                     </jsp:include>
                 </div>
             </div>

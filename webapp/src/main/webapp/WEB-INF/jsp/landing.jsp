@@ -4,8 +4,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
-    <link href="${pageContext.request.contextPath}/css/landing.css" rel="stylesheet"/>
+    <link rel="icon" href="<c:out value='${pageContext.request.contextPath}/resources/favicon.ico' />" type="image/x-icon"/>
+    <link href="<c:out value='${pageContext.request.contextPath}/css/landing.css' />" rel="stylesheet"/>
     <title>ITBA Exchange</title>
 </head>
 <body>
@@ -16,7 +16,7 @@
     <div>
         <c:if test="${user_data != null}">
             <div class="button-position">
-                <a href="${pageContext.request.contextPath}/createThread">
+                <a href="<c:out value='${pageContext.request.contextPath}/createThread' />">
                     <button class="ask-question-button">Ask question</button>
                 </a>
             </div>
@@ -32,7 +32,6 @@
                     <jsp:param name="title" value="${thread.title}" />
                     <jsp:param name="body" value="${thread.body}" />
                     <jsp:param name="username" value="${thread.user.username}" />
-
                     <jsp:param name="linked" value="true" />
                     <jsp:param name="answered" value="${thread.correct != 0}" />
                 </jsp:include>
@@ -42,7 +41,7 @@
 
             <jsp:include page="components/paging.jsp" >
                 <jsp:param name="urlPath" value="" />
-                <jsp:param name="totalPages" value="${totalPages}" />
+                <jsp:param name="totalPages" value="<c:out value='${totalPages}' />" />
             </jsp:include>
         </section>
     </div>
