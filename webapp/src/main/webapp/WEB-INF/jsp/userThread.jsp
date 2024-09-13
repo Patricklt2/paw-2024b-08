@@ -1,5 +1,6 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -7,10 +8,10 @@
     <title><c:out value="${thread.title}"/></title>
 </head>
 <body>
+<jsp:include page="components/navbar.jsp">
+    <jsp:param name="current" value="home"/>
+</jsp:include>
 <main>
-    <jsp:include page="components/navbar.jsp">
-        <jsp:param name="current" value="home"/>
-    </jsp:include>
     <section class="questions-list">
         <c:set var="thread_tags" value="${thread.tags}" scope="request" />
         <jsp:include page="components/thread.jsp" >

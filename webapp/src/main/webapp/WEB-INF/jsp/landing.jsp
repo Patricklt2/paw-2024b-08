@@ -1,7 +1,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
-<!DOCTYPE html>
 
+<!DOCTYPE html>
 <html>
 <head>
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
@@ -9,10 +9,10 @@
     <title>ITBA Exchange</title>
 </head>
 <body>
+<jsp:include page="components/navbar.jsp">
+    <jsp:param name="current" value="home"/>
+</jsp:include>
 <main>
-    <jsp:include page="components/navbar.jsp">
-        <jsp:param name="current" value="home"/>
-    </jsp:include>
     <div>
         <div class="button-position">
             <a href="${pageContext.request.contextPath}/createThread">
