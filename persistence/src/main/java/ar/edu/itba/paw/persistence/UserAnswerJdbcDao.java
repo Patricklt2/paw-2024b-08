@@ -30,7 +30,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
             new UserWithoutRoles(rs.getLong("user_id"),rs.getString("email")),
             rs.getLong("thread_id"),
             rs.getString("body"),
-            rs.getTimestamp("created_at"));
+            rs.getTimestamp("created_at"),
+            rs.getLong("votes_count"));
 
     public UserAnswerJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
@@ -75,17 +76,27 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public Optional<UserAnswer> findById(final long id) {
         return jdbcTemplate
-                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email FROM answers a JOIN users u ON a.user_id = u.id WHERE a.id = ?", ROW_MAPPER, id)
+                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, COALESCE(COUNT(au.answer_id), 0) AS vote_count " +
+                        "FROM answers a " +
+                        "JOIN users u ON a.user_id = u.id " +
+                        "LEFT JOIN answer_upvotes au ON au.answer_id = a.id " +
+                        "WHERE a.id = ? " +
+                        "GROUP BY a.id, u.email", ROW_MAPPER, id, id)
                 .stream().map(this::searchAttributes).findFirst();
     }
 
 
     @Override
     public Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize) {
-        List<UserAnswer> answers = jdbcTemplate.query("SELECT a.id, a.user_id, a.thread_id, " +
-                        "a.body, a.created_at, u.email " +
-                        "FROM answers a JOIN users u ON " +
-                        "a.user_id = u.id WHERE a.thread_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
+        List<UserAnswer> answers = jdbcTemplate.query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, " +
+                                "COALESCE(COUNT(au.answer_id), 0) AS vote_count " +
+                                "FROM answers a " +
+                                "JOIN users u ON a.user_id = u.id " +
+                                "LEFT JOIN answer_upvotes au ON au.answer_id = a.id " +
+                                "WHERE a.thread_id = ? " +
+                                "GROUP BY a.id, a.created_at, u.email " +
+                                "ORDER BY a.created_at DESC " +
+                                "LIMIT ? OFFSET ?",
                 ROW_MAPPER, threadId, pageSize, (pageNum - 1) * pageSize).stream()
                 .map(this::searchAttributes).toList();
 
@@ -110,13 +121,10 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     }
 
     @Override
-    public long findVotesByAnswerId(final long id){
-        return Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) " +
-                "FROM answer_upvotes " +
-                "WHERE answer_id = ?",
-                Long.class, id));
+    public boolean hasReplied(final long threadId, final long userId){
+        return jdbcTemplate.query("SELECT EXISTS(SELECT 1 FROM answers WHERE thread_id = ? AND user_id = ?) AS value",
+                (rs, rn) -> rs.getBoolean("value"),threadId, userId).getFirst();
     }
-
 
     private UserAnswer searchAttributes(UserAnswer ua) {
         List<Long> attachments = jdbcTemplate.query(

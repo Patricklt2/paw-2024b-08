@@ -8,6 +8,23 @@ import java.util.Objects;
  */
 public class UserAnswer extends UserContentWithAttachments {
     private final Long threadId;
+    private final long votesCount;
+
+    /**
+     * @param id        The identifier of the answer.
+     * @param user    The user that created the answer.
+     * @param threadId  The identifier of the thread that the answer belongs to.
+     * @param body      The body of the answer.
+     * @param votesCount The amount of votes the answer has.
+     * @param createdAt The creation date of the answer.
+     */
+    public UserAnswer(final long id, final UserWithoutRoles user, final long threadId, final String body,
+            final Timestamp createdAt, final long votesCount) {
+        super(id, user, body, createdAt);
+
+        this.threadId = threadId;
+        this.votesCount = votesCount;
+    }
 
     /**
      * @param id        The identifier of the answer.
@@ -17,10 +34,11 @@ public class UserAnswer extends UserContentWithAttachments {
      * @param createdAt The creation date of the answer.
      */
     public UserAnswer(final long id, final UserWithoutRoles user, final long threadId, final String body,
-            final Timestamp createdAt) {
+                      final Timestamp createdAt) {
         super(id, user, body, createdAt);
-
+        
         this.threadId = threadId;
+        this.votesCount = 0;
     }
 
     /**
@@ -29,6 +47,11 @@ public class UserAnswer extends UserContentWithAttachments {
     public Long getThreadId() {
         return threadId;
     }
+
+    /**
+     * @return The votes count of the answer.
+     */
+    public long getVotesCount() {return votesCount;}
 
     @Override
     public boolean equals(final Object obj) {

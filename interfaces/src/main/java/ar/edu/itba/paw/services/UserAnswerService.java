@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 
 import java.util.List;
@@ -62,12 +61,13 @@ public interface UserAnswerService {
     void removeVote(final User user, final UserAnswer answer);
 
     /**
-     * Retrieve the votes count for a specific answer by its id.
+     * Get the existence of a user's answer to a thread exists in the Service.
      *
-     * @param id ID of the answer whose votes will be count.
-     * @return The amount of upvotes the answer has.
+     * @param thread The thread to check.
+     * @param user The user to check for.
+     * @return True if the user has replied to the thread. False if the user hasn't.
      */
-    long findVotesByAnswerId(final long id);
+    boolean hasReplied(final UserThread thread, final UserWithoutRoles user);
 
 
     // Everything below this line is deprecated and will be deleted in the near
