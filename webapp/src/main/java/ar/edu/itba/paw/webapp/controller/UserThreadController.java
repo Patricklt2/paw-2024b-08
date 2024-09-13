@@ -99,6 +99,13 @@ public class UserThreadController {
         mav.addObject("thread", thread);
         mav.addObject("answers", answerList);
 
+        // TODO: Replace with hasReplied from UserAnswerService when pagination is added
+        userService.getCurrentUser().ifPresentOrElse((user) -> {
+            boolean replied = answerList.stream().anyMatch(answer -> answer.getUser().equals(user));
+            mav.addObject("user_replied", replied);
+        }, () -> {
+            mav.addObject("user_replied", false);
+        });
 
         mav.addObject("errors", errors);
         mav.addObject("showModal", false);

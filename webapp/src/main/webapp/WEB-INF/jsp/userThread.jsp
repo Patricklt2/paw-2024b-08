@@ -48,17 +48,20 @@
             </article>
         </c:forEach>
 
-        <div class="button-position">
-            <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">Add answer</a>
-        </div>
-        <div id="answerModal" class="modal">
-            <div class="modal-content">
-                <span class="close" onclick="closeModal()">&times;</span>
-                <jsp:include page="components/postAnswerForm.jsp">
-                    <jsp:param name="threadId" value="${thread.id}"/>
-                </jsp:include>
+        <c:if test="${!user_replied}">
+            <div class="button-position">
+                <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">Add answer</a>
             </div>
-        </div>
+
+            <div id="answerModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeModal()">&times;</span>
+                    <jsp:include page="components/postAnswerForm.jsp">
+                        <jsp:param name="threadId" value="${thread.id}"/>
+                    </jsp:include>
+                </div>
+            </div>
+        </c:if>
     </section>
 </main>
 <jsp:include page="components/footer.jsp" />
