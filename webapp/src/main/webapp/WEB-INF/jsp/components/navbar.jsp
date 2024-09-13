@@ -6,6 +6,7 @@
 --%>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 <link rel="stylesheet" href="<c:out value='${pageContext.request.contextPath}/css/navbar.css' />">
 
@@ -25,6 +26,14 @@
                 <a href="<c:out value='${pageContext.request.contextPath}/tags' />" class="${param.current == 'tags-search' ? 'selected' : 'not-selected'}">Tags</a>
             </li>
         </ul>
+
+        <form action="${pageContext.request.contextPath}/search?query={query}" method="get">
+            <div class="search-container">
+                <input type="text" name="query" id="searchQuery" placeholder="Search..." class="search-input"/>
+                <button type="submit" class="search-button">Search</button>
+            </div>
+        </form>
+
         <div class="buttons-container">
             <c:choose>
                 <c:when test="${user_data != null}">
