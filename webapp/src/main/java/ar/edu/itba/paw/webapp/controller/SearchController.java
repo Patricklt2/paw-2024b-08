@@ -6,10 +6,7 @@ import ar.edu.itba.paw.webapp.form.AnswerForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
@@ -24,8 +21,8 @@ public class SearchController {
         this.userThreadService = userThreadService;
     }
 
-    @RequestMapping(path = "/search?query={query}", method = RequestMethod.GET)
-    public ModelAndView threadView(@PathVariable String query) {
+    @RequestMapping(path = "/search", method = RequestMethod.GET)
+    public ModelAndView threadView(@RequestParam("query") String query) {
         if (query == null || query.isEmpty()) {
             return new ModelAndView("redirect:/");
         }
