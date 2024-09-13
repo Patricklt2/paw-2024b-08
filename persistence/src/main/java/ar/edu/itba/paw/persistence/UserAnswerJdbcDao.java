@@ -31,7 +31,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
             rs.getLong("thread_id"),
             rs.getString("body"),
             rs.getTimestamp("created_at"),
-            rs.getLong("votes_count"));
+            rs.getLong("vote_count"));
 
     public UserAnswerJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
