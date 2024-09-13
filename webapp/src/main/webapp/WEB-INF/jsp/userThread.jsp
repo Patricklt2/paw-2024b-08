@@ -37,12 +37,12 @@
                         <c:when test="${thread.correct == answer.id}">
                             <img height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
                         </c:when>
-                        <c:otherwise>
+                        <c:when test="${user_data != null && thread.user.id == user_data.id}">
                             <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}">
                                 <input type="hidden" value="${answer.id}" name="selectedAnswer"/>
                                 <button class="answer-button">Mark as correct</button>
                             </form>
-                        </c:otherwise>
+                        </c:when>
                     </c:choose>
                 </div>
             </article>
