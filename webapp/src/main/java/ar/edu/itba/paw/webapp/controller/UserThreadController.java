@@ -33,7 +33,7 @@ public class UserThreadController {
 
     @Autowired
     public UserThreadController(UserAnswerService userAnswerService, UserThreadService userThreadService,
-                                UserService userService, EmailService emailService) {
+            UserService userService, EmailService emailService) {
         this.userAnswerService = userAnswerService;
         this.userThreadService = userThreadService;
         this.userService = userService;
@@ -42,8 +42,8 @@ public class UserThreadController {
 
     @RequestMapping(path = "/thread/{id:\\d+}/postAnswer", method = RequestMethod.POST)
     public ModelAndView createAnswerPost(@PathVariable Long id,
-                                         @Valid @ModelAttribute("postAnswer") AnswerForm form,
-                                         BindingResult errors, HttpServletRequest request) {
+            @Valid @ModelAttribute("postAnswer") AnswerForm form,
+            BindingResult errors, HttpServletRequest request) {
         if (errors.hasErrors()) {
             ModelAndView mav = threadView(id, form, errors);
             mav.addObject("showModal", true);
@@ -70,12 +70,12 @@ public class UserThreadController {
             return new ModelAndView("redirect:/thread/{id}");
         }
 
-        //If all services worked as intended then a notification email will be sent
+        // If all services worked as intended then a notification email will be sent
         try {
             final String templateName = "responseEmailTemplate";
-            emailService.sendSimpleMessageTemplate(thread.getUser().getEmail(),"A thread you own has been replied to!"
-                    , Map.of("thread_name",thread.getTitle(),"answer_body",form.getBody(),"url",getThreadUrl(id))
-                    ,templateName);
+            emailService.sendSimpleMessageTemplate(thread.getUser().getEmail(), "A thread you own has been replied to!",
+                    Map.of("thread_name", thread.getTitle(), "answer_body", form.getBody(), "url", getThreadUrl(id)),
+                    templateName);
         } catch (IllegalArgumentException e) {
             return new ModelAndView("redirect:/");
         }
@@ -85,8 +85,8 @@ public class UserThreadController {
 
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.GET)
     public ModelAndView threadView(@PathVariable long threadId,
-                                   @ModelAttribute("postAnswer") AnswerForm answerForm,
-                                   BindingResult errors) {
+            @ModelAttribute("postAnswer") AnswerForm answerForm,
+            BindingResult errors) {
         ModelAndView mav = new ModelAndView("userThread");
         UserThread thread = userThreadService.findById(threadId).orElse(null);
 
@@ -107,9 +107,9 @@ public class UserThreadController {
 
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.POST)
     public ModelAndView threadViewPost(@PathVariable long threadId,
-                                       @RequestParam("selectedAnswer") long selectedAnswer,
-                                       @ModelAttribute("postAnswer") AnswerForm answerForm,
-                                       BindingResult errors) {
+            @RequestParam("selectedAnswer") long selectedAnswer,
+            @ModelAttribute("postAnswer") AnswerForm answerForm,
+            BindingResult errors) {
 
         Optional<UserThread> thread = userThreadService.findById(threadId);
         Optional<UserAnswer> answer = userAnswerService.findById(selectedAnswer);
@@ -122,7 +122,7 @@ public class UserThreadController {
     }
 
     private String getThreadUrl(final long threadId) {
-        //Use in local testing
+        // Use in local testing
         // return "http://localhost:8080/webapp_war/thread/" + threadId;
 
         return "http://pawserver.it.itba.edu.ar/paw-2024b-08/thread/" + threadId;
