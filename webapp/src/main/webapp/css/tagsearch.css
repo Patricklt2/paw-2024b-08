@@ -49,6 +49,7 @@
     box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
     transition: background-color 0.3s ease, color 0.3s ease;
     text-align: center;
+    cursor: pointer;
 }
 
 .search-button:hover {
