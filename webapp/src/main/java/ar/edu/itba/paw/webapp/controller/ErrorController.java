@@ -1,20 +1,13 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.models.UserWithoutRoles;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
-
-import java.util.Optional;
 
 @Controller
 public class ErrorController {
@@ -35,6 +28,12 @@ public class ErrorController {
     @RequestMapping(path = "/error403", method = RequestMethod.GET)
     public ModelAndView showError403() {
         ModelAndView mav = new ModelAndView("error403");
+        return mav;
+    }
+
+    @RequestMapping(path = "/error408", method = RequestMethod.GET)
+    public ModelAndView showError408() {
+        ModelAndView mav = new ModelAndView("error408");
         return mav;
     }
 }
