@@ -28,7 +28,7 @@ public class CreateThreadController {
 
     @Autowired
     public CreateThreadController(final TagService tagService, UserService userService,
-                                  final UserThreadService userThreadService) {
+            final UserThreadService userThreadService) {
         this.tagService = tagService;
         this.userService = userService;
         this.userThreadService = userThreadService;
@@ -36,7 +36,8 @@ public class CreateThreadController {
 
     @ModelAttribute("tagList")
     public List<Tag> tagList() {
-        return tagService.getAll();
+        // TODO: Not nice
+        return tagService.getAllPaginated(1, 100).getContent();
     }
 
     @RequestMapping(path = "/createThread", method = RequestMethod.GET)
@@ -52,7 +53,8 @@ public class CreateThreadController {
     }
 
     @RequestMapping(path = "/createThread", method = RequestMethod.POST)
-    public ModelAndView createThreadPost(@Valid @ModelAttribute("createThread") CreateThreadForm form, BindingResult errors) {
+    public ModelAndView createThreadPost(@Valid @ModelAttribute("createThread") CreateThreadForm form,
+            BindingResult errors) {
 
         if (errors.hasErrors()) {
             return openThread(form, errors); // TODO agregar mensaje de error
