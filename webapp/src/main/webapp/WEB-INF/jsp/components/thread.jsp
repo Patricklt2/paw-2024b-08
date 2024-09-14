@@ -29,7 +29,7 @@
         </c:choose>
         <div class="comment-section">
             <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment" />
-            <p class="comment-count">8</p>
+            <p class="comment-count"><c:out value="${param.answerCount}"/></p>
         </div>
     </div>
 

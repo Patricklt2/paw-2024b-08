@@ -19,7 +19,8 @@
             <jsp:param name="title" value="${thread.title}" />
             <jsp:param name="body" value="${thread.body}" />
             <jsp:param name="username" value="${thread.user.username}" />
-
+            <jsp:param name="isClosed" value="${thread.isClosed}" />
+            <jsp:param name="answerCount" value="${thread.answerCount}" />
             <jsp:param name="linked" value="false" />
             <jsp:param name="answered" value="${thread.correct != 0}" />
         </jsp:include>

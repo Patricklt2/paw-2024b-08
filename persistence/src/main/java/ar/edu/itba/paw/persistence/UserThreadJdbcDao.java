@@ -35,7 +35,9 @@ public class UserThreadJdbcDao implements UserThreadDao {
             rs.getString("title"),
             rs.getString("body"),
             rs.getTimestamp("created_at"),
-            rs.getLong("correct"));
+            rs.getLong("correct"),
+            rs.getBoolean("is_closed"),
+            rs.getLong("answer_count"));
 
     public UserThreadJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
@@ -93,8 +95,13 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public Pagination<UserThread> getPaginated(final int pageNum, final int pageSize) {
         final List<UserThread> uts = jdbcTemplate.query(
-                "SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id " +
-                        "ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                "SELECT t.*, u.email, (tc.thread_id IS NOT NULL) AS is_closed, COUNT(a.id) AS answer_count " +
+                        "FROM threads t " +
+                        "JOIN users u ON t.user_id = u.id " +
+                        "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
+                        "LEFT JOIN answers a ON t.id = a.thread_id " +
+                        "GROUP BY t.id, u.email, tc.thread_id, t.created_at " +
+                        "ORDER BY t.created_at DESC LIMIT ? OFFSET ?",
                 ROW_MAPPER, pageSize, (pageNum - 1) * pageSize)
                 .stream().map(this::searchAttributes).toList();
 
@@ -107,7 +114,13 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public Optional<UserThread> findById(long id) {
         final Optional<UserThread> ut = jdbcTemplate
-                .query("SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE t.id = ?", ROW_MAPPER,
+                .query("SELECT t.*, u.email, (tc.thread_id IS NOT NULL) AS is_closed, COUNT(a.id) AS answer_count " +
+                            "FROM threads t " +
+                            "JOIN users u ON t.user_id = u.id " +
+                            "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
+                            "LEFT JOIN answers a ON t.id = a.thread_id " +
+                            "WHERE t.id = ? " +
+                            "GROUP BY t.id, u.email, tc.thread_id", ROW_MAPPER,
                         id)
                 .stream()
                 .findFirst();
@@ -120,7 +133,14 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public Pagination<UserThread> findByUserIdPaginated(final long id, final int pageNum, final int pageSize) {
         final List<UserThread> uts = jdbcTemplate.query(
-                "SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE t.user_id = ? LIMIT ? OFFSET ?",
+                "SELECT t.*, u.email, (tc.thread_id IS NOT NULL) AS is_closed, COUNT(a.id) AS answer_count " +
+                        "FROM threads t " +
+                        "JOIN users u ON t.user_id = u.id " +
+                        "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
+                        "LEFT JOIN answers a ON t.id = a.thread_id " +
+                        "WHERE t.user_id = ? " +
+                        "GROUP BY t.id, u.email, tc.thread_id " +
+                        "LIMIT ? OFFSET ? ",
                 ROW_MAPPER, id, pageSize, (pageNum - 1) * pageSize).stream().map(this::searchAttributes).toList();
 
         final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads " +
@@ -139,12 +159,14 @@ public class UserThreadJdbcDao implements UserThreadDao {
         final String tags_rows = String.join(",",
                 new ArrayList<>(Collections.nCopies(tags.size(), "(CAST(? AS BIGINT))")));
 
-        final String sql = String.format("SELECT t.*, u.email " +
+        final String sql = String.format("SELECT t.*, u.email, (tc.thread_id IS NOT NULL) AS is_closed, COUNT(a.id) AS answer_count " +
                 "FROM threads t " +
                 "JOIN users u ON t.user_id = u.id " +
                 "JOIN thread_tags tt ON t.id = tt.thread_id " +
+                "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
+                "LEFT JOIN answers a ON t.id = a.thread_id " +
                 "WHERE tt.tag_id IN (SELECT tag_id FROM (VALUES %s) AS v(tag_id)) " +
-                "GROUP BY t.id, u.email " +
+                "GROUP BY t.id, u.email, tc.thread_id, t.created_at " +
                 "ORDER BY t.created_at DESC " +
                 "LIMIT ? OFFSET ?", tags_rows);
 
