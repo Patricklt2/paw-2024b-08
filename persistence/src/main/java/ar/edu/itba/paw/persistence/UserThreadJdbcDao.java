@@ -197,7 +197,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
-    public List<SearchHit> searchByText(final String queryText, final boolean requireAllTerms) {
+    public List<UserThread> searchByText(final String queryText, final boolean requireAllTerms) {
         String processedQueryStr = queryText.toLowerCase().toLowerCase().trim()
                 .replaceAll("[^a-zA-Z0-9\\s]", "");
 
@@ -219,18 +219,10 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         "WHERE to_tsquery('english', ?) @@ to_tsvector('english', t.title || ' ' || t.body)" +
                         "GROUP BY tc.thread_id, t.id, u.email " +
                         "ORDER BY rank DESC " +
-                        "LIMIT 10;",
-                (rs, rowNum) -> new SearchHit(new UserThread(
-                        rs.getLong("id"),
-                        new UserWithoutRoles(rs.getLong("user_id"), rs.getString("email")),
-                        rs.getString("title"),
-                        rs.getString("body"),
-                        rs.getTimestamp("created_at"),
-                        rs.getLong("correct"),
-                        rs.getBoolean("is_closed"),
-                        rs.getLong("answer_count")),
-                        rs.getDouble("RANK")),
-                processedQueryStr, processedQueryStr);
+                        "LIMIT 10;", ROW_MAPPER,
+                processedQueryStr, processedQueryStr).stream()
+                .map(this::searchAttributes)
+                .toList();
     }
 
     @Override

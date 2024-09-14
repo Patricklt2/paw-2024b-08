@@ -26,17 +26,17 @@
             <h2 class="featured"><spring:message code="page.search.text.results" /></h2>
 
             <c:forEach var="thread" items="${threads}">
-                <c:set var="thread_tags" value="placeholder" scope="request" />
+                <c:set var="thread_tags" value="${thread.tags}" scope="request" />
                 <jsp:include page="components/thread.jsp" >
-                    <jsp:param name="id" value="${thread.thread.id}" />
-                    <jsp:param name="title" value="${thread.thread.title}" />
-                    <jsp:param name="body" value="${thread.thread.body}" />
-                    <jsp:param name="username" value="${thread.thread.user.username}" />
-                    <jsp:param name="closed" value="${thread.thread.isClosed}" />
-                    <jsp:param name="answerCount" value="${thread.thread.answerCount}" />
+                    <jsp:param name="id" value="${thread.id}" />
+                    <jsp:param name="title" value="${thread.title}" />
+                    <jsp:param name="body" value="${thread.body}" />
+                    <jsp:param name="username" value="${thread.user.username}" />
+                    <jsp:param name="closed" value="${thread.isClosed}" />
+                    <jsp:param name="answerCount" value="${thread.answerCount}" />
                     <jsp:param name="showBody" value="false"/>
                     <jsp:param name="linked" value="true" />
-                    <jsp:param name="answered" value="${thread.thread.correct != 0}" />
+                    <jsp:param name="answered" value="${thread.correct != 0}" />
                 </jsp:include>
             </c:forEach>
 
