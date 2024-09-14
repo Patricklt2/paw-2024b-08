@@ -140,7 +140,7 @@ public class UserThreadController {
         return threadView(threadId, 1, answerForm, errors);
     }
 
-    @RequestMapping(path = "/thread/{threadId}/upvote", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId}/upvote", method = RequestMethod.GET)
     public ModelAndView threadViewUpvotePost(@PathVariable long threadId,
                                        @RequestParam("answer") long upvotedAnswer,
                                        @ModelAttribute("postAnswer") AnswerForm answerForm,
@@ -154,13 +154,17 @@ public class UserThreadController {
         Optional<User> user = userService.getCurrentUser();
 
         if (answer.isPresent() && user.isPresent()) {
-            userAnswerService.upVote(user.get(), answer.get());
+            try {
+                userAnswerService.upVote(user.get(), answer.get());
+            } catch (Exception e) {
+                return threadView(threadId, 1, answerForm, errors);
+            }
         }
 
         return threadView(threadId, 1, answerForm, errors);
     }
 
-    @RequestMapping(path = "/thread/{threadId}/remove-upvote", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId}/remove-upvote", method = RequestMethod.GET)
     public ModelAndView threadViewRemoveUpvotePost(@PathVariable long threadId,
                                              @RequestParam("answer") long upvotedAnswer,
                                              @ModelAttribute("postAnswer") AnswerForm answerForm,
@@ -174,7 +178,11 @@ public class UserThreadController {
         Optional<User> user = userService.getCurrentUser();
 
         if (answer.isPresent() && user.isPresent()) {
-            userAnswerService.removeVote(user.get(), answer.get());
+            try {
+                userAnswerService.removeVote(user.get(), answer.get());
+            } catch (Exception e) {
+                return threadView(threadId, 1, answerForm, errors);
+            }
         }
 
         return threadView(threadId, 1, answerForm, errors);
