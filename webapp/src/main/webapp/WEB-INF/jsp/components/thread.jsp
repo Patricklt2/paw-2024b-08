@@ -68,6 +68,7 @@
     </div>
 
     <div class="${!param.showBody ? "right-info" : "right-info-alternate"}">
-        <span><spring:message code="components.thread.asked" arguments="${param.username}" htmlEscape="true" /></span>
+        <span><spring:message code="components.thread.asked" htmlEscape="true" /></span>
+        <span><c:out value="${param.username}"/></span>
     </div>
 </article>
