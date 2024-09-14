@@ -109,12 +109,14 @@ public class UserAnswerServiceImplTest {
         final String BODY2 = "Testing random body 2";
         final long ID2 = 2L;
 
-        final UserAnswer answer2 = new UserAnswer(ID2, new UserWithoutRoles(ID2,"testing@itba.edu.ar"), ID, BODY2, CREATED_AT);
+        final UserAnswer answer2 = new UserAnswer(ID2, new UserWithoutRoles(ID2, "testing@itba.edu.ar"), ID, BODY2,
+                CREATED_AT);
         answer2.setAttachments(ATTACHMENTS_ID);
 
-        Mockito.when(userAnswerDaoMock.findByThreadIdPaginated(ID,1,10)).thenReturn(new Pagination<>(List.of(answer, answer2),1,10,2));
+        Mockito.when(userAnswerDaoMock.findByThreadIdPaginated(ID, 1, 10))
+                .thenReturn(new Pagination<>(List.of(answer, answer2), 1, 10, 2));
 
-        Pagination<UserAnswer> userAnswers = userAnswerService.findByThreadPaginated(THREAD,1,10);
+        Pagination<UserAnswer> userAnswers = userAnswerService.findByThreadPaginated(THREAD, 1, 10);
 
         Assert.assertEquals(2, userAnswers.getContent().size());
         for (UserAnswer userAnswer : userAnswers.getContent()) {
@@ -124,40 +126,10 @@ public class UserAnswerServiceImplTest {
 
     @Test
     public void testFindByThreadEmptyP() {
-        Mockito.when(userAnswerDaoMock.findByThreadIdPaginated(ID,1,10))
-                .thenReturn(new Pagination<>(List.of(),1,10,0));
+        Mockito.when(userAnswerDaoMock.findByThreadIdPaginated(ID, 1, 10))
+                .thenReturn(new Pagination<>(List.of(), 1, 10, 0));
 
-        Pagination<UserAnswer> userAnswer = userAnswerService.findByThreadPaginated(THREAD,1,10);
+        Pagination<UserAnswer> userAnswer = userAnswerService.findByThreadPaginated(THREAD, 1, 10);
         Assert.assertTrue(userAnswer.getContent().isEmpty());
-    }
-
-    //Everything below this line is deprecated and will be deleted in the near future
-    @Test
-    @Deprecated
-    public void testFindByThread() {
-        final String BODY2 = "Testing random body 2";
-        final long ID2 = 2L;
-
-        final UserAnswer answer2 = new UserAnswer(ID2, new UserWithoutRoles(ID2,"testing@itba.edu.ar"), ID, BODY2, CREATED_AT);
-        answer2.setAttachments(ATTACHMENTS_ID);
-
-        Mockito.when(userAnswerDaoMock.findByThreadId(ID)).thenReturn(List.of(answer, answer2));
-
-        List<UserAnswer> userAnswers = userAnswerService.findByThread(THREAD);
-
-        Assert.assertEquals(2, userAnswers.size());
-        for (UserAnswer userAnswer : userAnswers) {
-            Assert.assertTrue(answer.equals(userAnswer) || answer2.equals(userAnswer));
-        }
-    }
-
-    @Test
-    @Deprecated
-    public void testFindByThreadEmpty() {
-        Mockito.when(userAnswerDaoMock.findByThreadId(ID)).thenReturn(
-                List.of());
-
-        List<UserAnswer> userAnswer = userAnswerService.findByThread(THREAD);
-        Assert.assertTrue(userAnswer.isEmpty());
     }
 }

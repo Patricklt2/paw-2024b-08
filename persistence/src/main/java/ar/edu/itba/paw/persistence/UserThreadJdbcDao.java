@@ -194,14 +194,13 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         "WHERE query @@ to_tsvector('english', title || ' ' || body) " +
                         "ORDER BY RANK DESC" +
                         " LIMIT 10;",
-                (rs, rowNum) -> new SearchHit( new UserThread(
+                (rs, rowNum) -> new SearchHit(new UserThread(
                         rs.getLong("id"),
                         new UserWithoutRoles(rs.getLong("user_id"), rs.getString("email")),
                         rs.getString("title"),
                         rs.getString("body"),
                         rs.getTimestamp("created_at"),
-                        rs.getLong("correct")
-                ),
+                        rs.getLong("correct")),
                         rs.getDouble("RANK")),
                 processedQueryStr);
     }
@@ -226,65 +225,16 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
-    public void deleteByThreadId(final long threadId){
+    public void deleteByThreadId(final long threadId) {
         jdbcTemplate.update("DELETE FROM threads WHERE id = ?", threadId);
     }
 
     @Override
-    public void closeThreadById(final long threadId){
+    public void closeThreadById(final long threadId) {
         try {
             closedTJdbcInsert.execute(Map.of("thread_id", threadId));
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Thread is already closed!",e);
+            throw new InvalidEntryException("Thread is already closed!", e);
         }
-    }
-
-    // Everything below this line is deprecated and will be deleted in the near
-    // future
-
-    @Deprecated
-    @Override
-    public long count() {
-        return Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads", Long.class));
-    }
-
-    @Deprecated
-    @Override
-    public List<UserThread> get(int page, int pageSize) {
-        final List<UserThread> uts = jdbcTemplate.query(
-                "SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id ORDER BY created_at DESC LIMIT ? OFFSET ?",
-                ROW_MAPPER, pageSize, (page - 1) * pageSize);
-        return uts.stream().map(this::searchAttributes).toList();
-    }
-
-    @Deprecated
-    @Override
-    public List<UserThread> findByUserId(long id) {
-        final List<UserThread> uts = jdbcTemplate.query(
-                "SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE t.user_id = ?", ROW_MAPPER,
-                id);
-        return uts.stream().map(this::searchAttributes).toList();
-    }
-
-    @Deprecated
-    @Override
-    public List<UserThread> findByTagsIds(List<Long> tags) {
-        if (tags.isEmpty()) {
-            throw new IllegalArgumentException("Empty tags list");
-        }
-
-        // PAIN
-        final String tags_rows = String.join(",",
-                new ArrayList<>(Collections.nCopies(tags.size(), "(CAST(? AS BIGINT))")));
-
-        // Division, as Leti taught us
-        final List<UserThread> uts = jdbcTemplate.query(
-                String.format("SELECT t.*, u.email FROM threads t JOIN users u ON t.user_id = u.id WHERE NOT EXISTS (" +
-                        "(SELECT * FROM (VALUES %s) AS v) EXCEPT " +
-                        "(SELECT tag_id FROM thread_tags WHERE thread_tags.thread_id = t.id))",
-                        tags_rows),
-                ROW_MAPPER, tags.toArray());
-
-        return uts.stream().map(this::searchAttributes).toList();
     }
 }

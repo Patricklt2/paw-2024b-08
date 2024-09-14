@@ -27,7 +27,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     private static final RowMapper<UserAnswer> ROW_MAPPER = (rs, rowNum) -> new UserAnswer(
             rs.getLong("id"),
-            new UserWithoutRoles(rs.getLong("user_id"),rs.getString("email")),
+            new UserWithoutRoles(rs.getLong("user_id"), rs.getString("email")),
             rs.getLong("thread_id"),
             rs.getString("body"),
             rs.getTimestamp("created_at"),
@@ -76,7 +76,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public Optional<UserAnswer> findById(final long id) {
         return jdbcTemplate
-                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, COALESCE(COUNT(au.answer_id), 0) AS vote_count " +
+                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, COALESCE(COUNT(au.answer_id), 0) AS vote_count "
+                        +
                         "FROM answers a " +
                         "JOIN users u ON a.user_id = u.id " +
                         "LEFT JOIN answer_upvotes au ON au.answer_id = a.id " +
@@ -85,29 +86,31 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .stream().map(this::searchAttributes).findFirst();
     }
 
-
     @Override
     public Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize) {
-        List<UserAnswer> answers = jdbcTemplate.query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, " +
-                                "COALESCE(COUNT(au.answer_id), 0) AS vote_count " +
-                                "FROM answers a " +
-                                "JOIN users u ON a.user_id = u.id " +
-                                "LEFT JOIN answer_upvotes au ON au.answer_id = a.id " +
-                                "WHERE a.thread_id = ? " +
-                                "GROUP BY a.id, a.created_at, u.email " +
-                                "ORDER BY a.created_at DESC " +
-                                "LIMIT ? OFFSET ?",
-                ROW_MAPPER, threadId, pageSize, (pageNum - 1) * pageSize).stream()
+        List<UserAnswer> answers = jdbcTemplate
+                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, " +
+                        "COALESCE(COUNT(au.answer_id), 0) AS vote_count " +
+                        "FROM answers a " +
+                        "JOIN users u ON a.user_id = u.id " +
+                        "LEFT JOIN answer_upvotes au ON au.answer_id = a.id " +
+                        "WHERE a.thread_id = ? " +
+                        "GROUP BY a.id, a.created_at, u.email " +
+                        "ORDER BY a.created_at DESC " +
+                        "LIMIT ? OFFSET ?",
+                        ROW_MAPPER, threadId, pageSize, (pageNum - 1) * pageSize)
+                .stream()
                 .map(this::searchAttributes).toList();
 
-        long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT count(*) FROM answers WHERE thread_id = ?",
-                Long.class, threadId));
+        long total = Objects
+                .requireNonNull(jdbcTemplate.queryForObject("SELECT count(*) FROM answers WHERE thread_id = ?",
+                        Long.class, threadId));
 
         return new Pagination<>(answers, pageNum, pageSize, total);
     }
 
     @Override
-    public void upVote(final long userId, final long answerId){
+    public void upVote(final long userId, final long answerId) {
         try {
             votesJdbcInsert.execute(Map.of("user_id", userId, "answer_id", answerId));
         } catch (DataIntegrityViolationException e) {
@@ -116,14 +119,14 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     }
 
     @Override
-    public void removeVote(final long userId, final long answerId){
+    public void removeVote(final long userId, final long answerId) {
         jdbcTemplate.update("DELETE FROM answer_upvotes WHERE (answer_id = ? AND user_id = ?)", answerId, userId);
     }
 
     @Override
-    public boolean hasReplied(final long threadId, final long userId){
+    public boolean hasReplied(final long threadId, final long userId) {
         return jdbcTemplate.query("SELECT EXISTS(SELECT 1 FROM answers WHERE thread_id = ? AND user_id = ?) AS value",
-                (rs, rn) -> rs.getBoolean("value"),threadId, userId).getFirst();
+                (rs, rn) -> rs.getBoolean("value"), threadId, userId).getFirst();
     }
 
     private UserAnswer searchAttributes(UserAnswer ua) {
@@ -133,29 +136,5 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         ua.setAttachments(attachments);
 
         return ua;
-    }
-
-    //Everything below this line is deprecated and will be deleted in the near future
-
-    @Deprecated
-    @Override
-    public List<UserAnswer> findByThreadId(final long id) {
-        return jdbcTemplate.query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email FROM answers a JOIN users u ON a.user_id = u.id WHERE a.thread_id = ?",
-                ROW_MAPPER, id).stream().map(this::searchAttributes).toList();
-    }
-
-
-    @Override
-    @Deprecated
-    public List<UserAnswer> get(final long threadID, final int page, final int pageSize){
-        return jdbcTemplate.query(
-                "SELECT * FROM answers WHERE thread_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
-                ROW_MAPPER, threadID, pageSize, (page - 1) * pageSize).stream().map(this::searchAttributes).toList();
-    }
-
-    @Override
-    @Deprecated
-    public long count(long threadId){
-        return Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM answers WHERE thread_id = ?", Long.class, threadId));
     }
 }

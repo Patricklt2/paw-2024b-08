@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.persistence;
 
-import java.util.List;
 import java.util.Optional;
 
 import javax.sql.DataSource;
@@ -41,20 +40,9 @@ public class TagJdbcDaoTest {
     }
 
     @Test
-    @Deprecated
-    public void testGetAll() {
+    public void testGetAllPaginated() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-
-        List<Tag> tags = tagDao.getAll();
-
-        Assert.assertEquals(JdbcTestUtils.countRowsInTable(jdbcTemplate, "tags"), tags.size());
-        Assert.assertTrue(tags.stream().anyMatch(e -> e.getTag().equals(tag.getTag())));
-    }
-
-    @Test
-    public void testGetAllPaginated(){
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-        Pagination<Tag> tags = tagDao.getAllPaginated(1,10);
+        Pagination<Tag> tags = tagDao.getAllPaginated(1, 10);
 
         Assert.assertEquals(JdbcTestUtils.countRowsInTable(jdbcTemplate, "tags"), tags.getContent().size());
         Assert.assertTrue(tags.getContent().stream().anyMatch(e -> e.getTag().equals(tag.getTag())));
