@@ -32,7 +32,9 @@
                     <jsp:param name="title" value="${thread.title}" />
                     <jsp:param name="body" value="${thread.body}" />
                     <jsp:param name="username" value="${thread.user.username}" />
-
+                    <jsp:param name="closed" value="${thread.isClosed}" />
+                    <jsp:param name="answerCount" value="${thread.answerCount}" />
+                    <jsp:param name="current" value="home"/>
                     <jsp:param name="linked" value="true" />
                     <jsp:param name="answered" value="${thread.correct != 0}" />
                 </jsp:include>
@@ -42,7 +44,7 @@
 
             <jsp:include page="components/paging.jsp" >
                 <jsp:param name="urlPath" value="" />
-                <jsp:param name="totalPages" value="${totalPages}" />
+                <jsp:param name="totalPages" value="${pagination.totalPages}" />
             </jsp:include>
         </section>
     </div>

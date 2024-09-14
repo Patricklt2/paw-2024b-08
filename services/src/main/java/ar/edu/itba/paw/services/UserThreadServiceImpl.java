@@ -26,8 +26,9 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
-    public UserThread create(final UserWithoutRoles user, final String title, final String body, final List<String> tags,
-                             final List<byte[]> attachments) {
+    public UserThread create(final UserWithoutRoles user, final String title, final String body,
+            final List<String> tags,
+            final List<byte[]> attachments) {
         final List<Tag> t = tags.stream().map(name -> {
             Optional<Tag> tag = tagService.findByName(name);
 
@@ -53,17 +54,17 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
-    public Pagination<UserThread> findByTagsPaginated(final List<Tag> tags, final int pageNum, final int pageSize){
+    public Pagination<UserThread> findByTagsPaginated(final List<Tag> tags, final int pageNum, final int pageSize) {
         return userThreadDao.findByTagsIdsPaginated(tags.stream().map(Tag::getId).toList(), pageNum, pageSize);
     }
 
     @Override
-    public Pagination<UserThread> findByUserPaginated(final User user, final int pageNum, final int pageSize){
+    public Pagination<UserThread> findByUserPaginated(final User user, final int pageNum, final int pageSize) {
         return userThreadDao.findByUserIdPaginated(user.getId(), pageNum, pageSize);
     }
 
     @Override
-    public Pagination<UserThread> getPaginated(final int pageNum, final int pageSize){
+    public Pagination<UserThread> getPaginated(final int pageNum, final int pageSize) {
         return userThreadDao.getPaginated(pageNum, pageSize);
     }
 
@@ -77,51 +78,21 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
-    public List<SearchHit> searchByText(final String queryText, final boolean requireAllTerms){
+    public List<SearchHit> searchByText(final String queryText, final boolean requireAllTerms) {
         return userThreadDao.searchByText(queryText, requireAllTerms);
     }
 
     @Override
-    public void deleteByThreadId(final long threadId){
+    public void deleteByThreadId(final long threadId) {
         userThreadDao.deleteByThreadId(threadId);
     }
 
     @Override
-    public void closeThreadById(final long threadId){
+    public void closeThreadById(final long threadId) {
         try {
             userThreadDao.closeThreadById(threadId);
-        } catch( InvalidEntryException e ) {
+        } catch (InvalidEntryException e) {
             throw new IllegalArgumentException("Thread is already closed.", e);
         }
-    }
-
-    //Everything below this line is deprecated and will be deleted in the near future
-
-    @Override
-    @Deprecated
-    public List<UserThread> findByUser(final User user) {
-        return userThreadDao.findByUserId(user.getId());
-    }
-
-    @Override
-    @Deprecated
-    public List<UserThread> findByTags(List<Tag> tags) {
-        return userThreadDao.findByTagsIds(tags.stream().map(Tag::getId).toList());
-    }
-
-    @Override
-    @Deprecated
-    public long count() {
-        return userThreadDao.count();
-    }
-
-    @Override
-    @Deprecated
-    public List<UserThread> get(int page, int pageSize) {
-        if (page < 1 || pageSize < 1) {
-            throw new IllegalArgumentException("Page and pageSize must be greater than 0");
-        }
-
-        return userThreadDao.get(page, pageSize);
     }
 }

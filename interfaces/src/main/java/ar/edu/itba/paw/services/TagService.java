@@ -24,22 +24,27 @@ public interface TagService {
     Optional<Tag> findByName(String name);
 
     /**
+     * Get the tags that are bound to a parent Tag ( Could be a category )  in the Service.
+     *
+     * @param parentTag The tag for which all direct children will be retrieved.
+     * @return The list of tags.
+     */
+    List<Tag> getChildTagsByParentTag(Tag parentTag);
+
+    /**
+     * Get the top level tags ( Could be a category )  in the Service.
+     *
+     * @return The list of tags.
+     */
+    List<Tag> getTopLevelTags();
+
+    /**
      * Retrieve all tags in the Service
+     * 
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
      * @return A list of all tags paginated.
      * @throws IllegalArgumentException If pageSize or pageNum < 1.
      */
     Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize);
-
-    //Everything below this line is deprecated and will be deleted in the near future
-
-    /**
-     * Retrieve all tags in the service
-     *
-     * @return A list of all tags.
-     */
-    @Deprecated
-    List<Tag> getAll();
-
 }

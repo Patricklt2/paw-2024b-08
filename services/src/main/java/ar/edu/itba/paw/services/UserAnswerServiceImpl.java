@@ -52,51 +52,26 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
-    public void upVote(final UserWithoutRoles user, final UserAnswer answer){
+    public void upVote(final UserWithoutRoles user, final UserAnswer answer) {
         try {
             userAnswerDao.upVote(user.getId(), answer.getId());
-        } catch(InvalidEntryException e) {
+        } catch (InvalidEntryException e) {
             throw new IllegalArgumentException("User has already voted this answer.", e);
         }
     }
 
     @Override
-    public void removeVote(final UserWithoutRoles user, final UserAnswer answer){
-        userAnswerDao.removeVote(user.getId(),answer.getId());
+    public void removeVote(final UserWithoutRoles user, final UserAnswer answer) {
+        userAnswerDao.removeVote(user.getId(), answer.getId());
     }
 
     @Override
-    public boolean hasReplied(final UserThread thread, final UserWithoutRoles user){
+    public boolean hasReplied(final UserThread thread, final UserWithoutRoles user) {
         return userAnswerDao.hasReplied(thread.getId(), user.getId());
     }
 
     @Override
-    public boolean hasVoted(final UserAnswer answer, final UserWithoutRoles user){
+    public boolean hasVoted(final UserAnswer answer, final UserWithoutRoles user) {
         return userAnswerDao.hasVoted(answer.getId(), user.getId());
-    }
-
-    // Everything below this line is deprecated and will be deleted in the near
-    // future
-
-    @Override
-    @Deprecated
-    public List<UserAnswer> findByThread(final UserThread thread) {
-        return userAnswerDao.findByThreadId(thread.getId());
-    }
-
-    @Override
-    @Deprecated
-    public long count(long threadId) {
-        return userAnswerDao.count(threadId);
-    }
-
-    @Override
-    @Deprecated
-    public List<UserAnswer> get(final long threadID, final int page, final int pageSize) {
-        if (page < 1 || pageSize < 1) {
-            throw new IllegalArgumentException("Page and pageSize must be greater than 0");
-        }
-
-        return userAnswerDao.get(threadID, page, pageSize);
     }
 }

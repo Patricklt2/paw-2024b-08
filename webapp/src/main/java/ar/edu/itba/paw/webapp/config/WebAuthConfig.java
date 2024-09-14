@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.config;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
@@ -25,7 +24,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserAnswerService;
@@ -92,10 +90,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
         User user = details.getUser();
         UserThread thread = ts.findById(threadId).orElseThrow(() -> new NotFoundException("Thread", null));
-        List<UserAnswer> answers = as.findByThread(thread);
 
-        return new AuthorizationDecision(answers.stream().noneMatch(o -> Objects.equals(o.getUser(), user))
-                && user.getRoles().contains(Roles.USER));
+        return new AuthorizationDecision(!as.hasReplied(thread, user) && user.getRoles().contains(Roles.USER));
     };
 
     @Override

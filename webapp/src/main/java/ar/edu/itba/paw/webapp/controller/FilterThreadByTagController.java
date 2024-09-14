@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.services.TagService;
@@ -25,14 +26,13 @@ public class FilterThreadByTagController {
         this.ts = ts;
     }
 
-    // private static final int PAGE_SIZE = 25;
-
     @RequestMapping(path = "/tags", method = RequestMethod.GET)
     public ModelAndView tagFilterView(@RequestParam(name = "t", required = false) List<String> query,
             @RequestParam(defaultValue = "1") Integer page) {
         ModelAndView mav = new ModelAndView("tagsearch");
 
-        List<Tag> TAGS = ts.getAll();
+        // TODO: Not nice
+        List<Tag> TAGS = ts.getAllPaginated(1, 100).getContent();
 
         if (query != null) {
             if (query.size() > TAGS.size()) {
@@ -41,14 +41,14 @@ public class FilterThreadByTagController {
 
             List<Tag> filteredTagList = TAGS.stream()
                     .filter(tag -> query.contains(tag.getTag())).toList();
-            List<UserThread> threads = uts.findByTags(filteredTagList);
+            Pagination<UserThread> pagination = uts.findByTagsPaginated(filteredTagList, page, 25);
 
             mav.addObject("query", filteredTagList.stream().map(Tag::getTag).toList());
-            mav.addObject("threads", threads);
+            mav.addObject("threads", pagination.getContent());
+            mav.addObject("pagination", pagination);
         }
 
         mav.addObject("tags", TAGS);
-        mav.addObject("totalPages", 1);
 
         return mav;
     }

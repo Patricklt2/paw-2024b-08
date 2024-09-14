@@ -24,13 +24,26 @@ public class TagJdbcDao implements TagDao {
     }
 
     @Override
-    public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize){
+    public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize) {
         final List<Tag> tags = jdbcTemplate.query("SELECT * FROM tags LIMIT ? OFFSET ?", ROW_MAPPER, pageSize,
                 (pageNum - 1) * pageSize);
 
         final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM tags", Long.class));
 
         return new Pagination<>(tags, pageNum, pageSize, total);
+    }
+
+    @Override
+    public List<Tag> getChildTagsByParentId(final long parentTagId){
+        return jdbcTemplate.query("SELECT t.* FROM tags t " +
+                        "JOIN tag_hierarchy th ON t.id = th.tag_id " +
+                        "WHERE th.category_id = ?",
+                ROW_MAPPER, parentTagId);
+    }
+
+    @Override
+    public List<Tag> getTopLevelTags(){
+        return jdbcTemplate.query("SELECT * FROM tags WHERE id NOT IN (SELECT tag_id FROM tag_hierarchy)", ROW_MAPPER);
     }
 
     @Override
@@ -42,13 +55,4 @@ public class TagJdbcDao implements TagDao {
     public Optional<Tag> findByName(final String name) {
         return jdbcTemplate.query("SELECT id, tag FROM tags WHERE tag = ?", ROW_MAPPER, name).stream().findFirst();
     }
-
-    //Everything below this line is deprecated and will be deleted in the near future
-
-    @Override
-    @Deprecated
-    public List<Tag> getAll() {
-        return jdbcTemplate.query("SELECT * FROM tags", ROW_MAPPER);
-    }
-
 }

@@ -46,7 +46,7 @@ public interface UserAnswerService {
     /**
      * Provides an upvote to a user answer by both userId and AnswerId in the DB.
      *
-     * @param user User that upvote the answer.
+     * @param user   User that upvote the answer.
      * @param answer Answer that will be upvoted.
      * @throws IllegalArgumentException If user has already voted the answer.
      */
@@ -55,7 +55,7 @@ public interface UserAnswerService {
     /**
      * Removes a vote from a user answer by both userId and AnswerId in the DB.
      *
-     * @param user User that wants to remove their vote.
+     * @param user   User that wants to remove their vote.
      * @param answer Answer that will have the vote removed.
      */
     void removeVote(final UserWithoutRoles user, final UserAnswer answer);
@@ -64,7 +64,7 @@ public interface UserAnswerService {
      * Get the existence of a user's answer to a thread exists in the Service.
      *
      * @param thread The thread to check.
-     * @param user The user to check for.
+     * @param user   The user to check for.
      * @return True if the user has replied to the thread. False if the user hasn't.
      */
     boolean hasReplied(final UserThread thread, final UserWithoutRoles user);
@@ -73,40 +73,8 @@ public interface UserAnswerService {
      * Get the existence of a user's vote to an answer in the Service.
      *
      * @param answer The answer to check.
-     * @param user The user to check for.
+     * @param user   The user to check for.
      * @return True if the user has voted. False if the user hasn't.
      */
     boolean hasVoted(final UserAnswer answer, final UserWithoutRoles user);
-
-    // Everything below this line is deprecated and will be deleted in the near
-    // future
-
-    /**
-     * Get the answers to a thread in the service
-     *
-     * @param id The answer's id to search for.
-     * @return The thread if found.
-     */
-    @Deprecated
-    List<UserAnswer> findByThread(final UserThread id);
-
-    /**
-     * Retrieves the total number of answers to a thread in the Service.
-     *
-     * @param threadId The id of the thread.
-     * @return The total number of answers to a thread.
-     */
-    @Deprecated
-    long count(long threadId);
-
-    /**
-     * Retrieves a page of the most recent answers to a thread in the Service.
-     *
-     * @param page     The page number to retrieve (1-indexed).
-     * @param pageSize The number of answers per page.
-     * @return A list of answers in the specified page.
-     * @throws IllegalArgumentException If the page or pageSize are less than 1.
-     */
-    @Deprecated
-    List<UserAnswer> get(final long threadID, final int page, final int pageSize);
 }
