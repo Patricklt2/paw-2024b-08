@@ -41,7 +41,7 @@
 
             <jsp:include page="components/paging.jsp" >
                 <jsp:param name="urlPath" value="" />
-                <jsp:param name="totalPages" value="<c:out value='${totalPages}' />" />
+                <jsp:param name="totalPages" value="${pagination.totalPages}" />
             </jsp:include>
         </section>
     </div>

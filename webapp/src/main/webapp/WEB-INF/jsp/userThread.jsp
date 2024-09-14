@@ -15,13 +15,13 @@
     <section class="questions-list">
         <c:set var="thread_tags" value="${thread.tags}" scope="request" />
         <jsp:include page="components/thread.jsp" >
-            <jsp:param name="id" value="<c:out value='${thread.id}' />" />
-            <jsp:param name="title" value="<c:out value='${thread.title}' />" />
-            <jsp:param name="body" value="<c:out value='${thread.body}' />" />
-            <jsp:param name="username" value="<c:out value='${thread.user.username}' />" />
+            <jsp:param name="id" value="${thread.id}" />
+            <jsp:param name="title" value="${thread.title}" />
+            <jsp:param name="body" value="${thread.body}" />
+            <jsp:param name="username" value="${thread.user.username}" />
 
             <jsp:param name="linked" value="false" />
-            <jsp:param name="answered" value="<c:out value='${thread.correct != 0}' />" />
+            <jsp:param name="answered" value="${thread.correct != 0}" />
         </jsp:include>
 
         <c:forEach var="answer" items="${answers}">
@@ -48,6 +48,11 @@
             </article>
         </c:forEach>
 
+        <jsp:include page="components/paging.jsp" >
+            <jsp:param name="urlPath" value="" />
+            <jsp:param name="totalPages" value="${pagination.totalPages}" />
+        </jsp:include>
+
         <c:if test="${!user_replied}">
             <div class="button-position">
                 <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">Add answer</a>
@@ -57,7 +62,7 @@
                 <div class="modal-content">
                     <span class="close" onclick="closeModal()">&times;</span>
                     <jsp:include page="components/postAnswerForm.jsp">
-                        <jsp:param name="threadId" value="<c:out value='${thread.id}' />"/>
+                        <jsp:param name="threadId" value="${thread.id}"/>
                     </jsp:include>
                 </div>
             </div>
