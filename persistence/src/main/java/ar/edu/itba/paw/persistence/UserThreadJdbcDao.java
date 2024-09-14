@@ -201,7 +201,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         String processedQueryStr = queryText.toLowerCase().toLowerCase().trim()
                 .replaceAll("[^a-zA-Z0-9\\s]", "");
 
-        if (requireAllTerms) {
+        if (!requireAllTerms) {
             processedQueryStr = processedQueryStr
                     .replaceAll("\\s+", ":* | ") + ":*";
         } else {
