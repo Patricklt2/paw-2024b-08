@@ -17,13 +17,13 @@
         <c:if test="${user_data != null}">
             <div class="button-position">
                 <a href="${pageContext.request.contextPath}/createThread">
-                    <button class="ask-question-button">Ask question</button>
+                    <button class="ask-question-button"><spring:message code="page.landing.ask" /></button>
                 </a>
             </div>
         </c:if>
 
         <section class="questions-list">
-            <h2 class="featured">Featured Questions</h2>
+            <h2 class="featured"><spring:message code="page.search.text.results" /></h2>
 
             <c:forEach var="thread" items="${threads}">
                 <c:set var="thread_tags" value="placeholder" scope="request" />
@@ -32,6 +32,9 @@
                     <jsp:param name="title" value="${thread.thread.title}" />
                     <jsp:param name="body" value="${thread.thread.body}" />
                     <jsp:param name="username" value="${thread.thread.user.username}" />
+                    <jsp:param name="closed" value="${thread.thread.isClosed}" />
+                    <jsp:param name="answerCount" value="${thread.thread.answerCount}" />
+                    <jsp:param name="showBody" value="false"/>
                     <jsp:param name="linked" value="true" />
                     <jsp:param name="answered" value="${thread.thread.correct != 0}" />
                 </jsp:include>
