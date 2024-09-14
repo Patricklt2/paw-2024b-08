@@ -210,11 +210,15 @@ public class UserThreadJdbcDao implements UserThreadDao {
         }
 
         return jdbcTemplate.query(
-                "SELECT t.*, u.email, ts_rank_cd(to_tsvector('english', title || ' ' || body), query) AS RANK " +
-                        "FROM threads t, to_tsquery('english', ? ) query " +
+                "SELECT t.*, u.email, (tc.thread_id IS NOT NULL) AS is_closed, COUNT(a.id) AS answer_count, " +
+                        "ts_rank_cd(to_tsvector('english', t.title || ' ' || t.body), to_tsquery('english', ?)) AS rank " +
+                        "FROM threads t " +
                         "JOIN users u ON t.user_id = u.id " +
-                        "WHERE query @@ to_tsvector('english', title || ' ' || body) " +
-                        "ORDER BY RANK DESC " +
+                        "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
+                        "LEFT JOIN answers a ON t.id = a.thread_id " +
+                        "WHERE to_tsquery('english', ?) @@ to_tsvector('english', t.title || ' ' || t.body)" +
+                        "GROUP BY tc.thread_id, t.id, u.email " +
+                        "ORDER BY rank DESC " +
                         "LIMIT 10;",
                 (rs, rowNum) -> new SearchHit(new UserThread(
                         rs.getLong("id"),
@@ -222,9 +226,11 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         rs.getString("title"),
                         rs.getString("body"),
                         rs.getTimestamp("created_at"),
-                        rs.getLong("correct")),
+                        rs.getLong("correct"),
+                        rs.getBoolean("is_closed"),
+                        rs.getLong("answer_count")),
                         rs.getDouble("RANK")),
-                processedQueryStr);
+                processedQueryStr, processedQueryStr);
     }
 
     @Override
