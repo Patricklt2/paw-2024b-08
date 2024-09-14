@@ -9,7 +9,7 @@
 </head>
 <body>
 <jsp:include page="components/navbar.jsp">
-    <jsp:param name="current" value="home"/>
+    <jsp:param name="current" value="thread"/>
 </jsp:include>
 <main>
     <section class="questions-list">

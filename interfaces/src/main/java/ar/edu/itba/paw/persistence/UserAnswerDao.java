@@ -58,13 +58,23 @@ public interface UserAnswerDao {
 
 
     /**
-     * Get the existence of a user's answer to a thread exists in the DB.
+     * Get the existence of a user's answer to a thread in the DB.
      *
      * @param threadId ID of the thread to check.
      * @param userId ID of the user to check for.
      * @return True if the user has replied to the thread. False if the user hasn't.
      */
     boolean hasReplied(final long threadId, final long userId);
+
+
+    /**
+     * Get the existence of a user's vote to an answer in the DB.
+     *
+     * @param answerId ID of the answer to check.
+     * @param userId ID of the user to check for.
+     * @return True if the user has voted. False if the user hasn't.
+     */
+    boolean hasVoted(final long answerId, final long userId);
 
     //Everything below this line is deprecated and will be deleted in the near future
 

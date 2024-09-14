@@ -24,10 +24,15 @@
                 <img class="tick" src="${pageContext.request.contextPath}/resources/tick.png" alt="tick" />
             </c:when>
             <c:otherwise>
-                <img class="tick" src="${pageContext.request.contextPath}/resources/in-progress-tick.png" alt="tick" />
+                <img class="tick-in-progress" src="${pageContext.request.contextPath}/resources/in-progress-tick.png" alt="tick" />
             </c:otherwise>
         </c:choose>
+        <div class="comment-section">
+            <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment" />
+            <p class="comment-count">8</p>
+        </div>
     </div>
+
     <div class="right-side">
         <h2 class="thread-title-grid">
             <c:choose>
@@ -43,9 +48,15 @@
                 </c:otherwise>
             </c:choose>
         </h2>
-        <p class="question-content">
-            <c:out value="${param.body}" />
-        </p>
+        <c:choose>
+            <c:when test="${param.current == 'home'}">
+            </c:when>
+            <c:otherwise>
+                <p class="question-content">
+                    <c:out value="${param.body}" />
+                </p>
+            </c:otherwise>
+        </c:choose>
         <div class="thread-tags-container">
             <c:forEach var="tag" items="${requestScope.thread_tags}">
                 <a href="${pageContext.request.contextPath}/tags?t=${tag.tag}" class="tag">
@@ -54,10 +65,20 @@
             </c:forEach>
         </div>
     </div>
-    <div class="right-info">
-        <span>Asked by</span>
-        <span><c:out value="${param.username}" /></span>
-    </div>
+    <c:choose>
+        <c:when test="${param.current == 'home'}">
+            <div class="right-info">
+                <span>Asked by</span>
+                <span><c:out value="${param.username}" /></span>
+            </div>
+        </c:when>
+        <c:otherwise>
+            <div class="right-info-alternate">
+                <span>Asked by</span>
+                <span><c:out value="${param.username}" /></span>
+            </div>
+        </c:otherwise>
+    </c:choose>
 </article>
 
 

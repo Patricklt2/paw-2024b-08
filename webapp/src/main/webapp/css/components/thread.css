@@ -9,16 +9,10 @@
     margin: 20px auto;
     display: grid;
     grid-template-columns: 10% 70% 20%;
-    padding-left: 20px;
+    padding-left: 0px;
     padding-top: 20px;
     box-sizing: border-box;
     overflow: hidden;
-}
-
-.left-side {
-    display: flex;
-    flex-direction: column;
-    margin-right: 20px;
 }
 
 .right-side {
@@ -48,11 +42,24 @@
     display: flex;
     gap: 10px;
     overflow-x: auto;
-    padding: 10px 10px 10px 10px;
+    padding: 16px 10px 10px 10px;
     box-sizing: border-box;
+    margin-top: auto;
+    align-items: flex-start;
 }
 
 .right-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: left;
+    height: 94%;
+    color: #999999;
+    margin-top: -5px;
+}
+
+.right-info-alternate {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -61,7 +68,6 @@
     height: 94%;
     color: #999999;
 }
-
 
 .tag {
     text-decoration: none;
@@ -77,10 +83,12 @@
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-.tick {
-    width: 36px;
-    height: 36px;
+.tick-progress {
+    width: 40px;
+    height: 40px;
     margin-right: 10px;
+    margin-left: -1.6px;
+    margin-bottom: -3px;
 }
 
 .q-title {
@@ -88,6 +96,10 @@
     text-decoration: none;
     font-size: 26px;
     font-weight: bold;
+}
+
+.q-title.linked{
+    padding-bottom: 10px;
 }
 
 .thread-title-grid{
@@ -101,4 +113,51 @@
     margin: 18px 0px;
 }
 
+.left-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    height: 100%;
+}
+
+.comment-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: auto;
+}
+
+.comment {
+    width: 36px;
+    height: 36px;
+    padding-right: 0px;
+    padding-top: 10px;
+    margin: 0 0 -8px;
+}
+
+.comment-count {
+    text-align: center;
+    margin-top: 0px;
+    color: #5F6368;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+
+.tick {
+    width: 36px;
+    height: 36px;
+    margin-right: 0;
+    align-self: center;
+}
+
+.tick-in-progress {
+    width: 40px;
+    height: 40px;
+    margin-bottom: -2px;
+    margin-top: -2px;
+    margin-right: 0;
+    align-self: center;
+}
 
