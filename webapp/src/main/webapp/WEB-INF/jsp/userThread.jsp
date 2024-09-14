@@ -1,8 +1,9 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 <!DOCTYPE html>
-<html>
+<html lang="<spring:message code='misc.language.code' />">
 <head>
     <link href="${pageContext.request.contextPath}/css/userthread.css" rel="stylesheet"/>
     <title><c:out value="${thread.title}"/></title>
@@ -21,6 +22,7 @@
             <jsp:param name="username" value="${thread.user.username}" />
             <jsp:param name="isClosed" value="${thread.isClosed}" />
             <jsp:param name="answerCount" value="${thread.answerCount}" />
+            <jsp:param name="showBody" value="true"/>
             <jsp:param name="linked" value="false" />
             <jsp:param name="answered" value="${thread.correct != 0}" />
         </jsp:include>
@@ -29,9 +31,13 @@
             <article class="answer">
                 <div class="answer-content">
                     <div class="meta-info">
-                        <span>Answer by <c:out value="${answer.user.username}" />:</span>
+                        <span>
+                            <spring:message code="page.thread.answerer" arguments="${answer.user.username}" htmlEscape="true" />
+                        </span>
                     </div>
-                    <p>${answer.body}</p>
+                    <p>
+                        <c:out value="${answer.body}" />
+                    </p>
                 </div>
                 <div class="answer-meta">
                     <c:choose>
@@ -39,9 +45,11 @@
                             <img height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
                         </c:when>
                         <c:when test="${user_data != null && thread.user.id == user_data.id}">
-                            <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}">
-                                <input type="hidden" value="${answer.id}" name="selectedAnswer"/>
-                                <button class="answer-button">Mark as correct</button>
+                            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}' />">
+                                <input type="hidden" value="<c:out value='${answer.id}' />" name="selectedAnswer"/>
+                                <button class="answer-button">
+                                    <spring:message code="page.thread.correct" />
+                                </button>
                             </form>
                         </c:when>
                     </c:choose>
@@ -56,7 +64,9 @@
 
         <c:if test="${!user_replied}">
             <div class="button-position">
-                <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">Add answer</a>
+                <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">
+                    <spring:message code="page.thread.reply" />
+                </a>
             </div>
 
             <div id="answerModal" class="modal">

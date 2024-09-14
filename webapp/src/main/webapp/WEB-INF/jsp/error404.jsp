@@ -1,8 +1,10 @@
-
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<html>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+
+<!DOCTYPE html>
+<html lang="<spring:message code='misc.language.code' />">
 <head>
-    <title>Error 404</title>
+    <title><spring:message code="errors.404.title" /></title>
     <link href="${pageContext.request.contextPath}/css/error404.css" rel="stylesheet"/>
 </head>
 <body>
@@ -10,12 +12,12 @@
 <section class="page_404">
     <div>
         <div class="error-404-gif">
-            <h1>Error 404</h1>
+            <h1><spring:message code="errors.404.title" /></h1>
         </div>
         <div class="message-404">
-            <h3>It seems you’ve ventured off the beaten path, just like our prehistoric pal discovering electricity...</h3>
-            <p>Head back to the homepage to get back on track!</p>
-            <a href="${pageContext.request.contextPath}/" class="button-404">Go to Homepage</a>
+            <h3><spring:message code="errors.404.subtitle" /></h3>
+            <p><spring:message code="errors.404.explain" /></p>
+            <a href="${pageContext.request.contextPath}/" class="button-404"><spring:message code="errors.404.button" /></a>
         </div>
     </div>
 </section>
