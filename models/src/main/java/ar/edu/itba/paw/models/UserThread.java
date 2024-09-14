@@ -10,6 +10,8 @@ import java.util.Objects;
 public class UserThread extends UserContentWithAttachments {
     private final String title;
     private final Long correct;
+    private final long answerCount;
+    private final boolean isClosed;
 
     private List<Tag> tags = null;
 
@@ -21,13 +23,22 @@ public class UserThread extends UserContentWithAttachments {
      * @param createdAt The creation date of the thread.
      * @param correct   The identifier of the correct answer to the thread, or
      *                  null if there is no correct answer.
+     * @param isClosed The status of the thread.
+     * @param answerCount The amount of answers in the thread.
      */
     public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
-            final Timestamp createdAt, final Long correct) {
+            final Timestamp createdAt, final Long correct, final boolean isClosed, final long answerCount) {
         super(id, user, body, createdAt);
 
+        this.isClosed = isClosed;
         this.title = title;
         this.correct = correct;
+        this.answerCount = answerCount;
+    }
+
+    public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
+                      final Timestamp createdAt, final Long correct) {
+        this(id, user, title, body, createdAt, correct, false, 0);
     }
 
     /**
@@ -36,6 +47,18 @@ public class UserThread extends UserContentWithAttachments {
     public String getTitle() {
         return title;
     }
+
+    /**
+     * @return The amount of answers in the Thread.
+     */
+    public long getAnswerCount() {
+        return answerCount;
+    }
+
+    /**
+     * @return True if the thread is Closed, False if it isn't.
+     */
+    public boolean getIsClosed() {return isClosed;}
 
     /**
      * @return The identifier of the correct answer to the thread, or null if there

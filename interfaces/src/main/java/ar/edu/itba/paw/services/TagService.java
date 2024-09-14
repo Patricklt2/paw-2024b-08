@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.services;
 
+import java.util.List;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.Pagination;
@@ -21,6 +22,21 @@ public interface TagService {
      * @return A Tag if found.
      */
     Optional<Tag> findByName(String name);
+
+    /**
+     * Get the tags that are bound to a parent Tag ( Could be a category )  in the Service.
+     *
+     * @param parentTag The tag for which all direct children will be retrieved.
+     * @return The list of tags.
+     */
+    List<Tag> getChildTagsByParentTag(Tag parentTag);
+
+    /**
+     * Get the top level tags ( Could be a category )  in the Service.
+     *
+     * @return The list of tags.
+     */
+    List<Tag> getTopLevelTags();
 
     /**
      * Retrieve all tags in the Service
