@@ -74,4 +74,14 @@ public interface UserAnswerDao {
      * @return True if the user has voted. False if the user hasn't.
      */
     boolean hasVoted(final long answerId, final long userId);
+
+    /**
+     *
+     * @param userId
+     * @param threadId
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    Pagination<UserAnswer> getUpvotedAnswersPaginated(final long userId, final long threadId, final int pageNum, final int pageSize);
 }

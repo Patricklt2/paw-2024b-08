@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.config;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
+import ar.edu.itba.paw.models.UserAnswer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -94,6 +95,30 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         return new AuthorizationDecision(!as.hasReplied(thread, user) && user.getRoles().contains(Roles.USER));
     };
 
+    // TODO: Move to a separate class
+    private AuthorizationDecision canUpvote(Authentication auth, long answerId) {
+        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
+            return new AuthorizationDecision(false);
+        }
+
+        User user = details.getUser();
+        UserAnswer answer = as.findById(answerId).orElseThrow(() -> new NotFoundException("Answer", null));
+
+        return new AuthorizationDecision(!as.hasVoted(answer, user) && user.getRoles().contains(Roles.USER));
+    }
+
+    // TODO: Move to a separate class
+    private AuthorizationDecision canRemoveUpvote(Authentication auth, long answerId) {
+        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
+            return new AuthorizationDecision(false);
+        }
+
+        User user = details.getUser();
+        UserAnswer answer = as.findById(answerId).orElseThrow(() -> new NotFoundException("Answer", null));
+
+        return new AuthorizationDecision(as.hasVoted(answer, user) && user.getRoles().contains(Roles.USER));
+    }
+
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http
@@ -106,6 +131,10 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                                 Long.parseLong(context.getVariables().get("id"))))
                         .requestMatchers(HttpMethod.POST, "/thread/{id}/postAnswer")
                         .access((authentication, context) -> canReplyThread(authentication.get(),
+                                Long.parseLong(context.getVariables().get("id"))))
+                        .requestMatchers("/thread/{threadId}/upvote/{id}").access((authentication, context) -> canUpvote(authentication.get(),
+                                Long.parseLong(context.getVariables().get("id"))))
+                        .requestMatchers("/thread/{threadId}/remove-upvote/{id}").access((authentication, context) -> canRemoveUpvote(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
                         .requestMatchers("/logout").authenticated()
                         // .requestMatchers("/admin").hasAuthority(Roles.ADMIN.toString())

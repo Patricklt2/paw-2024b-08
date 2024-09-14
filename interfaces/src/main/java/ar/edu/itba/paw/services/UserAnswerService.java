@@ -77,4 +77,13 @@ public interface UserAnswerService {
      * @return True if the user has voted. False if the user hasn't.
      */
     boolean hasVoted(final UserAnswer answer, final UserWithoutRoles user);
+
+    /**
+     * Get a list of all upvoted answers by a user in a specific thread.
+     *
+     * @param user The user to check for.
+     * @param thread The thread to check.
+     * @return A list of all upvoted answers in the given thread
+     */
+    Pagination<UserAnswer> getUpvotedAnswersPaginated(final UserWithoutRoles user, UserThread thread, final int pageNum, final int pageSize);
 }

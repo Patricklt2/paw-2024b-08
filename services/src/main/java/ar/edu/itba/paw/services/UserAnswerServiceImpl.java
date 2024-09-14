@@ -74,4 +74,9 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     public boolean hasVoted(final UserAnswer answer, final UserWithoutRoles user) {
         return userAnswerDao.hasVoted(answer.getId(), user.getId());
     }
+
+    @Override
+    public Pagination<UserAnswer> getUpvotedAnswersPaginated(final UserWithoutRoles user, UserThread thread, final int pageNum, final int pageSize) {
+        return userAnswerDao.getUpvotedAnswersPaginated(user.getId(), thread.getId(), pageNum, pageSize);
+    }
 }

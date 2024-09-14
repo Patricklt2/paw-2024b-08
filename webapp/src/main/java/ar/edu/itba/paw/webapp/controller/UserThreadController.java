@@ -21,6 +21,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -29,15 +30,17 @@ public class UserThreadController {
     private final UserThreadService userThreadService;
     private final UserAnswerService userAnswerService;
     private final UserService userService;
+    private final UserController userController;
 
     private final EmailService emailService;
 
     @Autowired
     public UserThreadController(UserAnswerService userAnswerService, UserThreadService userThreadService,
-            UserService userService, EmailService emailService) {
+                                UserService userService, UserController userController, EmailService emailService) {
         this.userAnswerService = userAnswerService;
         this.userThreadService = userThreadService;
         this.userService = userService;
+        this.userController = userController;
         this.emailService = emailService;
     }
 
@@ -98,10 +101,20 @@ public class UserThreadController {
 
         Pagination<UserAnswer> pagination = userAnswerService.findByThreadPaginated(thread, page, 25);
 
+        Optional<User> user = userService.getCurrentUser();
+
+        List<UserAnswer> upvotedAnswers;
+
+        if (user.isPresent()) {
+            upvotedAnswers = userAnswerService.getUpvotedAnswersPaginated(user.get(), thread, 1, 15).getContent();
+        } else {
+            upvotedAnswers = Collections.emptyList();
+        }
+
         mav.addObject("thread", thread);
         mav.addObject("answers", pagination.getContent());
 
-        Optional<User> user = userService.getCurrentUser();
+        mav.addObject("upvotedAnswers", upvotedAnswers);
         mav.addObject("user_replied", user.isPresent() && userAnswerService.hasReplied(thread, user.get()));
 
         mav.addObject("pagination", pagination);
@@ -125,6 +138,65 @@ public class UserThreadController {
         }
 
         return threadView(threadId, 1, answerForm, errors);
+    }
+
+    // TODO: not sure if this is the best way to do this, but this prevents getting a 405 error
+    @RequestMapping(path = "/thread/{threadId}/upvote/{answerId}", method = RequestMethod.GET)
+    public ModelAndView threadViewUpvote(@PathVariable long threadId, @PathVariable long answerId) {
+        return new ModelAndView("/thread/{threadId}");
+    }
+
+    @RequestMapping(path = "/thread/{threadId}/remove-upvote/{answerId}", method = RequestMethod.GET)
+    public ModelAndView threadViewRemoveUpvote(@PathVariable long threadId, @PathVariable long answerId) {
+        return new ModelAndView("/thread/{threadId}");
+    }
+
+    @RequestMapping(path = "/thread/{threadId}/upvote/{answerId}", method = RequestMethod.POST)
+    public ModelAndView threadViewUpvotePost(@PathVariable long threadId,
+                                       @PathVariable("answerId") long upvotedAnswer,
+                                       @ModelAttribute("postAnswer") AnswerForm answerForm,
+                                       BindingResult errors) {
+
+        if (upvotedAnswer == -1) {
+            return new ModelAndView("redirect:/thread/" + threadId);
+        }
+
+        Optional<UserAnswer> answer = userAnswerService.findById(upvotedAnswer);
+        Optional<User> user = userService.getCurrentUser();
+
+        if (answer.isPresent() && user.isPresent()) {
+            try {
+                userAnswerService.upVote(user.get(), answer.get());
+            } catch (Exception e) {
+                return new ModelAndView("redirect:/thread/{threadId}");
+            }
+        }
+
+        return new ModelAndView("redirect:/thread/{threadId}");
+    }
+
+    @RequestMapping(path = "/thread/{threadId}/remove-upvote/{answerId}", method = RequestMethod.POST)
+    public ModelAndView threadViewRemoveUpvotePost(@PathVariable long threadId,
+                                             @PathVariable("answerId") long upvotedAnswer,
+                                             @ModelAttribute("postAnswer") AnswerForm answerForm,
+                                             BindingResult errors) {
+
+        if (upvotedAnswer == -1) {
+            return new ModelAndView("redirect:/thread/{threadId}");
+        }
+
+        Optional<UserAnswer> answer = userAnswerService.findById(upvotedAnswer);
+        Optional<User> user = userService.getCurrentUser();
+
+        if (answer.isPresent() && user.isPresent()) {
+            try {
+                userAnswerService.removeVote(user.get(), answer.get());
+            } catch (Exception e) {
+                return new ModelAndView("redirect:/thread/{threadId}");
+            }
+        }
+
+        return new ModelAndView("redirect:/thread/{threadId}");
     }
 
     private String getThreadUrl(final long threadId) {

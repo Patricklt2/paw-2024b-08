@@ -5,7 +5,7 @@
 
 <link href="${pageContext.request.contextPath}/css/components/postAnswerForm.css" rel="stylesheet"/>
 
-<form:form action="<c:out value='${pageContext.request.contextPath}/thread/${threadId}/postAnswer' />" method="post" modelAttribute="postAnswer">
+<form:form action='${pageContext.request.contextPath}/thread/${threadId}/postAnswer' method="post" modelAttribute="postAnswer">
     <h2 class="form-title"><spring:message code="components.answer.title" /></h2>
     <a class="field-titles">
         <spring:message code='components.answer.placeholder' var='placeholder'/>

@@ -30,6 +30,29 @@
 
         <c:forEach var="answer" items="${answers}">
             <article class="answer">
+                <div class="answer-votes">
+                    <c:out value='${answer.votesCount}'/>
+                    <c:choose>
+                        <c:when test='${upvotedAnswers.contains(answer)}'>
+                            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/remove-upvote/${answer.id}'/>">
+                                <input type="hidden"/>
+                                <button class="answer-button">
+                                    <!--spring:message code="page.thread.correct" -->
+                                    Remove upvote
+                                </button>
+                            </form>
+                        </c:when>
+                        <c:otherwise>
+                            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/upvote/${answer.id}'/>">
+                                <input type="hidden"/>
+                                <button class="answer-button">
+                                    Upvote
+                                    <!--spring:message code="page.thread.correct"-->
+                                </button>
+                            </form>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
                 <div class="answer-content">
                     <div class="meta-info">
                         <span>
