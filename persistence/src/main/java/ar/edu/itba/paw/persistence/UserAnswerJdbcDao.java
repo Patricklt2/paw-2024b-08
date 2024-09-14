@@ -134,6 +134,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         return jdbcTemplate.query("SELECT EXISTS(SELECT 1 FROM answer_upvotes WHERE answer_id = ? AND user_id = ?) AS value",
                 (rs, rn) -> rs.getBoolean("value"), answerId, userId).getFirst();
     }
+
     private UserAnswer searchAttributes(UserAnswer ua) {
         List<Long> attachments = jdbcTemplate.query(
                 "SELECT image_id FROM answer_attachments WHERE answer_id = ?",
@@ -141,5 +142,17 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         ua.setAttachments(attachments);
 
         return ua;
+    }
+
+    @Override
+    public List<UserAnswer> getUpvotedAnswers(final long userId, final long threadId) {
+        return jdbcTemplate
+                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, COALESCE(COUNT(au.answer_id), 0) AS vote_count " +
+                       " FROM answer_upvotes au " +
+                        "JOIN answers a ON au.answer_id = a.id " +
+                        "JOIN users u ON a.user_id = u.id " +
+                        "WHERE au.user_id = ? AND a.thread_id = ? " +
+                        "GROUP BY a.id, a.created_at, u.email " +
+                        "ORDER BY a.created_at DESC;", ROW_MAPPER, threadId, userId);
     }
 }

@@ -74,4 +74,9 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     public boolean hasVoted(final UserAnswer answer, final UserWithoutRoles user) {
         return userAnswerDao.hasVoted(answer.getId(), user.getId());
     }
+
+    @Override
+    public List<UserAnswer> getUpvotedAnswers(final UserWithoutRoles user, UserThread thread) {
+        return userAnswerDao.getUpvotedAnswers(user.getId(), thread.getId());
+    }
 }

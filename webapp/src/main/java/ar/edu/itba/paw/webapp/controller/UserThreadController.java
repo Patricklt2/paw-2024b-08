@@ -21,6 +21,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -29,15 +30,17 @@ public class UserThreadController {
     private final UserThreadService userThreadService;
     private final UserAnswerService userAnswerService;
     private final UserService userService;
+    private final UserController userController;
 
     private final EmailService emailService;
 
     @Autowired
     public UserThreadController(UserAnswerService userAnswerService, UserThreadService userThreadService,
-            UserService userService, EmailService emailService) {
+                                UserService userService, UserController userController, EmailService emailService) {
         this.userAnswerService = userAnswerService;
         this.userThreadService = userThreadService;
         this.userService = userService;
+        this.userController = userController;
         this.emailService = emailService;
     }
 
@@ -98,10 +101,20 @@ public class UserThreadController {
 
         Pagination<UserAnswer> pagination = userAnswerService.findByThreadPaginated(thread, page, 25);
 
+        Optional<User> user = userService.getCurrentUser();
+
+        List<UserAnswer> upvotedAnswers;
+
+        if (user.isPresent()) {
+            upvotedAnswers = userAnswerService.getUpvotedAnswers(user.get(), thread);
+        } else {
+            upvotedAnswers = Collections.emptyList();
+        }
+
         mav.addObject("thread", thread);
         mav.addObject("answers", pagination.getContent());
 
-        Optional<User> user = userService.getCurrentUser();
+        mav.addObject("upvotedAnswers", upvotedAnswers);
         mav.addObject("user_replied", user.isPresent() && userAnswerService.hasReplied(thread, user.get()));
 
         mav.addObject("pagination", pagination);
@@ -122,6 +135,46 @@ public class UserThreadController {
 
         if (answer.isPresent() && thread.isPresent()) {
             userThreadService.markCorrect(thread.get(), answer.get());
+        }
+
+        return threadView(threadId, 1, answerForm, errors);
+    }
+
+    @RequestMapping(path = "/thread/{threadId}/upvote", method = RequestMethod.POST)
+    public ModelAndView threadViewUpvotePost(@PathVariable long threadId,
+                                       @RequestParam("answer") long upvotedAnswer,
+                                       @ModelAttribute("postAnswer") AnswerForm answerForm,
+                                       BindingResult errors) {
+
+        if (upvotedAnswer == -1) {
+            return new ModelAndView("redirect:/thread/" + threadId);
+        }
+
+        Optional<UserAnswer> answer = userAnswerService.findById(upvotedAnswer);
+        Optional<User> user = userService.getCurrentUser();
+
+        if (answer.isPresent() && user.isPresent()) {
+            userAnswerService.upVote(user.get(), answer.get());
+        }
+
+        return threadView(threadId, 1, answerForm, errors);
+    }
+
+    @RequestMapping(path = "/thread/{threadId}/remove-upvote", method = RequestMethod.POST)
+    public ModelAndView threadViewRemoveUpvotePost(@PathVariable long threadId,
+                                             @RequestParam("answer") long upvotedAnswer,
+                                             @ModelAttribute("postAnswer") AnswerForm answerForm,
+                                             BindingResult errors) {
+
+        if (upvotedAnswer == -1) {
+            return new ModelAndView("redirect:/thread/" + threadId);
+        }
+
+        Optional<UserAnswer> answer = userAnswerService.findById(upvotedAnswer);
+        Optional<User> user = userService.getCurrentUser();
+
+        if (answer.isPresent() && user.isPresent()) {
+            userAnswerService.removeVote(user.get(), answer.get());
         }
 
         return threadView(threadId, 1, answerForm, errors);
