@@ -169,7 +169,7 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
-    public void testGetPaginated(){
+    public void testGetPaginated() {
         Pagination<UserThread> pagThreads = threadDao.getPaginated(1, 10);
 
         Assert.assertEquals(3, pagThreads.getContent().size());
@@ -177,7 +177,7 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
-    public void testGetPaginatedSmoll(){
+    public void testGetPaginatedSmoll() {
         Pagination<UserThread> pagThreads = threadDao.getPaginated(1, 1);
 
         System.out.println(pagThreads.getContent());
@@ -186,7 +186,7 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
-    public void testFindByUserIdPUser(){
+    public void testFindByUserIdPUser() {
         final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
         final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
         final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
@@ -216,7 +216,7 @@ public class UserThreadJdbcDaoTest {
     public void testFindByUserIdPBot() {
         final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.BOT;
 
-        Pagination<UserThread> pThread = threadDao.findByUserIdPaginated(user.getId(),1, 10);
+        Pagination<UserThread> pThread = threadDao.findByUserIdPaginated(user.getId(), 1, 10);
         List<UserThread> threads = pThread.getContent();
         Assert.assertEquals(0, threads.size());
     }
@@ -227,7 +227,7 @@ public class UserThreadJdbcDaoTest {
         final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
-        Pagination<UserThread> pThread = threadDao.findByTagsIdsPaginated(List.of(tag.getId()),1,10);
+        Pagination<UserThread> pThread = threadDao.findByTagsIdsPaginated(List.of(tag.getId()), 1, 10);
         List<UserThread> threads = pThread.getContent();
 
         Assert.assertEquals(2, threads.size());
@@ -253,109 +253,11 @@ public class UserThreadJdbcDaoTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void testFindByNoTagsIdsP() {
-        threadDao.findByTagsIdsPaginated(List.of(),1,10);
+        threadDao.findByTagsIdsPaginated(List.of(), 1, 10);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testFindByTagIdsWrongPageNum() {
-        threadDao.findByTagsIdsPaginated(List.of(),0,10);
+        threadDao.findByTagsIdsPaginated(List.of(), 0, 10);
     }
-    //Everything below this line is deprecated and will be deleted in the near future.
-
-    @Test
-    @Deprecated
-    public void testCount() {
-        Assert.assertEquals(3, threadDao.count());
-    }
-
-    @Test
-    @Deprecated
-    public void testGet() {
-        List<UserThread> threads = threadDao.get(1, 10);
-
-        Assert.assertEquals(3, threads.size());
-        Assert.assertEquals(JdbcTestUtils.Preexisting.Threads.FULL, threads.getFirst());
-    }
-
-    @Test
-    @Deprecated
-    public void testGetSmoll() {
-        List<UserThread> threads = threadDao.get(1, 1);
-
-        Assert.assertEquals(1, threads.size());
-        Assert.assertEquals(JdbcTestUtils.Preexisting.Threads.FULL, threads.getFirst());
-    }
-
-    @Test
-    @Deprecated
-    public void testFindByUserIdUser() {
-        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
-        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
-
-        List<UserThread> threads = threadDao.findByUserId(user.getId());
-
-        Assert.assertEquals(3, threads.size());
-        Assert.assertTrue(
-                threads.stream().anyMatch(t -> Objects.equals(t.getId(), simple.getId())));
-        Assert.assertTrue(
-                threads.stream().anyMatch(t -> Objects.equals(t.getId(), noCorrect.getId())));
-        Assert.assertTrue(
-                threads.stream().anyMatch(t -> Objects.equals(t.getId(), full.getId())));
-
-        Optional<UserThread> maybeFull = threads.stream()
-                .filter(t -> Objects.equals(t.getId(), full.getId())).findFirst();
-
-        Assert.assertArrayEquals(full.getTags().stream().map(Tag::getId).toArray(),
-                maybeFull.get().getTags().stream().map(Tag::getId).toArray());
-        Assert.assertArrayEquals(full.getAttachments().toArray(),
-                maybeFull.get().getAttachments().toArray());
-    }
-
-    @Test
-    @Deprecated
-    public void testFindByUserIdBot() {
-        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.BOT;
-
-        List<UserThread> threads = threadDao.findByUserId(user.getId());
-
-        Assert.assertEquals(0, threads.size());
-    }
-
-    @Test
-    @Deprecated
-    public void testFindByTagsIds() {
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
-
-        List<UserThread> threads = threadDao.findByTagsIds(List.of(tag.getId()));
-
-        Assert.assertEquals(2, threads.size());
-        Assert.assertTrue(
-                threads.stream().anyMatch(t -> Objects.equals(t.getId(), noCorrect.getId())));
-        Assert.assertTrue(
-                threads.stream().anyMatch(t -> Objects.equals(t.getId(), full.getId())));
-    }
-
-    @Test
-    @Deprecated
-    public void testFindBy2TagsIds() {
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-        final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
-
-        List<UserThread> threads = threadDao.findByTagsIds(List.of(tag.getId(), tag2.getId()));
-
-        Assert.assertEquals(1, threads.size());
-        Assert.assertEquals(full.getId(), threads.stream().findFirst().get().getId());
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    @Deprecated
-    public void testFindByNoTagsIds() {
-        threadDao.findByTagsIds(List.of());
-    }
-
 }

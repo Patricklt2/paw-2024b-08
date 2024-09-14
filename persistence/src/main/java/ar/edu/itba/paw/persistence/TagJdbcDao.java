@@ -24,7 +24,7 @@ public class TagJdbcDao implements TagDao {
     }
 
     @Override
-    public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize){
+    public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize) {
         final List<Tag> tags = jdbcTemplate.query("SELECT * FROM tags LIMIT ? OFFSET ?", ROW_MAPPER, pageSize,
                 (pageNum - 1) * pageSize);
 
@@ -42,13 +42,4 @@ public class TagJdbcDao implements TagDao {
     public Optional<Tag> findByName(final String name) {
         return jdbcTemplate.query("SELECT id, tag FROM tags WHERE tag = ?", ROW_MAPPER, name).stream().findFirst();
     }
-
-    //Everything below this line is deprecated and will be deleted in the near future
-
-    @Override
-    @Deprecated
-    public List<Tag> getAll() {
-        return jdbcTemplate.query("SELECT * FROM tags", ROW_MAPPER);
-    }
-
 }

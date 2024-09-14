@@ -19,7 +19,8 @@ public interface UserAnswerDao {
      * @throws IllegalStateException If the generated key is not found.
      * @throws InvalidEntryException If an attachment doesn't exist.
      */
-    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer, final List<Image> attachments);
+    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer,
+            final List<Image> attachments);
 
     /**
      * Get the UserAnswer by id in the DB
@@ -42,7 +43,7 @@ public interface UserAnswerDao {
     /**
      * Provides an upvote to a user answer by both userId and AnswerId in the DB.
      *
-     * @param userId ID of the user that upvote the answer.
+     * @param userId   ID of the user that upvote the answer.
      * @param answerId ID of the answer that will be upvoted.
      * @throws InvalidEntryException If user has already voted the answer.
      */
@@ -51,58 +52,26 @@ public interface UserAnswerDao {
     /**
      * Removes a vote from a user answer by both userId and AnswerId in the DB.
      *
-     * @param userId ID of the user that wants to remove their vote.
+     * @param userId   ID of the user that wants to remove their vote.
      * @param answerId ID of the answer that will have the vote removed.
      */
     void removeVote(final long userId, final long answerId);
-
 
     /**
      * Get the existence of a user's answer to a thread in the DB.
      *
      * @param threadId ID of the thread to check.
-     * @param userId ID of the user to check for.
+     * @param userId   ID of the user to check for.
      * @return True if the user has replied to the thread. False if the user hasn't.
      */
     boolean hasReplied(final long threadId, final long userId);
-
 
     /**
      * Get the existence of a user's vote to an answer in the DB.
      *
      * @param answerId ID of the answer to check.
-     * @param userId ID of the user to check for.
+     * @param userId   ID of the user to check for.
      * @return True if the user has voted. False if the user hasn't.
      */
     boolean hasVoted(final long answerId, final long userId);
-
-    //Everything below this line is deprecated and will be deleted in the near future
-
-    /**
-     * Get the answers to a thread by the thread's id in the DB
-     *
-     * @param id The answer's id to search for.
-     * @return The thread if found.
-     */
-    @Deprecated
-    List<UserAnswer> findByThreadId(final long id);
-
-    /**
-     * Retrieves a page of the most recent answers to a thread in the DB
-     *
-     * @param page     The page number to retrieve (1-indexed).
-     * @param pageSize The number of answers per page.
-     * @return A list of answers in the specified page.
-     */
-    @Deprecated
-    List<UserAnswer> get(final long threadID, final int page, final int pageSize);
-
-    /**
-     * Retrieves the total number of answers to a thread in the DB.
-     *
-     * @param threadId The id of the thread.
-     * @return The total number of answers to a thread.
-     */
-    @Deprecated
-    long count(long threadId);
 }

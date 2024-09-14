@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
@@ -8,8 +9,8 @@ import ar.edu.itba.paw.services.EmailService;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
-
 import ar.edu.itba.paw.webapp.form.AnswerForm;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -18,8 +19,8 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
+
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -45,7 +46,7 @@ public class UserThreadController {
             @Valid @ModelAttribute("postAnswer") AnswerForm form,
             BindingResult errors, HttpServletRequest request) {
         if (errors.hasErrors()) {
-            ModelAndView mav = threadView(id, form, errors);
+            ModelAndView mav = threadView(id, 1, form, errors);
             mav.addObject("showModal", true);
             return mav;
         }
@@ -85,6 +86,7 @@ public class UserThreadController {
 
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.GET)
     public ModelAndView threadView(@PathVariable long threadId,
+            @RequestParam(defaultValue = "1") Integer page,
             @ModelAttribute("postAnswer") AnswerForm answerForm,
             BindingResult errors) {
         ModelAndView mav = new ModelAndView("userThread");
@@ -94,21 +96,18 @@ public class UserThreadController {
             return new ModelAndView("redirect:/");
         }
 
-        List<UserAnswer> answerList = userAnswerService.findByThread(thread);
+        Pagination<UserAnswer> pagination = userAnswerService.findByThreadPaginated(thread, page, 25);
 
         mav.addObject("thread", thread);
-        mav.addObject("answers", answerList);
+        mav.addObject("answers", pagination.getContent());
 
-        // TODO: Replace with hasReplied from UserAnswerService when pagination is added
-        userService.getCurrentUser().ifPresentOrElse((user) -> {
-            boolean replied = answerList.stream().anyMatch(answer -> answer.getUser().equals(user));
-            mav.addObject("user_replied", replied);
-        }, () -> {
-            mav.addObject("user_replied", false);
-        });
+        Optional<User> user = userService.getCurrentUser();
+        mav.addObject("user_replied", user.isPresent() && userAnswerService.hasReplied(thread, user.get()));
 
+        mav.addObject("pagination", pagination);
         mav.addObject("errors", errors);
         mav.addObject("showModal", false);
+
         return mav;
     }
 
@@ -125,7 +124,7 @@ public class UserThreadController {
             userThreadService.markCorrect(thread.get(), answer.get());
         }
 
-        return threadView(threadId, answerForm, errors);
+        return threadView(threadId, 1, answerForm, errors);
     }
 
     private String getThreadUrl(final long threadId) {
