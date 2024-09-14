@@ -6,29 +6,30 @@
 --%>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/navbar.css">
 
 <header class="header">
     <a href="${pageContext.request.contextPath}/">
-        <img class="img" src="${pageContext.request.contextPath}/resources/logo-blanco.png" alt="<spring:message code='itbaexchange.logo'/>">
+        <img class="img" src="${pageContext.request.contextPath}/resources/logo-blanco.png" alt="<spring:message code='misc.app.name'/>">
     </a>
     <nav class="nav">
         <ul>
-            <li><a href="${pageContext.request.contextPath}/" class="${param.current == 'home' ? 'selected' : 'not-selected'}">Home</a></li>
-            <li><a href="${pageContext.request.contextPath}/questions" class="${param.current == 'thread' ? 'selected' : 'not-selected'}">Questions</a></li>
-            <li><a href="${pageContext.request.contextPath}/tags" class="${param.current == 'tags-search' ? 'selected' : 'not-selected'}">Tags</a></li>
+            <li><a href="${pageContext.request.contextPath}/" class="${param.current == 'home' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.home" /></a></li>
+            <li><a href="${pageContext.request.contextPath}/questions" class="${param.current == 'thread' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.questions" /></a></li>
+            <li><a href="${pageContext.request.contextPath}/tags" class="${param.current == 'tags-search' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.tags" /></a></li>
         </ul>
         <div class="buttons-container">
             <c:choose>
                 <c:when test="${user_data != null}">
                     <%-- Log out could be inside the TBD profile page IF the user profile id == user_data.id --%>
-                    <%-- <a href="${pageContext.request.contextPath}/profile/<c:out value="${user_data.username}" />" class="profile-button">Profile</a> --%>
-                    <a href="${pageContext.request.contextPath}/logout" class="login-button">Log out</a>
+                    <%-- <a href="<c:out value='${pageContext.request.contextPath}/profile/${user_data.username}' />" class="profile-button">Profile</a> --%>
+                    <a href="${pageContext.request.contextPath}/logout" class="login-button"><spring:message code="components.navbar.logout" /></a>
                 </c:when>
                 <c:otherwise>
-                    <a href="${pageContext.request.contextPath}/login" class="login-button">Log in</a>
-                    <a href="${pageContext.request.contextPath}/register" class="signup-button">Sign Up</a>
+                    <a href="${pageContext.request.contextPath}/login" class="login-button"><spring:message code="components.navbar.login" /></a>
+                    <a href="${pageContext.request.contextPath}/register" class="signup-button"><spring:message code="components.navbar.register" /></a>
                 </c:otherwise>
             </c:choose>
         </div>
