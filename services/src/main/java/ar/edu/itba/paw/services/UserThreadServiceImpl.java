@@ -78,7 +78,7 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
-    public List<SearchHit> searchByText(final String queryText, final boolean requireAllTerms) {
+    public List<UserThread> searchByText(final String queryText, final boolean requireAllTerms) {
         return userThreadDao.searchByText(queryText, requireAllTerms);
     }
 

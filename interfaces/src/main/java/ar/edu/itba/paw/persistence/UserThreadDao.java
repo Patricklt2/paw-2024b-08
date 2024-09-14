@@ -39,9 +39,9 @@ public interface UserThreadDao {
    * @param queryText       The text for which hits will be searched for.
    * @param requireAllTerms Indicates whether search will be inclusive or
    *                        exclusive.
-   * @return A list of SearchHits.
+   * @return A list of UserThreads.
    */
-  List<SearchHit> searchByText(final String queryText, final boolean requireAllTerms);
+  List<UserThread> searchByText(final String queryText, final boolean requireAllTerms);
 
   /**
    * Retrieves the threads that have all the specified tags in the DB

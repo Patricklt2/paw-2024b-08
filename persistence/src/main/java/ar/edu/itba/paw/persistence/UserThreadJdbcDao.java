@@ -197,11 +197,11 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
-    public List<SearchHit> searchByText(final String queryText, final boolean requireAllTerms) {
+    public List<UserThread> searchByText(final String queryText, final boolean requireAllTerms) {
         String processedQueryStr = queryText.toLowerCase().toLowerCase().trim()
                 .replaceAll("[^a-zA-Z0-9\\s]", "");
 
-        if (requireAllTerms) {
+        if (!requireAllTerms) {
             processedQueryStr = processedQueryStr
                     .replaceAll("\\s+", ":* | ") + ":*";
         } else {
@@ -210,21 +210,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
         }
 
         return jdbcTemplate.query(
-                "SELECT t.*, u.email, ts_rank_cd(to_tsvector('english', title || ' ' || body), query) AS RANK " +
-                        "FROM threads t, to_tsquery('english', ? ) query " +
+                "SELECT t.*, u.email, (tc.thread_id IS NOT NULL) AS is_closed, COUNT(a.id) AS answer_count, " +
+                        "ts_rank_cd(to_tsvector('english', t.title || ' ' || t.body), to_tsquery('english', ?)) AS rank " +
+                        "FROM threads t " +
                         "JOIN users u ON t.user_id = u.id " +
-                        "WHERE query @@ to_tsvector('english', title || ' ' || body) " +
-                        "ORDER BY RANK DESC " +
-                        "LIMIT 10;",
-                (rs, rowNum) -> new SearchHit(new UserThread(
-                        rs.getLong("id"),
-                        new UserWithoutRoles(rs.getLong("user_id"), rs.getString("email")),
-                        rs.getString("title"),
-                        rs.getString("body"),
-                        rs.getTimestamp("created_at"),
-                        rs.getLong("correct")),
-                        rs.getDouble("RANK")),
-                processedQueryStr);
+                        "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
+                        "LEFT JOIN answers a ON t.id = a.thread_id " +
+                        "WHERE to_tsquery('english', ?) @@ to_tsvector('english', t.title || ' ' || t.body)" +
+                        "GROUP BY tc.thread_id, t.id, u.email " +
+                        "ORDER BY rank DESC " +
+                        "LIMIT 10;", ROW_MAPPER,
+                processedQueryStr, processedQueryStr).stream()
+                .map(this::searchAttributes)
+                .toList();
     }
 
     @Override

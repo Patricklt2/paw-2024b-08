@@ -7,6 +7,7 @@
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/navbar.css">
 
@@ -20,6 +21,14 @@
             <li><a href="${pageContext.request.contextPath}/questions" class="${param.current == 'thread' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.questions" /></a></li>
             <li><a href="${pageContext.request.contextPath}/tags" class="${param.current == 'tags-search' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.tags" /></a></li>
         </ul>
+
+        <form action="${pageContext.request.contextPath}/search?query={query}" method="get">
+            <div class="search-container">
+                <input type="text" name="query" id="searchQuery" placeholder="Search..." class="search-input"/>
+                <button type="submit" class="search-button">Search</button>
+            </div>
+        </form>
+
         <div class="buttons-container">
             <c:choose>
                 <c:when test="${user_data != null}">
