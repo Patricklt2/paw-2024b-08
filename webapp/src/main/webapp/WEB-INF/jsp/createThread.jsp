@@ -6,6 +6,7 @@
 <!DOCTYPE html>
 <html lang="<spring:message code='misc.language.code' />">
 <head>
+    <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/createThread.css" rel="stylesheet"/>
     <meta charset="UTF-8">
     <title><spring:message code="page.create.title" /></title>

@@ -4,6 +4,7 @@
 <!DOCTYPE html>
 <html lang="<spring:message code='misc.language.code' />">
 <head>
+    <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <title><spring:message code="errors.404.title" /></title>
     <link href="${pageContext.request.contextPath}/css/error404.css" rel="stylesheet"/>
 </head>

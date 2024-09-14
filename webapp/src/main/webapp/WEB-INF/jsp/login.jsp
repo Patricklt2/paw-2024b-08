@@ -8,6 +8,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <title><spring:message code="page.login.title" /></title>
     <link href="${pageContext.request.contextPath}/css/loginregister.css" rel="stylesheet" />
 </head>
