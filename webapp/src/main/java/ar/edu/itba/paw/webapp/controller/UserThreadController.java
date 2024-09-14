@@ -141,19 +141,19 @@ public class UserThreadController {
     }
 
     // TODO: not sure if this is the best way to do this, but this prevents getting a 405 error
-    @RequestMapping(path = "/thread/{threadId}/upvote", method = RequestMethod.GET)
-    public ModelAndView threadViewUpvote(@PathVariable long threadId) {
+    @RequestMapping(path = "/thread/{threadId}/upvote/{answerId}", method = RequestMethod.GET)
+    public ModelAndView threadViewUpvote(@PathVariable long threadId, @PathVariable long answerId) {
         return new ModelAndView("/thread/{threadId}");
     }
 
-    @RequestMapping(path = "/thread/{threadId}/remove-upvote", method = RequestMethod.GET)
-    public ModelAndView threadViewRemoveUpvote(@PathVariable long threadId) {
+    @RequestMapping(path = "/thread/{threadId}/remove-upvote/{answerId}", method = RequestMethod.GET)
+    public ModelAndView threadViewRemoveUpvote(@PathVariable long threadId, @PathVariable long answerId) {
         return new ModelAndView("/thread/{threadId}");
     }
 
-    @RequestMapping(path = "/thread/{threadId}/upvote", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId}/upvote/{answerId}", method = RequestMethod.POST)
     public ModelAndView threadViewUpvotePost(@PathVariable long threadId,
-                                       @RequestParam("answer") long upvotedAnswer,
+                                       @PathVariable("answerId") long upvotedAnswer,
                                        @ModelAttribute("postAnswer") AnswerForm answerForm,
                                        BindingResult errors) {
 
@@ -175,9 +175,9 @@ public class UserThreadController {
         return new ModelAndView("redirect:/thread/{threadId}");
     }
 
-    @RequestMapping(path = "/thread/{threadId}/remove-upvote", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId}/remove-upvote/{answerId}", method = RequestMethod.POST)
     public ModelAndView threadViewRemoveUpvotePost(@PathVariable long threadId,
-                                             @RequestParam("answer") long upvotedAnswer,
+                                             @PathVariable("answerId") long upvotedAnswer,
                                              @ModelAttribute("postAnswer") AnswerForm answerForm,
                                              BindingResult errors) {
 
