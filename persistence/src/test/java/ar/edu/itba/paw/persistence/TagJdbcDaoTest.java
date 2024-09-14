@@ -1,10 +1,10 @@
 package ar.edu.itba.paw.persistence;
 
-import java.util.List;
 import java.util.Optional;
 
 import javax.sql.DataSource;
 
+import ar.edu.itba.paw.models.Pagination;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -40,13 +40,12 @@ public class TagJdbcDaoTest {
     }
 
     @Test
-    public void testGetAll() {
+    public void testGetAllPaginated() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        Pagination<Tag> tags = tagDao.getAllPaginated(1, 10);
 
-        List<Tag> tags = tagDao.getAll();
-
-        Assert.assertEquals(JdbcTestUtils.countRowsInTable(jdbcTemplate, "tags"), tags.size());
-        Assert.assertTrue(tags.stream().anyMatch(e -> e.getTag().equals(tag.getTag())));
+        Assert.assertEquals(JdbcTestUtils.countRowsInTable(jdbcTemplate, "tags"), tags.getContent().size());
+        Assert.assertTrue(tags.getContent().stream().anyMatch(e -> e.getTag().equals(tag.getTag())));
     }
 
     @Test

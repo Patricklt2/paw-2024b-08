@@ -62,4 +62,9 @@ public class User extends UserWithoutRoles {
     public int hashCode() {
         return Objects.hash(getId(), getEmail(), roles);
     }
+
+    @Override
+    public String toString() {
+        return String.format("%s[id=%s, email=%s]", getClass().getSimpleName(), getId().toString(), getEmail());
+    }
 }

@@ -1,11 +1,16 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
-<form:form action="${pageContext.request.contextPath}/thread/${threadId}/postAnswer" method="post" enctype="multipart/form-data" modelAttribute="postAnswer">
-    <h2 class="form-title">Add a new answer</h2>
+<link href="${pageContext.request.contextPath}/css/components/postAnswerForm.css" rel="stylesheet"/>
+
+<form:form action="${pageContext.request.contextPath}/thread/${threadId}/postAnswer" method="post" modelAttribute="postAnswer">
+    <h2 class="form-title"><spring:message code="components.answer.title" /></h2>
     <a class="field-titles">
-        <form:textarea name="body" id="body" placeholder="Type your answer here..." path="body"/>
+        <spring:message code='components.answer.placeholder' var='placeholder'/>
+        <form:textarea cssClass="textarea" name="body" id="body" path="body"
+                       placeholder="${placeholder}" />
     </a>
     <form:errors path="body" element="p" cssStyle="color:red"/>
 
@@ -16,5 +21,5 @@
     <form:errors path="attachments" element="p" cssStyle="color:red"/>
 
     <br /><br />
-    <button type="submit">Post Answer</button>
+    <button class="submit-answer-button" type="submit"><spring:message code="components.answer.submit" /></button>
 </form:form>

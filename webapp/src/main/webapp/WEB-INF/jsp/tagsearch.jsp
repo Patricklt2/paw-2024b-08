@@ -1,25 +1,37 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<spring:message code='misc.language.code' />">
 <head>
     <meta charset="UTF-8">
-    <title>Search by Tags</title>
+    <link href="${pageContext.request.contextPath}/css/tagsearch.css" rel="stylesheet"/>
+    <title><spring:message code='page.search.tags.title' /></title>
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
 </head>
 <body>
-    <jsp:include page="components/navbar.jsp" />
+    <jsp:include page="components/navbar.jsp">
+        <jsp:param name="current" value="tags-search"/>
+    </jsp:include>
     <main>
-        <h2>Search by Tags</h2>
-        <form action="${pageContext.request.contextPath}/tags" method="get">
-            <c:forEach var="tag" items="${tags}">
-                <input type="checkbox" id="${tag.id}" name="t" value="${tag.tag}" ${query.contains(tag.tag) ? "checked" : ""}>
-                <label for="${tag.id}">${tag.tag}</label>
-            </c:forEach>
-            <input type="submit" value="Search">
-        </form>
-        <div class="results">
+        <h2 class="tagsearch-title"><spring:message code='page.search.tags.title' /></h2>
+        <div class="tag-list">
+            <form action="<c:out value='${pageContext.request.contextPath}/tags' />" method="get">
+                <div class="tags-container">
+                    <c:forEach var="tag" items="${tags}">
+                        <input type="checkbox" id="<c:out value='${tag.id}' />" name="t" class="tag-checkbox" style="display:none;" value="<c:out value='${tag.tag}' />" ${query.contains(tag.tag) ? "checked" : ""}>
+                        <label class="tag" for="<c:out value='${tag.id}' />">
+                            <c:out value="${tag.tag}"/>
+                        </label>
+                    </c:forEach>
+                </div>
+                <div class="search-button-container">
+                    <button class="search-button" type="submit"><spring:message code="page.search.tags.submit" /></button>
+                </div>
+            </form>
+        </div>
+        <div>
             <c:if test="${!empty threads && !empty query}">
                 <c:forEach var="thread" items="${threads}">
                     <c:set var="thread_tags" value="${thread.tags}" scope="request" />
@@ -28,22 +40,24 @@
                         <jsp:param name="title" value="${thread.title}" />
                         <jsp:param name="body" value="${thread.body}" />
                         <jsp:param name="username" value="${thread.user.username}" />
+                        <jsp:param name="answerCount" value="${thread.answerCount}" />
+                        <jsp:param name="showBody" value="false"/>
                         <jsp:param name="linked" value="true" />
                         <jsp:param name="answered" value="${thread.correct != 0}" />
                     </jsp:include>
                 </c:forEach>
             </c:if>
             <c:if test="${empty threads && !empty query}">
-                <p>No threads found.</p>
-                <p>Try searching for a different set of tags.</p>
+                <p class="results"><spring:message code="page.search.tags.results.empty" /></p>
+                <p class="results"><spring:message code="page.search.tags.results.empty.tip" /></p>
             </c:if>
             <c:if test="${empty query}">
-                <p>Search for threads by selecting tags.</p>
+                <p class="results"><spring:message code="page.search.tags.results.initial" /></p>
             </c:if>
         </div>
         <jsp:include page="components/paging.jsp" >
             <jsp:param name="urlPath" value="tag" />
-            <jsp:param name="totalPages" value="${totalPages}" />
+            <jsp:param name="totalPages" value="${pagination.totalPages}" />
         </jsp:include>
     </main>
     <jsp:include page="components/footer.jsp" />

@@ -27,15 +27,18 @@ public class EmailValidationServiceImpl implements EmailValidationService {
     @Override
     public EmailValidation create(final UserWithoutRoles user) {
         try {
-            String token = generateSafeToken();
+            final String token = generateSafeToken();
+            final String template = "verificationEmailTemplate";
+
+            EmailValidation validation = evDao.create(user.getId(), token);
 
             es.sendSimpleMessageTemplate(
                     user.getEmail(),
                     "Verificá tu cuenta de ITBA Exchange",
                     Map.of("url", getUrl(token), "username", user.getUsername()),
-                    "verificationEmailTemplate");
+                    template);
 
-            return evDao.create(user.getId(), token);
+            return validation;
         } catch (InvalidEntryException e) {
             throw new IllegalArgumentException("Email validation for user already exists.", e);
         }
@@ -68,14 +71,16 @@ public class EmailValidationServiceImpl implements EmailValidationService {
 
     private String generateSafeToken() {
         final SecureRandom random = new SecureRandom();
-        final byte[] bytes = new byte[40];
+        final byte[] bytes = new byte[80];
         random.nextBytes(bytes);
         final Encoder encoder = Base64.getUrlEncoder().withoutPadding();
         return encoder.encodeToString(bytes);
     }
 
     private String getUrl(final String token) {
-        return "http://localhost:8080/webapp_war/verify/" + token;
-        // TODO: Change to production url
+        // Use in local deployment:
+        // return "http://localhost:8080/webapp_war/thread/" + threadId;
+
+        return "http://pawserver.it.itba.edu.ar/paw-2024b-08/verify/" + token;
     }
 }

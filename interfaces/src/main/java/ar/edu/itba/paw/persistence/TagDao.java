@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistence;
 import java.util.List;
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 
 public interface TagDao {
@@ -25,7 +26,24 @@ public interface TagDao {
     /**
      * Retrieve all tags in the DB
      *
-     * @return A list of all tags.
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return A list of all tags paginated.
      */
-    List<Tag> getAll();
+    Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Get the tags that are bound to a parent Tag ( Could be a category )  in the DB.
+     *
+     * @param parentTagId ID of the tag for which all direct children will be retrieved.
+     * @return The list of tags.
+     */
+    List<Tag> getChildTagsByParentId(final long parentTagId);
+
+    /**
+     * Get the top level tags ( Could be a category )  in the DB.
+     *
+     * @return The list of tags.
+     */
+    List<Tag> getTopLevelTags();
 }

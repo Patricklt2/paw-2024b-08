@@ -22,19 +22,22 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert jdbcInsert;
 
+    private final SimpleJdbcInsert votesJdbcInsert;
     private final SimpleJdbcInsert attachmentsJdbcInsert;
 
     private static final RowMapper<UserAnswer> ROW_MAPPER = (rs, rowNum) -> new UserAnswer(
             rs.getLong("id"),
-            new UserWithoutRoles(rs.getLong("user_id"),rs.getString("email")),
+            new UserWithoutRoles(rs.getLong("user_id"), rs.getString("email")),
             rs.getLong("thread_id"),
             rs.getString("body"),
-            rs.getTimestamp("created_at"));
+            rs.getTimestamp("created_at"),
+            rs.getLong("vote_count"));
 
     public UserAnswerJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
         jdbcInsert = new SimpleJdbcInsert(ds).withTableName("answers").usingGeneratedKeyColumns("id", "created_at");
 
+        votesJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_upvotes");
         attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_attachments");
     }
 
@@ -73,26 +76,63 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public Optional<UserAnswer> findById(final long id) {
         return jdbcTemplate
-                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email FROM answers a JOIN users u ON a.user_id = u.id WHERE a.id = ?", ROW_MAPPER, id)
+                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, COALESCE(COUNT(au.answer_id), 0) AS vote_count "
+                        +
+                        "FROM answers a " +
+                        "JOIN users u ON a.user_id = u.id " +
+                        "LEFT JOIN answer_upvotes au ON au.answer_id = a.id " +
+                        "WHERE a.id = ? " +
+                        "GROUP BY a.id, u.email", ROW_MAPPER, id)
                 .stream().map(this::searchAttributes).findFirst();
     }
 
     @Override
-    public List<UserAnswer> findByThreadId(final long id) {
-        return jdbcTemplate.query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email FROM answers a JOIN users u ON a.user_id = u.id WHERE a.thread_id = ?",
-                ROW_MAPPER, id).stream().map(this::searchAttributes).toList();
+    public Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize) {
+        List<UserAnswer> answers = jdbcTemplate
+                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, " +
+                        "COALESCE(COUNT(au.answer_id), 0) AS vote_count " +
+                        "FROM answers a " +
+                        "JOIN users u ON a.user_id = u.id " +
+                        "LEFT JOIN answer_upvotes au ON au.answer_id = a.id " +
+                        "WHERE a.thread_id = ? " +
+                        "GROUP BY a.id, a.created_at, u.email " +
+                        "ORDER BY a.created_at DESC " +
+                        "LIMIT ? OFFSET ?",
+                        ROW_MAPPER, threadId, pageSize, (pageNum - 1) * pageSize)
+                .stream()
+                .map(this::searchAttributes).toList();
+
+        long total = Objects
+                .requireNonNull(jdbcTemplate.queryForObject("SELECT count(*) FROM answers WHERE thread_id = ?",
+                        Long.class, threadId));
+
+        return new Pagination<>(answers, pageNum, pageSize, total);
     }
 
     @Override
-    public List<UserAnswer> get(final long threadID, final int page, final int pageSize){
-        return jdbcTemplate.query(
-                "SELECT * FROM answers WHERE thread_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
-                ROW_MAPPER, threadID, pageSize, (page - 1) * pageSize).stream().map(this::searchAttributes).toList();
+    public void upVote(final long userId, final long answerId) {
+        try {
+            votesJdbcInsert.execute(Map.of("user_id", userId, "answer_id", answerId));
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("User has already voted this answer!", e);
+        }
     }
 
     @Override
-    public long count(long threadId){
-        return Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM answers WHERE thread_id = ?", Long.class, threadId));
+    public void removeVote(final long userId, final long answerId) {
+        jdbcTemplate.update("DELETE FROM answer_upvotes WHERE (answer_id = ? AND user_id = ?)", answerId, userId);
+    }
+
+    @Override
+    public boolean hasReplied(final long threadId, final long userId) {
+        return jdbcTemplate.query("SELECT EXISTS(SELECT 1 FROM answers WHERE thread_id = ? AND user_id = ?) AS value",
+                (rs, rn) -> rs.getBoolean("value"), threadId, userId).getFirst();
+    }
+
+    @Override
+    public boolean hasVoted(final long answerId, final long userId){
+        return jdbcTemplate.query("SELECT EXISTS(SELECT 1 FROM answer_upvotes WHERE answer_id = ? AND user_id = ?) AS value",
+                (rs, rn) -> rs.getBoolean("value"), answerId, userId).getFirst();
     }
 
     private UserAnswer searchAttributes(UserAnswer ua) {
@@ -102,5 +142,26 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         ua.setAttachments(attachments);
 
         return ua;
+    }
+
+    @Override
+    public Pagination<UserAnswer> getUpvotedAnswersPaginated(final long userId, final long threadId, final int pageNum, final int pageSize) {
+        List<UserAnswer> answers = jdbcTemplate
+                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, COALESCE(COUNT(au.answer_id), 0) AS vote_count " +
+                        " FROM answer_upvotes au " +
+                        "JOIN answers a ON au.answer_id = a.id " +
+                        "JOIN users u ON a.user_id = u.id " +
+                        "WHERE au.user_id = ? AND a.thread_id = ? " +
+                        "GROUP BY a.id, a.created_at, u.email " +
+                        "ORDER BY a.created_at DESC " +
+                        "LIMIT ? OFFSET ?", ROW_MAPPER, userId, threadId, pageSize, (pageNum - 1) * pageSize).stream()
+                .map(this::searchAttributes).toList();;
+
+
+        long total = Objects
+                .requireNonNull(jdbcTemplate.queryForObject("SELECT count(*) FROM answers WHERE thread_id = ?",
+                        Long.class, threadId));
+
+        return new Pagination<>(answers, pageNum, pageSize, total);
     }
 }

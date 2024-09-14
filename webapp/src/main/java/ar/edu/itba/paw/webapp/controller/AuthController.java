@@ -7,6 +7,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.services.EmailValidationService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.config.auth.WebUserDetails;
+import ar.edu.itba.paw.webapp.config.auth.WebUserDetailsService;
 import ar.edu.itba.paw.webapp.form.LoginForm;
 import ar.edu.itba.paw.webapp.form.RegisterForm;
 
@@ -21,13 +22,16 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
 
-import ar.edu.itba.paw.webapp.config.auth.WebUserDetailsService;
+import ar.edu.itba.paw.models.Roles;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 
 @Controller
 public class AuthController {
     private final UserService us;
-    private final WebUserDetailsService wuds;
     private final EmailValidationService es;
+    private final WebUserDetailsService wuds;
 
     private final PasswordEncoder passwordEncoder;
 
@@ -54,11 +58,10 @@ public class AuthController {
         Optional<EmailValidation> val = es.findByToken(token);
 
         if (val.isPresent()) {
+            us.setUserRole(val.get().getId(), Roles.USER);
             es.deleteById(val.get().getId());
-            us.setUserRole(val.get().getId(), "USER");
             return new ModelAndView("verifyUser");
         } else {
-
             return new ModelAndView("landing");
         }
     }
@@ -88,5 +91,11 @@ public class AuthController {
         }
 
         return new ModelAndView("login");
+    }
+
+    @RequestMapping("/logout")
+    public ModelAndView requestMethodName() {
+        SecurityContextHolder.getContext().setAuthentication(null);
+        return new ModelAndView("redirect:/");
     }
 }

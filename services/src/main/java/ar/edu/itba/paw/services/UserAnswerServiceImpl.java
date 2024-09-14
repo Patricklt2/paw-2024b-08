@@ -24,8 +24,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     public UserAnswer create(final UserWithoutRoles user, final UserThread thread,
-                             final String answer,
-                             final List<byte[]> attachments) {
+            final String answer,
+            final List<byte[]> attachments) {
         if (answer.isBlank()) {
             throw new IllegalArgumentException("Answer cannot be empty");
         }
@@ -46,21 +46,37 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
-    public List<UserAnswer> findByThread(final UserThread thread) {
-        return userAnswerDao.findByThreadId(thread.getId());
-    }
-
-   @Override
-    public long count(long threadId){
-        return userAnswerDao.count(threadId);
+    public Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int pageNum,
+            final int pageSize) {
+        return userAnswerDao.findByThreadIdPaginated(thread.getId(), pageNum, pageSize);
     }
 
     @Override
-    public List<UserAnswer> get(final long threadID, final int page, final int pageSize){
-        if (page < 1 || pageSize < 1) {
-            throw new IllegalArgumentException("Page and pageSize must be greater than 0");
+    public void upVote(final UserWithoutRoles user, final UserAnswer answer) {
+        try {
+            userAnswerDao.upVote(user.getId(), answer.getId());
+        } catch (InvalidEntryException e) {
+            throw new IllegalArgumentException("User has already voted this answer.", e);
         }
+    }
 
-        return userAnswerDao.get(threadID, page, pageSize);
+    @Override
+    public void removeVote(final UserWithoutRoles user, final UserAnswer answer) {
+        userAnswerDao.removeVote(user.getId(), answer.getId());
+    }
+
+    @Override
+    public boolean hasReplied(final UserThread thread, final UserWithoutRoles user) {
+        return userAnswerDao.hasReplied(thread.getId(), user.getId());
+    }
+
+    @Override
+    public boolean hasVoted(final UserAnswer answer, final UserWithoutRoles user) {
+        return userAnswerDao.hasVoted(answer.getId(), user.getId());
+    }
+
+    @Override
+    public Pagination<UserAnswer> getUpvotedAnswersPaginated(final UserWithoutRoles user, UserThread thread, final int pageNum, final int pageSize) {
+        return userAnswerDao.getUpvotedAnswersPaginated(user.getId(), thread.getId(), pageNum, pageSize);
     }
 }

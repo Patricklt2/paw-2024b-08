@@ -26,8 +26,9 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
-    public UserThread create(final UserWithoutRoles user, final String title, final String body, final List<String> tags,
-                             final List<byte[]> attachments) {
+    public UserThread create(final UserWithoutRoles user, final String title, final String body,
+            final List<String> tags,
+            final List<byte[]> attachments) {
         final List<Tag> t = tags.stream().map(name -> {
             Optional<Tag> tag = tagService.findByName(name);
 
@@ -48,32 +49,23 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
-    public long count() {
-        return userThreadDao.count();
-    }
-
-    @Override
-    public List<UserThread> get(int page, int pageSize) {
-        if (page < 1 || pageSize < 1) {
-            throw new IllegalArgumentException("Page and pageSize must be greater than 0");
-        }
-
-        return userThreadDao.get(page, pageSize);
-    }
-
-    @Override
     public Optional<UserThread> findById(long id) {
         return userThreadDao.findById(id);
     }
 
     @Override
-    public List<UserThread> findByUser(final User user) {
-        return userThreadDao.findByUserId(user.getId());
+    public Pagination<UserThread> findByTagsPaginated(final List<Tag> tags, final int pageNum, final int pageSize) {
+        return userThreadDao.findByTagsIdsPaginated(tags.stream().map(Tag::getId).toList(), pageNum, pageSize);
     }
 
     @Override
-    public List<UserThread> findByTags(List<Tag> tags) {
-        return userThreadDao.findByTagsIds(tags.stream().map(Tag::getId).toList());
+    public Pagination<UserThread> findByUserPaginated(final User user, final int pageNum, final int pageSize) {
+        return userThreadDao.findByUserIdPaginated(user.getId(), pageNum, pageSize);
+    }
+
+    @Override
+    public Pagination<UserThread> getPaginated(final int pageNum, final int pageSize) {
+        return userThreadDao.getPaginated(pageNum, pageSize);
     }
 
     @Override
@@ -83,5 +75,24 @@ public class UserThreadServiceImpl implements UserThreadService {
         }
 
         userThreadDao.markCorrect(thread, answer);
+    }
+
+    @Override
+    public List<UserThread> searchByText(final String queryText, final boolean requireAllTerms) {
+        return userThreadDao.searchByText(queryText, requireAllTerms);
+    }
+
+    @Override
+    public void deleteByThreadId(final long threadId) {
+        userThreadDao.deleteByThreadId(threadId);
+    }
+
+    @Override
+    public void closeThreadById(final long threadId) {
+        try {
+            userThreadDao.closeThreadById(threadId);
+        } catch (InvalidEntryException e) {
+            throw new IllegalArgumentException("Thread is already closed.", e);
+        }
     }
 }

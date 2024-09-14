@@ -1,13 +1,18 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
-<jsp:include page="components/navbar.jsp" />
-<html>
+<!DOCTYPE html>
+<html lang="<spring:message code='misc.language.code' />">
 <head>
+    <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/userthread.css" rel="stylesheet"/>
     <title><c:out value="${thread.title}"/></title>
 </head>
 <body>
+<jsp:include page="components/navbar.jsp">
+    <jsp:param name="current" value="thread"/>
+</jsp:include>
 <main>
     <section class="questions-list">
         <c:set var="thread_tags" value="${thread.tags}" scope="request" />
@@ -16,46 +21,87 @@
             <jsp:param name="title" value="${thread.title}" />
             <jsp:param name="body" value="${thread.body}" />
             <jsp:param name="username" value="${thread.user.username}" />
-
+            <jsp:param name="isClosed" value="${thread.isClosed}" />
+            <jsp:param name="answerCount" value="${thread.answerCount}" />
+            <jsp:param name="showBody" value="true"/>
             <jsp:param name="linked" value="false" />
             <jsp:param name="answered" value="${thread.correct != 0}" />
         </jsp:include>
 
         <c:forEach var="answer" items="${answers}">
             <article class="answer">
+                <div class="answer-votes">
+                    <c:out value='${answer.votesCount}'/>
+                    <c:choose>
+                        <c:when test='${upvotedAnswers.contains(answer)}'>
+                            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/remove-upvote/${answer.id}'/>">
+                                <input type="hidden"/>
+                                <button class="answer-button">
+                                    <!--spring:message code="page.thread.correct" -->
+                                    Remove upvote
+                                </button>
+                            </form>
+                        </c:when>
+                        <c:otherwise>
+                            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/upvote/${answer.id}'/>">
+                                <input type="hidden"/>
+                                <button class="answer-button">
+                                    Upvote
+                                    <!--spring:message code="page.thread.correct"-->
+                                </button>
+                            </form>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
                 <div class="answer-content">
-                    <p><c:out value="${answer.body}"/></p>
+                    <div class="meta-info">
+                        <span>
+                            <spring:message code="page.thread.answerer" arguments="${answer.user.username}" htmlEscape="true" />
+                        </span>
+                    </div>
+                    <p>
+                        <c:out value="${answer.body}" />
+                    </p>
                 </div>
                 <div class="answer-meta">
                     <c:choose>
                         <c:when test="${thread.correct == answer.id}">
-                            <img height="32px" width="32px" src="<c:out value='${pageContext.request.contextPath}'/>/resources/tick.png"/>
+                            <img height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
                         </c:when>
-                        <c:otherwise>
-                            <form method="post" action="<c:out value='${pageContext.request.contextPath}'/>/thread/<c:out value='${thread.id}'/>">
-                                <input type="hidden" value="<c:out value='${answer.id}'/>" name="selectedAnswer"/>
-                                <button class="answer-button">Mark as correct</button>
+                        <c:when test="${user_data != null && thread.user.id == user_data.id}">
+                            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}' />">
+                                <input type="hidden" value="<c:out value='${answer.id}' />" name="selectedAnswer"/>
+                                <button class="answer-button">
+                                    <spring:message code="page.thread.correct" />
+                                </button>
                             </form>
-                        </c:otherwise>
+                        </c:when>
                     </c:choose>
-                    <div class="meta-info">
-                        <span>Asked by <c:out value="${answer.user.username}"/></span>
-                    </div>
                 </div>
             </article>
         </c:forEach>
 
-        <div class="button-position">
-            <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">Add answer</a>
-        </div>
-        <div id="answerModal" class="modal">
-            <div class="modal-content">
-                <span class="close" onclick="closeModal()">&times;</span>
-                <jsp:include page="components/postAnswerForm.jsp">
-                    <jsp:param name="threadId" value="<c:out value='${thread.id}'/>"/>
-                </jsp:include>
+        <jsp:include page="components/paging.jsp" >
+            <jsp:param name="urlPath" value="" />
+            <jsp:param name="totalPages" value="${pagination.totalPages}" />
+        </jsp:include>
+
+        <c:if test="${!user_replied}">
+            <div class="button-position">
+                <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">
+                    <spring:message code="page.thread.reply" />
+                </a>
             </div>
-        </div>
+
+            <div id="answerModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeModal()">&times;</span>
+                    <jsp:include page="components/postAnswerForm.jsp">
+                        <jsp:param name="threadId" value="${thread.id}"/>
+                    </jsp:include>
+                </div>
+            </div>
+        </c:if>
     </section>
 </main>
 <jsp:include page="components/footer.jsp" />
@@ -71,7 +117,7 @@
         document.getElementById("answerModal").style.display = "none";
     }
 
-    // Close the modal if clicked outside of it
+
     window.onclick = function(event) {
         const modal = document.getElementById("answerModal");
         if (event.target == modal) {

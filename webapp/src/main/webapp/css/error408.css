@@ -1,0 +1,69 @@
+.page_408{
+    padding:2px;
+    background:#284548;
+    font-family: Calibri;
+}
+
+.error-408-gif{
+    background-image: url(https://cdn.dribbble.com/users/244516/screenshots/9325402/media/67b6ca9d550e1c41aafcb03e0c89467c.gif);
+    height: 300px;
+    background-position: center;
+    margin-left: 37.5%;
+    margin-right: 37.5%;
+    width:25%;
+    background-size: 150%;
+}
+
+.error-header{
+    font-size:66px;
+    text-align: center;
+    margin-bottom: 0;
+    margin-top: 20px;
+    font-family: Calibri;
+    background-color: #284548;
+    color: #F6F6F6;
+}
+
+.button-408{
+    color: #F6F6F6;
+    padding: 10px 20px;
+    background: #2679ab;
+    border: 2px solid #F6F6F6;
+    border-radius: 50px;
+    margin: 20px 0;
+    display: inline-block;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.button-408:hover {
+    color: #015689;
+    background: #F6F6F6;
+    border-color: #F6F6F6;
+}
+
+.message-408{
+    margin-top:-10px;
+    text-align: center;
+    color: #F6F6F6
+}
+
+.message-408 h3{
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: -20px;
+}
+
+.message-408 p{
+    text-align: center;
+    font-size: 20px;
+    margin-top: -10px;
+}
+
+.message-408 a{
+    text-align: center;
+    font-size: 18px;
+    margin-top: 2px;
+}

@@ -17,30 +17,14 @@ public interface UserAnswerDao {
      * @return The newly created answer.
      * @throws InvalidEntryException If the user already replied to the thread.
      * @throws IllegalStateException If the generated key is not found.
-     * @throws InvalidEntryException If an attchment doesn't exist.
+     * @throws InvalidEntryException If an attachment doesn't exist.
      */
-    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer, final List<Image> attachments);
-
-    /**
-     * Retrieves the total number of answers to a thread in the DB.
-     *
-     * @param threadId The id of the thread.
-     * @return The total number of answers to a thread.
-     */
-    long count(long threadId);
-
-    /**
-     * Retrieves a page of the most recent answers to a thread in the DB
-     *
-     * @param page     The page number to retrieve (1-indexed).
-     * @param pageSize The number of answers per page.
-     * @return A list of answers in the specified page.
-     */
-    List<UserAnswer> get(final long threadID, final int page, final int pageSize);
+    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer,
+            final List<Image> attachments);
 
     /**
      * Get the UserAnswer by id in the DB
-     * 
+     *
      * @param id The answer's id to search for.
      * @return The thread if found.
      */
@@ -48,9 +32,56 @@ public interface UserAnswerDao {
 
     /**
      * Get the answers to a thread by the thread's id in the DB
-     * 
-     * @param id The answer's id to search for.
-     * @return The thread if found.
+     *
+     * @param threadId The thread to search answers from.
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return The Paginated thread if found.
      */
-    List<UserAnswer> findByThreadId(final long id);
+    Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize);
+
+    /**
+     * Provides an upvote to a user answer by both userId and AnswerId in the DB.
+     *
+     * @param userId   ID of the user that upvote the answer.
+     * @param answerId ID of the answer that will be upvoted.
+     * @throws InvalidEntryException If user has already voted the answer.
+     */
+    void upVote(final long userId, final long answerId);
+
+    /**
+     * Removes a vote from a user answer by both userId and AnswerId in the DB.
+     *
+     * @param userId   ID of the user that wants to remove their vote.
+     * @param answerId ID of the answer that will have the vote removed.
+     */
+    void removeVote(final long userId, final long answerId);
+
+    /**
+     * Get the existence of a user's answer to a thread in the DB.
+     *
+     * @param threadId ID of the thread to check.
+     * @param userId   ID of the user to check for.
+     * @return True if the user has replied to the thread. False if the user hasn't.
+     */
+    boolean hasReplied(final long threadId, final long userId);
+
+    /**
+     * Get the existence of a user's vote to an answer in the DB.
+     *
+     * @param answerId ID of the answer to check.
+     * @param userId   ID of the user to check for.
+     * @return True if the user has voted. False if the user hasn't.
+     */
+    boolean hasVoted(final long answerId, final long userId);
+
+    /**
+     *
+     * @param userId
+     * @param threadId
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    Pagination<UserAnswer> getUpvotedAnswersPaginated(final long userId, final long threadId, final int pageNum, final int pageSize);
 }

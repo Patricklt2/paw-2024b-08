@@ -1,9 +1,9 @@
 package ar.edu.itba.paw.webapp.config;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
+import ar.edu.itba.paw.models.UserAnswer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -25,7 +25,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserAnswerService;
@@ -92,11 +91,33 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
         User user = details.getUser();
         UserThread thread = ts.findById(threadId).orElseThrow(() -> new NotFoundException("Thread", null));
-        List<UserAnswer> answers = as.findByThread(thread);
 
-        return new AuthorizationDecision(answers.stream().noneMatch(o -> Objects.equals(o.getUser(), user))
-                && user.getRoles().contains(Roles.USER));
+        return new AuthorizationDecision(!as.hasReplied(thread, user) && user.getRoles().contains(Roles.USER));
     };
+
+    // TODO: Move to a separate class
+    private AuthorizationDecision canUpvote(Authentication auth, long answerId) {
+        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
+            return new AuthorizationDecision(false);
+        }
+
+        User user = details.getUser();
+        UserAnswer answer = as.findById(answerId).orElseThrow(() -> new NotFoundException("Answer", null));
+
+        return new AuthorizationDecision(!as.hasVoted(answer, user) && user.getRoles().contains(Roles.USER));
+    }
+
+    // TODO: Move to a separate class
+    private AuthorizationDecision canRemoveUpvote(Authentication auth, long answerId) {
+        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
+            return new AuthorizationDecision(false);
+        }
+
+        User user = details.getUser();
+        UserAnswer answer = as.findById(answerId).orElseThrow(() -> new NotFoundException("Answer", null));
+
+        return new AuthorizationDecision(as.hasVoted(answer, user) && user.getRoles().contains(Roles.USER));
+    }
 
     @Override
     protected void configure(HttpSecurity http) throws Exception {
@@ -104,18 +125,24 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .sessionManagement(management -> management
                         .invalidSessionUrl("/login"))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers("/createThread").hasAuthority("USER")
+                        .requestMatchers("/createThread").hasAuthority(Roles.USER.toString())
                         .requestMatchers(HttpMethod.POST, "/thread/{id}")
                         .access((authentication, context) -> ownsThread(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
                         .requestMatchers(HttpMethod.POST, "/thread/{id}/postAnswer")
                         .access((authentication, context) -> canReplyThread(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
-                        // .requestMatchers("/admin").hasAuthority("ADMIN")
+                        .requestMatchers("/thread/{threadId}/upvote/{id}")
+                        .access((authentication, context) -> canUpvote(authentication.get(),
+                                Long.parseLong(context.getVariables().get("id"))))
+                        .requestMatchers("/thread/{threadId}/remove-upvote/{id}")
+                        .access((authentication, context) -> canRemoveUpvote(authentication.get(),
+                                Long.parseLong(context.getVariables().get("id"))))
+                        .requestMatchers("/logout").authenticated()
+                        // .requestMatchers("/admin").hasAuthority(Roles.ADMIN.toString())
                         // .requestMatchers(HttpMethod.POST, "/api/**").permitAll()
-                        .requestMatchers("/", "/tags").permitAll())
+                        .requestMatchers("/", "/tags", "/search").permitAll())
                 .formLogin(login -> login
-                        // TODO: Change variables to corresponding ones
                         .usernameParameter("email")
                         .passwordParameter("password")
                         .loginPage("/login")

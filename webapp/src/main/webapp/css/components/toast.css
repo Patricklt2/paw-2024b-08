@@ -1,0 +1,28 @@
+dialog.toast {
+    position: absolute;
+    z-index: 1000;
+
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+
+    width: 30vw;
+    padding: 1rem;
+
+    transform: translateX(-100%);
+
+    --border-offset: 1%;
+    bottom: var(--border-offset);
+    left: calc(100% - var(--border-offset));
+
+    opacity: 0;
+    transition: opacity 0.5s;
+
+    border-width: 0px;
+    border-radius: 1rem;
+    box-shadow: 0 0 2rem rgba(0, 0, 0, 0.5);
+}
+
+dialog.toast[open] {
+    opacity: 1;
+}

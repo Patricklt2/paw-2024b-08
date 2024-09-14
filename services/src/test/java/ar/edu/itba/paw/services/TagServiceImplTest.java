@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.services;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.persistence.TagJdbcDao;
 import org.junit.Assert;
@@ -34,9 +35,11 @@ public class TagServiceImplTest {
     private TagJdbcDao tagDaoMock;
 
     @Test
-    public void testGetAll() {
-        Mockito.when(tagDaoMock.getAll()).thenReturn(List.of(TAG1, TAG2, TAG3));
-        List<Tag> tags = tagService.getAll();
+    public void testGetAllP() {
+        Mockito.when(tagDaoMock.getAllPaginated(1, 10))
+                .thenReturn(new Pagination<>(List.of(TAG1, TAG2, TAG3), 1, 10, 3));
+        Pagination<Tag> pTags = tagService.getAllPaginated(1, 10);
+        List<Tag> tags = pTags.getContent();
 
         Assert.assertNotNull(tags);
         Assert.assertEquals(3, tags.size());
@@ -46,11 +49,11 @@ public class TagServiceImplTest {
     }
 
     @Test
-    public void testGetAllEmpty() {
-        Mockito.when(tagDaoMock.getAll()).thenReturn(List.of());
-        List<Tag> tags = tagService.getAll();
+    public void testGetAllEmptyP() {
+        Mockito.when(tagDaoMock.getAllPaginated(1, 10)).thenReturn(new Pagination<>(List.of(), 1, 10, 0));
+        Pagination<Tag> tags = tagService.getAllPaginated(1, 10);
 
-        Assert.assertTrue(tags.isEmpty());
+        Assert.assertTrue(tags.getContent().isEmpty());
     }
 
     @Test

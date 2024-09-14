@@ -1,16 +1,17 @@
 package ar.edu.itba.paw.models;
 
-public class Question {
-    private int id;
+import java.util.Objects;
+
+public class Question extends Identified<Long>{
     private String title;
     private String description;
     private String user;
-    private int votes;
-    private int answers;
+    private long votes;
+    private long answers;
 
     // Constructor
-    public Question(int id, String title, String description, String user, int votes, int answers) {
-        this.id = id;
+    public Question(long id, String title, String description, String user, long votes, long answers) {
+        super(id);
         this.title = title;
         this.description = description;
         this.user = user;
@@ -19,14 +20,6 @@ public class Question {
     }
 
     // Getters y Setters
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
     public String getTitle() {
         return title;
     }
@@ -51,7 +44,7 @@ public class Question {
         this.user = user;
     }
 
-    public int getVotes() {
+    public long getVotes() {
         return votes;
     }
 
@@ -59,12 +52,37 @@ public class Question {
         this.votes = votes;
     }
 
-    public int getAnswers() {
+    public long getAnswers() {
         return answers;
     }
 
     public void setAnswers(int answers) {
         this.answers = answers;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+
+        if (!(super.equals(obj) && obj instanceof Question other))
+            return false;
+
+        return Objects.equals(title, other.getTitle()) &&
+                Objects.equals(user, other.getUser()) &&
+                Objects.equals(description, other.getDescription()) &&
+                Objects.equals(votes, other.getVotes()) &&
+                Objects.equals(answers, other.getAnswers());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(title, description, user, votes, answers, getId());
+    }
+
+    @Override
+    public String toString() {
+        return String.format("%s[id=%s, title=%s, #votes=%d, #answers=%d]", getClass().getSimpleName(), getId().toString(), title, votes, answers);
     }
 }
 

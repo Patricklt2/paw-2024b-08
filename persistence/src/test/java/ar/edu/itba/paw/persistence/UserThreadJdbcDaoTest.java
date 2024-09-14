@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import javax.sql.DataSource;
 
+import ar.edu.itba.paw.models.*;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.BeforeClass;
@@ -20,12 +21,6 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.annotation.Transactional;
 
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.Tag;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.models.UserWithoutRoles;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 
@@ -144,24 +139,19 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
-    public void testCount() {
-        Assert.assertEquals(3, threadDao.count());
-    }
+    public void testMarkCorrect() {
+        final UserThread incorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserAnswer offtopic = JdbcTestUtils.Preexisting.Answers.OFFTOPIC;
 
-    @Test
-    public void testGet() {
-        List<UserThread> threads = threadDao.get(1, 10);
+        // The irony
+        threadDao.markCorrect(incorrect, offtopic);
 
-        Assert.assertEquals(3, threads.size());
-        Assert.assertEquals(JdbcTestUtils.Preexisting.Threads.FULL, threads.getFirst());
-    }
+        Long correct = jdbcTemplate.query("SELECT correct FROM threads WHERE id = ?", (rs, rowNum) -> {
+            return rs.getLong("correct");
+        }, incorrect.getId()).getFirst();
 
-    @Test
-    public void testGetSmoll() {
-        List<UserThread> threads = threadDao.get(1, 1);
-
-        Assert.assertEquals(1, threads.size());
-        Assert.assertEquals(JdbcTestUtils.Preexisting.Threads.FULL, threads.getFirst());
+        Assert.assertNotNull(correct);
+        Assert.assertEquals(offtopic.getId(), correct);
     }
 
     @Test
@@ -179,13 +169,31 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
-    public void testFindByUserIdUser() {
+    public void testGetPaginated() {
+        Pagination<UserThread> pagThreads = threadDao.getPaginated(1, 10);
+
+        Assert.assertEquals(3, pagThreads.getContent().size());
+        Assert.assertEquals(JdbcTestUtils.Preexisting.Threads.FULL, pagThreads.getContent().getFirst());
+    }
+
+    @Test
+    public void testGetPaginatedSmoll() {
+        Pagination<UserThread> pagThreads = threadDao.getPaginated(1, 1);
+
+        System.out.println(pagThreads.getContent());
+        Assert.assertEquals(1, pagThreads.getContent().size());
+        Assert.assertEquals(JdbcTestUtils.Preexisting.Threads.FULL, pagThreads.getContent().getFirst());
+    }
+
+    @Test
+    public void testFindByUserIdPUser() {
         final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
         final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
         final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
-        List<UserThread> threads = threadDao.findByUserId(user.getId());
+        Pagination<UserThread> pThreads = threadDao.findByUserIdPaginated(user.getId(), 1, 10);
+        List<UserThread> threads = pThreads.getContent();
 
         Assert.assertEquals(3, threads.size());
         Assert.assertTrue(
@@ -205,21 +213,22 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
-    public void testFindByUserIdBot() {
+    public void testFindByUserIdPBot() {
         final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.BOT;
 
-        List<UserThread> threads = threadDao.findByUserId(user.getId());
-
+        Pagination<UserThread> pThread = threadDao.findByUserIdPaginated(user.getId(), 1, 10);
+        List<UserThread> threads = pThread.getContent();
         Assert.assertEquals(0, threads.size());
     }
 
     @Test
-    public void testFindByTagsIds() {
+    public void testFindByTagsIdsP() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
         final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
-        List<UserThread> threads = threadDao.findByTagsIds(List.of(tag.getId()));
+        Pagination<UserThread> pThread = threadDao.findByTagsIdsPaginated(List.of(tag.getId()), 1, 10);
+        List<UserThread> threads = pThread.getContent();
 
         Assert.assertEquals(2, threads.size());
         Assert.assertTrue(
@@ -229,35 +238,26 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
-    public void testFindBy2TagsIds() {
+    public void testFindBy2TagsIdsP() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
         final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
-        List<UserThread> threads = threadDao.findByTagsIds(List.of(tag.getId(), tag2.getId()));
+        Pagination<UserThread> pThreads = threadDao.findByTagsIdsPaginated(List.of(tag.getId(), tag2.getId()), 1, 10);
+        List<UserThread> threads = pThreads.getContent();
 
-        Assert.assertEquals(1, threads.size());
-        Assert.assertEquals(full.getId(), threads.stream().findFirst().get().getId());
+        Assert.assertEquals(2, threads.size());
+        Assert.assertTrue(threads.stream().findFirst().isPresent());
+        Assert.assertTrue(threads.contains(full));
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void testFindByNoTagsIds() {
-        threadDao.findByTagsIds(List.of());
+    public void testFindByNoTagsIdsP() {
+        threadDao.findByTagsIdsPaginated(List.of(), 1, 10);
     }
 
-    @Test
-    public void testMarkCorrect() {
-        final UserThread incorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
-        final UserAnswer offtopic = JdbcTestUtils.Preexisting.Answers.OFFTOPIC;
-
-        // The irony
-        threadDao.markCorrect(incorrect, offtopic);
-
-        Long correct = jdbcTemplate.query("SELECT correct FROM threads WHERE id = ?", (rs, rowNum) -> {
-            return rs.getLong("correct");
-        }, incorrect.getId()).getFirst();
-
-        Assert.assertNotNull(correct);
-        Assert.assertEquals(offtopic.getId(), correct);
+    @Test(expected = IllegalArgumentException.class)
+    public void testFindByTagIdsWrongPageNum() {
+        threadDao.findByTagsIdsPaginated(List.of(), 0, 10);
     }
 }

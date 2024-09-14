@@ -6,7 +6,9 @@
     <jsp:param name="title" value="La pregunta del año" />
     <jsp:param name="body" value="Necesito saber cuál es la pregunta del año" />
     <jsp:param name="username" value="ITBA" />
+    <jsp:param name="answerCount" value="3" />
 
+    <jsp:param name="showBody" value="false" />
     <jsp:param name="linked" value="true" />
     <!-- ${thread.complete != 0}, for some JSP reason it isn't null -->
     <jsp:param name="answered" value="false" />
@@ -14,6 +16,7 @@
 --%>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/components/thread.css">
 
@@ -24,15 +27,20 @@
                 <img class="tick" src="${pageContext.request.contextPath}/resources/tick.png" alt="tick" />
             </c:when>
             <c:otherwise>
-                <img class="tick" src="${pageContext.request.contextPath}/resources/in-progress-tick.png" alt="tick" />
+                <img class="tick-in-progress" src="${pageContext.request.contextPath}/resources/in-progress-tick.png" alt="tick" />
             </c:otherwise>
         </c:choose>
+        <div class="comment-section">
+            <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment" />
+            <p class="comment-count"><c:out value="${param.answerCount}"/></p>
+        </div>
     </div>
+
     <div class="right-side">
-        <h2>
+        <h2 class="thread-title-grid">
             <c:choose>
                 <c:when test="${param.linked}">
-                    <a href="${pageContext.request.contextPath}/thread/${param.id}" class="q-title linked">
+                    <a href="<c:out value='${pageContext.request.contextPath}/thread/${param.id}' />" class="q-title linked">
                         <c:out value="${param.title}" />
                     </a>
                 </c:when>
@@ -43,36 +51,24 @@
                 </c:otherwise>
             </c:choose>
         </h2>
-        <p>
-            <c:out value="${param.body}" />
-        </p>
-        <div class="meta-info">
-            <div class="tags-container">
-                <c:forEach var="tag" items="${requestScope.thread_tags}">
-                    <a href="${pageContext.request.contextPath}/tags?t=${tag.tag}" class="tag">
-                        #<c:out value="${tag.tag}" />
-                    </a>
-                </c:forEach>
-            </div>
-            <span>Asked by <c:out value="${param.username}" /></span>
+
+        <c:if test="${param.showBody}">
+            <p class="question-content">
+                <c:out value="${param.body}" />
+            </p>
+        </c:if>
+
+        <div class="thread-tags-container">
+            <c:forEach var="tag" items="${requestScope.thread_tags}">
+                <a href="<c:out value='${pageContext.request.contextPath}/tags?t=${tag.tag}' />" class="tag">
+                    #<c:out value="${tag.tag}" />
+                </a>
+            </c:forEach>
         </div>
+    </div>
+
+    <div class="${!param.showBody ? "right-info" : "right-info-alternate"}">
+        <span><spring:message code="components.thread.asked" htmlEscape="true" /></span>
+        <span><c:out value="${param.username}"/></span>
     </div>
 </article>
-
-<%-- <article class="question">
-    <div class="left-side">
-        <img class="tick" src="${pageContext.request.contextPath}/resources/tick.png" alt="tick">
-        <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment">
-    </div>
-    <div class="right-side">
-        <h2>
-            <a href="${pageContext.request.contextPath}/thread/${thread.id}" class="q-title">
-                <c:out value="${thread.title}" />
-            </a>
-        </h2>
-        <p><c:out value="${thread.body}" /></p>
-        <div class="meta-info">
-            <span>Asked by <c:out value="${param.username}" /></span>
-        </div>
-    </div>
-</article> --%>

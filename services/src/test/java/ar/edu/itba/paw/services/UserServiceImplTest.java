@@ -36,6 +36,9 @@ public class UserServiceImplTest {
     private UserJdbcDao userDaoMock;
 
     @Mock
+    private EmailValidationServiceImpl emailServiceMock;
+
+    @Mock
     private PasswordEncoder encoderMock;
 
     @BeforeClass
@@ -47,6 +50,7 @@ public class UserServiceImplTest {
     public void testCreate() {
         Mockito.when(encoderMock.encode(Mockito.eq(PASSWORD))).thenReturn(HASHED);
         Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(HASHED))).thenReturn(USER);
+        Mockito.when(emailServiceMock.create(Mockito.eq(USER))).thenReturn(null);
 
         User user = userService.create(EMAIL, PASSWORD);
 
@@ -112,7 +116,7 @@ public class UserServiceImplTest {
     }
 
     @Test
-    public void testGetPasswordHash(){
+    public void testGetPasswordHash() {
         final String HASH = "ASDJOIasdasd61238209s098dasidie9887987sdujaisuda8576534jkasd";
         Mockito.when(userDaoMock.getPasswordHash(ID)).thenReturn(Optional.of(HASH));
 

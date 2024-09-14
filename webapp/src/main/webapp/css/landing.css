@@ -5,20 +5,22 @@
 .ask-question-button {
     background-color: #015689;
     color: white;
-    padding: 10px;
     border-radius: 50px;
     text-decoration: none;
     float: right;
     font-size: 18px;
     font-weight: bold;
-    width: 180px;
-    height: 40px;
+    width: auto;
+    padding: 10px 20px;
+    height: 42px;
     box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
-    transition: box-shadow 0.3s ease;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    cursor: pointer;
 }
 
 .ask-question-button:hover {
-    box-shadow: 5px 5px 18px rgba(0, 0, 0, 0.4);
+    background-color: #ffffff;
+    color: #015689;
 }
 
 .featured {
@@ -37,14 +39,4 @@
     margin-right: 10px;
     padding-right: 12px;
     padding-top: 30px;
-}
-
-html, body {
-    height: 100%;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-}
-main {
-    flex: 1;
 }

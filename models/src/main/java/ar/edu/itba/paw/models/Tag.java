@@ -39,4 +39,9 @@ public class Tag extends Identified<Long> {
     public int hashCode() {
         return Objects.hash(getId(), tag);
     }
+
+    @Override
+    public String toString() {
+        return String.format("%s[id=%s, tag=%s]", getClass().getSimpleName(), getId().toString(), tag);
+    }
 }

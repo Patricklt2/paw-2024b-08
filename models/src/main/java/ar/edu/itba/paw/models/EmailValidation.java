@@ -54,4 +54,10 @@ public class EmailValidation extends Identified<Long>{
     public int hashCode() {
         return Objects.hash(super.getId(), token, createdAt);
     }
+
+    @Override
+    public String toString() {
+        return String.format("%s[id=%s, token=%s]", getClass().getSimpleName(), getId().toString(), token);
+    }
+
 }

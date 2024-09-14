@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.services.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,8 +9,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
-
-import java.util.List;
 
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -29,17 +28,15 @@ public class LandingController {
         this.uas = uas;
     }
 
-    private static final int PAGE_SIZE = 25;
-
-    public List<UserThread> userthread(final int page) {
-        return uts.get(page, PAGE_SIZE);
-    }
-
     @RequestMapping(path = "/", method = RequestMethod.GET)
     public ModelAndView landing(@RequestParam(defaultValue = "1") Integer page) {
         final ModelAndView mav = new ModelAndView("landing");
-        mav.addObject("userthread", userthread(page));
-        mav.addObject("totalPages", (int) Math.ceil(uts.count() / (double) PAGE_SIZE));
+
+        Pagination<UserThread> pagination = uts.getPaginated(page, 25);
+
+        mav.addObject("userthread", pagination.getContent());
+        mav.addObject("pagination", pagination);
+
         return mav;
     }
 }

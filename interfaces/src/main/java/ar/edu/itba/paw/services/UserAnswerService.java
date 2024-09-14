@@ -1,8 +1,6 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.models.UserWithoutRoles;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 
 import java.util.List;
@@ -23,7 +21,8 @@ public interface UserAnswerService {
      * @throws UserAlreadyRepliedException If the user already replied to the
      *                                     thread.
      */
-    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer, final List<byte[]> attachments);
+    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer,
+            final List<byte[]> attachments);
 
     /**
      * Get the UserAnswer by id in the service
@@ -34,29 +33,57 @@ public interface UserAnswerService {
     Optional<UserAnswer> findById(final long id);
 
     /**
-     * Get the answers to a thread in the service
+     * Get the answers to a thread by the thread's id in the Service.
      *
-     * @param id The answer's id to search for.
-     * @return The thread if found.
-     */
-    List<UserAnswer> findByThread(final UserThread id);
-
-    /**
-     * Retrieves the total number of answers to a thread in the Service.
-     *
-     * @param threadId The id of the thread.
-     * @return The total number of answers to a thread.
-     */
-    long count(long threadId);
-
-    /**
-     * Retrieves a page of the most recent answers to a thread in the Service.
-     *
-     * @param page     The page number to retrieve (1-indexed).
-     * @param pageSize The number of answers per page.
-     * @return A list of answers in the specified page.
+     * @param thread   The thread to search answers from.
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return The Paginated thread if found.
      * @throws IllegalArgumentException If the page or pageSize are less than 1.
      */
-    List<UserAnswer> get(final long threadID, final int page, final int pageSize);
+    Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int pageNum, final int pageSize);
 
+    /**
+     * Provides an upvote to a user answer by both userId and AnswerId in the DB.
+     *
+     * @param user   User that upvote the answer.
+     * @param answer Answer that will be upvoted.
+     * @throws IllegalArgumentException If user has already voted the answer.
+     */
+    void upVote(final UserWithoutRoles user, final UserAnswer answer);
+
+    /**
+     * Removes a vote from a user answer by both userId and AnswerId in the DB.
+     *
+     * @param user   User that wants to remove their vote.
+     * @param answer Answer that will have the vote removed.
+     */
+    void removeVote(final UserWithoutRoles user, final UserAnswer answer);
+
+    /**
+     * Get the existence of a user's answer to a thread exists in the Service.
+     *
+     * @param thread The thread to check.
+     * @param user   The user to check for.
+     * @return True if the user has replied to the thread. False if the user hasn't.
+     */
+    boolean hasReplied(final UserThread thread, final UserWithoutRoles user);
+
+    /**
+     * Get the existence of a user's vote to an answer in the Service.
+     *
+     * @param answer The answer to check.
+     * @param user   The user to check for.
+     * @return True if the user has voted. False if the user hasn't.
+     */
+    boolean hasVoted(final UserAnswer answer, final UserWithoutRoles user);
+
+    /**
+     * Get a list of all upvoted answers by a user in a specific thread.
+     *
+     * @param user The user to check for.
+     * @param thread The thread to check.
+     * @return A list of all upvoted answers in the given thread
+     */
+    Pagination<UserAnswer> getUpvotedAnswersPaginated(final UserWithoutRoles user, UserThread thread, final int pageNum, final int pageSize);
 }

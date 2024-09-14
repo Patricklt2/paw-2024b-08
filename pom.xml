@@ -33,6 +33,10 @@
     <jstl.version>1.2</jstl.version>
     <validation-api.version>2.0.1.Final</validation-api.version>
     <mail.version>1.4.7</mail.version>
+
+    <org.slf4j.version>1.7.36</org.slf4j.version>
+    <ch.qos.logback.version>1.2.13</ch.qos.logback.version>
+    <org.logback-extensions.version>0.1.1</org.logback-extensions.version>
   </properties>
 
   <modules>
@@ -174,6 +178,37 @@
         <groupId>com.sun.mail</groupId>
         <artifactId>mail</artifactId>
         <version>${mail.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>org.slf4j</groupId>
+        <artifactId>slf4j-api</artifactId>
+        <version>${org.slf4j.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>org.slf4j</groupId>
+        <artifactId>jcl-over-slf4j</artifactId>
+        <version>${org.slf4j.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>ch.qos.logback</groupId>
+        <artifactId>logback-classic</artifactId>
+        <version>${ch.qos.logback.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>ch.qos.logback</groupId>
+        <artifactId>logback-core</artifactId>
+        <version>${ch.qos.logback.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>org.logback-extensions</groupId>
+        <artifactId>logback-ext-spring</artifactId>
+        <version>${org.logback-extensions.version}</version>
+        <scope>runtime</scope>
       </dependency>
     </dependencies>
   </dependencyManagement>

@@ -1,0 +1,60 @@
+.page_404{
+    padding:2px;
+    background:#FFFFFF;
+    font-family: Calibri;
+}
+
+.error-404-gif{
+    background-image: url(https://cdn.dribbble.com/users/285475/screenshots/2083086/dribbble_1.gif);
+    height: 540px;
+    background-position: center;
+    margin-left: 25%;
+    margin-right: 25%;
+}
+
+.error-404-gif h1{
+    font-size:72px;
+    text-align: center;
+    margin-top: 0;
+}
+
+.button-404{
+    color: #F6F6F6;
+    padding: 10px 20px;
+    background: #015689;
+    border: 1px solid #015689;
+    border-radius: 50px;
+    margin: 20px 0;
+    display: inline-block;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.button-404:hover {
+    color: #015689;
+    background: #F6F6F6;
+}
+
+.message-404{
+    margin-top:-160px;
+    text-align: center;
+}
+
+.message-404 h3{
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.message-404 p{
+    text-align: center;
+    font-size: 20px;
+    margin-top: -10px;
+}
+
+.message-404 a{
+    text-align: center;
+    font-size: 18px;
+    margin-top: 2px;
+}

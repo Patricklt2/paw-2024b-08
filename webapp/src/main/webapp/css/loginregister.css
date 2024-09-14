@@ -25,13 +25,13 @@ body {
 }
 
 .form-input {
-    font-size: 16px;      /* Tamaño de la fuente */
-    padding: 10px;        /* Espaciado interno */
-    margin: 5px 0;        /* Margen */
-    border-radius: 5px;   /* Bordes redondeados */
-    border: 1px solid #ccc; /* Borde */
-    width: 100%;          /* Para que ocupe todo el ancho del contenedor */
-    box-sizing: border-box; /* Asegura que padding y borde no expandan el tamaño total */
+    font-size: 16px;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 button {

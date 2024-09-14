@@ -7,6 +7,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
 import ar.edu.itba.paw.persistence.UserDao;
@@ -64,7 +65,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void setUserRole(long id, String role){
+    public void setUserRole(long id, Roles role) {
         try {
             userDao.setUserRole(id, role);
         } catch (InvalidEntryException e) {
