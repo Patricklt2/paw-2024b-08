@@ -28,8 +28,8 @@
     <a class="field-titles"><form:label path="tags"><spring:message code="page.create.form.tags" />:</form:label></a>
     <div class="tags-container">
         <c:forEach var="tag" items="${tagList}">
-            <form:checkbox path="tags" id="<c:out value='${tag.id}' />" value="<c:out value='${tag.tag}' />" style="display:none;" />
-            <form:label for="<c:out value='${tag.id}' />" class="tag" path="tags">
+            <form:checkbox path="tags" id="T-${tag.id}" value="${tag.tag}" style="display:none;" />
+            <form:label for="T-${tag.id}" class="tag" path="tags">
                 <c:out value="${tag.tag}"/>
             </form:label>
         </c:forEach>
