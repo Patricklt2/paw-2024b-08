@@ -37,7 +37,7 @@
 
     <form:errors path="tags" element="p" cssStyle="color:red"/>
 
-    <button type="submit"><spring:message code="page.create.form.submit" /></button>
+    <button type="submit" class="submit-button"><spring:message code="page.create.form.submit" /></button>
 </form:form>
 
 <jsp:include page="components/footer.jsp" />

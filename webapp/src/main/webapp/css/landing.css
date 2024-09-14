@@ -5,14 +5,14 @@
 .ask-question-button {
     background-color: #015689;
     color: white;
-    padding: 10px;
     border-radius: 50px;
     text-decoration: none;
     float: right;
     font-size: 18px;
     font-weight: bold;
-    width: 180px;
-    height: 40px;
+    width: auto;
+    padding: 10px 20px;
+    height: 42px;
     box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
     transition: background-color 0.3s ease, color 0.3s ease;
     cursor: pointer;

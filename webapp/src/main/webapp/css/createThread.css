@@ -48,7 +48,7 @@ textarea {
     resize: vertical;
 }
 
-button, input[type="submit"] {
+button[type="submit"] {
     font-size: 18px;
     font-weight: bold;
     background-color: #015689;
@@ -59,10 +59,14 @@ button, input[type="submit"] {
     cursor: pointer;
     width: 200px;
     margin-top: 20px;
+    border: 2px solid #015689;
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 button:hover, input[type="submit"]:hover {
-    background-color: #013f5b;
+    background-color: #ffffff;
+    color: #015689;
+
 }
 
 .tags-container {
@@ -93,6 +97,11 @@ button:hover, input[type="submit"]:hover {
     background-color: #2b8eb4;
     color: white;
     border-color: #004a69;
+}
+
+.submit-button{
+    margin-top: 4px;
+    margin-bottom: 20px;
 }
 
 
