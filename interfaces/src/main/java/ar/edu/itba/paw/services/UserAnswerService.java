@@ -85,5 +85,5 @@ public interface UserAnswerService {
      * @param thread The thread to check.
      * @return A list of all upvoted answers in the given thread
      */
-    List<UserAnswer> getUpvotedAnswers(final UserWithoutRoles user, UserThread thread);
+    Pagination<UserAnswer> getUpvotedAnswersPaginated(final UserWithoutRoles user, UserThread thread, final int pageNum, final int pageSize);
 }

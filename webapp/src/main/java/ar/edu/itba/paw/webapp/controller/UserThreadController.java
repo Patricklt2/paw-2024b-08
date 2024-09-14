@@ -106,7 +106,7 @@ public class UserThreadController {
         List<UserAnswer> upvotedAnswers;
 
         if (user.isPresent()) {
-            upvotedAnswers = userAnswerService.getUpvotedAnswers(user.get(), thread);
+            upvotedAnswers = userAnswerService.getUpvotedAnswersPaginated(user.get(), thread, 1, 15).getContent();
         } else {
             upvotedAnswers = Collections.emptyList();
         }
@@ -140,7 +140,18 @@ public class UserThreadController {
         return threadView(threadId, 1, answerForm, errors);
     }
 
+    // TODO: not sure if this is the best way to do this, but this prevents getting a 405 error
     @RequestMapping(path = "/thread/{threadId}/upvote", method = RequestMethod.GET)
+    public ModelAndView threadViewUpvote(@PathVariable long threadId) {
+        return new ModelAndView("/thread/{threadId}");
+    }
+
+    @RequestMapping(path = "/thread/{threadId}/remove-upvote", method = RequestMethod.GET)
+    public ModelAndView threadViewRemoveUpvote(@PathVariable long threadId) {
+        return new ModelAndView("/thread/{threadId}");
+    }
+
+    @RequestMapping(path = "/thread/{threadId}/upvote", method = RequestMethod.POST)
     public ModelAndView threadViewUpvotePost(@PathVariable long threadId,
                                        @RequestParam("answer") long upvotedAnswer,
                                        @ModelAttribute("postAnswer") AnswerForm answerForm,
@@ -157,21 +168,21 @@ public class UserThreadController {
             try {
                 userAnswerService.upVote(user.get(), answer.get());
             } catch (Exception e) {
-                return threadView(threadId, 1, answerForm, errors);
+                return new ModelAndView("redirect:/thread/{threadId}");
             }
         }
 
-        return threadView(threadId, 1, answerForm, errors);
+        return new ModelAndView("redirect:/thread/{threadId}");
     }
 
-    @RequestMapping(path = "/thread/{threadId}/remove-upvote", method = RequestMethod.GET)
+    @RequestMapping(path = "/thread/{threadId}/remove-upvote", method = RequestMethod.POST)
     public ModelAndView threadViewRemoveUpvotePost(@PathVariable long threadId,
                                              @RequestParam("answer") long upvotedAnswer,
                                              @ModelAttribute("postAnswer") AnswerForm answerForm,
                                              BindingResult errors) {
 
         if (upvotedAnswer == -1) {
-            return new ModelAndView("redirect:/thread/" + threadId);
+            return new ModelAndView("redirect:/thread/{threadId}");
         }
 
         Optional<UserAnswer> answer = userAnswerService.findById(upvotedAnswer);
@@ -181,11 +192,11 @@ public class UserThreadController {
             try {
                 userAnswerService.removeVote(user.get(), answer.get());
             } catch (Exception e) {
-                return threadView(threadId, 1, answerForm, errors);
+                return new ModelAndView("redirect:/thread/{threadId}");
             }
         }
 
-        return threadView(threadId, 1, answerForm, errors);
+        return new ModelAndView("redirect:/thread/{threadId}");
     }
 
     private String getThreadUrl(final long threadId) {

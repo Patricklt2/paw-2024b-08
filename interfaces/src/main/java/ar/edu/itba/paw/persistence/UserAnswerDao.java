@@ -76,10 +76,12 @@ public interface UserAnswerDao {
     boolean hasVoted(final long answerId, final long userId);
 
     /**
-     * Get the answer IDs that a user has upvoted in a given thread in the DB.
-     * @param userId ID of the user.
-     * @param threadId ID of the thread.
-     * @return A UserAnswer list.
+     *
+     * @param userId
+     * @param threadId
+     * @param pageNum
+     * @param pageSize
+     * @return
      */
-    List<UserAnswer> getUpvotedAnswers(final long userId, final long threadId);
+    Pagination<UserAnswer> getUpvotedAnswersPaginated(final long userId, final long threadId, final int pageNum, final int pageSize);
 }
