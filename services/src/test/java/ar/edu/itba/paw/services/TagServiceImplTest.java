@@ -35,9 +35,10 @@ public class TagServiceImplTest {
     private TagJdbcDao tagDaoMock;
 
     @Test
-    public void testGetAllP(){
-        Mockito.when(tagDaoMock.getAllPaginated(1,10)).thenReturn(new Pagination<>(List.of(TAG1, TAG2, TAG3),1,10,3));
-        Pagination<Tag> pTags = tagService.getAllPaginated(1,10);
+    public void testGetAllP() {
+        Mockito.when(tagDaoMock.getAllPaginated(1, 10))
+                .thenReturn(new Pagination<>(List.of(TAG1, TAG2, TAG3), 1, 10, 3));
+        Pagination<Tag> pTags = tagService.getAllPaginated(1, 10);
         List<Tag> tags = pTags.getContent();
 
         Assert.assertNotNull(tags);
@@ -49,8 +50,8 @@ public class TagServiceImplTest {
 
     @Test
     public void testGetAllEmptyP() {
-        Mockito.when(tagDaoMock.getAllPaginated(1,10)).thenReturn(new Pagination<>(List.of(),1,10,0));
-        Pagination<Tag> tags = tagService.getAllPaginated(1,10);
+        Mockito.when(tagDaoMock.getAllPaginated(1, 10)).thenReturn(new Pagination<>(List.of(), 1, 10, 0));
+        Pagination<Tag> tags = tagService.getAllPaginated(1, 10);
 
         Assert.assertTrue(tags.getContent().isEmpty());
     }
@@ -89,28 +90,5 @@ public class TagServiceImplTest {
         Optional<Tag> tag = tagService.findByName(TAG_NAME1);
 
         Assert.assertTrue(tag.isEmpty());
-    }
-
-    //Everything below this line is deprecated and will be deleted in the near future
-    @Test
-    @Deprecated
-    public void testGetAll() {
-        Mockito.when(tagDaoMock.getAll()).thenReturn(List.of(TAG1, TAG2, TAG3));
-        List<Tag> tags = tagService.getAll();
-
-        Assert.assertNotNull(tags);
-        Assert.assertEquals(3, tags.size());
-        Assert.assertTrue(tags.contains(TAG1));
-        Assert.assertTrue(tags.contains(TAG2));
-        Assert.assertTrue(tags.contains(TAG3));
-    }
-
-    @Test
-    @Deprecated
-    public void testGetAllEmpty() {
-        Mockito.when(tagDaoMock.getAll()).thenReturn(List.of());
-        List<Tag> tags = tagService.getAll();
-
-        Assert.assertTrue(tags.isEmpty());
     }
 }

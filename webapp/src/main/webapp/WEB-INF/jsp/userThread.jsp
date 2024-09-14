@@ -48,6 +48,11 @@
             </article>
         </c:forEach>
 
+        <jsp:include page="components/paging.jsp" >
+            <jsp:param name="urlPath" value="" />
+            <jsp:param name="totalPages" value="${pagination.totalPages}" />
+        </jsp:include>
+
         <c:if test="${!user_replied}">
             <div class="button-position">
                 <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">Add answer</a>

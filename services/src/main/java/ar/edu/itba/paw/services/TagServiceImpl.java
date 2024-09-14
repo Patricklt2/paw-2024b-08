@@ -12,13 +12,19 @@ import java.util.Optional;
 public class TagServiceImpl implements TagService {
     private final TagDao tagDao;
 
-    public TagServiceImpl(final TagDao tagDao) {this.tagDao = tagDao;}
+    public TagServiceImpl(final TagDao tagDao) {
+        this.tagDao = tagDao;
+    }
 
     @Override
-    public Optional<Tag> findById(long id){return tagDao.findById(id);}
+    public Optional<Tag> findById(long id) {
+        return tagDao.findById(id);
+    }
 
     @Override
-    public Optional<Tag> findByName(String name){return tagDao.findByName(name);}
+    public Optional<Tag> findByName(String name) {
+        return tagDao.findByName(name);
+    }
 
     @Override
     public List<Tag> getChildTagsByParentTag(Tag parentTag){
@@ -26,13 +32,7 @@ public class TagServiceImpl implements TagService {
     }
 
     @Override
-    public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize){
+    public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize) {
         return tagDao.getAllPaginated(pageNum, pageSize);
     }
-
-    //Everything below this line is deprecated and will be deleted in the near future
-    @Override
-    @Deprecated
-    public List<Tag> getAll(){return tagDao.getAll();}
-
 }

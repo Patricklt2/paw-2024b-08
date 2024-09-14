@@ -25,6 +25,7 @@ public interface TagDao {
 
     /**
      * Retrieve all tags in the DB
+     *
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
      * @return A list of all tags paginated.
@@ -38,15 +39,4 @@ public interface TagDao {
      * @return The list of tags.
      */
     List<Tag> getChildTagsByParentId(final long parentTagId);
-
-    //Everything below this line is deprecated and will be deleted in the near future
-
-    /**
-     * Retrieve all tags in the DB
-     *
-     * @return A list of all tags.
-     */
-    @Deprecated
-    List<Tag> getAll();
-
 }

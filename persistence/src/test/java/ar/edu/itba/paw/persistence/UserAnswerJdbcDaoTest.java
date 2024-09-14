@@ -110,20 +110,6 @@ public class UserAnswerJdbcDaoTest {
     }
 
     @Test
-    @Deprecated
-    public void testFindByThreadId() {
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
-        final UserAnswer answer1 = JdbcTestUtils.Preexisting.Answers.RIGHT;
-        final UserAnswer answer2 = JdbcTestUtils.Preexisting.Answers.WRONG;
-
-        final List<UserAnswer> answers = answerDao.findByThreadId(thread.getId());
-
-        Assert.assertEquals(2, answers.size());
-        Assert.assertTrue(answers.contains(answer1));
-        Assert.assertTrue(answers.contains(answer2));
-    }
-
-    @Test
     public void testFindByThreadIdPaginated() {
         final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
         final UserAnswer answer1 = JdbcTestUtils.Preexisting.Answers.RIGHT;
@@ -132,7 +118,7 @@ public class UserAnswerJdbcDaoTest {
         final int pageSize = 10;
         final int pageNum = 1;
 
-        final Pagination<UserAnswer> answers = answerDao.findByThreadIdPaginated(thread.getId(),pageNum,pageSize);
+        final Pagination<UserAnswer> answers = answerDao.findByThreadIdPaginated(thread.getId(), pageNum, pageSize);
 
         Assert.assertEquals(2, answers.getContent().size());
         Assert.assertTrue(answers.getContent().contains(answer1));

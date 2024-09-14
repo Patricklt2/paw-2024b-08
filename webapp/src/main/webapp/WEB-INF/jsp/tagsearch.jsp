@@ -16,11 +16,11 @@
     <main>
         <h2 class="tagsearch-title">Search by Tags</h2>
         <div class="tag-list">
-            <form action="${pageContext.request.contextPath}/tags" method="get">
+            <form action="<c:out value='${pageContext.request.contextPath}/tags' />" method="get">
                 <div class="tags-container">
                     <c:forEach var="tag" items="${tags}">
-                        <input type="checkbox" id="${tag.id}" name="t" class="tag-checkbox" style="display:none;" value="${tag.tag}" ${query.contains(tag.tag) ? "checked" : ""}>
-                        <label class="tag" for="${tag.id}">${tag.tag}</label>
+                        <input type="checkbox" id="<c:out value='${tag.id}' />" name="t" class="tag-checkbox" style="display:none;" value="<c:out value='${tag.tag}' />" ${query.contains(tag.tag) ? "checked" : ""}>
+                        <label class="tag" for="<c:out value='${tag.id}' />"><c:out value="${tag.tag}"/></label>
                     </c:forEach>
                 </div>
                 <div class="search-button-container">
@@ -35,6 +35,7 @@
                     <jsp:include page="components/thread.jsp" >
                         <jsp:param name="id" value="${thread.id}" />
                         <jsp:param name="title" value="${thread.title}" />
+                        <jsp:param name="body" value="${thread.body}" />
                         <jsp:param name="current" value="home" />
                         <jsp:param name="username" value="${thread.user.username}" />
                         <jsp:param name="linked" value="true" />
@@ -52,7 +53,7 @@
         </div>
         <jsp:include page="components/paging.jsp" >
             <jsp:param name="urlPath" value="tag" />
-            <jsp:param name="totalPages" value="${totalPages}" />
+            <jsp:param name="totalPages" value="${pagination.totalPages}" />
         </jsp:include>
     </main>
     <jsp:include page="components/footer.jsp" />
