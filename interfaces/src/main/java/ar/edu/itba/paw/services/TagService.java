@@ -24,6 +24,14 @@ public interface TagService {
     Optional<Tag> findByName(String name);
 
     /**
+     * Get the tags that are bound to a parent Tag ( Could be a category )  in the Service.
+     *
+     * @param parentTag The tag for which all direct children will be retrieved.
+     * @return The list of tags.
+     */
+    List<Tag> getChildTagsByParentTag(Tag parentTag);
+
+    /**
      * Retrieve all tags in the Service
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.

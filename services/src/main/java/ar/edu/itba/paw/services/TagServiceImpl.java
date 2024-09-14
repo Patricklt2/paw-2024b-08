@@ -20,6 +20,10 @@ public class TagServiceImpl implements TagService {
     @Override
     public Optional<Tag> findByName(String name){return tagDao.findByName(name);}
 
+    @Override
+    public List<Tag> getChildTagsByParentTag(Tag parentTag){
+        return tagDao.getChildTagsByParentId(parentTag.getId());
+    }
 
     @Override
     public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize){

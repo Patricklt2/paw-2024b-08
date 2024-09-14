@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS tags(
     tag VARCHAR(255) UNIQUE NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS tags_hierarchy(
+CREATE TABLE IF NOT EXISTS tag_hierarchy(
     tag_id BIGINT,
     category_id BIGINT,
 

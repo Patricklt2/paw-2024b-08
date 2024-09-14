@@ -31,6 +31,14 @@ public interface TagDao {
      */
     Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize);
 
+    /**
+     * Get the tags that are bound to a parent Tag ( Could be a category )  in the DB.
+     *
+     * @param parentTagId ID of the tag for which all direct children will be retrieved.
+     * @return The list of tags.
+     */
+    List<Tag> getChildTagsByParentId(final long parentTagId);
+
     //Everything below this line is deprecated and will be deleted in the near future
 
     /**
