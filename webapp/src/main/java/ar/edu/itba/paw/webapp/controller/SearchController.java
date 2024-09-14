@@ -25,7 +25,7 @@ public class SearchController {
             return new ModelAndView("redirect:/");
         }
         ModelAndView mav = new ModelAndView("search");
-        List<UserThread> threads = userThreadService.searchByText(query, false); //TODO: hardcoded as inclusive for now
+        List<UserThread> threads = userThreadService.searchByText(query, true); //TODO: hardcoded as inclusive for now
         mav.addObject("threads", threads);
         return mav;
     }
