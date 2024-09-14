@@ -4,8 +4,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <link rel="icon" href="<c:out value='${pageContext.request.contextPath}/resources/favicon.ico' />" type="image/x-icon"/>
-    <link href="<c:out value='${pageContext.request.contextPath}/css/landing.css' />" rel="stylesheet"/>
+    <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
+    <link href="${pageContext.request.contextPath}/css/landing.css" rel="stylesheet"/>
     <title>ITBA Exchange</title>
 </head>
 <body>
@@ -16,7 +16,7 @@
     <div>
         <c:if test="${user_data != null}">
             <div class="button-position">
-                <a href="<c:out value='${pageContext.request.contextPath}/createThread' />">
+                <a href="${pageContext.request.contextPath}/createThread">
                     <button class="ask-question-button">Ask question</button>
                 </a>
             </div>
@@ -30,8 +30,9 @@
                 <jsp:include page="components/thread.jsp" >
                     <jsp:param name="id" value="${thread.id}" />
                     <jsp:param name="title" value="${thread.title}" />
+                    <jsp:param name="body" value="${thread.body}" />
                     <jsp:param name="username" value="${thread.user.username}" />
-                    <jsp:param name="current" value="home" />
+                    <jsp:param name="current" value="home"/>
                     <jsp:param name="linked" value="true" />
                     <jsp:param name="answered" value="${thread.correct != 0}" />
                 </jsp:include>

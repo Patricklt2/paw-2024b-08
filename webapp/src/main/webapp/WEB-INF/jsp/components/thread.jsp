@@ -15,34 +15,29 @@
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 
-<link rel="stylesheet" href="<c:out value='${pageContext.request.contextPath}/css/components/thread.css' />">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/components/thread.css">
 
 <article class="question">
     <div class="left-side">
         <c:choose>
             <c:when test="${param.answered}">
-                <img class="tick" src="<c:out value='${pageContext.request.contextPath}/resources/tick.png' />" alt="tick" />
+                <img class="tick" src="${pageContext.request.contextPath}/resources/tick.png" alt="tick" />
             </c:when>
             <c:otherwise>
-                <img class="tick-progress" src="<c:out value='${pageContext.request.contextPath}/resources/in-progress-tick.png' />" alt="tick-in-progress" />
+                <img class="tick-in-progress" src="${pageContext.request.contextPath}/resources/in-progress-tick.png" alt="tick" />
             </c:otherwise>
         </c:choose>
-        <c:choose>
-            <c:when test="${param.current == 'home'}">
-                <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="tick" />
-                <p class="comment-count">8</p>
-            </c:when>
-            <c:otherwise>
-                <img class="comment-alternate" src="${pageContext.request.contextPath}/resources/comment.png" alt="tick" />
-                <p class="comment-count">8</p>
-            </c:otherwise>
-        </c:choose>
+        <div class="comment-section">
+            <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment" />
+            <p class="comment-count">8</p>
+        </div>
     </div>
+
     <div class="right-side">
         <h2 class="thread-title-grid">
             <c:choose>
                 <c:when test="${param.linked}">
-                    <a href="<c:out value='${pageContext.request.contextPath}/thread/${param.id}' />" class="q-title linked">
+                    <a href="${pageContext.request.contextPath}/thread/${param.id}" class="q-title linked">
                         <c:out value="${param.title}" />
                     </a>
                 </c:when>
@@ -64,7 +59,7 @@
         </c:choose>
         <div class="thread-tags-container">
             <c:forEach var="tag" items="${requestScope.thread_tags}">
-                <a href="<c:out value='${pageContext.request.contextPath}/tags?t=${tag.tag}' />" class="tag">
+                <a href="${pageContext.request.contextPath}/tags?t=${tag.tag}" class="tag">
                     #<c:out value="${tag.tag}" />
                 </a>
             </c:forEach>
@@ -84,7 +79,6 @@
             </div>
         </c:otherwise>
     </c:choose>
-
 </article>
 
 

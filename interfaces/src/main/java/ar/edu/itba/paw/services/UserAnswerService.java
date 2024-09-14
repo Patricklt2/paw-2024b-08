@@ -50,7 +50,7 @@ public interface UserAnswerService {
      * @param answer Answer that will be upvoted.
      * @throws IllegalArgumentException If user has already voted the answer.
      */
-    void upVote(final User user, final UserAnswer answer);
+    void upVote(final UserWithoutRoles user, final UserAnswer answer);
 
     /**
      * Removes a vote from a user answer by both userId and AnswerId in the DB.
@@ -58,7 +58,7 @@ public interface UserAnswerService {
      * @param user   User that wants to remove their vote.
      * @param answer Answer that will have the vote removed.
      */
-    void removeVote(final User user, final UserAnswer answer);
+    void removeVote(final UserWithoutRoles user, final UserAnswer answer);
 
     /**
      * Get the existence of a user's answer to a thread exists in the Service.
@@ -68,4 +68,13 @@ public interface UserAnswerService {
      * @return True if the user has replied to the thread. False if the user hasn't.
      */
     boolean hasReplied(final UserThread thread, final UserWithoutRoles user);
+
+    /**
+     * Get the existence of a user's vote to an answer in the Service.
+     *
+     * @param answer The answer to check.
+     * @param user   The user to check for.
+     * @return True if the user has voted. False if the user hasn't.
+     */
+    boolean hasVoted(final UserAnswer answer, final UserWithoutRoles user);
 }

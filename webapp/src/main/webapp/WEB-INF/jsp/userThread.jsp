@@ -4,7 +4,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <link href="<c:out value='${pageContext.request.contextPath}/css/userthread.css' />" rel="stylesheet"/>
+    <link href="${pageContext.request.contextPath}/css/userthread.css" rel="stylesheet"/>
     <title><c:out value="${thread.title}"/></title>
 </head>
 <body>
@@ -30,16 +30,16 @@
                     <div class="meta-info">
                         <span>Answer by <c:out value="${answer.user.username}" />:</span>
                     </div>
-                    <p><c:out value="${answer.body}" /></p>
+                    <p>${answer.body}</p>
                 </div>
                 <div class="answer-meta">
                     <c:choose>
                         <c:when test="${thread.correct == answer.id}">
-                            <img height="32px" width="32px" src="<c:out value='${pageContext.request.contextPath}/resources/tick.png' />"/>
+                            <img height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
                         </c:when>
                         <c:when test="${user_data != null && thread.user.id == user_data.id}">
-                            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}' />">
-                                <input type="hidden" value="<c:out value='${answer.id}' />" name="selectedAnswer"/>
+                            <form method="post" action="${pageContext.request.contextPath}/thread/${thread.id}">
+                                <input type="hidden" value="${answer.id}" name="selectedAnswer"/>
                                 <button class="answer-button">Mark as correct</button>
                             </form>
                         </c:when>
