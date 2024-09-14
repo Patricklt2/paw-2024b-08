@@ -211,11 +211,11 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         return jdbcTemplate.query(
                 "SELECT t.*, u.email, ts_rank_cd(to_tsvector('english', title || ' ' || body), query) AS RANK " +
-                        "FROM threads t, users u, to_tsquery('english', ? ) query " +
+                        "FROM threads t, to_tsquery('english', ? ) query " +
                         "JOIN users u ON t.user_id = u.id " +
                         "WHERE query @@ to_tsvector('english', title || ' ' || body) " +
-                        "ORDER BY RANK DESC" +
-                        " LIMIT 10;",
+                        "ORDER BY RANK DESC " +
+                        "LIMIT 10;",
                 (rs, rowNum) -> new SearchHit(new UserThread(
                         rs.getLong("id"),
                         new UserWithoutRoles(rs.getLong("user_id"), rs.getString("email")),
