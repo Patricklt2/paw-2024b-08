@@ -8,8 +8,9 @@
 <form:form action="<c:out value='${pageContext.request.contextPath}/thread/${threadId}/postAnswer' />" method="post" modelAttribute="postAnswer">
     <h2 class="form-title"><spring:message code="components.answer.title" /></h2>
     <a class="field-titles">
+        <spring:message code='components.answer.placeholder' var='placeholder'/>
         <form:textarea cssClass="textarea" name="body" id="body" path="body"
-            placeholder="<spring:message code='components.answer.placeholder' />" />
+                       placeholder="${placeholder}" />
     </a>
     <form:errors path="body" element="p" cssStyle="color:red"/>
     <button class="submit-answer-button" type="submit"><spring:message code="components.answer.submit" /></button>
