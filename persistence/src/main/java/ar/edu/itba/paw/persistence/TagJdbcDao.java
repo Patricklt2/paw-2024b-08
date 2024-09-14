@@ -42,6 +42,11 @@ public class TagJdbcDao implements TagDao {
     }
 
     @Override
+    public List<Tag> getTopLevelTags(){
+        return jdbcTemplate.query("SELECT * FROM tags WHERE id NOT IN (SELECT tag_id FROM tag_hierarchy)", ROW_MAPPER);
+    }
+
+    @Override
     public Optional<Tag> findById(final long id) {
         return jdbcTemplate.query("SELECT id, tag FROM tags WHERE id = ?", ROW_MAPPER, id).stream().findFirst();
     }

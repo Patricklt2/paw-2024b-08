@@ -32,6 +32,13 @@ public interface TagService {
     List<Tag> getChildTagsByParentTag(Tag parentTag);
 
     /**
+     * Get the top level tags ( Could be a category )  in the Service.
+     *
+     * @return The list of tags.
+     */
+    List<Tag> getTopLevelTags();
+
+    /**
      * Retrieve all tags in the Service
      * 
      * @param pageNum  Page number required.

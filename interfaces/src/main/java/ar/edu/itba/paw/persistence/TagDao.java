@@ -39,4 +39,11 @@ public interface TagDao {
      * @return The list of tags.
      */
     List<Tag> getChildTagsByParentId(final long parentTagId);
+
+    /**
+     * Get the top level tags ( Could be a category )  in the DB.
+     *
+     * @return The list of tags.
+     */
+    List<Tag> getTopLevelTags();
 }

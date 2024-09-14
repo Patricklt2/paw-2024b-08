@@ -35,4 +35,9 @@ public class TagServiceImpl implements TagService {
     public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize) {
         return tagDao.getAllPaginated(pageNum, pageSize);
     }
+
+    @Override
+    public List<Tag> getTopLevelTags(){
+        return tagDao.getTopLevelTags();
+    }
 }

@@ -23,8 +23,8 @@ public class UserThread extends UserContentWithAttachments {
      * @param createdAt The creation date of the thread.
      * @param correct   The identifier of the correct answer to the thread, or
      *                  null if there is no correct answer.
-     * @param answerCount The amount of answers in the thread.
      * @param isClosed The status of the thread.
+     * @param answerCount The amount of answers in the thread.
      */
     public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
             final Timestamp createdAt, final Long correct, final boolean isClosed, final long answerCount) {
