@@ -82,7 +82,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         "JOIN users u ON a.user_id = u.id " +
                         "LEFT JOIN answer_upvotes au ON au.answer_id = a.id " +
                         "WHERE a.id = ? " +
-                        "GROUP BY a.id, u.email", ROW_MAPPER, id, id)
+                        "GROUP BY a.id, u.email", ROW_MAPPER, id)
                 .stream().map(this::searchAttributes).findFirst();
     }
 
