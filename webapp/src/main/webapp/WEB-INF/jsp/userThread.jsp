@@ -15,25 +15,29 @@
 </jsp:include>
 <main>
     <section class="questions-list">
-    <c:choose>
-        <c:when test="${ownsThread}">
-            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/delete'/>">
-                <input type="hidden"/>
-                <button class="answer-button">
-                    <!--spring:message code="page.thread.correct" -->
-                    Delete
-                </button>
-            </form>
+        <c:choose>
+            <c:when test="${ownsThread}">
+                <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/delete'/>">
+                    <input type="hidden"/>
+                    <button class="answer-button">
+                        <!--spring:message code="page.thread.correct" -->
+                        Delete
+                    </button>
+                </form>
 
-            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/close'/>">
-                <input type="hidden"/>
-                <button class="answer-button">
-                    <!--spring:message code="page.thread.correct" -->
-                    Close
-                </button>
-            </form>
-        </c:when>
-    </c:choose>
+                <c:choose>
+                    <c:when test="${!-alisThreadClosed}">
+                        <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/close'/>">
+                            <input type="hidden"/>
+                            <button class="answer-button">
+                                <!--spring:message code="page.thread.correct" -->
+                                Close
+                            </button>
+                        </form>
+                    </c:when>
+                </c:choose>
+            </c:when>
+        </c:choose>
 
         <c:set var="thread_tags" value="${thread.tags}" scope="request" />
         <jsp:include page="components/thread.jsp" >
