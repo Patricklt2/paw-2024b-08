@@ -26,7 +26,7 @@
                 </form>
 
                 <c:choose>
-                    <c:when test="${!-alisThreadClosed}">
+                    <c:when test="${!isThreadClosed}">
                         <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/close'/>">
                             <input type="hidden"/>
                             <button class="answer-button">
