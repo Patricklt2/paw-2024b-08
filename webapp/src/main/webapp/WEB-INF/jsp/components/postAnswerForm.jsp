@@ -14,7 +14,7 @@
     </a>
     <form:errors path="body" element="p" cssStyle="color:red"/>
 
-    <form:label path="attachments">Imágenes:</form:label>
+    <form:label path="attachments"><spring:message code="components.answer.images" /></form:label>
     <a class="field-titles">
         <form:input type="file" multiple="true" accept="image/png,image/jpeg" id="attachments" path="attachments" name="attachments[]" />
     </a>
