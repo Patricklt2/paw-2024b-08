@@ -14,7 +14,7 @@
 <body>
 <jsp:include page="components/navbar.jsp" />
 
-<form:form action="${pageContext.request.contextPath}/createThread" method="post" modelAttribute="createThread">
+<form:form action="${pageContext.request.contextPath}/createThread" method="post" modelAttribute="createThread" enctype="multipart/form-data">
     <h2 class="form-title"><spring:message code="page.create.title" /></h2>
 
     <a class="field-titles"><form:label path="title"><spring:message code="page.create.form.title" />:</form:label></a>
