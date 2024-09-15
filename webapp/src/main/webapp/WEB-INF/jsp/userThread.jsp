@@ -15,6 +15,26 @@
 </jsp:include>
 <main>
     <section class="questions-list">
+    <c:choose>
+        <c:when test="${ownsThread}">
+            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/delete'/>">
+                <input type="hidden"/>
+                <button class="answer-button">
+                    <!--spring:message code="page.thread.correct" -->
+                    Delete
+                </button>
+            </form>
+
+            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/close'/>">
+                <input type="hidden"/>
+                <button class="answer-button">
+                    <!--spring:message code="page.thread.correct" -->
+                    Close
+                </button>
+            </form>
+        </c:when>
+    </c:choose>
+
         <c:set var="thread_tags" value="${thread.tags}" scope="request" />
         <jsp:include page="components/thread.jsp" >
             <jsp:param name="id" value="${thread.id}" />
@@ -86,7 +106,7 @@
             <jsp:param name="totalPages" value="${pagination.totalPages}" />
         </jsp:include>
 
-        <c:if test="${!user_replied}">
+        <c:if test="${!user_replied and !isThreadClosed}">
             <div class="button-position">
                 <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">
                     <spring:message code="page.thread.reply" />

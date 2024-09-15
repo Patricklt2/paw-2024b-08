@@ -136,6 +136,10 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                                 Long.parseLong(context.getVariables().get("id"))))
                         .requestMatchers("/thread/{threadId}/remove-upvote/{id}").access((authentication, context) -> canRemoveUpvote(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
+                        .requestMatchers("/thread/{id}/close").access((authentication, context) -> ownsThread(authentication.get(),
+                                Long.parseLong(context.getVariables().get("id"))))
+                        .requestMatchers("/thread/{id}/delete").access((authentication, context) -> ownsThread(authentication.get(),
+                                Long.parseLong(context.getVariables().get("id"))))
                         .requestMatchers("/logout").authenticated()
                         // .requestMatchers("/admin").hasAuthority(Roles.ADMIN.toString())
                         // .requestMatchers(HttpMethod.POST, "/api/**").permitAll()

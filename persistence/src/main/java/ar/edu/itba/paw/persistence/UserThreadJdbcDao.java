@@ -43,7 +43,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         jdbcTemplate = new JdbcTemplate(ds);
 
         jdbcInsert = new SimpleJdbcInsert(ds).withTableName("threads").usingGeneratedKeyColumns("id", "created_at");
-        closedTJdbcInsert = new SimpleJdbcInsert(ds).withTableName("closed_threads");
+        closedTJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_closed");
         tagsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_tags");
         attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_attachments");
     }

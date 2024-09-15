@@ -68,6 +68,12 @@ public class UserThreadController {
             return mav;
         }
 
+        if (thread.getIsClosed()) {
+            ModelAndView mav = new ModelAndView("redirect:/thread/{id}");
+            mav.addObject("error", "This thread is already closed.");
+            return mav;
+        }
+
         try {
             userAnswerService.create(user, thread, form.getBody(), Collections.emptyList());
         } catch (UserAlreadyRepliedException e) {
@@ -105,14 +111,22 @@ public class UserThreadController {
 
         List<UserAnswer> upvotedAnswers;
 
+        boolean ownsThread;
+
         if (user.isPresent()) {
             upvotedAnswers = userAnswerService.getUpvotedAnswersPaginated(user.get(), thread, 1, 15).getContent();
+            ownsThread = user.get().getUsername().equals(thread.getOwner());
         } else {
             upvotedAnswers = Collections.emptyList();
+            ownsThread = false;
         }
+
+        mav.addObject("ownsThread", ownsThread);
 
         mav.addObject("thread", thread);
         mav.addObject("answers", pagination.getContent());
+
+        mav.addObject("isThreadClosed", thread.getIsClosed());
 
         mav.addObject("upvotedAnswers", upvotedAnswers);
         mav.addObject("user_replied", user.isPresent() && userAnswerService.hasReplied(thread, user.get()));
@@ -122,6 +136,18 @@ public class UserThreadController {
         mav.addObject("showModal", false);
 
         return mav;
+    }
+
+    @RequestMapping(path = "/thread/{threadId}/close", method = RequestMethod.POST)
+    public ModelAndView threadClose(@PathVariable long threadId) {
+        userThreadService.closeThreadById(threadId);
+        return new ModelAndView("redirect:/thread/{threadId}");
+    }
+
+    @RequestMapping(path = "/thread/{threadId}/delete", method = RequestMethod.POST)
+    public ModelAndView threadDelete(@PathVariable long threadId) {
+        userThreadService.deleteByThreadId(threadId);
+        return new ModelAndView("redirect:/");
     }
 
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.POST)
