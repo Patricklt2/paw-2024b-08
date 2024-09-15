@@ -57,7 +57,7 @@ public class CreateThreadController {
             BindingResult errors) {
 
         if (errors.hasErrors()) {
-            return openThread(form, errors); // TODO agregar mensaje de error
+            return openThread(form, errors);
         }
 
         if (form.getTags() == null) {
@@ -66,10 +66,10 @@ public class CreateThreadController {
 
         User user = userService.getCurrentUser().orElse(null);
         if (user == null) {
-            return new ModelAndView("redirect:/login"); // TODO agregar mensaje de error
+            return new ModelAndView("redirect:/login");
         }
 
-        userThreadService.create(user, form.getTitle(), form.getBody(), form.getTags(), Collections.emptyList());
+        userThreadService.create(user, form.getTitle(), form.getBody(), form.getTags(), form.getAttachmentsBytes());
 
         return new ModelAndView("redirect:/");
     }

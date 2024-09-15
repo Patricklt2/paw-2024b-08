@@ -36,7 +36,7 @@ public class UserThreadController {
 
     @Autowired
     public UserThreadController(UserAnswerService userAnswerService, UserThreadService userThreadService,
-                                UserService userService, UserController userController, EmailService emailService) {
+            UserService userService, UserController userController, EmailService emailService) {
         this.userAnswerService = userAnswerService;
         this.userThreadService = userThreadService;
         this.userService = userService;
@@ -75,7 +75,7 @@ public class UserThreadController {
         }
 
         try {
-            userAnswerService.create(user, thread, form.getBody(), Collections.emptyList());
+            userAnswerService.create(user, thread, form.getBody(), form.getAttachmentsBytes());
         } catch (UserAlreadyRepliedException e) {
             return new ModelAndView("redirect:/thread/{id}");
         }
@@ -166,7 +166,8 @@ public class UserThreadController {
         return threadView(threadId, 1, answerForm, errors);
     }
 
-    // TODO: not sure if this is the best way to do this, but this prevents getting a 405 error
+    // TODO: not sure if this is the best way to do this, but this prevents getting
+    // a 405 error
     @RequestMapping(path = "/thread/{threadId}/upvote/{answerId}", method = RequestMethod.GET)
     public ModelAndView threadViewUpvote(@PathVariable long threadId, @PathVariable long answerId) {
         return new ModelAndView("/thread/{threadId}");
@@ -179,9 +180,9 @@ public class UserThreadController {
 
     @RequestMapping(path = "/thread/{threadId}/upvote/{answerId}", method = RequestMethod.POST)
     public ModelAndView threadViewUpvotePost(@PathVariable long threadId,
-                                       @PathVariable("answerId") long upvotedAnswer,
-                                       @ModelAttribute("postAnswer") AnswerForm answerForm,
-                                       BindingResult errors) {
+            @PathVariable("answerId") long upvotedAnswer,
+            @ModelAttribute("postAnswer") AnswerForm answerForm,
+            BindingResult errors) {
 
         if (upvotedAnswer == -1) {
             return new ModelAndView("redirect:/thread/" + threadId);
@@ -203,9 +204,9 @@ public class UserThreadController {
 
     @RequestMapping(path = "/thread/{threadId}/remove-upvote/{answerId}", method = RequestMethod.POST)
     public ModelAndView threadViewRemoveUpvotePost(@PathVariable long threadId,
-                                             @PathVariable("answerId") long upvotedAnswer,
-                                             @ModelAttribute("postAnswer") AnswerForm answerForm,
-                                             BindingResult errors) {
+            @PathVariable("answerId") long upvotedAnswer,
+            @ModelAttribute("postAnswer") AnswerForm answerForm,
+            BindingResult errors) {
 
         if (upvotedAnswer == -1) {
             return new ModelAndView("redirect:/thread/{threadId}");

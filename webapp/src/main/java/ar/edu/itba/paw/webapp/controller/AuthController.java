@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import java.util.Optional;
+
 import ar.edu.itba.paw.models.EmailValidation;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.services.EmailValidationService;
@@ -20,8 +22,6 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
 
-import java.util.Optional;
-
 import ar.edu.itba.paw.models.Roles;
 
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,7 +29,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 @Controller
 public class AuthController {
-
     private final UserService us;
     private final EmailValidationService es;
     private final WebUserDetailsService wuds;
@@ -37,12 +36,12 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public AuthController(UserService userService, WebUserDetailsService wuds, PasswordEncoder passwordEncoder,
-            EmailValidationService es) {
-        this.us = userService;
+    public AuthController(final UserService us, final EmailValidationService es, final WebUserDetailsService wuds,
+            final PasswordEncoder passwordEncoder) {
+        this.us = us;
+        this.es = es;
         this.wuds = wuds;
         this.passwordEncoder = passwordEncoder;
-        this.es = es;
     }
 
     @RequestMapping(path = "/register", method = RequestMethod.GET)
@@ -63,7 +62,6 @@ public class AuthController {
             es.deleteById(val.get().getId());
             return new ModelAndView("verifyUser");
         } else {
-
             return new ModelAndView("landing");
         }
     }

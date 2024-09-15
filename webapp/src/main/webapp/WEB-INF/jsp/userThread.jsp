@@ -40,6 +40,7 @@
         </c:choose>
 
         <c:set var="thread_tags" value="${thread.tags}" scope="request" />
+        <c:set var="thread_attachments" value="${thread.attachments}" scope="request" />
         <jsp:include page="components/thread.jsp" >
             <jsp:param name="id" value="${thread.id}" />
             <jsp:param name="title" value="${thread.title}" />
@@ -54,8 +55,21 @@
 
         <c:forEach var="answer" items="${answers}">
             <article class="answer">
-                <div class="answer-votes">
-                    <c:out value='${answer.votesCount}'/>
+                <div class="answer-content">
+                    <div class="meta-info">
+                        <span>
+                            <spring:message code="page.thread.votecount" arguments="${answer.votesCount}" htmlEscape="true" />
+                        </span>
+                        <br />
+                        <span>
+                            <spring:message code="page.thread.answerer" arguments="${answer.user.username}" htmlEscape="true" />
+                        </span>
+                    </div>
+                    <p>
+                        <c:out value="${answer.body}" />
+                    </p>
+                </div>
+                <div class="answer-meta">
                     <c:choose>
                         <c:when test='${upvotedAnswers.contains(answer)}'>
                             <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/remove-upvote/${answer.id}'/>">
@@ -76,18 +90,6 @@
                             </form>
                         </c:otherwise>
                     </c:choose>
-                </div>
-                <div class="answer-content">
-                    <div class="meta-info">
-                        <span>
-                            <spring:message code="page.thread.answerer" arguments="${answer.user.username}" htmlEscape="true" />
-                        </span>
-                    </div>
-                    <p>
-                        <c:out value="${answer.body}" />
-                    </p>
-                </div>
-                <div class="answer-meta">
                     <c:choose>
                         <c:when test="${thread.correct == answer.id}">
                             <img height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
@@ -101,6 +103,12 @@
                             </form>
                         </c:when>
                     </c:choose>
+                </div>
+                <%-- @Santi, sorry :) --%>
+                <div class="attachments">
+                    <c:forEach var="id" items="${answer.attachments}">
+                        <img src="<c:out value='${pageContext.request.contextPath}/api/images/${id}' />" alt="attachment" class="attachment" />
+                    </c:forEach>
                 </div>
             </article>
         </c:forEach>
@@ -130,7 +138,6 @@
 </main>
 <jsp:include page="components/footer.jsp" />
 </body>
-</html>
 
 <script>
     function openModal() {
@@ -156,3 +163,4 @@
         }
     }
 </script>
+</html>

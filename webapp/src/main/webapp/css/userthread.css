@@ -160,4 +160,9 @@ textarea {
     cursor: pointer;
 }
 
-
+.answer .attachments {
+    display: flex;
+    flex-direction: column;
+    margin-right: 1%;
+    gap: 1rem;
+}

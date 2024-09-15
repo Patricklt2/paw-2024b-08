@@ -1,39 +1,55 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.models.Tag;
+import java.io.IOException;
 
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
+
+import org.springframework.web.multipart.MultipartFile;
+
+import ar.edu.itba.paw.webapp.form.constraints.UploadedFiles;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class CreateThreadForm {
-
     @NotEmpty
     @NotNull
-    @Size(max=255)
+    @Size(max = 255)
     private String title;
 
     @NotEmpty
     @NotNull
-    @Size(max=1023)
+    @Size(max = 1023)
     private String body;
 
     @NotEmpty
     @NotNull
     private List<String> tags = new ArrayList<>();
 
-    public void setTags(@NotEmpty @NotNull List<String> tags) {
+    @UploadedFiles
+    private List<MultipartFile> attachments = new ArrayList<>();
+
+    public void setTags(List<String> tags) {
         this.tags = tags;
     }
 
-    public void setBody(@NotEmpty @NotNull @Size(max = 256) String body) {
+    public void setBody(String body) {
         this.body = body;
     }
 
-    public void setTitle(@NotEmpty @NotNull @Size(max = 32) String title) {
+    public void setTitle(String title) {
         this.title = title;
+    }
+
+    public void setAttachments(List<MultipartFile> attachments) {
+        this.attachments = attachments;
+    }
+
+    public List<MultipartFile> getAttachments() {
+        return attachments;
     }
 
     public String getTitle() {
@@ -48,4 +64,14 @@ public class CreateThreadForm {
         return tags;
     }
 
+    public List<byte[]> getAttachmentsBytes() {
+        // Imaging being able to use MultipartFile::getBytes in the map
+        return attachments.stream().map(e -> {
+            try {
+                return e.getBytes();
+            } catch (IOException ex) {
+                return null;
+            }
+        }).filter(Objects::nonNull).toList();
+    }
 }

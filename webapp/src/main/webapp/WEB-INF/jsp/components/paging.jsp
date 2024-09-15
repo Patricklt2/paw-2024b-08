@@ -1,4 +1,12 @@
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%-- Usage --%>
+<%--
+<jsp:include page="components/paging.jsp" >
+    <jsp:param name="urlPath" value="threads" />
+    <jsp:param name="totalPages" value="5" />
+</jsp:include>
+--%>
+
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/components/paging.css">
 

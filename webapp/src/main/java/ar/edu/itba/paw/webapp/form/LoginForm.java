@@ -15,14 +15,14 @@ public class LoginForm {
 
     @NotNull
     @NotEmpty
-    @Size(max=255, min = 8)
+    @Size(max = 255, min = 8)
     private String password;
 
-    public @NotNull @NotEmpty @Email(regexp = "^[a-zA-Z0-9_!#$%&’*+/=?`{|}~^.-]+@itba\\.edu\\.ar$") @Size(max = 255) String getEmail() {
+    public String getEmail() {
         return email;
     }
 
-    public @NotNull @NotEmpty @Size(max = 255, min = 8) String getPassword() {
+    public String getPassword() {
         return password;
     }
 }

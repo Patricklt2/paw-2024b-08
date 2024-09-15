@@ -132,9 +132,11 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers(HttpMethod.POST, "/thread/{id}/postAnswer")
                         .access((authentication, context) -> canReplyThread(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
-                        .requestMatchers("/thread/{threadId}/upvote/{id}").access((authentication, context) -> canUpvote(authentication.get(),
+                        .requestMatchers("/thread/{threadId}/upvote/{id}")
+                        .access((authentication, context) -> canUpvote(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
-                        .requestMatchers("/thread/{threadId}/remove-upvote/{id}").access((authentication, context) -> canRemoveUpvote(authentication.get(),
+                        .requestMatchers("/thread/{threadId}/remove-upvote/{id}")
+                        .access((authentication, context) -> canRemoveUpvote(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
                         .requestMatchers("/thread/{id}/close").access((authentication, context) -> ownsThread(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
@@ -143,7 +145,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers("/logout").authenticated()
                         // .requestMatchers("/admin").hasAuthority(Roles.ADMIN.toString())
                         // .requestMatchers(HttpMethod.POST, "/api/**").permitAll()
-                        .requestMatchers("/", "/tags", "/search").permitAll())
+                        .requestMatchers("/", "/tags", "/search", "/api/images/**").permitAll())
                 .formLogin(login -> login
                         .usernameParameter("email")
                         .passwordParameter("password")

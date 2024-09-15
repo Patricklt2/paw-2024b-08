@@ -1,0 +1,27 @@
+package ar.edu.itba.paw.webapp.controller;
+
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
+import ar.edu.itba.paw.services.ImageService;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import org.springframework.web.bind.annotation.ResponseBody;
+
+@Controller
+public class ImageController {
+    private final ImageService is;
+
+    @Autowired
+    public ImageController(final ImageService is) {
+        this.is = is;
+    }
+
+    @RequestMapping(path = "/api/images/{id:\\d+}", produces = MediaType.IMAGE_JPEG_VALUE)
+    public @ResponseBody byte[] get(@PathVariable long id) {
+        return is.findById(id).orElseThrow(() -> new NotFoundException("Image", null)).getContent();
+    }
+}
