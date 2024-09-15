@@ -120,3 +120,32 @@ footer {
     bottom: 0;
 }
 
+.search-thread-button {
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 8px 10px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    color: #002458;
+    background-color: #b8dae8;
+    margin-right: 20px;
+    border: 2px solid #002458
+}
+
+.search-thread-button:hover{
+    background-color: #002e44;
+    color: #f6f6f6;
+    border-color: #002e44;
+}
+
+.search-input {
+    width: 300px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: normal;
+    padding: 8px 10px;
+    border: 1px solid black
+}
+
