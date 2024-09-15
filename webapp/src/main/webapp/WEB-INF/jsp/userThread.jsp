@@ -16,6 +16,7 @@
 <main>
     <section class="questions-list">
         <c:set var="thread_tags" value="${thread.tags}" scope="request" />
+        <c:set var="thread_attachments" value="${thread.attachments}" scope="request" />
         <jsp:include page="components/thread.jsp" >
             <jsp:param name="id" value="${thread.id}" />
             <jsp:param name="title" value="${thread.title}" />

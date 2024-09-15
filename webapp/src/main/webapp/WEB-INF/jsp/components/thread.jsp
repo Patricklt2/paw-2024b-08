@@ -1,6 +1,8 @@
 <%-- Usage --%>
 <%--
 <c:set var="thread_tags" value="${thread.tags}" scope="request" />
+<!-- Optional if showBody is false -->
+<c:set var="thread_attachments" value="${thread.attachments}" scope="request" />
 <jsp:include page="components/thread.jsp" >
     <jsp:param name="id" value="123" />
     <jsp:param name="title" value="La pregunta del año" />
@@ -56,6 +58,11 @@
             <p class="question-content">
                 <c:out value="${param.body}" />
             </p>
+            <div class="attachments">
+                <c:forEach var="id" items="${requestScope.thread_attachments}">
+                    <img src="<c:out value='${pageContext.request.contextPath}/api/images/${id}' />" alt="attachment" class="attachment" />
+                </c:forEach>
+            </div>
         </c:if>
 
         <div class="thread-tags-container">

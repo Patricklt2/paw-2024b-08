@@ -65,7 +65,7 @@
     align-items: center;
     justify-content: flex-end;
     text-align: left;
-    height: 94%;
+    margin-bottom: 10%;
     color: #999999;
 }
 
@@ -161,3 +161,10 @@
     align-self: center;
 }
 
+.right-side .attachments {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
