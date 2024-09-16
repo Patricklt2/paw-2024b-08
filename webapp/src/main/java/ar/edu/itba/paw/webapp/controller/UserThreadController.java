@@ -114,7 +114,7 @@ public class UserThreadController {
         boolean ownsThread;
 
         if (user.isPresent()) {
-            upvotedAnswers = userAnswerService.getUpvotedAnswersPaginated(user.get(), thread, 1, 15).getContent();
+            upvotedAnswers = userAnswerService.getUpvotedAnswersPaginated(user.get(), thread, page, 25).getContent();
             ownsThread = user.get().getUsername().equals(thread.getOwner());
         } else {
             upvotedAnswers = Collections.emptyList();
