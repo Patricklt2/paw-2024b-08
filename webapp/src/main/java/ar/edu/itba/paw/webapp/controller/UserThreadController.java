@@ -147,7 +147,7 @@ public class UserThreadController {
     @RequestMapping(path = "/thread/{threadId}/delete", method = RequestMethod.POST)
     public ModelAndView threadDelete(@PathVariable long threadId) {
         userThreadService.deleteByThreadId(threadId);
-        return new ModelAndView("redirect:/");
+        return new ModelAndView("redirect:/?deleted");
     }
 
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.POST)

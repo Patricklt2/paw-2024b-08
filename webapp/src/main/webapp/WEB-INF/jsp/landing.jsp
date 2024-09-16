@@ -71,5 +71,14 @@
     </jsp:include>
 </c:if>
 
+<c:if test="${param.deleted != null}">
+    <spring:message code="components.toast.deleted" var="deleted" htmlEscape="true" />
+    <jsp:include page="components/toast.jsp">
+        <jsp:param name="color" value="white" />
+        <jsp:param name="bg_color" value="#3F51B5" />
+        <jsp:param name="body" value="${deleted}" />
+    </jsp:include>
+</c:if>
+
 </body>
 </html>
