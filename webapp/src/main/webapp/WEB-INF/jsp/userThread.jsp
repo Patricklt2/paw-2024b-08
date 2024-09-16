@@ -114,7 +114,7 @@
         </c:forEach>
 
         <jsp:include page="components/paging.jsp" >
-            <jsp:param name="urlPath" value="" />
+            <jsp:param name="urlPath" value="thread/${thread.id}" />
             <jsp:param name="totalPages" value="${pagination.totalPages}" />
         </jsp:include>
 
