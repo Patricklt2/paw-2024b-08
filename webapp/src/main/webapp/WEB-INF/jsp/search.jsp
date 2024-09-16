@@ -39,16 +39,8 @@
                     <jsp:param name="answered" value="${thread.correct != 0}" />
                 </jsp:include>
             </c:forEach>
-
-            <br>
-
-            <jsp:include page="components/paging.jsp" >
-                <jsp:param name="urlPath" value="" />
-                <jsp:param name="totalPages" value="${totalPages}" />
-            </jsp:include>
         </section>
     </div>
-
 </main>
 
 <jsp:include page="components/footer.jsp" />
