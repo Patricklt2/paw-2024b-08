@@ -138,9 +138,11 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers("/thread/{threadId}/remove-upvote/{id}")
                         .access((authentication, context) -> canRemoveUpvote(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
-                        .requestMatchers("/thread/{id}/close").access((authentication, context) -> ownsThread(authentication.get(),
+                        .requestMatchers("/thread/{id}/close")
+                        .access((authentication, context) -> ownsThread(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
-                        .requestMatchers("/thread/{id}/delete").access((authentication, context) -> ownsThread(authentication.get(),
+                        .requestMatchers("/thread/{id}/delete")
+                        .access((authentication, context) -> ownsThread(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
                         .requestMatchers("/logout").authenticated()
                         // .requestMatchers("/admin").hasAuthority(Roles.ADMIN.toString())
@@ -158,7 +160,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .key(env.getProperty("security.rememberme.key"))
                         .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30)))
                 .exceptionHandling(handling -> handling
-                        .accessDeniedPage("/403"))
+                        .accessDeniedPage("/error403"))
                 .csrf(csrf -> csrf.disable());
     }
 }
