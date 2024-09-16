@@ -81,7 +81,7 @@ public class AuthController {
                 details.getAuthorities());
         SecurityContextHolder.getContext().setAuthentication(token);
 
-        return new ModelAndView("redirect:/");
+        return new ModelAndView("redirect:/?registered");
     }
 
     @RequestMapping(path = "/login", method = RequestMethod.GET)

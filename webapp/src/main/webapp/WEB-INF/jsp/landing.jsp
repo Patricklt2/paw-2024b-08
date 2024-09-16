@@ -53,5 +53,14 @@
 
 <jsp:include page="components/footer.jsp" />
 
+<c:if test="${param.registered != null}">
+    <spring:message code="components.toast.email" var="email" htmlEscape="true" />
+    <jsp:include page="components/toast.jsp">
+        <jsp:param name="color" value="white" />
+        <jsp:param name="bg_color" value="#3F51B5" />
+        <jsp:param name="body" value="${email}" />
+    </jsp:include>
+</c:if>
+
 </body>
 </html>
