@@ -6,7 +6,7 @@
 <head>
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/landing.css" rel="stylesheet"/>
-    <title>ITBA Exchange</title>
+    <title><spring:message code="misc.app.name" /></title>
 </head>
 <body>
 <jsp:include page="components/navbar.jsp">
