@@ -96,7 +96,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         "LEFT JOIN answer_upvotes au ON au.answer_id = a.id " +
                         "WHERE a.thread_id = ? " +
                         "GROUP BY a.id, a.created_at, u.email " +
-                        "ORDER BY vote_count, a.created_at DESC " +
+                        "ORDER BY vote_count DESC, a.created_at DESC " +
                         "LIMIT ? OFFSET ?",
                         ROW_MAPPER, threadId, pageSize, (pageNum - 1) * pageSize)
                 .stream()
