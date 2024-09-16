@@ -160,7 +160,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .key(env.getProperty("security.rememberme.key"))
                         .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30)))
                 .exceptionHandling(handling -> handling
-                        .accessDeniedPage("/403"))
+                        .accessDeniedPage("/error403"))
                 .csrf(csrf -> csrf.disable());
     }
 }
