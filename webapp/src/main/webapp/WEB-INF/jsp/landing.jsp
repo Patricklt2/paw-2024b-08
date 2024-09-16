@@ -62,5 +62,14 @@
     </jsp:include>
 </c:if>
 
+<c:if test="${param.verified != null}">
+    <spring:message code="components.toast.verified" var="verified" htmlEscape="true" />
+    <jsp:include page="components/toast.jsp">
+        <jsp:param name="color" value="white" />
+        <jsp:param name="bg_color" value="#4CAF50" />
+        <jsp:param name="body" value="${verified}" />
+    </jsp:include>
+</c:if>
+
 </body>
 </html>
