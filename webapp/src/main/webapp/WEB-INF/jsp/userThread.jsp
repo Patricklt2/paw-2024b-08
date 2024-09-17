@@ -20,8 +20,7 @@
                 <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/delete'/>">
                     <input type="hidden"/>
                     <button class="answer-button">
-                        <!--spring:message code="page.thread.correct" -->
-                        Delete
+                        <spring:message code="page.thread.delete"/>
                     </button>
                 </form>
 
@@ -30,8 +29,7 @@
                         <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/close'/>">
                             <input type="hidden"/>
                             <button class="answer-button">
-                                <!--spring:message code="page.thread.correct" -->
-                                Close
+                                <spring:message code="page.thread.close"/>
                             </button>
                         </form>
                     </c:when>
@@ -75,8 +73,7 @@
                             <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/remove-upvote/${answer.id}'/>">
                                 <input type="hidden"/>
                                 <button class="answer-button">
-                                    <!--spring:message code="page.thread.correct" -->
-                                    Remove upvote
+                                    <spring:message code="page.thread.removeupvote"/>
                                 </button>
                             </form>
                         </c:when>
@@ -84,8 +81,7 @@
                             <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/upvote/${answer.id}'/>">
                                 <input type="hidden"/>
                                 <button class="answer-button">
-                                    Upvote
-                                    <!--spring:message code="page.thread.correct"-->
+                                    <spring:message code="page.thread.upvote"/>
                                 </button>
                             </form>
                         </c:otherwise>
