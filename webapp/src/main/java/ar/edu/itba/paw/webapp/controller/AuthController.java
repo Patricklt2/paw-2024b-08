@@ -60,9 +60,9 @@ public class AuthController {
         if (val.isPresent()) {
             us.setUserRole(val.get().getId(), Roles.USER);
             es.deleteById(val.get().getId());
-            return new ModelAndView("verifyUser");
+            return new ModelAndView("redirect:/?verified");
         } else {
-            return new ModelAndView("landing");
+            return new ModelAndView("redirect:/error404");
         }
     }
 
@@ -81,7 +81,7 @@ public class AuthController {
                 details.getAuthorities());
         SecurityContextHolder.getContext().setAuthentication(token);
 
-        return new ModelAndView("redirect:/");
+        return new ModelAndView("redirect:/?registered");
     }
 
     @RequestMapping(path = "/login", method = RequestMethod.GET)
