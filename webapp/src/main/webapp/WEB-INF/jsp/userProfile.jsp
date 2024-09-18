@@ -7,12 +7,12 @@
 <head>
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/userProfile.css" rel="stylesheet"/>
-    <title>User profile</title>
+    <title><spring:message code="page.profile.title" /></title>
 </head>
 <body>
 <jsp:include page="components/navbar.jsp"/>
 
-<h1 class="profile-title">Welcome to your profile, <c:out value="${user.username}" />!</h1>
+<h1 class="profile-title"><spring:message code="page.profile.welcome" />, <c:out value="${user.username}" />!</h1>
 <main>
     <div class="user-box">
 
@@ -23,19 +23,19 @@
 
         <div class="user-right">
             <div class="section">
-                <p class="section-title">My Information</p>
+                <p class="section-title"><spring:message code="page.profile.my.info" /></p>
                 <div class="user-info">
-                    <p><strong>Email:</strong> <c:out value="${user.email}" /></p>
-                    <p><strong>Preferred Language:</strong> English</p>
+                    <p><strong><spring:message code="page.profile.email" />:</strong> <c:out value="${user.email}" /></p>
+                    <p><strong><spring:message code="page.profile.language" />:</strong> English</p>
                 </div>
             </div>
 
 
             <div class="section">
-                <p class="section-title">My Content</p>
+                <p class="section-title"><spring:message code="page.profile.my.content" /></p>
                 <div class="user-content">
-                    <button type="button">My Threads</button>
-                    <button type="button">My Answers</button>
+                    <button onclick="window.location.href='${pageContext.request.contextPath}/myThreads';" type="button"><spring:message code="page.profile.my.threads" /></button>
+                    <%--button type="button">My Answers</button--%>
                 </div>
             </div>
         </div>
