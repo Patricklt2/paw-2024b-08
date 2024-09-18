@@ -62,6 +62,15 @@ CREATE TABLE IF NOT EXISTS tags(
     tag VARCHAR(255) UNIQUE NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS tag_hierarchy(
+    tag_id BIGINT,
+    category_id BIGINT,
+
+    PRIMARY KEY(tag_id, category_id),
+    FOREIGN KEY(tag_id) REFERENCES tags(id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY(category_id) REFERENCES tags(id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
 CREATE TABLE IF NOT EXISTS thread_tags(
     thread_id BIGINT,
     tag_id BIGINT,
@@ -81,7 +90,7 @@ CREATE TABLE IF NOT EXISTS thread_attachments(
     image_id BIGINT,
 
     PRIMARY KEY(thread_id, image_id),
-    FOREIGN KEY(thread_id) REFERENCES threads(id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    FOREIGN KEY(thread_id) REFERENCES threads(id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY(image_id) REFERENCES images(id) ON DELETE RESTRICT ON UPDATE RESTRICT
 );
 
@@ -90,6 +99,30 @@ CREATE TABLE IF NOT EXISTS answer_attachments(
     image_id BIGINT,
 
     PRIMARY KEY(answer_id, image_id),
-    FOREIGN KEY(answer_id) REFERENCES answers(id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    FOREIGN KEY(answer_id) REFERENCES answers(id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY(image_id) REFERENCES images(id) ON DELETE RESTRICT ON UPDATE RESTRICT
+);
+
+-- CREATE INDEX IF NOT EXISTS threads_idx_english
+-- ON threads
+-- USING GIN (to_tsvector('english', title || ' ' || body));
+
+-- CREATE INDEX IF NOT EXISTS threads_idx_spanish
+-- ON threads
+-- USING GIN (to_tsvector('spanish', title || ' ' || body));
+
+CREATE TABLE IF NOT EXISTS thread_closed(
+    thread_id BIGINT,
+
+    PRIMARY KEY(thread_id),
+    FOREIGN KEY(thread_id) REFERENCES threads(id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS answer_upvotes(
+    user_id BIGINT,
+    answer_id BIGINT,
+
+    PRIMARY KEY(user_id, answer_id),
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY(answer_id) REFERENCES answers(id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
