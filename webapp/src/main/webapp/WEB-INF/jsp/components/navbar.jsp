@@ -18,7 +18,7 @@
     <nav class="nav">
         <ul>
             <li><a href="${pageContext.request.contextPath}/" class="${param.current == 'home' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.home" /></a></li>
-            <li><a href="${pageContext.request.contextPath}/questions" class="${param.current == 'thread' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.questions" /></a></li>
+            <%--<li><a href="${pageContext.request.contextPath}/questions" class="${param.current == 'thread' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.questions" /></a></li>--%>
             <li><a href="${pageContext.request.contextPath}/tags" class="${param.current == 'tags-search' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.tags" /></a></li>
         </ul>
 
