@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS thread_attachments(
     image_id BIGINT,
 
     PRIMARY KEY(thread_id, image_id),
-    FOREIGN KEY(thread_id) REFERENCES threads(id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    FOREIGN KEY(thread_id) REFERENCES threads(id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY(image_id) REFERENCES images(id) ON DELETE RESTRICT ON UPDATE RESTRICT
 );
 
@@ -98,7 +98,7 @@ CREATE TABLE IF NOT EXISTS answer_attachments(
     image_id BIGINT,
 
     PRIMARY KEY(answer_id, image_id),
-    FOREIGN KEY(answer_id) REFERENCES answers(id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    FOREIGN KEY(answer_id) REFERENCES answers(id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY(image_id) REFERENCES images(id) ON DELETE RESTRICT ON UPDATE RESTRICT
 );
 
