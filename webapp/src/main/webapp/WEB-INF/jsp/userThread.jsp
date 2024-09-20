@@ -15,30 +15,31 @@
 </jsp:include>
 <main>
     <section class="questions-list">
+        <div class="thread-controls">
         <c:choose>
             <c:when test="${ownsThread}">
-                <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/delete'/>">
+                <spring:message code="page.thread.delete.confirm" var="deleteconfirm" htmlEscape="true" />
+                <form onsubmit="return confirm('${deleteconfirm}')" method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/delete'/>">
                     <input type="hidden"/>
                     <button class="answer-button">
-                        <!--spring:message code="page.thread.correct" -->
-                        Delete
+                        <spring:message code="page.thread.delete"/>
                     </button>
                 </form>
 
                 <c:choose>
                     <c:when test="${!isThreadClosed}">
-                        <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/close'/>">
+                        <spring:message code="page.thread.close.confirm" var="closeconfirm" htmlEscape="true" />
+                        <form onsubmit="return confirm('${closeconfirm}')" method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/close'/>">
                             <input type="hidden"/>
                             <button class="answer-button">
-                                <!--spring:message code="page.thread.correct" -->
-                                Close
+                                <spring:message code="page.thread.close"/>
                             </button>
                         </form>
                     </c:when>
                 </c:choose>
             </c:when>
         </c:choose>
-
+        </div>
         <c:set var="thread_tags" value="${thread.tags}" scope="request" />
         <c:set var="thread_attachments" value="${thread.attachments}" scope="request" />
         <jsp:include page="components/thread.jsp" >
@@ -75,8 +76,7 @@
                             <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/remove-upvote/${answer.id}'/>">
                                 <input type="hidden"/>
                                 <button class="answer-button">
-                                    <!--spring:message code="page.thread.correct" -->
-                                    Remove upvote
+                                    <spring:message code="page.thread.removeupvote"/>
                                 </button>
                             </form>
                         </c:when>
@@ -84,8 +84,7 @@
                             <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/upvote/${answer.id}'/>">
                                 <input type="hidden"/>
                                 <button class="answer-button">
-                                    Upvote
-                                    <!--spring:message code="page.thread.correct"-->
+                                    <spring:message code="page.thread.upvote"/>
                                 </button>
                             </form>
                         </c:otherwise>
@@ -114,7 +113,7 @@
         </c:forEach>
 
         <jsp:include page="components/paging.jsp" >
-            <jsp:param name="urlPath" value="" />
+            <jsp:param name="urlPath" value="thread/${thread.id}" />
             <jsp:param name="totalPages" value="${pagination.totalPages}" />
         </jsp:include>
 

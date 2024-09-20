@@ -44,12 +44,12 @@ public class UserThreadController {
         this.emailService = emailService;
     }
 
-    @RequestMapping(path = "/thread/{id:\\d+}/postAnswer", method = RequestMethod.POST)
-    public ModelAndView createAnswerPost(@PathVariable Long id,
+    @RequestMapping(path = "/thread/{threadId:\\d+}/postAnswer", method = RequestMethod.POST)
+    public ModelAndView createAnswerPost(@PathVariable Long threadId,
             @Valid @ModelAttribute("postAnswer") AnswerForm form,
             BindingResult errors, HttpServletRequest request) {
         if (errors.hasErrors()) {
-            ModelAndView mav = threadView(id, 1, form, errors);
+            ModelAndView mav = threadView(threadId, 1, form, errors);
             mav.addObject("showModal", true);
             return mav;
         }
@@ -61,7 +61,7 @@ public class UserThreadController {
             return mav;
         }
 
-        UserThread thread = userThreadService.findById(id).orElse(null);
+        UserThread thread = userThreadService.findById(threadId).orElse(null);
         if (thread == null) {
             ModelAndView mav = new ModelAndView("redirect:/");
             mav.addObject("error", "Thread not found.");
@@ -69,7 +69,7 @@ public class UserThreadController {
         }
 
         if (thread.getIsClosed()) {
-            ModelAndView mav = new ModelAndView("redirect:/thread/{id}");
+            ModelAndView mav = new ModelAndView("redirect:/thread/{threadId}");
             mav.addObject("error", "This thread is already closed.");
             return mav;
         }
@@ -77,20 +77,20 @@ public class UserThreadController {
         try {
             userAnswerService.create(user, thread, form.getBody(), form.getAttachmentsBytes());
         } catch (UserAlreadyRepliedException e) {
-            return new ModelAndView("redirect:/thread/{id}");
+            return new ModelAndView("redirect:/thread/{threadId}");
         }
 
         // If all services worked as intended then a notification email will be sent
         try {
             final String templateName = "responseEmailTemplate";
             emailService.sendSimpleMessageTemplate(thread.getUser().getEmail(), "A thread you own has been replied to!",
-                    Map.of("thread_name", thread.getTitle(), "answer_body", form.getBody(), "url", getThreadUrl(id)),
+                    Map.of("thread_name", thread.getTitle(), "answer_body", form.getBody(), "url", getThreadUrl(threadId)),
                     templateName);
         } catch (IllegalArgumentException e) {
             return new ModelAndView("redirect:/");
         }
 
-        return new ModelAndView("redirect:/thread/{id}");
+        return new ModelAndView("redirect:/thread/{threadId}");
     }
 
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.GET)
@@ -114,7 +114,7 @@ public class UserThreadController {
         boolean ownsThread;
 
         if (user.isPresent()) {
-            upvotedAnswers = userAnswerService.getUpvotedAnswersPaginated(user.get(), thread, 1, 15).getContent();
+            upvotedAnswers = userAnswerService.getUpvotedAnswersPaginated(user.get(), thread, page, 25).getContent();
             ownsThread = user.get().getUsername().equals(thread.getOwner());
         } else {
             upvotedAnswers = Collections.emptyList();
@@ -147,7 +147,7 @@ public class UserThreadController {
     @RequestMapping(path = "/thread/{threadId}/delete", method = RequestMethod.POST)
     public ModelAndView threadDelete(@PathVariable long threadId) {
         userThreadService.deleteByThreadId(threadId);
-        return new ModelAndView("redirect:/");
+        return new ModelAndView("redirect:/?deleted");
     }
 
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.POST)

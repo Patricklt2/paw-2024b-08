@@ -39,7 +39,8 @@ public class AnswerForm {
     }
 
     public void setAttachments(List<MultipartFile> attachments) {
-        this.attachments = attachments;
+        this.attachments = attachments.stream().filter(e -> !"application/octet-stream".equals(e.getContentType()))
+                .toList();
     }
 
     public String getBody() {

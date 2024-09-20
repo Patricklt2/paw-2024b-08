@@ -6,7 +6,8 @@ import javax.validation.ConstraintValidatorContext;
 import java.util.List;
 
 public class UploadedFilesValidator implements ConstraintValidator<UploadedFiles, List<MultipartFile>> {
-    private static final List<String> ALLOWED_CONTENT_TYPES = List.of("image/jpeg", "image/png");
+    private static final List<String> ALLOWED_CONTENT_TYPES = List.of("image/jpeg", "image/png",
+            "application/octet-stream");
 
     private boolean required;
 
@@ -25,8 +26,10 @@ public class UploadedFilesValidator implements ConstraintValidator<UploadedFiles
     }
 
     private boolean isValidFile(MultipartFile file) {
-        // Lazy content type validation, service will do more robust validations
-        return ALLOWED_CONTENT_TYPES.contains(file.getContentType())
-                && file.getSize() <= 1024 * 1024 * 10;
+        // Lazy content type validation, service will do a more robust validations
+        // "application/octet-stream" is allowed ONLY IF the file size is 0
+        final String type = file.getContentType();
+        return ALLOWED_CONTENT_TYPES.contains(type)
+                && file.getSize() <= (!"application/octet-stream".equals(type) ? 1024 * 1024 * 10 : 0);
     }
 }

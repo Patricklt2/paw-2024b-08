@@ -96,7 +96,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         "LEFT JOIN answer_upvotes au ON au.answer_id = a.id " +
                         "WHERE a.thread_id = ? " +
                         "GROUP BY a.id, a.created_at, u.email " +
-                        "ORDER BY a.created_at DESC " +
+                        "ORDER BY vote_count DESC, a.created_at DESC " +
                         "LIMIT ? OFFSET ?",
                         ROW_MAPPER, threadId, pageSize, (pageNum - 1) * pageSize)
                 .stream()
@@ -130,9 +130,11 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     }
 
     @Override
-    public boolean hasVoted(final long answerId, final long userId){
-        return jdbcTemplate.query("SELECT EXISTS(SELECT 1 FROM answer_upvotes WHERE answer_id = ? AND user_id = ?) AS value",
-                (rs, rn) -> rs.getBoolean("value"), answerId, userId).getFirst();
+    public boolean hasVoted(final long answerId, final long userId) {
+        return jdbcTemplate
+                .query("SELECT EXISTS(SELECT 1 FROM answer_upvotes WHERE answer_id = ? AND user_id = ?) AS value",
+                        (rs, rn) -> rs.getBoolean("value"), answerId, userId)
+                .getFirst();
     }
 
     private UserAnswer searchAttributes(UserAnswer ua) {
@@ -145,18 +147,21 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     }
 
     @Override
-    public Pagination<UserAnswer> getUpvotedAnswersPaginated(final long userId, final long threadId, final int pageNum, final int pageSize) {
+    public Pagination<UserAnswer> getUpvotedAnswersPaginated(final long userId, final long threadId, final int pageNum,
+            final int pageSize) {
         List<UserAnswer> answers = jdbcTemplate
-                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, COALESCE(COUNT(au.answer_id), 0) AS vote_count " +
+                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, COALESCE(COUNT(au.answer_id), 0) AS vote_count "
+                        +
                         " FROM answer_upvotes au " +
                         "JOIN answers a ON au.answer_id = a.id " +
                         "JOIN users u ON a.user_id = u.id " +
                         "WHERE au.user_id = ? AND a.thread_id = ? " +
                         "GROUP BY a.id, a.created_at, u.email " +
                         "ORDER BY a.created_at DESC " +
-                        "LIMIT ? OFFSET ?", ROW_MAPPER, userId, threadId, pageSize, (pageNum - 1) * pageSize).stream()
-                .map(this::searchAttributes).toList();;
-
+                        "LIMIT ? OFFSET ?", ROW_MAPPER, userId, threadId, pageSize, (pageNum - 1) * pageSize)
+                .stream()
+                .map(this::searchAttributes).toList();
+        ;
 
         long total = Objects
                 .requireNonNull(jdbcTemplate.queryForObject("SELECT count(*) FROM answers WHERE thread_id = ?",
