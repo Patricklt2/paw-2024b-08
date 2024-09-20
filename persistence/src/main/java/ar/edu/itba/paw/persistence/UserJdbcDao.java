@@ -1,7 +1,10 @@
 package ar.edu.itba.paw.persistence;
 
+import java.sql.Array;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import javax.sql.DataSource;
@@ -22,8 +25,16 @@ public class UserJdbcDao implements UserDao {
     private final SimpleJdbcInsert jdbcInsert;
     private final SimpleJdbcInsert jdbcInsertRoles;
 
-    private static final RowMapper<User> ROW_MAPPER = (rs, rowNum) -> new User(rs.getLong("id"),
-            rs.getString("email"));
+    private static final RowMapper<User> ROW_MAPPER = (rs, rowNum) -> {
+        final Array rolesArray = rs.getArray("roles");
+        final List<Roles> roles = Objects.isNull(rolesArray)
+                ? List.of()
+                // Please, don't ask
+                : Arrays.asList((Object[]) rolesArray.getArray()).stream().map(o -> Roles.valueOf((String) o)).toList();
+
+        return new User(rs.getLong("id"),
+                rs.getString("email"), roles);
+    };
 
     public UserJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
@@ -50,14 +61,35 @@ public class UserJdbcDao implements UserDao {
 
     @Override
     public Optional<User> findById(long id) {
-        return jdbcTemplate.query("SELECT id, email FROM users WHERE id = ?", ROW_MAPPER, id)
-                .stream().map(this::searchAttributes).findFirst();
+        return jdbcTemplate
+                .query("""
+                        SELECT u.id,
+                            u.email,
+                            ARRAY_AGG(r.role) FILTER (WHERE r.role IS NOT NULL) AS roles
+                        FROM users u
+                            LEFT JOIN user_roles ur ON u.id = ur.user_id
+                            LEFT JOIN roles r ON ur.role_id = r.id
+                        WHERE u.id = ?
+                        GROUP BY u.id;
+                        """,
+                        ROW_MAPPER, id)
+                .stream().findFirst();
     }
 
     @Override
     public Optional<User> findByEmail(String email) {
-        return jdbcTemplate.query("SELECT id, email FROM users WHERE email = ?", ROW_MAPPER, email)
-                .stream().map(this::searchAttributes).findFirst();
+        return jdbcTemplate
+                .query("""
+                        SELECT u.id,
+                            u.email,
+                            ARRAY_AGG(r.role) FILTER (WHERE r.role IS NOT NULL) AS roles
+                        FROM users u
+                            LEFT JOIN user_roles ur ON u.id = ur.user_id
+                            LEFT JOIN roles r ON ur.role_id = r.id
+                        WHERE u.email = ?
+                        GROUP BY u.id;
+                        """, ROW_MAPPER, email)
+                .stream().findFirst();
     }
 
     @Override
@@ -78,14 +110,5 @@ public class UserJdbcDao implements UserDao {
         } else {
             throw new InvalidEntryException("Intended Role does not exist", null);
         }
-    }
-
-    private User searchAttributes(User u) {
-        List<Roles> roles = jdbcTemplate.query(
-                "SELECT role FROM user_roles JOIN roles ON user_roles.role_id = roles.id WHERE user_id = ?",
-                (rs, rowNum) -> Roles.valueOf(rs.getString("role")), u.getId());
-        u.setRoles(roles);
-
-        return u;
     }
 }

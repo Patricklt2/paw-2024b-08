@@ -7,7 +7,6 @@ import java.util.Objects;
  * Represents a user.
  */
 public class User extends UserWithoutRoles {
-
     private List<Roles> roles;
 
     /**
@@ -16,6 +15,16 @@ public class User extends UserWithoutRoles {
      */
     public User(final long id, final String email) {
         super(id, email);
+    }
+
+    /**
+     * @param id    The identifier of the user.
+     * @param email The email of the user.
+     * @param roles The user's roles.
+     */
+    public User(final long id, final String email, final List<Roles> roles) {
+        super(id, email);
+        this.roles = roles;
     }
 
     /**
