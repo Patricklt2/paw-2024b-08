@@ -65,6 +65,6 @@ public class User extends UserWithoutRoles {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%s, email=%s]", getClass().getSimpleName(), getId().toString(), getEmail());
+        return String.format("%s[id=%d, email=%s]", getClass().getSimpleName(), getId(), getEmail());
     }
 }

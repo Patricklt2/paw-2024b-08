@@ -14,7 +14,7 @@ public abstract class UserContent extends Identified<Long> {
 
     /**
      * @param id        The identifier of the user created content.
-     * @param user    The user that created the content.
+     * @param user      The user that created the content.
      * @param body      The body of the content.
      * @param createdAt The creation date of the content.
      */
@@ -67,6 +67,6 @@ public abstract class UserContent extends Identified<Long> {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%s, user=%s]", getClass().getSimpleName(), getId().toString(), user.getUsername());
+        return String.format("%s[id=%d, user=%s]", getClass().getSimpleName(), getId(), getUser());
     }
 }

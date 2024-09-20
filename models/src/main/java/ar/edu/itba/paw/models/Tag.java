@@ -42,6 +42,6 @@ public class Tag extends Identified<Long> {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%s, tag=%s]", getClass().getSimpleName(), getId().toString(), tag);
+        return String.format("%s[id=%d, tag=%s]", getClass().getSimpleName(), getId(), getTag());
     }
 }

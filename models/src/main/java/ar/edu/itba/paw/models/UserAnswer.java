@@ -48,7 +48,9 @@ public class UserAnswer extends UserContentWithAttachments {
     /**
      * @return The votes count of the answer.
      */
-    public long getVotesCount() {return votesCount;}
+    public long getVotesCount() {
+        return votesCount;
+    }
 
     @Override
     public boolean equals(final Object obj) {
@@ -68,6 +70,6 @@ public class UserAnswer extends UserContentWithAttachments {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%s, user=%s]", getClass().getSimpleName(), getId().toString(), getUser().getUsername());
+        return String.format("%s[id=%d, user=%s]", getClass().getSimpleName(), getId(), getUser());
     }
 }

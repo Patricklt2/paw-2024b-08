@@ -2,7 +2,7 @@ package ar.edu.itba.paw.models;
 
 import java.util.Objects;
 
-public class UserWithoutRoles extends Identified<Long>{
+public class UserWithoutRoles extends Identified<Long> {
     private final String email;
 
     /**
@@ -54,6 +54,6 @@ public class UserWithoutRoles extends Identified<Long>{
 
     @Override
     public String toString() {
-        return String.format("%s[id=%s, user=%s]", getClass().getSimpleName(), getId().toString(), getUsername());
+        return String.format("%s[id=%d, email=%s]", getClass().getSimpleName(), getId(), getEmail());
     }
 }

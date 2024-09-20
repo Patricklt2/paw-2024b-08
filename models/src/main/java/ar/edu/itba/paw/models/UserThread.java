@@ -16,14 +16,14 @@ public class UserThread extends UserContentWithAttachments {
     private List<Tag> tags = null;
 
     /**
-     * @param id        The identifier of the thread.
-     * @param user      The user that created the thread.
-     * @param title     The title of the thread.
-     * @param body      The body of the thread.
-     * @param createdAt The creation date of the thread.
-     * @param correct   The identifier of the correct answer to the thread, or
-     *                  null if there is no correct answer.
-     * @param isClosed The status of the thread.
+     * @param id          The identifier of the thread.
+     * @param user        The user that created the thread.
+     * @param title       The title of the thread.
+     * @param body        The body of the thread.
+     * @param createdAt   The creation date of the thread.
+     * @param correct     The identifier of the correct answer to the thread, or
+     *                    null if there is no correct answer.
+     * @param isClosed    The status of the thread.
      * @param answerCount The amount of answers in the thread.
      */
     public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
@@ -37,7 +37,7 @@ public class UserThread extends UserContentWithAttachments {
     }
 
     public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
-                      final Timestamp createdAt, final Long correct) {
+            final Timestamp createdAt, final Long correct) {
         this(id, user, title, body, createdAt, correct, false, 0);
     }
 
@@ -58,7 +58,9 @@ public class UserThread extends UserContentWithAttachments {
     /**
      * @return True if the thread is Closed, False if it isn't.
      */
-    public boolean getIsClosed() {return isClosed;}
+    public boolean getIsClosed() {
+        return isClosed;
+    }
 
     /**
      * @return The identifier of the correct answer to the thread, or null if there
@@ -71,7 +73,10 @@ public class UserThread extends UserContentWithAttachments {
     /**
      * @return The username of the owner of the thread.
      */
-    public String getOwner(){return getUser().getUsername();}
+    public String getOwner() {
+        return getUser().getUsername();
+    }
+
     /**
      * @param tags The tags of the thread.
      * @throws IllegalStateException    If the tags are already set.
@@ -121,7 +126,7 @@ public class UserThread extends UserContentWithAttachments {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%s, title=%s, user=%s]", getClass().getSimpleName()
-                , getId().toString(), title, getUser().getUsername());
+        return String.format("%s[id=%d, title=%s, user=%s, closed=%b, tags=%s, attachments=%s]",
+                getClass().getSimpleName(), getId(), getTitle(), getUser(), getIsClosed(), getTags(), getAttachments());
     }
 }
