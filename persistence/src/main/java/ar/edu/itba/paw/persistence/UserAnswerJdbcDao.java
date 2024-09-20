@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
+import java.sql.Array;
+
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import javax.sql.DataSource;
 
 import java.sql.Timestamp;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -25,13 +28,22 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     private final SimpleJdbcInsert votesJdbcInsert;
     private final SimpleJdbcInsert attachmentsJdbcInsert;
 
-    private static final RowMapper<UserAnswer> ROW_MAPPER = (rs, rowNum) -> new UserAnswer(
-            rs.getLong("id"),
-            new UserWithoutRoles(rs.getLong("user_id"), rs.getString("email")),
-            rs.getLong("thread_id"),
-            rs.getString("body"),
-            rs.getTimestamp("created_at"),
-            rs.getLong("vote_count"));
+    private static final RowMapper<UserAnswer> ROW_MAPPER = (rs, rowNum) -> {
+        final Array attachmentsArray = rs.getArray("attachments");
+        final List<Long> attachments = Objects.isNull(attachmentsArray)
+                ? List.of()
+                // Please, don't ask
+                : Arrays.asList((Object[]) attachmentsArray.getArray()).stream().map(o -> (Long) o).toList();
+
+        return new UserAnswer(
+                rs.getLong("id"),
+                new UserWithoutRoles(rs.getLong("user_id"), rs.getString("email")),
+                rs.getLong("thread_id"),
+                rs.getString("body"),
+                rs.getTimestamp("created_at"),
+                attachments,
+                rs.getLong("vote_count"));
+    };
 
     public UserAnswerJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
@@ -67,8 +79,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
             throw new InvalidEntryException("Attachment not found in DB", e);
         }
 
-        UserAnswer ua = new UserAnswer(id, user, thread.getId(), answer, createdAt);
-        ua.setAttachments(attachments.stream().map(Image::getId).toList());
+        UserAnswer ua = new UserAnswer(id, user, thread.getId(), answer, createdAt,
+                attachments.stream().map(Image::getId).toList());
 
         return ua;
     }
@@ -76,31 +88,44 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public Optional<UserAnswer> findById(final long id) {
         return jdbcTemplate
-                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, COALESCE(COUNT(au.answer_id), 0) AS vote_count "
-                        +
-                        "FROM answers a " +
-                        "JOIN users u ON a.user_id = u.id " +
-                        "LEFT JOIN answer_upvotes au ON au.answer_id = a.id " +
-                        "WHERE a.id = ? " +
-                        "GROUP BY a.id, u.email", ROW_MAPPER, id)
-                .stream().map(this::searchAttributes).findFirst();
+                .query("""
+                        SELECT a.*,
+                            u.email,
+                            COALESCE(COUNT(au.answer_id), 0) AS vote_count,
+                            ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
+                        FROM answers a
+                            JOIN users u ON a.user_id = u.id
+                            LEFT JOIN answer_upvotes au ON au.answer_id = a.id
+                            LEFT JOIN answer_attachments aa ON aa.answer_id = a.id
+                        WHERE a.id = ?
+                        GROUP BY a.id,
+                            u.email;
+                        """,
+                        ROW_MAPPER, id)
+                .stream().findFirst();
     }
 
     @Override
     public Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize) {
         List<UserAnswer> answers = jdbcTemplate
-                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, " +
-                        "COALESCE(COUNT(au.answer_id), 0) AS vote_count " +
-                        "FROM answers a " +
-                        "JOIN users u ON a.user_id = u.id " +
-                        "LEFT JOIN answer_upvotes au ON au.answer_id = a.id " +
-                        "WHERE a.thread_id = ? " +
-                        "GROUP BY a.id, a.created_at, u.email " +
-                        "ORDER BY vote_count DESC, a.created_at DESC " +
-                        "LIMIT ? OFFSET ?",
-                        ROW_MAPPER, threadId, pageSize, (pageNum - 1) * pageSize)
-                .stream()
-                .map(this::searchAttributes).toList();
+                .query("""
+                        SELECT a.*,
+                            u.email,
+                            COALESCE(COUNT(au.answer_id), 0) AS vote_count,
+                            ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
+                        FROM answers a
+                            JOIN users u ON a.user_id = u.id
+                            LEFT JOIN answer_upvotes au ON au.answer_id = a.id
+                            LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
+                        WHERE a.thread_id = ?
+                        GROUP BY a.id,
+                            a.created_at,
+                            u.email
+                        ORDER BY vote_count DESC,
+                            a.created_at DESC
+                        LIMIT ? OFFSET ?;
+                        """,
+                        ROW_MAPPER, threadId, pageSize, (pageNum - 1) * pageSize);
 
         long total = Objects
                 .requireNonNull(jdbcTemplate.queryForObject("SELECT count(*) FROM answers WHERE thread_id = ?",
@@ -137,31 +162,28 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .getFirst();
     }
 
-    private UserAnswer searchAttributes(UserAnswer ua) {
-        List<Long> attachments = jdbcTemplate.query(
-                "SELECT image_id FROM answer_attachments WHERE answer_id = ?",
-                (rs, rowNum) -> rs.getLong("image_id"), ua.getId());
-        ua.setAttachments(attachments);
-
-        return ua;
-    }
-
     @Override
     public Pagination<UserAnswer> getUpvotedAnswersPaginated(final long userId, final long threadId, final int pageNum,
             final int pageSize) {
         List<UserAnswer> answers = jdbcTemplate
-                .query("SELECT a.id, a.user_id, a.thread_id, a.body, a.created_at, u.email, COALESCE(COUNT(au.answer_id), 0) AS vote_count "
-                        +
-                        " FROM answer_upvotes au " +
-                        "JOIN answers a ON au.answer_id = a.id " +
-                        "JOIN users u ON a.user_id = u.id " +
-                        "WHERE au.user_id = ? AND a.thread_id = ? " +
-                        "GROUP BY a.id, a.created_at, u.email " +
-                        "ORDER BY a.created_at DESC " +
-                        "LIMIT ? OFFSET ?", ROW_MAPPER, userId, threadId, pageSize, (pageNum - 1) * pageSize)
-                .stream()
-                .map(this::searchAttributes).toList();
-        ;
+                .query("""
+                        SELECT a.*,
+                            u.email,
+                            COALESCE(COUNT(au.answer_id), 0) AS vote_count,
+                            ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
+                        FROM answer_upvotes au
+                            JOIN answers a ON au.answer_id = a.id
+                            JOIN users u ON a.user_id = u.id
+                            LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
+                        WHERE au.user_id = ?
+                            AND a.thread_id = ?
+                        GROUP BY a.id,
+                            a.created_at,
+                            u.email
+                        ORDER BY a.created_at DESC
+                        LIMIT ? OFFSET ?;
+                        """,
+                        ROW_MAPPER, userId, threadId, pageSize, (pageNum - 1) * pageSize);
 
         long total = Objects
                 .requireNonNull(jdbcTemplate.queryForObject("SELECT count(*) FROM answers WHERE thread_id = ?",

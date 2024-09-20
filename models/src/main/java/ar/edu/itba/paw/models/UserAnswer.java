@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.models;
 
 import java.sql.Timestamp;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -11,31 +12,34 @@ public class UserAnswer extends UserContentWithAttachments {
     private final long votesCount;
 
     /**
-     * @param id        The identifier of the answer.
-     * @param user    The user that created the answer.
-     * @param threadId  The identifier of the thread that the answer belongs to.
-     * @param body      The body of the answer.
-     * @param votesCount The amount of votes the answer has.
-     * @param createdAt The creation date of the answer.
+     * @param id          The identifier of the answer.
+     * @param user        The user that created the answer.
+     * @param threadId    The identifier of the thread that the answer belongs to.
+     * @param body        The body of the answer.
+     * @param createdAt   The creation date of the answer.
+     * @param attachments The attachments ids of the answer.
+     * @param votesCount  The amount of votes the answer has.
      */
     public UserAnswer(final long id, final UserWithoutRoles user, final long threadId, final String body,
-            final Timestamp createdAt, final long votesCount) {
+            final Timestamp createdAt, final List<Long> attachments, final long votesCount) {
         super(id, user, body, createdAt);
 
         this.threadId = threadId;
         this.votesCount = votesCount;
+        this.setAttachments(attachments);
     }
 
     /**
-     * @param id        The identifier of the answer.
-     * @param user    The user that created the answer.
-     * @param threadId  The identifier of the thread that the answer belongs to.
-     * @param body      The body of the answer.
-     * @param createdAt The creation date of the answer.
+     * @param id          The identifier of the answer.
+     * @param user        The user that created the answer.
+     * @param threadId    The identifier of the thread that the answer belongs to.
+     * @param body        The body of the answer.
+     * @param createdAt   The creation date of the answer.
+     * @param attachments The attachments ids of the answer.
      */
     public UserAnswer(final long id, final UserWithoutRoles user, final long threadId, final String body,
-                      final Timestamp createdAt) {
-        this(id, user, threadId, body, createdAt, 0);
+            final Timestamp createdAt, final List<Long> attachments) {
+        this(id, user, threadId, body, createdAt, attachments, 0);
     }
 
     /**

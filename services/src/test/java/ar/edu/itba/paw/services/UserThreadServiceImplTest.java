@@ -35,7 +35,7 @@ public class UserThreadServiceImplTest {
 
     private final static UserWithoutRoles USER = new UserWithoutRoles(ID, EMAIL);
     private final static UserThread THREAD = new UserThread(ID, USER, TITLE, BODY, CREATED_AT, CORRECT);
-    private final static UserAnswer ANSWER = new UserAnswer(ID, USER, ID, BODY, CREATED_AT);
+    private final static UserAnswer ANSWER = new UserAnswer(ID, USER, ID, BODY, CREATED_AT, List.of());
     private final static Image IMG = new Image(ID, BYTES);
     private final static Tag TAG = new Tag(ID, "Logica");
 
@@ -107,7 +107,7 @@ public class UserThreadServiceImplTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void testMarkCorrectInvalid() {
-        userThreadService.markCorrect(THREAD, new UserAnswer(ID, USER, 2L, BODY, CREATED_AT));
+        userThreadService.markCorrect(THREAD, new UserAnswer(ID, USER, 2L, BODY, CREATED_AT, List.of()));
     }
 
     @Test

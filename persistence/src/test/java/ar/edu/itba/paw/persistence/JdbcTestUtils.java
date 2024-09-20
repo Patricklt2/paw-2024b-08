@@ -41,11 +41,6 @@ public class JdbcTestUtils {
                     .setTags(List.of(JdbcTestUtils.Preexisting.Tags.TAG, JdbcTestUtils.Preexisting.Tags.TAG2));
             JdbcTestUtils.Preexisting.Threads.FULL
                     .setAttachments(List.of(JdbcTestUtils.Preexisting.Images.USED.getId()));
-
-            JdbcTestUtils.Preexisting.Answers.OFFTOPIC.setAttachments(List.of());
-            JdbcTestUtils.Preexisting.Answers.WRONG.setAttachments(List.of());
-            JdbcTestUtils.Preexisting.Answers.RIGHT
-                    .setAttachments(List.of(JdbcTestUtils.Preexisting.Images.USED.getId()));
         }
 
         public class Images {
@@ -62,45 +57,45 @@ public class JdbcTestUtils {
             public static final User HUMAN = new User(1, "user@itba.edu.ar");
             public static final User BOT = new User(2, "bot@itba.edu.ar");
             public static final User BOTTI = new User(3, "botti@itba.edu.ar");
+            public static final UserWithoutRoles HUMAN_ROLELESS = new UserWithoutRoles(1, "user@itba.edu.ar");
+            public static final UserWithoutRoles BOT_ROLELESS = new UserWithoutRoles(2, "bot@itba.edu.ar");
+            public static final UserWithoutRoles BOTTI_ROLELESS = new UserWithoutRoles(3, "botti@itba.edu.ar");
             public static final String PASSWORD = "123";
         }
 
         public class EmailValidations {
-            public static final EmailValidation EV1 = new EmailValidation(1,"abcdefghijk", EPOCH_GMT_M3);
-            public static final EmailValidation EV2 = new EmailValidation(2,"abcdefg", EPOCH_GMT_M3);
-            public static final EmailValidation EV3 = new EmailValidation(3,"testToken", EPOCH_GMT_M3);
+            public static final EmailValidation EV1 = new EmailValidation(1, "abcdefghijk", EPOCH_GMT_M3);
+            public static final EmailValidation EV2 = new EmailValidation(2, "abcdefg", EPOCH_GMT_M3);
+            public static final EmailValidation EV3 = new EmailValidation(3, "testToken", EPOCH_GMT_M3);
         }
 
         public class Threads {
-            private static final long HUMAN_ID = Preexisting.Users.HUMAN.getId();
-            private static final String HUMAN_EMAIL = Preexisting.Users.HUMAN.getEmail();
+            private static final UserWithoutRoles HUMAN = Preexisting.Users.HUMAN_ROLELESS;
 
-            public static final UserThread SIMPLE = new UserThread(1, new UserWithoutRoles(HUMAN_ID, HUMAN_EMAIL), "No answer", "Body", EPOCH_GMT_M3,
+            public static final UserThread SIMPLE = new UserThread(1, HUMAN, "No answer", "Body", EPOCH_GMT_M3,
                     null);
 
-            public static final UserThread NO_CORRECT = new UserThread(2, new UserWithoutRoles(HUMAN_ID, HUMAN_EMAIL), "1 answer", "Body",
-                    EPOCH_GMT_M3, null);
+            public static final UserThread NO_CORRECT = new UserThread(2, HUMAN, "1 answer", "Body", EPOCH_GMT_M3,
+                    null);
 
-            public static final UserThread FULL = new UserThread(3, new UserWithoutRoles(HUMAN_ID, HUMAN_EMAIL), "2 answers and 1 correct",
+            public static final UserThread FULL = new UserThread(3, HUMAN, "2 answers and 1 correct",
                     "Body with images and tags", new Timestamp(EPOCH_GMT_M3.getTime() + 1000), 3L);
         }
 
         public class Answers {
-            private static final long BOT_ID = Preexisting.Users.BOT.getId();
-            private static final long HUMAN_ID = Preexisting.Users.HUMAN.getId();
-            private static final String HUMAN_EMAIL = Preexisting.Users.HUMAN.getEmail();
-            private static final String BOT_EMAIL = Preexisting.Users.BOT.getEmail();
+            private static final UserWithoutRoles BOT = Preexisting.Users.BOT_ROLELESS;
+            private static final UserWithoutRoles HUMAN = Preexisting.Users.HUMAN_ROLELESS;
             private static final long NO_CORRECT_ID = Preexisting.Threads.FULL.getId();
             private static final long FULL_ID = Preexisting.Threads.FULL.getId();
+            private static final long IMAGE_ID = Preexisting.Images.USED.getId();
 
-            public static final UserAnswer OFFTOPIC = new UserAnswer(1, new UserWithoutRoles(BOT_ID, BOT_EMAIL), NO_CORRECT_ID,
-                    "Off topic", EPOCH_GMT_M3);
+            public static final UserAnswer OFFTOPIC = new UserAnswer(1, BOT, NO_CORRECT_ID, "Off topic", EPOCH_GMT_M3,
+                    List.of());
 
-            public static final UserAnswer WRONG = new UserAnswer(2, new UserWithoutRoles(BOT_ID, BOT_EMAIL), FULL_ID, "Wrong",
-                    EPOCH_GMT_M3);
+            public static final UserAnswer WRONG = new UserAnswer(2, BOT, FULL_ID, "Wrong", EPOCH_GMT_M3, List.of());
 
-            public static final UserAnswer RIGHT = new UserAnswer(3, new UserWithoutRoles(HUMAN_ID, HUMAN_EMAIL), FULL_ID,
-                    "Correct and with images", EPOCH_GMT_M3);
+            public static final UserAnswer RIGHT = new UserAnswer(3, HUMAN, FULL_ID, "Correct and with images",
+                    EPOCH_GMT_M3, List.of(IMAGE_ID));
         }
     }
 }
