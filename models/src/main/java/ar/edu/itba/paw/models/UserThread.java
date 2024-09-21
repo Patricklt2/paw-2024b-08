@@ -36,6 +36,32 @@ public class UserThread extends UserContentWithAttachments {
         this.answerCount = answerCount;
     }
 
+    /**
+     * @param id          The identifier of the thread.
+     * @param user        The user that created the thread.
+     * @param title       The title of the thread.
+     * @param body        The body of the thread.
+     * @param createdAt   The creation date of the thread.
+     * @param correct     The identifier of the correct answer to the thread, or
+     *                    null if there is no correct answer.
+     * @param isClosed    The status of the thread.
+     * @param answerCount The amount of answers in the thread.
+     * @param tags        The tags of the thread.
+     * @param attachments The attachments of the thread.
+     */
+    public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
+            final Timestamp createdAt, final Long correct, final boolean isClosed, final long answerCount,
+            final List<Tag> tags, final List<Long> attachments) {
+        super(id, user, body, createdAt);
+
+        this.isClosed = isClosed;
+        this.title = title;
+        this.correct = correct;
+        this.answerCount = answerCount;
+        this.tags = tags;
+        this.setAttachments(attachments);
+    }
+
     public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
             final Timestamp createdAt, final Long correct) {
         this(id, user, title, body, createdAt, correct, false, 0);
