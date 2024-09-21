@@ -8,6 +8,7 @@ import java.util.Optional;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +41,7 @@ public class ImageServiceImpl implements ImageService {
     }
 
     @Override
+    @Cacheable("images")
     @Transactional(readOnly = true)
     public Optional<Image> findById(final long id) {
         return imageDao.findById(id);
