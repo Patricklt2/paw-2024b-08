@@ -68,7 +68,7 @@
         <div class="thread-tags-container">
             <c:forEach var="tag" items="${requestScope.thread_tags}">
                 <a href="<c:out value='${pageContext.request.contextPath}/tags?t=${tag.tag}' />" class="tag">
-                    #<spring:message code="tags.value.<c:out value='${tag.tag}' />" htmlEscape="true" />
+                    #<spring:message code="tags.value.${tag.tag}" htmlEscape="true" />
                 </a>
             </c:forEach>
         </div>

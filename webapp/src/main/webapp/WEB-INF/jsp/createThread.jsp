@@ -30,7 +30,7 @@
         <c:forEach var="tag" items="${tagList}">
             <form:checkbox path="tags" id="T-${tag.id}" value="${tag.tag}" style="display:none;" />
             <form:label for="T-${tag.id}" class="tag" path="tags">
-                <c:out value="${tag.tag}"/>
+                <spring:message code="tags.value.${tag.tag}" htmlEscape="true" />
             </form:label>
         </c:forEach>
     </div>
