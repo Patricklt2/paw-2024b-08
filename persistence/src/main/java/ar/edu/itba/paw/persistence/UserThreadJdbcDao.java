@@ -1,7 +1,9 @@
 package ar.edu.itba.paw.persistence;
 
+import java.sql.Array;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -28,16 +30,35 @@ public class UserThreadJdbcDao implements UserThreadDao {
     private final SimpleJdbcInsert tagsJdbcInsert;
     private final SimpleJdbcInsert attachmentsJdbcInsert;
 
-    private static final RowMapper<UserThread> ROW_MAPPER = (rs, rowNum) -> new UserThread(
-            rs.getLong("id"),
-            new UserWithoutRoles(rs.getLong("user_id"),
-                    rs.getString("email")),
-            rs.getString("title"),
-            rs.getString("body"),
-            rs.getTimestamp("created_at"),
-            rs.getLong("correct"),
-            rs.getBoolean("is_closed"),
-            rs.getLong("answer_count"));
+    private static final RowMapper<UserThread> ROW_MAPPER = (rs, rowNum) -> {
+        final Array tagsArray = rs.getArray("tags");
+        final List<Tag> tags = Objects.isNull(tagsArray)
+                ? List.of()
+                // Please, don't ask
+                : Arrays.asList((Object[]) tagsArray.getArray()).stream().map(o -> {
+                    final String[] parts = ((String) o).split(":");
+                    return new Tag(Long.parseLong(parts[0]), parts[1]);
+                }).toList();
+
+        final Array attachmentsArray = rs.getArray("attachments");
+        final List<Long> attachments = Objects.isNull(attachmentsArray)
+                ? List.of()
+                // Please, don't ask
+                : Arrays.asList((Object[]) attachmentsArray.getArray()).stream().map(o -> (Long) o).toList();
+
+        return new UserThread(
+                rs.getLong("id"),
+                new UserWithoutRoles(rs.getLong("user_id"),
+                        rs.getString("email")),
+                rs.getString("title"),
+                rs.getString("body"),
+                rs.getTimestamp("created_at"),
+                rs.getLong("correct"),
+                rs.getBoolean("is_closed"),
+                rs.getLong("answer_count"),
+                tags,
+                attachments);
+    };
 
     public UserThreadJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
@@ -94,19 +115,32 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public Pagination<UserThread> getPaginated(final int pageNum, final int pageSize) {
-        final List<UserThread> uts = jdbcTemplate.query(
-                "SELECT t.*, u.email, (tc.thread_id IS NOT NULL) AS is_closed, COUNT(a.id) AS answer_count " +
-                        "FROM threads t " +
-                        "JOIN users u ON t.user_id = u.id " +
-                        "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
-                        "LEFT JOIN answers a ON t.id = a.thread_id " +
-                        "GROUP BY t.id, u.email, tc.thread_id, t.created_at " +
-                        "ORDER BY t.created_at DESC LIMIT ? OFFSET ?",
-                ROW_MAPPER, pageSize, (pageNum - 1) * pageSize)
-                .stream().map(this::searchAttributes).toList();
+        final List<UserThread> uts = jdbcTemplate
+                .query("""
+                        SELECT t.*,
+                            u.email,
+                            (tc.thread_id IS NOT NULL) AS is_closed,
+                            COUNT(DISTINCT a.id) AS answer_count,
+                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
+                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
+                        FROM threads t
+                            JOIN users u ON t.user_id = u.id
+                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                            LEFT JOIN answers a ON t.id = a.thread_id
+                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
+                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
+                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
+                        GROUP BY t.id,
+                            u.email,
+                            tc.thread_id
+                        ORDER BY t.created_at DESC
+                        LIMIT ? OFFSET ?;
+                        """,
+                        ROW_MAPPER, pageSize, (pageNum - 1) * pageSize)
+                .stream().toList();
 
-        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) " +
-                "FROM threads", Long.class));
+        final long total = Objects
+                .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads", Long.class));
 
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
@@ -114,34 +148,56 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public Optional<UserThread> findById(long id) {
         final Optional<UserThread> ut = jdbcTemplate
-                .query("SELECT t.*, u.email, (tc.thread_id IS NOT NULL) AS is_closed, COUNT(a.id) AS answer_count " +
-                            "FROM threads t " +
-                            "JOIN users u ON t.user_id = u.id " +
-                            "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
-                            "LEFT JOIN answers a ON t.id = a.thread_id " +
-                            "WHERE t.id = ? " +
-                            "GROUP BY t.id, u.email, tc.thread_id", ROW_MAPPER,
-                        id)
+                .query("""
+                        SELECT t.*,
+                            u.email,
+                            (tc.thread_id IS NOT NULL) AS is_closed,
+                            COUNT(DISTINCT a.id) AS answer_count,
+                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
+                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
+                        FROM threads t
+                            JOIN users u ON t.user_id = u.id
+                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                            LEFT JOIN answers a ON t.id = a.thread_id
+                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
+                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
+                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
+                        WHERE t.id = ?
+                        GROUP BY t.id,
+                            u.email,
+                            tc.thread_id;
+                        """, ROW_MAPPER, id)
                 .stream()
                 .findFirst();
-
-        ut.ifPresent(this::searchAttributes);
 
         return ut;
     }
 
     @Override
     public Pagination<UserThread> findByUserIdPaginated(final long id, final int pageNum, final int pageSize) {
-        final List<UserThread> uts = jdbcTemplate.query(
-                "SELECT t.*, u.email, (tc.thread_id IS NOT NULL) AS is_closed, COUNT(a.id) AS answer_count " +
-                        "FROM threads t " +
-                        "JOIN users u ON t.user_id = u.id " +
-                        "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
-                        "LEFT JOIN answers a ON t.id = a.thread_id " +
-                        "WHERE t.user_id = ? " +
-                        "GROUP BY t.id, u.email, tc.thread_id " +
-                        "LIMIT ? OFFSET ? ",
-                ROW_MAPPER, id, pageSize, (pageNum - 1) * pageSize).stream().map(this::searchAttributes).toList();
+        final List<UserThread> uts = jdbcTemplate
+                .query("""
+                        SELECT t.*,
+                            u.email,
+                            (tc.thread_id IS NOT NULL) AS is_closed,
+                            COUNT(DISTINCT a.id) AS answer_count,
+                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
+                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
+                        FROM threads t
+                            JOIN users u ON t.user_id = u.id
+                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                            LEFT JOIN answers a ON t.id = a.thread_id
+                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
+                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
+                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
+                        WHERE t.user_id = ?
+                        GROUP BY t.id,
+                            u.email,
+                            tc.thread_id
+                        LIMIT ? OFFSET ?;
+                        """,
+                        ROW_MAPPER, id, pageSize, (pageNum - 1) * pageSize)
+                .stream().toList();
 
         final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads " +
                 "WHERE user_id = ?", Long.class, id));
@@ -159,33 +215,52 @@ public class UserThreadJdbcDao implements UserThreadDao {
         final String tags_rows = String.join(",",
                 new ArrayList<>(Collections.nCopies(tags.size(), "(CAST(? AS BIGINT))")));
 
-        final String sql = String.format("SELECT t.*, u.email, (tc.thread_id IS NOT NULL) AS is_closed, COUNT(a.id) AS answer_count " +
-                "FROM threads t " +
-                "JOIN users u ON t.user_id = u.id " +
-                "JOIN thread_tags tt ON t.id = tt.thread_id " +
-                "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
-                "LEFT JOIN answers a ON t.id = a.thread_id " +
-                "WHERE tt.tag_id IN (SELECT tag_id FROM (VALUES %s) AS v(tag_id)) " +
-                "GROUP BY t.id, u.email, tc.thread_id, t.created_at " +
-                "ORDER BY t.created_at DESC " +
-                "LIMIT ? OFFSET ?", tags_rows);
+        final String sql = String
+                .format("""
+                        SELECT t.*,
+                            u.email,
+                            (tc.thread_id IS NOT NULL) AS is_closed,
+                            COUNT(a.id) AS answer_count,
+                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
+                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
+                        FROM threads t
+                            JOIN users u ON t.user_id = u.id
+                            JOIN thread_tags tt ON t.id = tt.thread_id
+                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                            LEFT JOIN answers a ON t.id = a.thread_id
+                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
+                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
+                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
+                        WHERE tt.tag_id IN (
+                                SELECT tag_id
+                                FROM (VALUES %s) AS v(tag_id)
+                            )
+                        GROUP BY t.id,
+                            u.email,
+                            tc.thread_id,
+                            t.created_at
+                        ORDER BY t.created_at DESC
+                        LIMIT ? OFFSET ?;
+                        """, tags_rows);
 
         List<Long> args = new ArrayList<>(tags);
         args.add(Integer.valueOf(pageSize).longValue());
         args.add(Integer.valueOf((pageNum - 1) * pageSize).longValue());
 
-        final List<UserThread> uts = jdbcTemplate.query(
-                sql,
-                ROW_MAPPER,
-                args.toArray())
+        final List<UserThread> uts = jdbcTemplate.query(sql, ROW_MAPPER, args.toArray())
                 .stream()
-                .map(this::searchAttributes)
                 .toList();
 
-        final String countSql = String.format("SELECT COUNT(*) " +
-                "FROM threads t " +
-                "JOIN thread_tags tt ON t.id = tt.thread_id " +
-                "WHERE tt.tag_id IN (SELECT tag_id FROM (VALUES %s) AS v(tag_id)) ", tags_rows);
+        final String countSql = String
+                .format("""
+                        SELECT COUNT(*)
+                        FROM threads t
+                            JOIN thread_tags tt ON t.id = tt.thread_id
+                        WHERE tt.tag_id IN (
+                                SELECT tag_id
+                                FROM (VALUES %s) AS v(tag_id)
+                            );
+                        """, tags_rows);
 
         final long total = jdbcTemplate.query(
                 countSql,
@@ -209,39 +284,41 @@ public class UserThreadJdbcDao implements UserThreadDao {
                     .replaceAll("\\s+", ":* & ") + ":*";
         }
 
-        return jdbcTemplate.query(
-                "SELECT t.*, u.email, (tc.thread_id IS NOT NULL) AS is_closed, COUNT(a.id) AS answer_count, " +
-                        "ts_rank_cd(to_tsvector('english', t.title || ' ' || t.body), to_tsquery('english', ?)) AS rank " +
-                        "FROM threads t " +
-                        "JOIN users u ON t.user_id = u.id " +
-                        "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
-                        "LEFT JOIN answers a ON t.id = a.thread_id " +
-                        "WHERE to_tsquery('english', ?) @@ to_tsvector('english', t.title || ' ' || t.body)" +
-                        "GROUP BY tc.thread_id, t.id, u.email " +
-                        "ORDER BY rank DESC " +
-                        "LIMIT 10;", ROW_MAPPER,
-                processedQueryStr, processedQueryStr).stream()
-                .map(this::searchAttributes)
+        return jdbcTemplate
+                .query("""
+                        SELECT t.*,
+                            u.email,
+                            (tc.thread_id IS NOT NULL) AS is_closed,
+                            COUNT(DISTINCT a.id) AS answer_count,
+                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
+                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments,
+                            ts_rank_cd(
+                                to_tsvector('english', t.title || ' ' || t.body),
+                                to_tsquery('english', ?)
+                            ) AS rank
+                        FROM threads t
+                            JOIN users u ON t.user_id = u.id
+                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                            LEFT JOIN answers a ON t.id = a.thread_id
+                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
+                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
+                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
+                        WHERE to_tsquery('english', ?) @@ to_tsvector('english', t.title || ' ' || t.body)
+                        GROUP BY tc.thread_id,
+                            t.id,
+                            u.email
+                        ORDER BY rank DESC
+                        LIMIT 10;
+                        """,
+                        ROW_MAPPER,
+                        processedQueryStr, processedQueryStr)
+                .stream()
                 .toList();
     }
 
     @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
         jdbcTemplate.update("UPDATE threads SET correct = ? WHERE id = ?", answer.getId(), thread.getId());
-    }
-
-    private UserThread searchAttributes(UserThread ut) {
-        List<Tag> tags = jdbcTemplate.query(
-                "SELECT * FROM tags WHERE id IN (SELECT tag_id FROM thread_tags WHERE thread_id = ?)",
-                (rs, rowNum) -> new Tag(rs.getLong("id"), rs.getString("tag")), ut.getId());
-        ut.setTags(tags);
-
-        List<Long> attachments = jdbcTemplate.query(
-                "SELECT image_id FROM thread_attachments WHERE thread_id = ?",
-                (rs, rowNum) -> rs.getLong("image_id"), ut.getId());
-        ut.setAttachments(attachments);
-
-        return ut;
     }
 
     @Override

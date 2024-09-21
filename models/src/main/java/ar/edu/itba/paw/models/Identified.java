@@ -42,6 +42,6 @@ public abstract class Identified<ID> {
 
     @Override
     public String toString() {
-        return String.format("%s[ id=%s ]", getClass().getSimpleName(), id.toString());
+        return String.format("%s[id=%s]", getClass().getSimpleName(), getId().toString());
     }
 }

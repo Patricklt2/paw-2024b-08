@@ -1,22 +1,20 @@
 package ar.edu.itba.paw.models;
 
-
 import java.sql.Timestamp;
 import java.util.Objects;
 
 /**
  * Represents the email validation scheme
  */
-public class EmailValidation extends Identified<Long>{
+public class EmailValidation extends Identified<Long> {
 
     private final String token;
     private final Timestamp createdAt;
 
-
     /**
-     * @param id         The identifier of the user to validate.
-     * @param token      The token that will be used to validate the user.
-     * @param createdAt  The creation timestamp of the validation token.
+     * @param id        The identifier of the user to validate.
+     * @param token     The token that will be used to validate the user.
+     * @param createdAt The creation timestamp of the validation token.
      */
     public EmailValidation(long id, String token, Timestamp createdAt) {
         super(id);
@@ -24,19 +22,21 @@ public class EmailValidation extends Identified<Long>{
         this.createdAt = createdAt;
     }
 
-
     /**
      *
      * @return The token of the email validation.
      */
-    public String getToken() {return token;}
+    public String getToken() {
+        return token;
+    }
 
     /**
      *
      * @return The timestamp of the creation of the email validation.
      */
-    public Timestamp getCreatedAt() {return createdAt;}
-
+    public Timestamp getCreatedAt() {
+        return createdAt;
+    }
 
     @Override
     public boolean equals(Object o) {
@@ -57,7 +57,6 @@ public class EmailValidation extends Identified<Long>{
 
     @Override
     public String toString() {
-        return String.format("%s[id=%s, token=%s]", getClass().getSimpleName(), getId().toString(), token);
+        return String.format("%s[id=%d, token=%s]", getClass().getSimpleName(), getId(), getToken());
     }
-
 }

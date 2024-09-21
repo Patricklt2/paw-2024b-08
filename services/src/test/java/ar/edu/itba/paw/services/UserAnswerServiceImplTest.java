@@ -42,7 +42,7 @@ public class UserAnswerServiceImplTest {
     private final static UserWithoutRoles USER = new UserWithoutRoles(ID, EMAIL);
     private final static UserThread THREAD = new UserThread(ID, USER, TITLE, BODY, CREATED_AT, CORRECT);
 
-    private final static UserAnswer answer = new UserAnswer(ID, USER, ID, BODY, CREATED_AT);
+    private final static UserAnswer answer = new UserAnswer(ID, USER, ID, BODY, CREATED_AT, List.of());
 
     @InjectMocks
     private UserAnswerServiceImpl userAnswerService;
@@ -118,8 +118,7 @@ public class UserAnswerServiceImplTest {
         final long ID2 = 2L;
 
         final UserAnswer answer2 = new UserAnswer(ID2, new UserWithoutRoles(ID2, "testing@itba.edu.ar"), ID, BODY2,
-                CREATED_AT);
-        answer2.setAttachments(ATTACHMENTS_ID);
+                CREATED_AT, ATTACHMENTS_ID);
 
         Mockito.when(userAnswerDaoMock.findByThreadIdPaginated(ID, 1, 10))
                 .thenReturn(new Pagination<>(List.of(answer, answer2), 1, 10, 2));

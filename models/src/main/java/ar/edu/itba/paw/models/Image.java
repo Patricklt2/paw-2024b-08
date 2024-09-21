@@ -47,6 +47,6 @@ public class Image extends Identified<Long> {
 
     @Override
     public String toString() {
-        return String.format("%s[ id=%s ]", getClass().getSimpleName(), getId().toString());
+        return String.format("%s[id=%d]", getClass().getSimpleName(), getId());
     }
 }
