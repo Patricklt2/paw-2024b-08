@@ -5,7 +5,6 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
-import ar.edu.itba.paw.services.EmailService;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
@@ -22,7 +21,6 @@ import javax.validation.Valid;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -30,18 +28,13 @@ public class UserThreadController {
     private final UserThreadService userThreadService;
     private final UserAnswerService userAnswerService;
     private final UserService userService;
-    private final UserController userController;
-
-    private final EmailService emailService;
 
     @Autowired
     public UserThreadController(UserAnswerService userAnswerService, UserThreadService userThreadService,
-            UserService userService, UserController userController, EmailService emailService) {
+            UserService userService) {
         this.userAnswerService = userAnswerService;
         this.userThreadService = userThreadService;
         this.userService = userService;
-        this.userController = userController;
-        this.emailService = emailService;
     }
 
     @RequestMapping(path = "/thread/{threadId:\\d+}/postAnswer", method = RequestMethod.POST)
@@ -78,16 +71,6 @@ public class UserThreadController {
             userAnswerService.create(user, thread, form.getBody(), form.getAttachmentsBytes());
         } catch (UserAlreadyRepliedException e) {
             return new ModelAndView("redirect:/thread/{threadId}");
-        }
-
-        // If all services worked as intended then a notification email will be sent
-        try {
-            final String templateName = "responseEmailTemplate";
-            emailService.sendSimpleMessageTemplate(thread.getUser().getEmail(), "A thread you own has been replied to!",
-                    Map.of("thread_name", thread.getTitle(), "answer_body", form.getBody(), "url", getThreadUrl(threadId)),
-                    templateName);
-        } catch (IllegalArgumentException e) {
-            return new ModelAndView("redirect:/");
         }
 
         return new ModelAndView("redirect:/thread/{threadId}");
@@ -224,12 +207,5 @@ public class UserThreadController {
         }
 
         return new ModelAndView("redirect:/thread/{threadId}");
-    }
-
-    private String getThreadUrl(final long threadId) {
-        // Use in local testing
-        // return "http://localhost:8080/webapp_war/thread/" + threadId;
-
-        return "http://pawserver.it.itba.edu.ar/paw-2024b-08/thread/" + threadId;
     }
 }

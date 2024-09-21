@@ -8,6 +8,7 @@ import ar.edu.itba.paw.persistence.UserAnswerDao;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -15,29 +16,43 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     private final UserAnswerDao userAnswerDao;
 
     private final ImageService imageService;
+    private final EmailService emailService;
 
-    public UserAnswerServiceImpl(UserAnswerDao userAnswerDao, ImageService imageService) {
+    public UserAnswerServiceImpl(UserAnswerDao userAnswerDao, ImageService imageService, EmailService emailService) {
         this.userAnswerDao = userAnswerDao;
 
         this.imageService = imageService;
+        this.emailService = emailService;
     }
 
     @Override
     public UserAnswer create(final UserWithoutRoles user, final UserThread thread,
-            final String answer,
-            final List<byte[]> attachments) {
+            final String answer, final List<byte[]> attachments) {
         if (answer.isBlank()) {
             throw new IllegalArgumentException("Answer cannot be empty");
         }
 
         List<Image> images = attachments.stream().map(imageService::create).toList();
 
+        final UserAnswer ua;
         try {
-            return userAnswerDao.create(user, thread, answer, images);
+            ua = userAnswerDao.create(user, thread, answer, images);
+
+            final String templateName = "responseEmailTemplate";
+            emailService.sendSimpleMessageTemplate(
+                    thread.getUser().getEmail(),
+                    "A thread you own has been replied to!",
+                    Map.of(
+                            "thread_name", thread.getTitle(),
+                            "answer_body", answer,
+                            "url", getThreadUrl(thread.getId())),
+                    templateName);
         } catch (InvalidEntryException e) {
             // TODO: If an Image isn't found in the DB, it throws the same error
             throw new UserAlreadyRepliedException("User already replied this thread", e);
         }
+
+        return ua;
     }
 
     @Override
@@ -76,7 +91,12 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
-    public Pagination<UserAnswer> getUpvotedAnswersPaginated(final UserWithoutRoles user, UserThread thread, final int pageNum, final int pageSize) {
+    public Pagination<UserAnswer> getUpvotedAnswersPaginated(final UserWithoutRoles user, UserThread thread,
+            final int pageNum, final int pageSize) {
         return userAnswerDao.getUpvotedAnswersPaginated(user.getId(), thread.getId(), pageNum, pageSize);
+    }
+
+    private String getThreadUrl(final long id) {
+        return String.format("http://pawserver.it.itba.edu.ar/paw-2024b-08/thread/%d", id);
     }
 }
