@@ -53,6 +53,9 @@ public class UserAnswerServiceImplTest {
     @Mock
     private ImageService imageServiceMock;
 
+    @Mock
+    private EmailService emailServiceMock;
+
     @BeforeClass
     public static void setUp() {
         answer.setAttachments(ATTACHMENTS_ID);
@@ -65,6 +68,11 @@ public class UserAnswerServiceImplTest {
                 Mockito.eq(THREAD),
                 Mockito.eq(BODY),
                 Mockito.eq(ATTACHMENT))).thenReturn(answer);
+        Mockito.doNothing().when(emailServiceMock).sendSimpleMessageTemplate(
+                Mockito.eq(EMAIL),
+                Mockito.anyString(),
+                Mockito.anyMap(),
+                Mockito.anyString());
 
         UserAnswer userAnswer = userAnswerService.create(USER, THREAD, BODY, BYTES_LIST);
         userAnswer.setAttachments(List.of(1L));
