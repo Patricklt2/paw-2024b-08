@@ -32,7 +32,16 @@ public class LandingController {
     public ModelAndView landing(@RequestParam(defaultValue = "1") Integer page) {
         final ModelAndView mav = new ModelAndView("landing");
 
-        Pagination<UserThread> pagination = uts.getPaginated(page, 25);
+        if (page <= 0 ) {
+            page = 1;
+        }
+
+        Pagination<UserThread> pagination = uts.getPaginated(page, 15);
+
+        if (page != 1 && pagination.getContent().isEmpty()) {
+            pagination = uts.getPaginated(1, 15);
+        }
+
 
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);

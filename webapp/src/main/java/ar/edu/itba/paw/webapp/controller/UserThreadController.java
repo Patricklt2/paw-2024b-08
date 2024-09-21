@@ -81,6 +81,11 @@ public class UserThreadController {
             @RequestParam(defaultValue = "1") Integer page,
             @ModelAttribute("postAnswer") AnswerForm answerForm,
             BindingResult errors) {
+
+        if (page <= 0) {
+            page = 1;
+        }
+
         ModelAndView mav = new ModelAndView("userThread");
         UserThread thread = userThreadService.findById(threadId).orElse(null);
 
@@ -88,7 +93,11 @@ public class UserThreadController {
             return new ModelAndView("redirect:/");
         }
 
-        Pagination<UserAnswer> pagination = userAnswerService.findByThreadPaginated(thread, page, 25);
+        Pagination<UserAnswer> pagination = userAnswerService.findByThreadPaginated(thread, page, 15);
+
+        if (page != 1 && pagination.getContent().isEmpty()) {
+            pagination = userAnswerService.findByThreadPaginated(thread, 1, 15);
+        }
 
         Optional<User> user = userService.getCurrentUser();
 
@@ -97,7 +106,7 @@ public class UserThreadController {
         boolean ownsThread;
 
         if (user.isPresent()) {
-            upvotedAnswers = userAnswerService.getUpvotedAnswersPaginated(user.get(), thread, page, 25).getContent();
+            upvotedAnswers = userAnswerService.getUpvotedAnswersPaginated(user.get(), thread, page, 15).getContent();
             ownsThread = user.get().getUsername().equals(thread.getOwner());
         } else {
             upvotedAnswers = Collections.emptyList();

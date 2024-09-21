@@ -31,6 +31,10 @@ public class FilterThreadByTagController {
             @RequestParam(defaultValue = "1") Integer page) {
         ModelAndView mav = new ModelAndView("tagsearch");
 
+        if (page <= 0) {
+            page = 1;
+        }
+
         // TODO: Not nice
         List<Tag> TAGS = ts.getAllPaginated(1, 100).getContent();
 
@@ -41,7 +45,11 @@ public class FilterThreadByTagController {
 
             List<Tag> filteredTagList = TAGS.stream()
                     .filter(tag -> query.contains(tag.getTag())).toList();
-            Pagination<UserThread> pagination = uts.findByTagsPaginated(filteredTagList, page, 25);
+            Pagination<UserThread> pagination = uts.findByTagsPaginated(filteredTagList, page, 15);
+
+            if (page != 1 && pagination.getContent().isEmpty()) {
+                pagination = uts.findByTagsPaginated(filteredTagList, 1, 15);
+            }
 
             mav.addObject("query", filteredTagList.stream().map(Tag::getTag).toList());
             mav.addObject("threads", pagination.getContent());

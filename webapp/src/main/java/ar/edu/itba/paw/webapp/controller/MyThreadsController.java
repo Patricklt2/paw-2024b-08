@@ -28,6 +28,11 @@ public class MyThreadsController {
 
     @RequestMapping(path="/myThreads", method= RequestMethod.GET)
     public ModelAndView myThreads(@RequestParam(defaultValue = "1") Integer page) {
+
+        if (page <= 0) {
+            page = 1;
+        }
+
         Optional<User> user = userService.getCurrentUser();
 
         if (user.isEmpty()) {
@@ -36,7 +41,11 @@ public class MyThreadsController {
 
         final ModelAndView mav = new ModelAndView("myThreads");
 
-        Pagination<UserThread> pagination = userThreadService.findByUserPaginated(user.get(), page, 25);
+        Pagination<UserThread> pagination = userThreadService.findByUserPaginated(user.get(), page, 15);
+
+        if (page != 1 && pagination.getContent().isEmpty()) {
+            pagination = userThreadService.findByUserPaginated(user.get(), 1, 15);
+        }
 
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);
