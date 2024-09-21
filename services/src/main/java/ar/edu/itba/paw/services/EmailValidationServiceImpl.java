@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.EmailValidationDao;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.util.Base64;
@@ -25,6 +26,7 @@ public class EmailValidationServiceImpl implements EmailValidationService {
     }
 
     @Override
+    @Transactional
     public EmailValidation create(final UserWithoutRoles user) {
         try {
             final String token = generateSafeToken();
@@ -45,26 +47,31 @@ public class EmailValidationServiceImpl implements EmailValidationService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<EmailValidation> findById(final long id) {
         return evDao.findById(id);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<EmailValidation> findByToken(final String token) {
         return evDao.findByToken(token);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<String> getToken(final long id) {
         return evDao.getToken(id);
     }
 
     @Override
+    @Transactional
     public void deleteById(final long id) {
         evDao.deleteById(id);
     }
 
     @Override
+    @Transactional
     public void deleteByToken(final String token) {
         evDao.deleteByToken(token);
     }

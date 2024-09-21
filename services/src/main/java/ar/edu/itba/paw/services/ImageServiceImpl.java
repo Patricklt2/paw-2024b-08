@@ -8,7 +8,9 @@ import java.util.Optional;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
@@ -29,6 +31,7 @@ public class ImageServiceImpl implements ImageService {
     }
 
     @Override
+    @Transactional
     public Image create(final byte[] image) {
         if (!validImageType(image)) {
             throw new InvalidAttachmentTypeException("Unsupported image format");
@@ -38,11 +41,14 @@ public class ImageServiceImpl implements ImageService {
     }
 
     @Override
+    @Cacheable("images")
+    @Transactional(readOnly = true)
     public Optional<Image> findById(final long id) {
         return imageDao.findById(id);
     }
 
     @Override
+    @Transactional
     public void delete(final long id) {
         try {
             imageDao.delete(id);

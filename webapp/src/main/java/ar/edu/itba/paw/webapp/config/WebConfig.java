@@ -6,6 +6,7 @@ import javax.sql.DataSource;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -18,8 +19,11 @@ import org.springframework.jdbc.datasource.SimpleDriverDataSource;
 import org.springframework.jdbc.datasource.init.DataSourceInitializer;
 import org.springframework.jdbc.datasource.init.DatabasePopulator;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.lang.NonNull;
 import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.transaction.TransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.web.multipart.commons.CommonsMultipartResolver;
 import org.springframework.web.servlet.ViewResolver;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
@@ -30,6 +34,8 @@ import org.springframework.web.servlet.view.JstlView;
 
 @EnableAsync
 @EnableWebMvc
+@EnableCaching
+@EnableTransactionManagement
 @PropertySource({ "classpath:application.properties" })
 @ComponentScan({
         "ar.edu.itba.paw.webapp.controller",
@@ -117,6 +123,11 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         dbp.addScript(roles);
 
         return dbp;
+    }
+
+    @Bean
+    public TransactionManager transactionManager(DataSource ds) {
+        return new JdbcTransactionManager(ds);
     }
 
     @Bean

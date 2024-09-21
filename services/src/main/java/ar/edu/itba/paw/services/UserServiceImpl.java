@@ -6,6 +6,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
@@ -29,6 +30,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public User create(String email, String password) {
         email = email.toLowerCase();
 
@@ -50,21 +52,25 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<User> findById(long id) {
         return userDao.findById(id);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<User> findByEmail(String email) {
         return userDao.findByEmail(email.toLowerCase());
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<String> getPasswordHash(User user) {
         return userDao.getPasswordHash(user.getId());
     }
 
     @Override
+    @Transactional
     public void setUserRole(long id, Roles role) {
         try {
             userDao.setUserRole(id, role);
