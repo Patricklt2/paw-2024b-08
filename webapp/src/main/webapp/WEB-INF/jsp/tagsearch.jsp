@@ -22,7 +22,7 @@
                     <c:forEach var="tag" items="${tags}">
                         <input type="checkbox" id="<c:out value='${tag.id}' />" name="t" class="tag-checkbox" style="display:none;" value="<c:out value='${tag.tag}' />" ${query.contains(tag.tag) ? "checked" : ""}>
                         <label class="tag" for="<c:out value='${tag.id}' />">
-                            <c:out value="${tag.tag}"/>
+                            <spring:message code="tags.value.${tag.tag}" htmlEscape="true" />
                         </label>
                     </c:forEach>
                 </div>
