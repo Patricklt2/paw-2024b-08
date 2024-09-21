@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.UserAnswerDao;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -26,6 +27,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
+    @Transactional
     public UserAnswer create(final UserWithoutRoles user, final UserThread thread,
             final String answer, final List<byte[]> attachments) {
         if (answer.isBlank()) {
@@ -56,17 +58,20 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<UserAnswer> findById(final long id) {
         return userAnswerDao.findById(id);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int pageNum,
             final int pageSize) {
         return userAnswerDao.findByThreadIdPaginated(thread.getId(), pageNum, pageSize);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public void upVote(final UserWithoutRoles user, final UserAnswer answer) {
         try {
             userAnswerDao.upVote(user.getId(), answer.getId());
@@ -76,21 +81,25 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public void removeVote(final UserWithoutRoles user, final UserAnswer answer) {
         userAnswerDao.removeVote(user.getId(), answer.getId());
     }
 
     @Override
+    @Transactional(readOnly = true)
     public boolean hasReplied(final UserThread thread, final UserWithoutRoles user) {
         return userAnswerDao.hasReplied(thread.getId(), user.getId());
     }
 
     @Override
+    @Transactional(readOnly = true)
     public boolean hasVoted(final UserAnswer answer, final UserWithoutRoles user) {
         return userAnswerDao.hasVoted(answer.getId(), user.getId());
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Pagination<UserAnswer> getUpvotedAnswersPaginated(final UserWithoutRoles user, UserThread thread,
             final int pageNum, final int pageSize) {
         return userAnswerDao.getUpvotedAnswersPaginated(user.getId(), thread.getId(), pageNum, pageSize);
