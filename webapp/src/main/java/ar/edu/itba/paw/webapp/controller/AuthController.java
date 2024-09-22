@@ -60,6 +60,20 @@ public class AuthController {
         if (val.isPresent()) {
             us.setUserRole(val.get().getId(), Roles.USER);
             es.deleteById(val.get().getId());
+
+            Optional<User> user = us.getCurrentUser();
+
+            if (user.isEmpty()) {
+                return new ModelAndView("redirect:/login");
+            }
+
+            SecurityContextHolder.getContext().setAuthentication(null);
+
+            WebUserDetails details = wuds.loadUserByUsername(user.get().getEmail());
+            UsernamePasswordAuthenticationToken session_token = new UsernamePasswordAuthenticationToken(details, null,
+                    details.getAuthorities());
+            SecurityContextHolder.getContext().setAuthentication(session_token);
+
             return new ModelAndView("redirect:/?verified");
         } else {
             return new ModelAndView("redirect:/error404");
