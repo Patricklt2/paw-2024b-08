@@ -5,6 +5,8 @@ import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.UserAnswerDao;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +21,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     private final ImageService imageService;
     private final EmailService emailService;
 
+    private final static Logger LOGGER = LoggerFactory.getLogger(UserAnswerServiceImpl.class);
+
     public UserAnswerServiceImpl(UserAnswerDao userAnswerDao, ImageService imageService, EmailService emailService) {
         this.userAnswerDao = userAnswerDao;
 
@@ -30,15 +34,19 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     @Transactional
     public UserAnswer create(final UserWithoutRoles user, final UserThread thread,
             final String answer, final List<byte[]> attachments) {
+        LOGGER.debug("Creating answer for user {} in thread {}", user, thread);
+
         if (answer.isBlank()) {
             throw new IllegalArgumentException("Answer cannot be empty");
         }
 
+        LOGGER.debug("Creating images in DAO for answer");
         List<Image> images = attachments.stream().map(imageService::create).toList();
 
         final UserAnswer ua;
         try {
             ua = userAnswerDao.create(user, thread, answer, images);
+            LOGGER.debug("New answer {}", ua);
 
             final String templateName = "responseEmailTemplate";
             emailService.sendSimpleMessageTemplate(
@@ -51,15 +59,18 @@ public class UserAnswerServiceImpl implements UserAnswerService {
                     templateName);
         } catch (InvalidEntryException e) {
             // TODO: If an Image isn't found in the DB, it throws the same error
+            LOGGER.warn("User already replied this thread", e);
             throw new UserAlreadyRepliedException("User already replied this thread", e);
         }
 
+        LOGGER.info("Created answer with id {}", ua.getId());
         return ua;
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<UserAnswer> findById(final long id) {
+        LOGGER.debug("Searching for answer with id {}", id);
         return userAnswerDao.findById(id);
     }
 
@@ -67,6 +78,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     @Transactional(readOnly = true)
     public Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int pageNum,
             final int pageSize) {
+        LOGGER.debug("Searching for answers of thread {}", thread);
         return userAnswerDao.findByThreadIdPaginated(thread.getId(), pageNum, pageSize);
     }
 
@@ -74,8 +86,11 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     @Transactional
     public void upVote(final UserWithoutRoles user, final UserAnswer answer) {
         try {
+            LOGGER.debug("User {} upvoting answer {}", user, answer);
             userAnswerDao.upVote(user.getId(), answer.getId());
+            LOGGER.info("User {} upvoted answer {}", user.getId(), answer.getId());
         } catch (InvalidEntryException e) {
+            LOGGER.warn("User has already voted this answer", e);
             throw new IllegalArgumentException("User has already voted this answer.", e);
         }
     }
@@ -84,17 +99,20 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     @Transactional
     public void removeVote(final UserWithoutRoles user, final UserAnswer answer) {
         userAnswerDao.removeVote(user.getId(), answer.getId());
+        LOGGER.info("User {} removed vote from answer {}", user.getId(), answer.getId());
     }
 
     @Override
     @Transactional(readOnly = true)
     public boolean hasReplied(final UserThread thread, final UserWithoutRoles user) {
+        LOGGER.debug("Checking if user {} has replied to thread {}", user, thread);
         return userAnswerDao.hasReplied(thread.getId(), user.getId());
     }
 
     @Override
     @Transactional(readOnly = true)
     public boolean hasVoted(final UserAnswer answer, final UserWithoutRoles user) {
+        LOGGER.debug("Checking if user {} has voted answer {}", user, answer);
         return userAnswerDao.hasVoted(answer.getId(), user.getId());
     }
 
@@ -102,6 +120,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     @Transactional(readOnly = true)
     public Pagination<UserAnswer> getUpvotedAnswersPaginated(final UserWithoutRoles user, UserThread thread,
             final int pageNum, final int pageSize) {
+        LOGGER.debug("Getting upvoted answers of user {} in thread {}", user, thread);
         return userAnswerDao.getUpvotedAnswersPaginated(user.getId(), thread.getId(), pageNum, pageSize);
     }
 

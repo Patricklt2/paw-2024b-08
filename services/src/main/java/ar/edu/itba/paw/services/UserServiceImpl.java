@@ -2,6 +2,8 @@ package ar.edu.itba.paw.services;
 
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,6 +24,8 @@ public class UserServiceImpl implements UserService {
 
     private final PasswordEncoder passwordEncoder;
 
+    private final static Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
+
     public UserServiceImpl(final UserDao userDao, final EmailValidationService es,
             final PasswordEncoder passwordEncoder) {
         this.userDao = userDao;
@@ -33,6 +37,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public User create(String email, String password) {
         email = email.toLowerCase();
+        LOGGER.debug("Creating user with email {}", email);
 
         if (email.isBlank() || password.isBlank()) {
             throw new IllegalArgumentException("Email and password cannot be empty");
@@ -43,10 +48,15 @@ public class UserServiceImpl implements UserService {
         }
 
         try {
-            User user = userDao.create(email, passwordEncoder.encode(password));
+            final User user = userDao.create(email, passwordEncoder.encode(password));
+            LOGGER.debug("New user {}", user);
+
             es.create(user);
+
+            LOGGER.info("Created user {}", user.getId());
             return user;
         } catch (InvalidEntryException e) {
+            LOGGER.warn("User already exists", e);
             throw new UserExistsException(e);
         }
     }
@@ -54,18 +64,21 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public Optional<User> findById(long id) {
+        LOGGER.debug("Searching for user with id {}", id);
         return userDao.findById(id);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<User> findByEmail(String email) {
+        LOGGER.debug("Searching for user with email {}", email);
         return userDao.findByEmail(email.toLowerCase());
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<String> getPasswordHash(User user) {
+        LOGGER.debug("Searching for password hash of user {}", user);
         return userDao.getPasswordHash(user.getId());
     }
 
@@ -73,8 +86,11 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void setUserRole(long id, Roles role) {
         try {
+            LOGGER.debug("Setting role {} to user {}", role, id);
             userDao.setUserRole(id, role);
+            LOGGER.info("Set role {} to user {}", role, id);
         } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid user role", e);
             throw new IllegalArgumentException("Invalid user role");
         }
     }
@@ -82,11 +98,14 @@ public class UserServiceImpl implements UserService {
     @Override
     public Optional<User> getCurrentUser() {
         Authentication session = SecurityContextHolder.getContext().getAuthentication();
+        LOGGER.debug("Session: {}", session);
 
         if (session != null) {
+            LOGGER.debug("Searching for user with email {}", session.getName());
             return userDao.findByEmail(session.getName());
         }
 
+        LOGGER.debug("Annonymous user");
         return Optional.empty();
     }
 }

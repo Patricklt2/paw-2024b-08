@@ -4,6 +4,8 @@ import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.persistence.TagDao;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +17,8 @@ import java.util.Optional;
 public class TagServiceImpl implements TagService {
     private final TagDao tagDao;
 
+    private final static Logger LOGGER = LoggerFactory.getLogger(TagServiceImpl.class);
+
     public TagServiceImpl(final TagDao tagDao) {
         this.tagDao = tagDao;
     }
@@ -23,6 +27,7 @@ public class TagServiceImpl implements TagService {
     @Cacheable("tags")
     @Transactional(readOnly = true)
     public Optional<Tag> findById(long id) {
+        LOGGER.debug("Retrieving tag with id {}", id);
         return tagDao.findById(id);
     }
 
@@ -30,6 +35,7 @@ public class TagServiceImpl implements TagService {
     @Cacheable("tags")
     @Transactional(readOnly = true)
     public Optional<Tag> findByName(String name) {
+        LOGGER.debug("Retrieving tag with name {}", name);
         return tagDao.findByName(name);
     }
 
@@ -37,13 +43,17 @@ public class TagServiceImpl implements TagService {
     @Cacheable("tags")
     @Transactional(readOnly = true)
     public List<Tag> getChildTagsByParentTag(Tag parentTag) {
-        return tagDao.getChildTagsByParentId(parentTag.getId());
+        LOGGER.debug("Retrieving child tags of tag with id {}", parentTag.getId());
+        List<Tag> list = tagDao.getChildTagsByParentId(parentTag.getId());
+        LOGGER.debug("Retrieved child tags {}", list);
+        return list;
     }
 
     @Override
     @Cacheable("tags")
     @Transactional(readOnly = true)
     public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize) {
+        LOGGER.debug("Retrieving tags with page number {} and page size {}", pageNum, pageSize);
         return tagDao.getAllPaginated(pageNum, pageSize);
     }
 
@@ -51,6 +61,9 @@ public class TagServiceImpl implements TagService {
     @Cacheable("tags")
     @Transactional(readOnly = true)
     public List<Tag> getTopLevelTags() {
-        return tagDao.getTopLevelTags();
+        LOGGER.debug("Retrieving top level tags");
+        List<Tag> list = tagDao.getTopLevelTags();
+        LOGGER.debug("Retrieved top level tags {}", list);
+        return list;
     }
 }
