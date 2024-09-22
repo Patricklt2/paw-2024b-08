@@ -6,7 +6,9 @@ import javax.sql.DataSource;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -136,5 +138,10 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         mpr.setMaxUploadSize(1024 * 1024 * 10);
         mpr.setMaxUploadSizePerFile(1024 * 1024 * 10);
         return mpr;
+    }
+
+    @Bean
+    public CacheManager cacheManager() {
+        return new ConcurrentMapCacheManager();
     }
 }

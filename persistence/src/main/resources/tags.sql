@@ -8,7 +8,7 @@ VALUES ('INFO'), -- Software engineering Career
        ('Y5'),  -- Year 5
        ('INGR'), -- Ingreso
        ('GEN') -- General
-ON CONFLICT DO UPDATE SET tag = EXCLUDED.tag;
+ON CONFLICT (tag) DO UPDATE SET tag = EXCLUDED.tag;
 
 -- TAGS INFORMATICA --
 INSERT INTO tags (tag)
