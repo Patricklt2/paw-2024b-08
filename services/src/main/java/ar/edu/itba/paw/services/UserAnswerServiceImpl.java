@@ -71,7 +71,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public void upVote(final UserWithoutRoles user, final UserAnswer answer) {
         try {
             userAnswerDao.upVote(user.getId(), answer.getId());
@@ -81,7 +81,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public void removeVote(final UserWithoutRoles user, final UserAnswer answer) {
         userAnswerDao.removeVote(user.getId(), answer.getId());
     }
