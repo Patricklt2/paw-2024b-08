@@ -225,7 +225,6 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
                         FROM threads t
                             JOIN users u ON t.user_id = u.id
-                            JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN thread_closed tc ON t.id = tc.thread_id
                             LEFT JOIN answers a ON t.id = a.thread_id
                             LEFT JOIN thread_tags tt ON t.id = tt.thread_id
