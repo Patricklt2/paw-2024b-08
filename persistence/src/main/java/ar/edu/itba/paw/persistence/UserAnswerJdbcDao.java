@@ -43,7 +43,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 rs.getString("body"),
                 rs.getTimestamp("created_at"),
                 attachments,
-                rs.getLong("vote_count"));
+                rs.getLong("vote_count"),
+                rs.getBoolean("is_hidden"));
     };
 
     private static final RowMapper<UserAnswerReport> REPORT_ROW_MAPPER = (rs, rownum) -> {
@@ -60,7 +61,9 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                     rs.getLong("a.thread_id"),
                     rs.getString("a.body"),
                     rs.getTimestamp("a.created_at"),
-                    attachments),
+                    attachments,
+                    rs.getLong("vote_count"),
+                    rs.getBoolean("is_hidden")),
             rs.getString("ar.report_reason"),
             rs.getTimestamp("ar.created_at"),
             ReportStatus.valueOf(rs.getString("rs.status")));
@@ -111,15 +114,18 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .query("""
                                 SELECT a.*,
                                     u.email,
+                                    (ah.answer_id IS NOT NULL) AS is_hidden,
                                     COALESCE(COUNT(au.answer_id), 0) AS vote_count,
                                     ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
                                 FROM answers a
                                     JOIN users u ON a.user_id = u.id
                                     LEFT JOIN answer_upvotes au ON au.answer_id = a.id
                                     LEFT JOIN answer_attachments aa ON aa.answer_id = a.id
+                                    LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
                                 WHERE a.id = ?
                                 GROUP BY a.id,
-                                    u.email;
+                                    u.email,
+                                    ah.answer_id;
                                 """,
                         ROW_MAPPER, id)
                 .stream().findFirst();
@@ -131,16 +137,19 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .query("""
                                 SELECT a.*,
                                     u.email,
+                                    (ah.answer_id IS NOT NULL) AS is_hidden,
                                     COALESCE(COUNT(au.answer_id), 0) AS vote_count,
                                     ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
                                 FROM answers a
                                     JOIN users u ON a.user_id = u.id
                                     LEFT JOIN answer_upvotes au ON au.answer_id = a.id
                                     LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
+                                    LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
                                 WHERE a.thread_id = ?
                                 GROUP BY a.id,
                                     a.created_at,
-                                    u.email
+                                    u.email,
+                                    ah.answer_id
                                 ORDER BY vote_count DESC,
                                     a.created_at DESC
                                 LIMIT ? OFFSET ?;
@@ -189,17 +198,20 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .query("""
                                 SELECT a.*,
                                     u.email,
+                                    (ah.answer_id IS NOT NULL) AS is_hidden,
                                     COALESCE(COUNT(au.answer_id), 0) AS vote_count,
                                     ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
                                 FROM answer_upvotes au
                                     JOIN answers a ON au.answer_id = a.id
                                     JOIN users u ON a.user_id = u.id
                                     LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
+                                    LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
                                 WHERE au.user_id = ?
                                     AND a.thread_id = ?
                                 GROUP BY a.id,
                                     a.created_at,
-                                    u.email
+                                    u.email,
+                                    ah.answer_id
                                 ORDER BY a.created_at DESC
                                 LIMIT ? OFFSET ?;
                                 """,
@@ -225,13 +237,15 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         }
 
         Timestamp createdAt = new Timestamp(System.currentTimeMillis());
-        // TODO : Cambiar reportStatus a enum
+
         return new UserAnswerReport(id, user, reportedAnswer, reportReason, createdAt, ReportStatus.OPEN);
     }
 
     @Override
     public Pagination<UserAnswerReport> getAnswerReports(final long pageNum, final long pageSize) {
         List<UserAnswerReport> reports = jdbcTemplate.query("SELECT *, " +
+                        "(ah.answer_id IS NOT NULL) AS is_hidden, " +
+                        "COALESCE(COUNT(au.answer_id), 0) AS vote_count, " +
                         "ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments " +
                         "FROM answer_reports ar " +
                         "JOIN report_status rs ON ar.report_status = rs.id " +
@@ -239,13 +253,17 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         "JOIN answers a ON ar.answer_id = a.id " +
                         "JOIN users ru ON a.user_id = ru.id " +
                         "LEFT JOIN answer_attachments aa ON a.id = aa.answer_id " +
+                        "LEFT JOIN answer_upvotes au ON a.id = au.answer_id " +
+                        "LEFT JOIN answer_hidden ah ON a.id = ah.answer_id " +
                         "GROUP BY ar.id, " +
                         "rs.id, " +
                         "u.id, " +
                         "a.id, " +
                         "ru.id, " +
                         "aa.answer_id, " +
-                        "aa.image_id " +
+                        "aa.image_id, " +
+                        "ah.answer_id, " +
+                        "au.answer_id " +
                         "LIMIT ? OFFSET ?",
                 REPORT_ROW_MAPPER,
                 pageSize, (pageNum - 1) * pageSize).stream().toList();
@@ -259,6 +277,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public Optional<UserAnswerReport> getAnswerReportById(final long id) {
         return Optional.of(jdbcTemplate.query("SELECT *, " +
+                "(ah.answer_id IS NOT NULL) AS is_hidden, " +
+                "COALESCE(COUNT(au.answer_id), 0) AS vote_count, " +
                 "ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments " +
                 "FROM answer_reports ar " +
                 "JOIN report_status rs ON ar.report_status = rs.id " +
@@ -266,6 +286,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 "JOIN answers a ON ar.answer_id = a.id " +
                 "JOIN users ru ON a.user_id = ru.id " +
                 "LEFT JOIN answer_attachments aa ON a.id = aa.answer_id " +
+                "LEFT JOIN answer_upvotes au ON a.id = au.answer_id " +
+                "LEFT JOIN answer_hidden ah ON a.id = ah.answer_id " +
                 "WHERE ar.id = ? " +
                 "GROUP BY ar.id, " +
                 "rs.id, " +
@@ -273,12 +295,17 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 "a.id, " +
                 "ru.id, " +
                 "aa.answer_id, " +
-                "aa.image_id ", REPORT_ROW_MAPPER, id).getFirst());
+                "aa.image_id, " +
+                "ah.answer_id, " +
+                "au.answer_id ",
+                REPORT_ROW_MAPPER, id).getFirst());
     }
 
     @Override
     public Pagination<UserAnswerReport> getAnswerReportsToUserIdPaginated(final long userId, final int pageNum, final int pageSize) {
         List<UserAnswerReport> reports = jdbcTemplate.query("SELECT *, " +
+                        "(ah.answer_id IS NOT NULL) AS is_hidden, " +
+                        "COALESCE(COUNT(au.answer_id), 0) AS vote_count, " +
                         "ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments " +
                         "FROM answer_reports ar " +
                         "JOIN report_status rs ON ar.report_status = rs.id " +
@@ -286,14 +313,17 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         "JOIN answers a ON ar.answer_id = a.id " +
                         "JOIN users ru ON a.user_id = ru.id " +
                         "LEFT JOIN answer_attachments aa ON a.id = aa.answer_id " +
+                        "LEFT JOIN answer_upvotes au ON a.id = au.answer_id " +
+                        "LEFT JOIN answer_hidden ah ON a.id = ah.answer_id " +
                         "WHERE ru.id = ? " +
                         "GROUP BY ar.id, " +
                         "rs.id, " +
                         "u.id, " +
                         "a.id, " +
                         "ru.id, " +
-                        "aa.answer_id, " +
-                        "aa.image_id " +
+                        "aa.image_id, " +
+                        "ah.answer_id, " +
+                        "au.answer_id " +
                         "LIMIT ? OFFSET ?",
                 REPORT_ROW_MAPPER,
                 userId, pageSize, (pageNum - 1) * pageSize).stream().toList();

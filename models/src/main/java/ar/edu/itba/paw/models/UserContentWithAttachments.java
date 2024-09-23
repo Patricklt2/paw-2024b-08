@@ -16,10 +16,11 @@ public abstract class UserContentWithAttachments extends UserContent {
      * @param user      The user that created the content.
      * @param body      The body of the content.
      * @param createdAt The creation date of the content.
+     * @param isHidden  Whether the content should be shown or not.
      */
     public UserContentWithAttachments(final long id, final UserWithoutRoles user, final String body,
-            final Timestamp createdAt) {
-        super(id, user, body, createdAt);
+            final Timestamp createdAt, final boolean isHidden) {
+        super(id, user, body, createdAt, isHidden);
     }
 
     /**
@@ -59,7 +60,7 @@ public abstract class UserContentWithAttachments extends UserContent {
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), attachments);
+        return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), getIsHidden(), attachments);
     }
 
     @Override

@@ -25,10 +25,11 @@ public class UserThread extends UserContentWithAttachments {
      *                    null if there is no correct answer.
      * @param isClosed    The status of the thread.
      * @param answerCount The amount of answers in the thread.
+     * @param isHidden  Whether the content should be shown or not.
      */
     public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
-            final Timestamp createdAt, final Long correct, final boolean isClosed, final long answerCount) {
-        super(id, user, body, createdAt);
+            final Timestamp createdAt, final Long correct, final boolean isClosed, final long answerCount, final boolean isHidden) {
+        super(id, user, body, createdAt, isHidden);
 
         this.isClosed = isClosed;
         this.title = title;
@@ -48,11 +49,12 @@ public class UserThread extends UserContentWithAttachments {
      * @param answerCount The amount of answers in the thread.
      * @param tags        The tags of the thread.
      * @param attachments The attachments of the thread.
+     * @param isHidden  Whether the content should be shown or not.
      */
     public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
             final Timestamp createdAt, final Long correct, final boolean isClosed, final long answerCount,
-            final List<Tag> tags, final List<Long> attachments) {
-        super(id, user, body, createdAt);
+            final List<Tag> tags, final List<Long> attachments, final boolean isHidden) {
+        super(id, user, body, createdAt, isHidden);
 
         this.isClosed = isClosed;
         this.title = title;
@@ -64,7 +66,7 @@ public class UserThread extends UserContentWithAttachments {
 
     public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
             final Timestamp createdAt, final Long correct) {
-        this(id, user, title, body, createdAt, correct, false, 0);
+        this(id, user, title, body, createdAt, correct, false, 0, false);
     }
 
     /**
@@ -147,12 +149,12 @@ public class UserThread extends UserContentWithAttachments {
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), title, correct, tags);
+        return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), title, correct, tags, getIsHidden());
     }
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, title=%s, user=%s, closed=%b, tags=%s, attachments=%s]",
-                getClass().getSimpleName(), getId(), getTitle(), getUser(), getIsClosed(), getTags(), getAttachments());
+        return String.format("%s[id=%d, title=%s, user=%s, closed=%b, tags=%s, attachments=%s, hidden=%s]",
+                getClass().getSimpleName(), getId(), getTitle(), getUser(), getIsClosed(), getTags(), getAttachments(), getIsHidden());
     }
 }

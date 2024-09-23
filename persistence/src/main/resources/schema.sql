@@ -125,9 +125,8 @@ CREATE INDEX IF NOT EXISTS threads_idx_spanish
 
 CREATE TABLE IF NOT EXISTS thread_closed
 (
-    thread_id BIGINT,
+    thread_id BIGINT PRIMARY KEY,
 
-    PRIMARY KEY (thread_id),
     FOREIGN KEY (thread_id) REFERENCES threads (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
@@ -173,4 +172,18 @@ CREATE TABLE IF NOT EXISTS answer_reports
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY (report_status) REFERENCES report_status (id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY (answer_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS answer_hidden
+(
+    answer_id BIGINT PRIMARY KEY,
+
+    FOREIGN KEY (answer_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS thread_hidden
+(
+    thread_id BIGINT PRIMARY KEY,
+
+    FOREIGN KEY (thread_id) REFERENCES threads (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );

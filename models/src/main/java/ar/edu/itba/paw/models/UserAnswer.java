@@ -19,10 +19,11 @@ public class UserAnswer extends UserContentWithAttachments {
      * @param createdAt   The creation date of the answer.
      * @param attachments The attachments ids of the answer.
      * @param votesCount  The amount of votes the answer has.
+     * @param isHidden  Whether the content should be shown or not.
      */
     public UserAnswer(final long id, final UserWithoutRoles user, final long threadId, final String body,
-            final Timestamp createdAt, final List<Long> attachments, final long votesCount) {
-        super(id, user, body, createdAt);
+            final Timestamp createdAt, final List<Long> attachments, final long votesCount, final boolean isHidden) {
+        super(id, user, body, createdAt, isHidden);
 
         this.threadId = threadId;
         this.votesCount = votesCount;
@@ -39,7 +40,7 @@ public class UserAnswer extends UserContentWithAttachments {
      */
     public UserAnswer(final long id, final UserWithoutRoles user, final long threadId, final String body,
             final Timestamp createdAt, final List<Long> attachments) {
-        this(id, user, threadId, body, createdAt, attachments, 0);
+        this(id, user, threadId, body, createdAt, attachments, 0, false);
     }
 
     /**
@@ -69,7 +70,7 @@ public class UserAnswer extends UserContentWithAttachments {
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), threadId);
+        return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), getIsHidden(), threadId);
     }
 
     @Override

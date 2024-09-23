@@ -58,7 +58,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 rs.getBoolean("is_closed"),
                 rs.getLong("answer_count"),
                 tags,
-                attachments);
+                attachments,
+                rs.getBoolean("is_hidden"));
     };
 
     private static final RowMapper<UserThreadReport> REPORT_ROW_MAPPER = (rs, rownum) -> {
@@ -88,7 +89,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         rs.getLong("t.correct"),
                         rs.getBoolean("is_closed"),
                         rs.getLong("answer_count"),
-                        tags, attachments),
+                        tags, attachments,
+                        rs.getBoolean("is_hidden")),
                 rs.getString("tr.report_reason"),
                 rs.getTimestamp("tr.created_at"),
                 ReportStatus.valueOf(rs.getString("rs.status")));
@@ -155,19 +157,22 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         SELECT t.*,
                             u.email,
                             (tc.thread_id IS NOT NULL) AS is_closed,
+                            (th.thread_id IS NOT NULL) AS is_hidden,
                             COUNT(DISTINCT a.id) AS answer_count,
                             ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
                             ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
                         FROM threads t
                             JOIN users u ON t.user_id = u.id
                             LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
                             LEFT JOIN answers a ON t.id = a.thread_id
                             LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN tags t2 ON tt.tag_id = t2.id
                             LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
                         GROUP BY t.id,
                             u.email,
-                            tc.thread_id
+                            tc.thread_id,
+                            th.thread_id
                         ORDER BY t.created_at DESC
                         LIMIT ? OFFSET ?;
                         """,
@@ -188,12 +193,14 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         SELECT t.*,
                             u.email,
                             (tc.thread_id IS NOT NULL) AS is_closed,
+                            (th.thread_id IS NOT NULL) AS is_hidden,
                             COUNT(DISTINCT a.id) AS answer_count,
                             ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
                             ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
                         FROM threads t
                             JOIN users u ON t.user_id = u.id
                             LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
                             LEFT JOIN answers a ON t.id = a.thread_id
                             LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN tags t2 ON tt.tag_id = t2.id
@@ -201,7 +208,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         WHERE t.id = ?
                         GROUP BY t.id,
                             u.email,
-                            tc.thread_id;
+                            tc.thread_id,
+                            th.thread_id;
                         """, ROW_MAPPER, id)
                 .stream()
                 .findFirst();
@@ -214,12 +222,14 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         SELECT t.*,
                             u.email,
                             (tc.thread_id IS NOT NULL) AS is_closed,
+                            (th.thread_id IS NOT NULL) AS is_hidden,
                             COUNT(DISTINCT a.id) AS answer_count,
                             ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
                             ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
                         FROM threads t
                             JOIN users u ON t.user_id = u.id
                             LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
                             LEFT JOIN answers a ON t.id = a.thread_id
                             LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN tags t2 ON tt.tag_id = t2.id
@@ -227,7 +237,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         WHERE t.user_id = ?
                         GROUP BY t.id,
                             u.email,
-                            tc.thread_id
+                            tc.thread_id,
+                            th.thread_id
                         LIMIT ? OFFSET ?;
                         """,
                         ROW_MAPPER, id, pageSize, (pageNum - 1) * pageSize)
@@ -254,19 +265,22 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         SELECT t.*,
                             u.email,
                             (tc.thread_id IS NOT NULL) AS is_closed,
+                            (th.thread_id IS NOT NULL) AS is_hidden,
                             COUNT(DISTINCT a.id) AS answer_count,
                             ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
                             ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
                         FROM threads t
                             JOIN users u ON t.user_id = u.id
                             LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
                             LEFT JOIN answers a ON t.id = a.thread_id
                             LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN tags t2 ON tt.tag_id = t2.id
                             LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
                         GROUP BY t.id,
                             u.id,
-                            tc.thread_id
+                            tc.thread_id,
+                            th.thread_id
                         HAVING ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s]
                         ORDER BY t.created_at DESC
                         LIMIT ? OFFSET ?;
@@ -318,6 +332,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         SELECT t.*,
                             u.email,
                             (tc.thread_id IS NOT NULL) AS is_closed,
+                            (th.thread_id IS NOT NULL) AS is_hidden,
                             COUNT(DISTINCT a.id) AS answer_count,
                             ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
                             ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments,
@@ -328,6 +343,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         FROM threads t
                             JOIN users u ON t.user_id = u.id
                             LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
                             LEFT JOIN answers a ON t.id = a.thread_id
                             LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN tags t2 ON tt.tag_id = t2.id
@@ -335,7 +351,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         WHERE to_tsquery('english', ?) @@ to_tsvector('english', t.title || ' ' || t.body)
                         GROUP BY tc.thread_id,
                             t.id,
-                            u.email
+                            u.email,
+                            th.thread_id
                         ORDER BY rank DESC
                         LIMIT 10;
                         """,
@@ -358,7 +375,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         }
 
         Timestamp createdAt = new Timestamp(System.currentTimeMillis());
-        // TODO : Cambiar reportStatus a enum
+
         return new UserThreadReport(id, user, reportedThread, reportReason, createdAt,ReportStatus.OPEN);
     }
 
@@ -366,6 +383,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     public Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize){
         List<UserThreadReport> reports = jdbcTemplate.query("SELECT *, " +
                         "(tc.thread_id IS NOT NULL) AS is_closed, " +
+                        "(th.thread_id IS NOT NULL) AS is_hidden, " +
                         "COUNT(DISTINCT a.id) AS answer_count, " +
                         "ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags, " +
                         "ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments " +
@@ -375,6 +393,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         "JOIN threads t ON tr.thread_id = t.id " +
                         "JOIN users ru ON t.user_id = ru.id " +
                         "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
+                        "LEFT JOIN thread_hidden th ON t.id = th.thread_id " +
                         "LEFT JOIN answers a ON t.id = a.thread_id " +
                         "LEFT JOIN thread_tags tt ON t.id = tt.thread_id " +
                         "LEFT JOIN tags t2 ON tt.tag_id = t2.id " +
@@ -390,7 +409,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         "t.id, " +
                         "tt.thread_id, " +
                         "tt.tag_id, " +
-                        "t2.id " +
+                        "t2.id, " +
+                        "th.thread_id " +
                         "LIMIT ? OFFSET ? ",
                 REPORT_ROW_MAPPER,
                 pageSize, (pageNum - 1) * pageSize).stream().toList();
@@ -404,6 +424,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     public Optional<UserThreadReport> getThreadReportById(final long reportId){
         return Optional.of(jdbcTemplate.query("SELECT *, " +
                 "(tc.thread_id IS NOT NULL) AS is_closed, " +
+                "(th.thread_id IS NOT NULL) AS is_hidden, " +
                 "COUNT(DISTINCT a.id) AS answer_count, " +
                 "ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags, " +
                 "ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments " +
@@ -413,6 +434,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "JOIN threads t ON tr.thread_id = t.id " +
                 "JOIN users ru ON t.user_id = ru.id " +
                 "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
+                "LEFT JOIN thread_hidden th ON t.id = th.thread_id " +
                 "LEFT JOIN answers a ON t.id = a.thread_id " +
                 "LEFT JOIN thread_tags tt ON t.id = tt.thread_id " +
                 "LEFT JOIN tags t2 ON tt.tag_id = t2.id " +
@@ -429,7 +451,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "t.id, " +
                 "tt.thread_id, " +
                 "tt.tag_id, " +
-                "t2.id "
+                "t2.id," +
+                "th.thread_id "
                 , REPORT_ROW_MAPPER, reportId).getFirst());
     }
 
@@ -437,6 +460,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     public Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum, final int pageSize){
         List<UserThreadReport> reports = jdbcTemplate.query("SELECT *, " +
                         "(tc.thread_id IS NOT NULL) AS is_closed, " +
+                        "(th.thread_id IS NOT NULL) AS is_hidden, " +
                         "COUNT(DISTINCT a.id) AS answer_count, " +
                         "ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags, " +
                         "ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments " +
@@ -446,6 +470,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         "JOIN threads t ON tr.thread_id = t.id " +
                         "JOIN users ru ON t.user_id = ru.id " +
                         "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
+                        "LEFT JOIN thread_hidden th ON t.id = th.thread_id " +
                         "LEFT JOIN answers a ON t.id = a.thread_id " +
                         "LEFT JOIN thread_tags tt ON t.id = tt.thread_id " +
                         "LEFT JOIN tags t2 ON tt.tag_id = t2.id " +
@@ -462,7 +487,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         "t.id, " +
                         "tt.thread_id, " +
                         "tt.tag_id, " +
-                        "t2.id " +
+                        "t2.id, " +
+                        "th.thread_id " +
                         "LIMIT ? OFFSET ?",
                 REPORT_ROW_MAPPER,
                 userId, pageSize, (pageNum - 1) * pageSize).stream().toList();
