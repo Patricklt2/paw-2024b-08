@@ -1,0 +1,125 @@
+.admin-container {
+    display: flex;
+    height: 100vh;
+}
+
+.profile-title {
+    padding-left: 40px;
+}
+
+.admin-menu {
+    width: 250px;
+    background-color: #f5f5f5;
+    border-right: 1px solid #dcdcdc;
+    padding: 20px;
+}
+
+.admin-menu ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.admin-menu li {
+    padding: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #333;
+}
+
+.admin-menu .selected {
+    background-color: #007bff;
+    color: white;
+    border-radius: 5px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.admin-menu .not-selected {
+    color: black;
+    border-radius: 5px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.admin-menu .not-selected:hover{
+    background-color: #d2d2d2;
+    color: black;
+}
+
+.content-area {
+    flex-grow: 1;
+    padding: 20px;
+}
+
+.content-block {
+    display: block;
+}
+
+#blocked-users-list, #reports-list {
+    padding: 10px;
+    background-color: #fff;
+    border-radius: 5px;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+}
+
+
+.blocked-users-table {
+    display: flex;
+    flex-direction: column;
+}
+
+.blocked-user-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #dcdcdc;
+}
+
+.blocked-user-name {
+    font-size: 16px;
+    color: #333;
+}
+
+.unblock-button {
+    padding: 5px 15px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.unblock-button:hover {
+    background-color: #218838;
+}
+
+.report-buttons {
+    margin-bottom: 10px;
+    display:flex;
+    padding-left: 10px;
+}
+
+.report-buttons button {
+    margin-right: 10px;
+    padding: 10px 15px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    width: 50%;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.report-buttons button:hover {
+    background-color: #003e81;
+}
+
+.admin-section-titles{
+    font-size: 24px;
+    margin-top: 6px;
+    font-weight: bold;
+}
+
