@@ -5,7 +5,6 @@ import java.util.Optional;
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserWithoutRoles;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 public interface UserDao {
@@ -52,17 +51,19 @@ public interface UserDao {
     Optional<String> getPasswordHash(long id);
 
     /**
-     *
      * Get all the users in the DB.
      *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of users per page.
      * @return A List of all the users in the db.
      */
     Pagination<User> getAllUsersPaginated(final long pageNum, final long pageSize);
 
     /**
-     *
      * Get all the blocked users in the DB.
      *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of users per page.
      * @return A List of all the blocked users in the db.
      */
     Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize);
