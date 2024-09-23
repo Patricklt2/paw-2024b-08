@@ -132,6 +132,32 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional
+    public void openThreadById(final long threadId){
+        userThreadDao.openThreadById(threadId);
+        LOGGER.info("Opened thread with id {}", threadId);
+    }
+
+    @Override
+    @Transactional
+    public void hideThreadById(final long threadId){
+        try {
+            userThreadDao.hideThreadById(threadId);
+            LOGGER.info("Hid thread with id {}", threadId);
+        } catch (InvalidEntryException e) {
+            LOGGER.warn("Thread is already hidden", e);
+            throw new IllegalArgumentException("Thread is already hidden.", e);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void unhideThreadById(final long threadId){
+        userThreadDao.unhideThreadById(threadId);
+        LOGGER.info("Unhid thread with id {}", threadId);
+    }
+
+    @Override
+    @Transactional
     public UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread, final String reportReason){
         LOGGER.debug("Creating report by user {} to {}", user, reportedThread);
         UserThreadReport r = userThreadDao.reportUserThread(user, reportedThread, reportReason);

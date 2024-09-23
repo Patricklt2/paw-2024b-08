@@ -28,6 +28,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     private final SimpleJdbcInsert reportsJdbcInsert;
     private final SimpleJdbcInsert votesJdbcInsert;
     private final SimpleJdbcInsert attachmentsJdbcInsert;
+    private final SimpleJdbcInsert hiddenJdbcInsert;
 
     private static final RowMapper<UserAnswer> ROW_MAPPER = (rs, rowNum) -> {
         final Array attachmentsArray = rs.getArray("attachments");
@@ -76,6 +77,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         reportsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_reports").usingGeneratedKeyColumns("id");
         votesJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_upvotes");
         attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_attachments");
+        hiddenJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_hidden");
     }
 
     @Override
@@ -333,6 +335,20 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 "WHERE a.user_id = ?", Long.class, userId));
 
         return new Pagination<>(reports, pageNum, pageSize, total);
+    }
+
+    @Override
+    public void hideAnswerById(final long answerId) {
+        try {
+            hiddenJdbcInsert.execute(Map.of("answer_id", answerId));
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Answer is already hidden!", e);
+        }
+    }
+
+    @Override
+    public void unhideAnswerById(final long answerId) {
+        jdbcTemplate.update("DELETE FROM answer_hidden WHERE answer_id = ?", answerId);
     }
 
     @Override

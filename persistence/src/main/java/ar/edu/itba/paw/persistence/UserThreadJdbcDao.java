@@ -30,6 +30,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     private final SimpleJdbcInsert tagsJdbcInsert;
     private final SimpleJdbcInsert attachmentsJdbcInsert;
     private final SimpleJdbcInsert reportsJdbcInsert;
+    private final SimpleJdbcInsert hiddenJdbcInsert;
 
     private static final RowMapper<UserThread> ROW_MAPPER = (rs, rowNum) -> {
         final Array tagsArray = rs.getArray("tags");
@@ -104,6 +105,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         tagsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_tags");
         attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_attachments");
         reportsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_reports").usingGeneratedKeyColumns("id");
+        hiddenJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_hidden");
     }
 
     @Override
@@ -517,6 +519,25 @@ public class UserThreadJdbcDao implements UserThreadDao {
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("Thread is already closed!", e);
         }
+    }
+
+    @Override
+    public void openThreadById(final long threadId) {
+        jdbcTemplate.update("DELETE FROM thread_closed WHERE thread_id = ?", threadId);
+    }
+
+    @Override
+    public void hideThreadById(final long threadId) {
+        try {
+            hiddenJdbcInsert.execute(Map.of("thread_id", threadId));
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Thread is already hidden!", e);
+        }
+    }
+
+    @Override
+    public void unhideThreadById(final long threadId) {
+        jdbcTemplate.update("DELETE FROM thread_hidden WHERE thread_id = ?", threadId);
     }
 
     @Override

@@ -170,6 +170,25 @@ public class UserAnswerServiceImpl implements UserAnswerService {
         }
     }
 
+    @Override
+    @Transactional
+    public void hideAnswerById(final long answerId){
+        try {
+            userAnswerDao.hideAnswerById(answerId);
+            LOGGER.info("Hid answer with id {}", answerId);
+        } catch (InvalidEntryException e) {
+            LOGGER.warn("Answer is already hidden", e);
+            throw new IllegalArgumentException("Answer is already hidden.", e);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void unhideAnswerById(final long answerId){
+        userAnswerDao.unhideAnswerById(answerId);
+        LOGGER.info("Unhid answer with id {}", answerId);
+    }
+
     private String getThreadUrl(final long id) {
         return String.format("http://pawserver.it.itba.edu.ar/paw-2024b-08/thread/%d", id);
     }

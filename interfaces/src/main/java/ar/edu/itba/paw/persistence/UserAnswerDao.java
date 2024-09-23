@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
@@ -135,4 +136,19 @@ public interface UserAnswerDao {
      * @param status           The status to set.
      */
     void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status);
+
+    /**
+     * Hide an answer in the DB.
+     *
+     * @param answerId ID of the answer to be hidden.
+     * @throws InvalidEntryException If the thread is already hidden.
+     */
+   void hideAnswerById(final long answerId);
+
+    /**
+     * Unhide an answer in the DB.
+     *
+     * @param answerId ID of the answer to be unhidden.
+     */
+   void unhideAnswerById(final long answerId);
 }

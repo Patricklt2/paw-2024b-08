@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyVotedException;
 
@@ -137,4 +138,19 @@ public interface UserAnswerService {
      * @param status           The status to set.
      */
     void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status);
+
+    /**
+     * Hide an answer in the service.
+     *
+     * @param answerId ID of the answer to be hidden.
+     * @throws InvalidEntryException If the thread is already hidden.
+     */
+    void hideAnswerById(final long answerId);
+
+    /**
+     * Unhide an answer in the service.
+     *
+     * @param answerId ID of the answer to be unhidden.
+     */
+    void unhideAnswerById(final long answerId);
 }

@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
@@ -97,6 +98,31 @@ public interface UserThreadDao {
      * @throws InvalidEntryException If the thread is already closed.
      */
     void closeThreadById(final long threadId);
+
+
+  /**
+   * Open a thread in the DB.
+   *
+   * @param threadId ID of the thread to be opened.
+   */
+    void openThreadById(final long threadId);
+
+
+  /**
+   * Hide a thread in the DB.
+   *
+   * @param threadId ID of the thread to be hidden.
+   * @throws InvalidEntryException If the thread is already hidden.
+   */
+    void hideThreadById(final long threadId);
+
+
+  /**
+   * Unhides a thread in the DB.
+   *
+   * @param threadId ID of the thread to be unhidden.
+   */
+    void unhideThreadById(final long threadId);
 
     /**
      * Reports a thread in the DB.

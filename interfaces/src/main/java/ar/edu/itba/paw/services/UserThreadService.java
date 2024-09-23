@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
 public interface UserThreadService {
@@ -92,6 +93,30 @@ public interface UserThreadService {
      * @throws IllegalArgumentException If the thread is already closed.
      */
     void closeThreadById(final long threadId);
+
+    /**
+     * Open a thread in the service.
+     *
+     * @param threadId ID of the thread to be opened.
+     */
+    void openThreadById(final long threadId);
+
+
+    /**
+     * Hide a thread in the service.
+     *
+     * @param threadId ID of the thread to be hidden.
+     * @throws InvalidEntryException If the thread is already hidden.
+     */
+    void hideThreadById(final long threadId);
+
+
+    /**
+     * Unhides a thread in the service.
+     *
+     * @param threadId ID of the thread to be unhidden.
+     */
+    void unhideThreadById(final long threadId);
 
     /**
      * Marks the answer as correct in the service
