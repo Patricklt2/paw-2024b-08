@@ -8,9 +8,11 @@ import java.util.Optional;
 import javax.sql.DataSource;
 
 import ar.edu.itba.paw.models.*;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.BeforeClass;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -222,6 +224,7 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
+    @Ignore("HSQLDB isn't compatible with the array operators from Postgres (https://www.postgresql.org/docs/9.1/functions-array.html)")
     public void testFindByTagsIdsP() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
         final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
@@ -238,6 +241,7 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
+    @Ignore("HSQLDB isn't compatible with the array operators from Postgres (https://www.postgresql.org/docs/9.1/functions-array.html)")
     public void testFindBy2TagsIdsP() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
         final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;

@@ -220,7 +220,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         SELECT t.*,
                             u.email,
                             (tc.thread_id IS NOT NULL) AS is_closed,
-                            COUNT(a.id) AS answer_count,
+                            COUNT(DISTINCT a.id) AS answer_count,
                             ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
                             ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
                         FROM threads t
@@ -230,14 +230,10 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN tags t2 ON tt.tag_id = t2.id
                             LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
-                        WHERE tt.tag_id IN (
-                                SELECT tag_id
-                                FROM (VALUES %s) AS v(tag_id)
-                            )
                         GROUP BY t.id,
-                            u.email,
-                            tc.thread_id,
-                            t.created_at
+                            u.id,
+                            tc.thread_id
+                        HAVING ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s]
                         ORDER BY t.created_at DESC
                         LIMIT ? OFFSET ?;
                         """, tags_rows);
