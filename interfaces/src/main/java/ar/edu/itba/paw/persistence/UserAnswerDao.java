@@ -84,4 +84,28 @@ public interface UserAnswerDao {
      * @return
      */
     Pagination<UserAnswer> getUpvotedAnswersPaginated(final long userId, final long threadId, final int pageNum, final int pageSize);
+
+    /**
+     *
+     */
+    Report reportUserAnswer(final long answerId, final long userId, final long reportedId, final String reportReason);
+
+    /**
+     *
+     */
+    Pagination<Report> getAnswerReports(final long pageNum, final long pageSize);
+
+    /**
+     *
+     */
+    Optional<Report> getAnswerReportById(final long id);
+
+    /**
+     *
+     * @param userId
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    Pagination<Report> getAnswerReportsByUserIdPaginated(final long userId, final int pageNum, final int pageSize);
 }

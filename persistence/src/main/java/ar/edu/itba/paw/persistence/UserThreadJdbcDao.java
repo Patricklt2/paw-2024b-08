@@ -29,6 +29,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     private final SimpleJdbcInsert closedTJdbcInsert;
     private final SimpleJdbcInsert tagsJdbcInsert;
     private final SimpleJdbcInsert attachmentsJdbcInsert;
+    private final SimpleJdbcInsert reportsJdbcInsert;
 
     private static final RowMapper<UserThread> ROW_MAPPER = (rs, rowNum) -> {
         final Array tagsArray = rs.getArray("tags");
@@ -60,6 +61,15 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 attachments);
     };
 
+    private static final RowMapper<Report> REPORT_ROW_MAPPER = (rs, rownum) -> new Report(rs.getLong("id"),
+            rs.getLong("user_id"),
+            rs.getLong("thread_id"),
+            rs.getLong("reported_id"),
+            "THREAD",
+            rs.getString("report_reason"),
+            rs.getTimestamp("created_at"),
+            rs.getString("status"));
+
     public UserThreadJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
 
@@ -67,6 +77,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         closedTJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_closed");
         tagsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_tags");
         attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_attachments");
+        reportsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_reports").usingGeneratedKeyColumns("id");;
     }
 
     @Override
@@ -309,6 +320,54 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         processedQueryStr, processedQueryStr)
                 .stream()
                 .toList();
+    }
+
+    @Override
+    public Report reportUserThread(final long threadId, final long userId, final long reportedUserId, final String reportReason){
+        Map<String, Object> data = Map.of("user_id", userId, "thread_id", threadId, "reported_id", reportedUserId, "report_reason", reportReason);
+
+        long id;
+        try {
+            id = ((Number) Objects.requireNonNull(reportsJdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
+                    .longValue();
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Thread, User, or reported User doesn't exist", e);
+        }
+
+        Timestamp createdAt = new Timestamp(System.currentTimeMillis());
+        // TODO : Cambiar reportType y reportStatus a enums
+        return new Report(id, userId, threadId, reportedUserId,"THREAD", reportReason, createdAt,"OPEN");
+    }
+
+    @Override
+    public Pagination<Report> getThreadReportsPaginated(final int pageNum, final int pageSize){
+        List<Report> reports = jdbcTemplate.query("SELECT * FROM thread_reports tr " +
+                "LEFT JOIN report_status rs ON tr.report_status = rs.id LIMIT ? OFFSET ?",
+                REPORT_ROW_MAPPER,
+                pageSize, (pageNum - 1) * pageSize).stream().toList();
+
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM thread_reports", Long.class));
+
+        return new Pagination<>(reports, pageNum, pageSize, total);
+    }
+
+    @Override
+    public Optional<Report> getThreadReportById(final long reportId){
+        return Optional.of(jdbcTemplate.query("SELECT * FROM thread_reports tr " +
+                        "LEFT JOIN report_status rs ON tr.report_status = rs.id " +
+                        "WHERE tr.id = ? ", REPORT_ROW_MAPPER, reportId).getFirst());
+    }
+
+    @Override
+    public Pagination<Report> getThreadReportsByUserIdPaginated(final long userId, final int pageNum, final int pageSize){
+        List<Report> reports = jdbcTemplate.query("SELECT * FROM thread_reports tr " +
+                        "LEFT JOIN report_status rs ON tr.report_status = rs.id WHERE tr.reported_id = ? LIMIT ? OFFSET ?",
+                REPORT_ROW_MAPPER,
+                userId, pageSize, (pageNum - 1) * pageSize).stream().toList();
+
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM thread_reports tr WHERE tr.reported_id = ?", Long.class, userId));
+
+        return new Pagination<>(reports, pageNum, pageSize, total);
     }
 
     @Override

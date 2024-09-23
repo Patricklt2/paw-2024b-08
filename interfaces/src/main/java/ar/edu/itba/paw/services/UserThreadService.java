@@ -101,4 +101,28 @@ public interface UserThreadService {
      * @throws IllegalArgumentException If the answer doesn't belong to the thread.
      */
     void markCorrect(final UserThread thread, final UserAnswer answer);
+
+    /**
+     *
+     */
+    Report reportUserThread(final UserThread thread, final long userId, final String reportReason);
+
+    /**
+     *
+     */
+    Pagination<Report> getThreadReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     *
+     */
+    Optional<Report> getThreadReportById(final long reportId);
+
+    /**
+     *
+     * @param userId
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    Pagination<Report> getThreadReportsByUserIdPaginated(final long userId, final int pageNum, final int pageSize);
 }

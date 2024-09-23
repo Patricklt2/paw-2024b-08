@@ -97,4 +97,28 @@ public interface UserThreadDao {
    * @throws InvalidEntryException If the thread is already closed.
    */
   void closeThreadById(final long threadId);
+
+  /**
+   *
+   */
+  Report reportUserThread(final long threadId, final long userId, final long reportedUserId, final String reportReason);
+
+  /**
+   *
+   */
+  Pagination<Report> getThreadReportsPaginated(final int pageNum, final int pageSize);
+
+  /**
+   *
+   */
+  Optional<Report> getThreadReportById(final long reportId);
+
+  /**
+   *
+   * @param userId
+   * @param pageNum
+   * @param pageSize
+   * @return
+   */
+  Pagination<Report> getThreadReportsByUserIdPaginated(final long userId, final int pageNum, final int pageSize);
 }
