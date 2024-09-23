@@ -110,14 +110,14 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public Pagination<User> getAllUsersPaginated(final long pageNum, final long pageSize){
+    public Pagination<User> getAllUsersPaginated(final long pageNum, final long pageSize) {
         LOGGER.debug("Searching for users with page {} and page {}", pageNum, pageSize);
         return userDao.getAllUsersPaginated(pageNum, pageSize);
     }
 
     @Override
     @Transactional
-    public Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize){
+    public Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize) {
         LOGGER.debug("Searching for blocked users with page {} and page {}", pageNum, pageSize);
         return userDao.getAllBlockedUsersPaginated(pageNum, pageSize);
     }

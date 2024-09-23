@@ -36,7 +36,7 @@ public interface UserThreadService {
     Optional<UserThread> findById(final long id);
 
     /**
-     * Search the threads by text in the Service.
+     * Search the threads by text in the service.
      *
      * @param requireAllTerms Indicates whether search will be inclusive or
      *                        exclusive.
@@ -46,7 +46,7 @@ public interface UserThreadService {
     List<UserThread> searchByText(final String queryText, final boolean requireAllTerms);
 
     /**
-     * Retrieves the threads that have all the specified tags in the Service
+     * Retrieves the threads that have all the specified tags in the service
      *
      * @param tags     The tags to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -58,7 +58,7 @@ public interface UserThreadService {
     Pagination<UserThread> findByTagsPaginated(final List<Tag> tags, final int pageNum, final int pageSize);
 
     /**
-     * Retrieve the threads by the user's id in the Service
+     * Retrieve the threads by the user's id in the service
      *
      * @param user     The user's threads to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -79,14 +79,14 @@ public interface UserThreadService {
     Pagination<UserThread> getPaginated(final int pageNum, final int pageSize);
 
     /**
-     * Deletes a thread in the Service.
+     * Deletes a thread in the service.
      *
      * @param threadId ID of the thread to be deleted.
      */
     void deleteByThreadId(final long threadId);
 
     /**
-     * Closes a thread in the Service.
+     * Closes a thread in the service.
      *
      * @param threadId ID of the thread to be closed.
      * @throws IllegalArgumentException If the thread is already closed.
@@ -103,17 +103,30 @@ public interface UserThreadService {
     void markCorrect(final UserThread thread, final UserAnswer answer);
 
     /**
+     * Reports a thread in the service.
      *
+     * @param user           The user that is reporting the thread.
+     * @param reportedThread The thread that is being reported.
+     * @param reportReason   The reason for the report.
+     * @return The newly created report.
      */
-    UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread, final String reportReason);
+    UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread,
+            final String reportReason);
 
     /**
-     *
+     * Get all the threads' reports in the service.
+     * 
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of reports per page.
+     * @return A list of paginated threads' reports.
      */
     Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize);
 
     /**
-     *
+     * Get
+     * 
+     * @param reportId
+     * @return
      */
     Optional<UserThreadReport> getThreadReportById(final long reportId);
 
@@ -124,5 +137,14 @@ public interface UserThreadService {
      * @param pageSize
      * @return
      */
-    Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum, final int pageSize);
+    Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum,
+            final int pageSize);
+
+    /**
+     * Set the status of a thread report in the service.
+     *
+     * @param userThreadReport The report to set the status for.
+     * @param status           The status to set.
+     */
+    void setReportStatus(UserThreadReport userThreadReport, ReportStatus status);
 }

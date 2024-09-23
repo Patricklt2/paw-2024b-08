@@ -7,7 +7,6 @@ import java.util.Objects;
  * Represents the email validation scheme
  */
 public class EmailValidation extends Identified<Long> {
-
     private final String token;
     private final Timestamp createdAt;
 
@@ -23,7 +22,6 @@ public class EmailValidation extends Identified<Long> {
     }
 
     /**
-     *
      * @return The token of the email validation.
      */
     public String getToken() {
@@ -31,7 +29,6 @@ public class EmailValidation extends Identified<Long> {
     }
 
     /**
-     *
      * @return The timestamp of the creation of the email validation.
      */
     public Timestamp getCreatedAt() {

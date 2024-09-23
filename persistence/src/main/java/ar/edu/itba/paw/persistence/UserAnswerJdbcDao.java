@@ -63,7 +63,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                     attachments),
             rs.getString("ar.report_reason"),
             rs.getTimestamp("ar.created_at"),
-            rs.getString("rs.status"));
+            ReportStatus.valueOf(rs.getString("rs.status")));
     };
 
     public UserAnswerJdbcDao(final DataSource ds) {
@@ -226,7 +226,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
         Timestamp createdAt = new Timestamp(System.currentTimeMillis());
         // TODO : Cambiar reportStatus a enum
-        return new UserAnswerReport(id, user, reportedAnswer, reportReason, createdAt, "OPEN");
+        return new UserAnswerReport(id, user, reportedAnswer, reportReason, createdAt, ReportStatus.OPEN);
     }
 
     @Override
@@ -303,5 +303,22 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 "WHERE a.user_id = ?", Long.class, userId));
 
         return new Pagination<>(reports, pageNum, pageSize, total);
+    }
+
+    @Override
+    public void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status){
+        final Long status_id = jdbcTemplate.queryForObject("SELECT id FROM report_status WHERE status LIKE ?", Long.class, status.toString());
+
+        if (status_id != null) {
+            Map<String, Object> data = Map.of("id", userAnswerReport.getId(),
+                    "user_id", userAnswerReport.getUser().getId(),
+                    "answer_id", userAnswerReport.getReportedAnswer().getId(),
+                    "report_reason", userAnswerReport.getReportReason(),
+                    "report_status", status_id, "created_at",
+                    userAnswerReport.getReportDate());
+            reportsJdbcInsert.execute(data);
+        } else {
+            throw new InvalidEntryException("Intended status does not exist", null);
+        }
     }
 }
