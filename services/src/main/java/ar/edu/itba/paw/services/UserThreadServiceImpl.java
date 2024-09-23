@@ -6,6 +6,8 @@ import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +22,8 @@ public class UserThreadServiceImpl implements UserThreadService {
     private final TagService tagService;
     private final ImageService imageService;
 
+    private final static Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
+
     public UserThreadServiceImpl(UserThreadDao userThreadDao, TagService tagService, ImageService imageService) {
         this.userThreadDao = userThreadDao;
 
@@ -30,48 +34,61 @@ public class UserThreadServiceImpl implements UserThreadService {
     @Override
     @Transactional
     public UserThread create(final UserWithoutRoles user, final String title, final String body,
-            final List<String> tags,
-            final List<byte[]> attachments) {
+            final List<String> tags, final List<byte[]> attachments) {
+        LOGGER.debug("Creating thread for user {}", user);
+
+        LOGGER.debug("Validating tags for thread");
         final List<Tag> t = tags.stream().map(name -> {
             Optional<Tag> tag = tagService.findByName(name);
 
             if (tag.isEmpty()) {
+                LOGGER.warn("Tag not found: {}", name);
                 throw new IllegalArgumentException("Tag not found: " + name);
             }
 
             return tag.get();
         }).toList();
 
+        LOGGER.debug("Creating images in DAO for thread");
         final List<Image> images = attachments.stream().map(imageService::create).toList();
 
         try {
-            return userThreadDao.create(user, title, body, t, images);
+            final UserThread thread = userThreadDao.create(user, title, body, t, images);
+            LOGGER.debug("New thread {}", thread);
+
+            LOGGER.info("Created thread {}", thread.getId());
+            return thread;
         } catch (InvalidEntryException e) {
-            throw new NotFoundException("User, Tag or Image (most probably User)", e);
+            LOGGER.error("User, Tag or Image (most probably User) not found", e);
+            throw new NotFoundException("User", e);
         }
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<UserThread> findById(long id) {
+        LOGGER.debug("Searching for thread with id {}", id);
         return userThreadDao.findById(id);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Pagination<UserThread> findByTagsPaginated(final List<Tag> tags, final int pageNum, final int pageSize) {
+        LOGGER.debug("Searching for threads with tags {}", tags);
         return userThreadDao.findByTagsIdsPaginated(tags.stream().map(Tag::getId).toList(), pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Pagination<UserThread> findByUserPaginated(final User user, final int pageNum, final int pageSize) {
+        LOGGER.debug("Searching for threads by user {}", user);
         return userThreadDao.findByUserIdPaginated(user.getId(), pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Pagination<UserThread> getPaginated(final int pageNum, final int pageSize) {
+        LOGGER.debug("Getting all threads paginated");
         return userThreadDao.getPaginated(pageNum, pageSize);
     }
 
@@ -79,15 +96,18 @@ public class UserThreadServiceImpl implements UserThreadService {
     @Transactional
     public void markCorrect(UserThread thread, UserAnswer answer) {
         if (!Objects.equals(thread.getId(), answer.getThreadId())) {
+            LOGGER.warn("Answer doesn't belong to the thread");
             throw new IllegalArgumentException("Answer doesn't belong to the thread");
         }
 
         userThreadDao.markCorrect(thread, answer);
+        LOGGER.info("Marked answer {} as correct in thread {}", answer.getId(), thread.getId());
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<UserThread> searchByText(final String queryText, final boolean requireAllTerms) {
+        LOGGER.debug("Searching for threads with query text {}", queryText);
         return userThreadDao.searchByText(queryText, requireAllTerms);
     }
 
@@ -95,6 +115,7 @@ public class UserThreadServiceImpl implements UserThreadService {
     @Transactional
     public void deleteByThreadId(final long threadId) {
         userThreadDao.deleteByThreadId(threadId);
+        LOGGER.info("Deleted thread with id {}", threadId);
     }
 
     @Override
@@ -102,7 +123,9 @@ public class UserThreadServiceImpl implements UserThreadService {
     public void closeThreadById(final long threadId) {
         try {
             userThreadDao.closeThreadById(threadId);
+            LOGGER.info("Closed thread with id {}", threadId);
         } catch (InvalidEntryException e) {
+            LOGGER.warn("Thread is already closed", e);
             throw new IllegalArgumentException("Thread is already closed.", e);
         }
     }
