@@ -147,7 +147,7 @@ CREATE TABLE IF NOT EXISTS report_status
     status VARCHAR(16) UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS user_reports_user
+CREATE TABLE IF NOT EXISTS user_reports
 (
     id            SERIAL PRIMARY KEY,
     user_id       BIGINT,
@@ -161,7 +161,7 @@ CREATE TABLE IF NOT EXISTS user_reports_user
     FOREIGN KEY (report_status) REFERENCES report_status (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
-CREATE TABLE IF NOT EXISTS user_reports_thread
+CREATE TABLE IF NOT EXISTS thread_reports
 (
     id            SERIAL PRIMARY KEY,
     user_id       BIGINT,
@@ -175,7 +175,7 @@ CREATE TABLE IF NOT EXISTS user_reports_thread
     FOREIGN KEY (report_status) REFERENCES report_status (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
-CREATE TABLE IF NOT EXISTS user_reports_answer
+CREATE TABLE IF NOT EXISTS answer_reports
 (
     id            SERIAL PRIMARY KEY,
     user_id       BIGINT,
