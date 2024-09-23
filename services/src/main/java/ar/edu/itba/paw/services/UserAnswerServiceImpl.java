@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
+import ar.edu.itba.paw.models.exceptions.UserAlreadyVotedException;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.UserAnswerDao;
 
@@ -91,7 +92,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             LOGGER.info("User {} upvoted answer {}", user.getId(), answer.getId());
         } catch (InvalidEntryException e) {
             LOGGER.warn("User has already voted this answer", e);
-            throw new IllegalArgumentException("User has already voted this answer.", e);
+            throw new UserAlreadyVotedException("User has already voted this answer.");
         }
     }
 
@@ -126,7 +127,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional
-    public UserAnswerReport reportUserAnswer(final UserWithoutRoles user, final UserAnswer reportedAnswer, final String reportReason){
+    public UserAnswerReport reportUserAnswer(final UserWithoutRoles user, final UserAnswer reportedAnswer,
+            final String reportReason) {
         LOGGER.debug("Creating report by user {} to {}", user, reportedAnswer);
         UserAnswerReport r = userAnswerDao.reportUserAnswer(user, reportedAnswer, reportReason);
         LOGGER.info("Reported answer {}", r.getId());
@@ -135,21 +137,22 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getAnswerReports(final long pageNum, final long pageSize){
+    public Pagination<UserAnswerReport> getAnswerReports(final long pageNum, final long pageSize) {
         LOGGER.debug("Searching for all answer reports.");
         return userAnswerDao.getAnswerReports(pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<UserAnswerReport> getAnswerReportById(final long id){
+    public Optional<UserAnswerReport> getAnswerReportById(final long id) {
         LOGGER.debug("Searching for answer report with id {}", id);
         return userAnswerDao.getAnswerReportById(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getAnswerReportsToUserIdPaginated(final long userId, final int pageNum, final int pageSize){
+    public Pagination<UserAnswerReport> getAnswerReportsToUserIdPaginated(final long userId, final int pageNum,
+            final int pageSize) {
         LOGGER.debug("Searching for all answer reports with user {}.", userId);
         return userAnswerDao.getAnswerReportsToUserIdPaginated(userId, pageNum, pageSize);
     }

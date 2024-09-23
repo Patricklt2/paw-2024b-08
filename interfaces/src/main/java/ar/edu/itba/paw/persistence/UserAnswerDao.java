@@ -76,43 +76,63 @@ public interface UserAnswerDao {
     boolean hasVoted(final long answerId, final long userId);
 
     /**
+     * Get the upvoted answers by a user in the DB.
      *
-     * @param userId
-     * @param threadId
-     * @param pageNum
-     * @param pageSize
-     * @return
+     * @deprecated Bugged method, use TBD method instead.
+     * @param userId   ID of the user to check for.
+     * @param threadId ID of the thread to check for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of reports per page.
+     * @return A list of paginated upvoted answers.
      */
-    Pagination<UserAnswer> getUpvotedAnswersPaginated(final long userId, final long threadId, final int pageNum, final int pageSize);
+    @Deprecated(forRemoval = true)
+    Pagination<UserAnswer> getUpvotedAnswersPaginated(final long userId, final long threadId, final int pageNum,
+            final int pageSize);
 
     /**
+     * Reports an answer in the DB.
      *
+     * @param user           The user that is reporting the answer.
+     * @param reportedAnswer The answer that is being reported.
+     * @param reportReason   The reason for the report.
+     * @return The newly created report.
      */
-    UserAnswerReport reportUserAnswer(final UserWithoutRoles user, final UserAnswer reportedAnswer, final String reportReason);
+    UserAnswerReport reportUserAnswer(final UserWithoutRoles user, final UserAnswer reportedAnswer,
+            final String reportReason);
 
     /**
+     * Retrieves a page of answer reports in the DB.
      *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of reports per page.
+     * @return A list of paginated answer reports.
      */
     Pagination<UserAnswerReport> getAnswerReports(final long pageNum, final long pageSize);
 
     /**
+     * Retrieves an answer report by its id in the DB.
      *
+     * @param id The report's id to search for.
+     * @return The report if found.
      */
     Optional<UserAnswerReport> getAnswerReportById(final long id);
 
     /**
-     *
-     * @param userId
-     * @param pageNum
-     * @param pageSize
-     * @return
+     * Retrieves the reports of a user's answers by its id in the DB.
+     * 
+     * @param userId   The user's id to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of reports per page.
+     * @return A list of paginated answers' reports.
      */
-    Pagination<UserAnswerReport> getAnswerReportsToUserIdPaginated(final long userId, final int pageNum, final int pageSize);
+    Pagination<UserAnswerReport> getAnswerReportsToUserIdPaginated(final long userId, final int pageNum,
+            final int pageSize);
 
     /**
-     *
-     * @param userAnswerReport
-     * @param status
+     * Set the status of an answer report in the DB.
+     * 
+     * @param userAnswerReport The report to set the status for.
+     * @param status           The status to set.
      */
     void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status);
 }
