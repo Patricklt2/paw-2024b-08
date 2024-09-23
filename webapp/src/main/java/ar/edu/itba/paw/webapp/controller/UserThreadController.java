@@ -142,7 +142,7 @@ public class UserThreadController {
         return new ModelAndView("redirect:/?deleted");
     }
 
-    @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId}/selectAnswer", method = RequestMethod.POST)
     public ModelAndView threadViewPost(@PathVariable long threadId,
             @RequestParam("selectedAnswer") long selectedAnswer,
             @ModelAttribute("postAnswer") AnswerForm answerForm,

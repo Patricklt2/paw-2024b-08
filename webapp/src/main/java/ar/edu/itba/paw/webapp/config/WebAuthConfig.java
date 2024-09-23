@@ -126,7 +126,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .invalidSessionUrl("/login"))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/createThread").hasAuthority(Roles.USER.toString())
-                        .requestMatchers(HttpMethod.POST, "/thread/{id}")
+                        .requestMatchers(HttpMethod.POST, "/thread/{id}/selectAnswer")
                         .access((authentication, context) -> ownsThread(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
                         .requestMatchers(HttpMethod.POST, "/thread/{id}/postAnswer")
