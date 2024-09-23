@@ -14,6 +14,7 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
 import java.net.http.HttpConnectTimeoutException;
+import java.nio.file.AccessDeniedException;
 
 @ControllerAdvice
 public class ErrorController {
@@ -28,15 +29,13 @@ public class ErrorController {
         this.uAS = userAnswerService;
     }
 
-    @ResponseStatus(HttpStatus.NOT_FOUND)
     @ExceptionHandler(NoHandlerFoundException.class)
     public ModelAndView handle404Exception() {
         ModelAndView mav = new ModelAndView("404");
         return mav;
     }
 
-    @ResponseStatus(HttpStatus.FORBIDDEN)
-    @ExceptionHandler(HttpClientErrorException.Forbidden.class)
+    @ExceptionHandler(AccessDeniedException.class)
     public ModelAndView handle403Exception() {
         ModelAndView mav = new ModelAndView("403");
         return mav;
@@ -58,8 +57,7 @@ public class ErrorController {
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler(Exception.class)
     public ModelAndView handle500Exception() {
-        ModelAndView mav = null;
-        //mav = new ModelAndView("500");
+        ModelAndView mav = new ModelAndView("500");
         return mav;
     }
 }
