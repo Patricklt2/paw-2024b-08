@@ -49,7 +49,7 @@ public interface UserAnswerService {
      *
      * @param user   User that upvote the answer.
      * @param answer Answer that will be upvoted.
-     * @throws IllegalArgumentException If user has already voted the answer.
+     * @throws UserAlreadyVotedException If user has already voted the answer.
      */
     void upVote(final UserWithoutRoles user, final UserAnswer answer);
 

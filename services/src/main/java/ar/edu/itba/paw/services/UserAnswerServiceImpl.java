@@ -92,7 +92,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             LOGGER.info("User {} upvoted answer {}", user.getId(), answer.getId());
         } catch (InvalidEntryException e) {
             LOGGER.warn("User has already voted this answer", e);
-            throw new IllegalArgumentException("User has already voted this answer.", e);
+            throw new UserAlreadyVotedException("User has already voted this answer.");
         }
     }
 
