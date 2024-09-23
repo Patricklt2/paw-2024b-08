@@ -86,4 +86,28 @@ public interface UserAnswerService {
      * @return A list of all upvoted answers in the given thread
      */
     Pagination<UserAnswer> getUpvotedAnswersPaginated(final UserWithoutRoles user, UserThread thread, final int pageNum, final int pageSize);
+
+    /**
+     *
+     */
+    Report reportUserAnswer(final UserAnswer answer, final long userId, final String reportReason);
+
+    /**
+     *
+     */
+    Pagination<Report> getAnswerReports(final long pageNum, final long pageSize);
+
+    /**
+     *
+     */
+    Optional<Report> getAnswerReportById(final long id);
+
+    /**
+     *
+     * @param userId
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    Pagination<Report> getAnswerReportsByUserIdPaginated(final long userId, final int pageNum, final int pageSize);
 }

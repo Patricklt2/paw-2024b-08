@@ -124,6 +124,34 @@ public class UserAnswerServiceImpl implements UserAnswerService {
         return userAnswerDao.getUpvotedAnswersPaginated(user.getId(), thread.getId(), pageNum, pageSize);
     }
 
+    @Override
+    @Transactional
+    public Report reportUserAnswer(final UserAnswer answer, final long userId, final String reportReason){
+        LOGGER.debug("Creating report by user with Id {} to {}", userId, answer);
+        return userAnswerDao.reportUserAnswer(answer.getId(), userId, answer.getUser().getId(), reportReason);
+    }
+
+    @Override
+    @Transactional
+    public Pagination<Report> getAnswerReports(final long pageNum, final long pageSize){
+        LOGGER.debug("Searching for all answer reports.");
+        return userAnswerDao.getAnswerReports(pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional
+    public Optional<Report> getAnswerReportById(final long id){
+        LOGGER.debug("Searching for answer report with id {}", id);
+        return userAnswerDao.getAnswerReportById(id);
+    }
+
+    @Override
+    @Transactional
+    public Pagination<Report> getAnswerReportsByUserIdPaginated(final long userId, final int pageNum, final int pageSize){
+        LOGGER.debug("Searching for all answer reports with user {}.", userId);
+        return userAnswerDao.getAnswerReportsByUserIdPaginated(userId, pageNum, pageSize);
+    }
+
     private String getThreadUrl(final long id) {
         return String.format("http://pawserver.it.itba.edu.ar/paw-2024b-08/thread/%d", id);
     }

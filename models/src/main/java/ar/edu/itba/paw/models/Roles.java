@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.models;
 
 public enum Roles {
-    USER("USER"), ADMIN("ADMIN");
+    USER("USER"), ADMIN("ADMIN"), BLOCKED("BLOCKED");
 
     private final String role;
 

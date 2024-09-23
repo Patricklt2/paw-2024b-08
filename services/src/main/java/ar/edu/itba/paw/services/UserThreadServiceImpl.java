@@ -129,4 +129,33 @@ public class UserThreadServiceImpl implements UserThreadService {
             throw new IllegalArgumentException("Thread is already closed.", e);
         }
     }
+
+    @Override
+    @Transactional
+    public Report reportUserThread(final UserThread thread, final long userId, final String reportReason){
+        LOGGER.debug("Creating report by user with Id {} to {}", userId, thread);
+        return userThreadDao.reportUserThread(thread.getId(), userId, thread.getUser().getId(), reportReason);
+    }
+
+
+    @Override
+    @Transactional
+    public Pagination<Report> getThreadReportsByUserIdPaginated(final long userId, final int pageNum, final int pageSize){
+        LOGGER.debug("Searching for all thread reports for user {}.", userId);
+        return userThreadDao.getThreadReportsByUserIdPaginated(userId, pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional
+    public Pagination<Report> getThreadReportsPaginated(final int pageNum, final int pageSize){
+        LOGGER.debug("Searching for all thread reports.");
+        return userThreadDao.getThreadReportsPaginated(pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional
+    public Optional<Report> getThreadReportById(final long reportId){
+        LOGGER.debug("Searching for thread report with id {}", reportId);
+        return userThreadDao.getThreadReportById(reportId);
+    }
 }

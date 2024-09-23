@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
@@ -52,4 +53,20 @@ public interface UserService {
     Optional<String> getPasswordHash(User user);
 
     public Optional<User> getCurrentUser();
+
+    /**
+     *
+     * Get all the users in the Service.
+     *
+     * @return A List of all the users in the Service.
+     */
+    Pagination<User> getAllUsersPaginated(final long pageNum, final long pageSize);
+
+    /**
+     *
+     * Get all the blocked users in the Service.
+     *
+     * @return A List of all the blocked users in the Service.
+     */
+    Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize);
 }

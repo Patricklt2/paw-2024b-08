@@ -25,6 +25,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert jdbcInsert;
 
+    private final SimpleJdbcInsert reportsJdbcInsert;
     private final SimpleJdbcInsert votesJdbcInsert;
     private final SimpleJdbcInsert attachmentsJdbcInsert;
 
@@ -45,10 +46,20 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 rs.getLong("vote_count"));
     };
 
+    private static final RowMapper<Report> REPORT_ROW_MAPPER = (rs, rownum) -> new Report(rs.getLong("id"),
+            rs.getLong("user_id"),
+            rs.getLong("thread_id"),
+            rs.getLong("reported_id"),
+            "ANSWER",
+            rs.getString("report_reason"),
+            rs.getTimestamp("created_at"),
+            rs.getString("status"));
+
     public UserAnswerJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
         jdbcInsert = new SimpleJdbcInsert(ds).withTableName("answers").usingGeneratedKeyColumns("id", "created_at");
 
+        reportsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_reports").usingGeneratedKeyColumns("id");
         votesJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_upvotes");
         attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_attachments");
     }
@@ -190,5 +201,53 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         Long.class, threadId));
 
         return new Pagination<>(answers, pageNum, pageSize, total);
+    }
+
+    @Override
+    public Report reportUserAnswer(final long answerId, final long userId, final long reportedId, final String reportReason){
+        Map<String, Object> data = Map.of("user_id", userId, "answer_id", answerId, "reported_id", reportedId, "report_reason", reportReason);
+
+        long id;
+        try {
+            id = ((Number) Objects.requireNonNull(reportsJdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
+                    .longValue();
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Answer, User, or reported User doesn't exist", e);
+        }
+
+        Timestamp createdAt = new Timestamp(System.currentTimeMillis());
+        // TODO : Cambiar reportType y reportStatus a enums
+        return new Report(id, userId, answerId, reportedId,"ANSWER", reportReason, createdAt,"OPEN");
+    }
+
+    @Override
+    public Pagination<Report> getAnswerReports(final long pageNum, final long pageSize){
+        List<Report> reports = jdbcTemplate.query("SELECT * FROM answer_reports tr " +
+                        "LEFT JOIN report_status rs ON tr.report_status = rs.id LIMIT ? OFFSET ?",
+                REPORT_ROW_MAPPER,
+                pageSize, (pageNum - 1) * pageSize).stream().toList();
+
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM answer_reports", Long.class));
+
+        return new Pagination<>(reports, pageNum, pageSize, total);
+    }
+
+    @Override
+    public Optional<Report> getAnswerReportById(final long id){
+        return Optional.of(jdbcTemplate.query("SELECT * FROM answer_reports ar " +
+                "LEFT JOIN report_status rs ON ar.report_status = rs.id " +
+                "WHERE ar.id = ? ", REPORT_ROW_MAPPER, id).getFirst());
+    }
+
+    @Override
+    public Pagination<Report> getAnswerReportsByUserIdPaginated(final long userId, final int pageNum, final int pageSize){
+        List<Report> reports = jdbcTemplate.query("SELECT * FROM answer_reports ar " +
+                        "LEFT JOIN report_status rs ON ar.report_status = rs.id WHERE ar.reported_id = ? LIMIT ? OFFSET ?",
+                REPORT_ROW_MAPPER,
+                userId, pageSize, (pageNum - 1) * pageSize).stream().toList();
+
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM answer_reports ar WHERE ar.reported_id = ?", Long.class, userId));
+
+        return new Pagination<>(reports, pageNum, pageSize, total);
     }
 }

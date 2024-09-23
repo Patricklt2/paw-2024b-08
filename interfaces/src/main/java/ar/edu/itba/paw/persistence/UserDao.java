@@ -2,8 +2,10 @@ package ar.edu.itba.paw.persistence;
 
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserWithoutRoles;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 public interface UserDao {
@@ -48,4 +50,20 @@ public interface UserDao {
      * @return The user's hashed password if found.
      */
     Optional<String> getPasswordHash(long id);
+
+    /**
+     *
+     * Get all the users in the DB.
+     *
+     * @return A List of all the users in the db.
+     */
+    Pagination<User> getAllUsersPaginated(final long pageNum, final long pageSize);
+
+    /**
+     *
+     * Get all the blocked users in the DB.
+     *
+     * @return A List of all the blocked users in the db.
+     */
+    Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize);
 }
