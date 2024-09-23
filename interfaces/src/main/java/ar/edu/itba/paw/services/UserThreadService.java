@@ -125,4 +125,11 @@ public interface UserThreadService {
      * @return
      */
     Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum, final int pageSize);
+
+    /**
+     *
+     * @param userThreadReport
+     * @param status
+     */
+    void setReportStatus(UserThreadReport userThreadReport, ReportStatus status);
 }

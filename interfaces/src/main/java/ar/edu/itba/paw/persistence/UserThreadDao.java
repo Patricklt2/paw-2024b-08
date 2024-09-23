@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
@@ -121,4 +122,11 @@ public interface UserThreadDao {
    * @return
    */
   Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum, final int pageSize);
+
+  /**
+   *
+   * @param userThreadReport
+   * @param status
+   */
+  void setReportStatus(UserThreadReport userThreadReport, ReportStatus status);
 }

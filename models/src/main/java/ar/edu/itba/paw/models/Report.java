@@ -7,9 +7,9 @@ public class Report extends Identified<Long> {
     final UserWithoutRoles user;
     final String reportReason;
     final Timestamp reportDate;
-    final String reportStatus;
+    final ReportStatus reportStatus;
 
-    public Report(final long reportId, final UserWithoutRoles user, final String reportReason, final Timestamp reportDate, final String reportStatus) {
+    public Report(final long reportId, final UserWithoutRoles user, final String reportReason, final Timestamp reportDate, final ReportStatus reportStatus) {
         super(reportId);
         this.user = user;
         this.reportReason = reportReason;
@@ -29,7 +29,7 @@ public class Report extends Identified<Long> {
         return reportDate;
     }
 
-    public String getReportStatus() {
+    public ReportStatus getReportStatus() {
         return reportStatus;
     }
 

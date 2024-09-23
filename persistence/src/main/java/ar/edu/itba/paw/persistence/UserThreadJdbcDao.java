@@ -91,7 +91,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         tags, attachments),
                 rs.getString("tr.report_reason"),
                 rs.getTimestamp("tr.created_at"),
-                rs.getString("rs.status"));
+                ReportStatus.valueOf(rs.getString("rs.status")));
     };
 
     public UserThreadJdbcDao(final DataSource ds) {
@@ -359,7 +359,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         Timestamp createdAt = new Timestamp(System.currentTimeMillis());
         // TODO : Cambiar reportStatus a enum
-        return new UserThreadReport(id, user, reportedThread, reportReason, createdAt,"OPEN");
+        return new UserThreadReport(id, user, reportedThread, reportReason, createdAt,ReportStatus.OPEN);
     }
 
     @Override
@@ -490,6 +490,23 @@ public class UserThreadJdbcDao implements UserThreadDao {
             closedTJdbcInsert.execute(Map.of("thread_id", threadId));
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("Thread is already closed!", e);
+        }
+    }
+
+    @Override
+    public void setReportStatus(UserThreadReport userAnswerReport, ReportStatus status){
+        final Long status_id = jdbcTemplate.queryForObject("SELECT id FROM report_status WHERE status LIKE ?", Long.class, status.toString());
+
+        if (status_id != null) {
+            Map<String, Object> data = Map.of("id", userAnswerReport.getId(),
+                    "user_id", userAnswerReport.getUser().getId(),
+                    "thread_id", userAnswerReport.getReportedThread().getId(),
+                    "report_reason", userAnswerReport.getReportReason(),
+                    "report_status", status_id, "created_at",
+                    userAnswerReport.getReportDate());
+            reportsJdbcInsert.execute(data);
+        } else {
+            throw new InvalidEntryException("Intended status does not exist", null);
         }
     }
 }

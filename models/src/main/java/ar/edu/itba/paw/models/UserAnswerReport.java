@@ -10,7 +10,7 @@ public class UserAnswerReport extends Report {
                             final UserWithoutRoles user,
                             final UserAnswer reportedAnswer,
                             final String reportReason,
-                            final Timestamp reportDate, final String reportStatus) {
+                            final Timestamp reportDate, final ReportStatus reportStatus) {
         super(reportId, user, reportReason, reportDate, reportStatus);
         this.reportedAnswer = reportedAnswer;
     }

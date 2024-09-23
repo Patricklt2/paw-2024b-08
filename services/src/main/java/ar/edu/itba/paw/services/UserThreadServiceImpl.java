@@ -160,4 +160,17 @@ public class UserThreadServiceImpl implements UserThreadService {
         LOGGER.debug("Searching for thread report with id {}", reportId);
         return userThreadDao.getThreadReportById(reportId);
     }
+
+    @Override
+    @Transactional
+    public void setReportStatus(UserThreadReport userThreadReport, ReportStatus status){
+        try {
+            LOGGER.debug("Setting thread report {} status to {}", userThreadReport, status);
+            userThreadDao.setReportStatus(userThreadReport, status);
+            LOGGER.info("Set report {} to user {}", userThreadReport.getId(), status);
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid report status", e);
+            throw new IllegalArgumentException("Invalid report status");
+        }
+    }
 }

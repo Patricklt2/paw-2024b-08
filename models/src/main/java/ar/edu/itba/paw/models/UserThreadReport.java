@@ -11,7 +11,7 @@ public class UserThreadReport extends Report {
                             final UserWithoutRoles user,
                             final UserThread reportedThread,
                             final String reportReason,
-                            final Timestamp reportDate, final String reportStatus) {
+                            final Timestamp reportDate, final ReportStatus reportStatus) {
         super(reportId, user, reportReason, reportDate, reportStatus);
         this.reportedThread = reportedThread;
     }

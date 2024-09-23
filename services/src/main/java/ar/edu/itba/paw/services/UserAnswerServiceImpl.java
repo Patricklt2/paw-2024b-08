@@ -154,6 +154,19 @@ public class UserAnswerServiceImpl implements UserAnswerService {
         return userAnswerDao.getAnswerReportsToUserIdPaginated(userId, pageNum, pageSize);
     }
 
+    @Override
+    @Transactional
+    public void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status){
+        try {
+            LOGGER.debug("Setting answer report {} status to {}", userAnswerReport, status);
+            userAnswerDao.setReportStatus(userAnswerReport, status);
+            LOGGER.info("Set report {} to user {}", userAnswerReport.getId(), status);
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid report status", e);
+            throw new IllegalArgumentException("Invalid report status");
+        }
+    }
+
     private String getThreadUrl(final long id) {
         return String.format("http://pawserver.it.itba.edu.ar/paw-2024b-08/thread/%d", id);
     }

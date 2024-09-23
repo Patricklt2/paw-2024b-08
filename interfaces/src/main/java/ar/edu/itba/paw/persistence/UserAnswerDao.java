@@ -108,4 +108,11 @@ public interface UserAnswerDao {
      * @return
      */
     Pagination<UserAnswerReport> getAnswerReportsToUserIdPaginated(final long userId, final int pageNum, final int pageSize);
+
+    /**
+     *
+     * @param userAnswerReport
+     * @param status
+     */
+    void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status);
 }
