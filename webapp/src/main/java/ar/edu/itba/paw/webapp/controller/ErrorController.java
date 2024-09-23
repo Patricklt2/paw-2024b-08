@@ -45,8 +45,7 @@ public class ErrorController {
     @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ModelAndView handle405Exception() {
-        ModelAndView mav = null;
-        //mav = new ModelAndView("405");
+        ModelAndView mav = new ModelAndView("405");
         return mav;
     }
 
