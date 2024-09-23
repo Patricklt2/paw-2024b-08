@@ -4,39 +4,21 @@ import java.sql.Timestamp;
 import java.util.Objects;
 
 public class Report extends Identified<Long> {
-    final long userId;
-    final long reportedItemId;
-    final long reportedUserId;
-    final String reportType;
+    final UserWithoutRoles user;
     final String reportReason;
     final Timestamp reportDate;
     final String reportStatus;
 
-    public Report(final long reportId, final long userId, final long reportedItemId, final long reportedUserId, final String reportType, final String reportReason, final Timestamp reportDate, final String reportStatus) {
+    public Report(final long reportId, final UserWithoutRoles user, final String reportReason, final Timestamp reportDate, final String reportStatus) {
         super(reportId);
-        this.userId = userId;
-        this.reportedItemId = reportedItemId;
-        this.reportedUserId = reportedUserId;
-        this.reportType = reportType;
+        this.user = user;
         this.reportReason = reportReason;
         this.reportDate = reportDate;
         this.reportStatus = reportStatus;
     }
 
-    public long getUserId() {
-        return userId;
-    }
-
-    public long getReportedItemId() {
-        return reportedItemId;
-    }
-
-    public long getReportedUserId() {
-        return reportedUserId;
-    }
-
-    public String getReportType() {
-        return reportType;
+    public UserWithoutRoles getUser() {
+        return user;
     }
 
     public String getReportReason() {
@@ -53,13 +35,10 @@ public class Report extends Identified<Long> {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, userId=%d, reportedItemId=%d, reportedUserId=%d, reportType=%s]",
+        return String.format("%s[id=%d, user=%s]",
                 getClass().getSimpleName(),
                 getId(),
-                getUserId(),
-                getReportedItemId(),
-                getReportedUserId(),
-                getReportType());
+                getUser());
     }
 
     @Override
@@ -70,10 +49,7 @@ public class Report extends Identified<Long> {
         if (!(super.equals(o) && o instanceof Report other))
             return false;
 
-        return Objects.equals(reportType, other.getReportType())
-                && Objects.equals(userId, other.getUserId())
-                && Objects.equals(reportedItemId, other.getReportedItemId())
-                && Objects.equals(reportedUserId, other.getReportedUserId())
+        return Objects.equals(user, other.getUser())
                 && Objects.equals(reportReason, other.getReportReason())
                 && Objects.equals(reportDate, other.getReportDate())
                 && Objects.equals(reportStatus, other.getReportStatus());
@@ -81,6 +57,6 @@ public class Report extends Identified<Long> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(userId, reportedItemId, reportedUserId, reportType, reportDate, reportStatus);
+        return Objects.hash(user, reportDate, reportStatus, reportReason ,getId());
     }
 }

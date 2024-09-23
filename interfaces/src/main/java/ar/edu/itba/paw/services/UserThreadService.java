@@ -105,17 +105,17 @@ public interface UserThreadService {
     /**
      *
      */
-    Report reportUserThread(final UserThread thread, final long userId, final String reportReason);
+    UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread, final String reportReason);
 
     /**
      *
      */
-    Pagination<Report> getThreadReportsPaginated(final int pageNum, final int pageSize);
+    Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize);
 
     /**
      *
      */
-    Optional<Report> getThreadReportById(final long reportId);
+    Optional<UserThreadReport> getThreadReportById(final long reportId);
 
     /**
      *
@@ -124,5 +124,5 @@ public interface UserThreadService {
      * @param pageSize
      * @return
      */
-    Pagination<Report> getThreadReportsByUserIdPaginated(final long userId, final int pageNum, final int pageSize);
+    Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum, final int pageSize);
 }

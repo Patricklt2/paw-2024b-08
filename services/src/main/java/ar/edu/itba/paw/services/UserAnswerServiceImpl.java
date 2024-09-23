@@ -126,30 +126,32 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional
-    public Report reportUserAnswer(final UserAnswer answer, final long userId, final String reportReason){
-        LOGGER.debug("Creating report by user with Id {} to {}", userId, answer);
-        return userAnswerDao.reportUserAnswer(answer.getId(), userId, answer.getUser().getId(), reportReason);
+    public UserAnswerReport reportUserAnswer(final UserWithoutRoles user, final UserAnswer reportedAnswer, final String reportReason){
+        LOGGER.debug("Creating report by user {} to {}", user, reportedAnswer);
+        UserAnswerReport r = userAnswerDao.reportUserAnswer(user, reportedAnswer, reportReason);
+        LOGGER.info("Reported answer {}", r.getId());
+        return r;
     }
 
     @Override
-    @Transactional
-    public Pagination<Report> getAnswerReports(final long pageNum, final long pageSize){
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswerReport> getAnswerReports(final long pageNum, final long pageSize){
         LOGGER.debug("Searching for all answer reports.");
         return userAnswerDao.getAnswerReports(pageNum, pageSize);
     }
 
     @Override
-    @Transactional
-    public Optional<Report> getAnswerReportById(final long id){
+    @Transactional(readOnly = true)
+    public Optional<UserAnswerReport> getAnswerReportById(final long id){
         LOGGER.debug("Searching for answer report with id {}", id);
         return userAnswerDao.getAnswerReportById(id);
     }
 
     @Override
-    @Transactional
-    public Pagination<Report> getAnswerReportsByUserIdPaginated(final long userId, final int pageNum, final int pageSize){
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswerReport> getAnswerReportsToUserIdPaginated(final long userId, final int pageNum, final int pageSize){
         LOGGER.debug("Searching for all answer reports with user {}.", userId);
-        return userAnswerDao.getAnswerReportsByUserIdPaginated(userId, pageNum, pageSize);
+        return userAnswerDao.getAnswerReportsToUserIdPaginated(userId, pageNum, pageSize);
     }
 
     private String getThreadUrl(final long id) {

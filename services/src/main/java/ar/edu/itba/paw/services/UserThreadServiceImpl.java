@@ -22,7 +22,7 @@ public class UserThreadServiceImpl implements UserThreadService {
     private final TagService tagService;
     private final ImageService imageService;
 
-    private final static Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
+    private final static Logger LOGGER = LoggerFactory.getLogger(UserThreadServiceImpl.class);
 
     public UserThreadServiceImpl(UserThreadDao userThreadDao, TagService tagService, ImageService imageService) {
         this.userThreadDao = userThreadDao;
@@ -132,29 +132,31 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional
-    public Report reportUserThread(final UserThread thread, final long userId, final String reportReason){
-        LOGGER.debug("Creating report by user with Id {} to {}", userId, thread);
-        return userThreadDao.reportUserThread(thread.getId(), userId, thread.getUser().getId(), reportReason);
+    public UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread, final String reportReason){
+        LOGGER.debug("Creating report by user {} to {}", user, reportedThread);
+        UserThreadReport r = userThreadDao.reportUserThread(user, reportedThread, reportReason);
+        LOGGER.info("Reported thread {}", r.getId());
+        return r;
     }
 
 
     @Override
-    @Transactional
-    public Pagination<Report> getThreadReportsByUserIdPaginated(final long userId, final int pageNum, final int pageSize){
+    @Transactional(readOnly = true)
+    public Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum, final int pageSize){
         LOGGER.debug("Searching for all thread reports for user {}.", userId);
-        return userThreadDao.getThreadReportsByUserIdPaginated(userId, pageNum, pageSize);
+        return userThreadDao.getThreadReportsToUserIdPaginated(userId, pageNum, pageSize);
     }
 
     @Override
-    @Transactional
-    public Pagination<Report> getThreadReportsPaginated(final int pageNum, final int pageSize){
+    @Transactional(readOnly = true)
+    public Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize){
         LOGGER.debug("Searching for all thread reports.");
         return userThreadDao.getThreadReportsPaginated(pageNum, pageSize);
     }
 
     @Override
-    @Transactional
-    public Optional<Report> getThreadReportById(final long reportId){
+    @Transactional(readOnly = true)
+    public Optional<UserThreadReport> getThreadReportById(final long reportId){
         LOGGER.debug("Searching for thread report with id {}", reportId);
         return userThreadDao.getThreadReportById(reportId);
     }

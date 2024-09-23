@@ -90,17 +90,17 @@ public interface UserAnswerService {
     /**
      *
      */
-    Report reportUserAnswer(final UserAnswer answer, final long userId, final String reportReason);
+    UserAnswerReport reportUserAnswer(final UserWithoutRoles user, final UserAnswer reportedAnswer, final String reportReason);
 
     /**
      *
      */
-    Pagination<Report> getAnswerReports(final long pageNum, final long pageSize);
+    Pagination<UserAnswerReport> getAnswerReports(final long pageNum, final long pageSize);
 
     /**
      *
      */
-    Optional<Report> getAnswerReportById(final long id);
+    Optional<UserAnswerReport> getAnswerReportById(final long id);
 
     /**
      *
@@ -109,5 +109,5 @@ public interface UserAnswerService {
      * @param pageSize
      * @return
      */
-    Pagination<Report> getAnswerReportsByUserIdPaginated(final long userId, final int pageNum, final int pageSize);
+    Pagination<UserAnswerReport> getAnswerReportsToUserIdPaginated(final long userId, final int pageNum, final int pageSize);
 }

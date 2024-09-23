@@ -36,7 +36,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         final List<Tag> tags = Objects.isNull(tagsArray)
                 ? List.of()
                 // Please, don't ask
-                : Arrays.asList((Object[]) tagsArray.getArray()).stream().map(o -> {
+                : Arrays.stream((Object[]) tagsArray.getArray()).map(o -> {
                     final String[] parts = ((String) o).split(":");
                     return new Tag(Long.parseLong(parts[0]), parts[1]);
                 }).toList();
@@ -45,7 +45,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         final List<Long> attachments = Objects.isNull(attachmentsArray)
                 ? List.of()
                 // Please, don't ask
-                : Arrays.asList((Object[]) attachmentsArray.getArray()).stream().map(o -> (Long) o).toList();
+                : Arrays.stream((Object[]) attachmentsArray.getArray()).map(o -> (Long) o).toList();
 
         return new UserThread(
                 rs.getLong("id"),
@@ -61,14 +61,38 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 attachments);
     };
 
-    private static final RowMapper<Report> REPORT_ROW_MAPPER = (rs, rownum) -> new Report(rs.getLong("id"),
-            rs.getLong("user_id"),
-            rs.getLong("thread_id"),
-            rs.getLong("reported_id"),
-            "THREAD",
-            rs.getString("report_reason"),
-            rs.getTimestamp("created_at"),
-            rs.getString("status"));
+    private static final RowMapper<UserThreadReport> REPORT_ROW_MAPPER = (rs, rownum) -> {
+        final Array tagsArray = rs.getArray("tags");
+        final List<Tag> tags = Objects.isNull(tagsArray)
+                ? List.of()
+                // Please, don't ask
+                : Arrays.stream((Object[]) tagsArray.getArray()).map(o -> {
+            final String[] parts = ((String) o).split(":");
+            return new Tag(Long.parseLong(parts[0]), parts[1]);
+        }).toList();
+
+        final Array attachmentsArray = rs.getArray("attachments");
+        final List<Long> attachments = Objects.isNull(attachmentsArray)
+                ? List.of()
+                // Please, don't ask
+                : Arrays.stream((Object[]) attachmentsArray.getArray()).map(o -> (Long) o).toList();
+
+
+        return new UserThreadReport(rs.getLong("tr.id"),
+                new UserWithoutRoles(rs.getLong("u.id"), rs.getString("u.email")),
+                new UserThread(rs.getLong("t.id"),
+                        new UserWithoutRoles(rs.getLong("ru.id"), rs.getString("ru.email")),
+                        rs.getString("t.title"),
+                        rs.getString("t.body"),
+                        rs.getTimestamp("t.created_at"),
+                        rs.getLong("t.correct"),
+                        rs.getBoolean("is_closed"),
+                        rs.getLong("answer_count"),
+                        tags, attachments),
+                rs.getString("tr.report_reason"),
+                rs.getTimestamp("tr.created_at"),
+                rs.getString("rs.status"));
+    };
 
     public UserThreadJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
@@ -77,7 +101,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         closedTJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_closed");
         tagsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_tags");
         attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_attachments");
-        reportsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_reports").usingGeneratedKeyColumns("id");;
+        reportsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_reports").usingGeneratedKeyColumns("id");
     }
 
     @Override
@@ -158,7 +182,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public Optional<UserThread> findById(long id) {
-        final Optional<UserThread> ut = jdbcTemplate
+
+        return jdbcTemplate
                 .query("""
                         SELECT t.*,
                             u.email,
@@ -180,8 +205,6 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         """, ROW_MAPPER, id)
                 .stream()
                 .findFirst();
-
-        return ut;
     }
 
     @Override
@@ -323,8 +346,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
-    public Report reportUserThread(final long threadId, final long userId, final long reportedUserId, final String reportReason){
-        Map<String, Object> data = Map.of("user_id", userId, "thread_id", threadId, "reported_id", reportedUserId, "report_reason", reportReason);
+    public UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread, final String reportReason){
+        Map<String, Object> data = Map.of("user_id", user.getId(), "thread_id", reportedThread.getId(), "reported_id", reportedThread.getUser().getId(), "report_reason", reportReason);
 
         long id;
         try {
@@ -335,14 +358,40 @@ public class UserThreadJdbcDao implements UserThreadDao {
         }
 
         Timestamp createdAt = new Timestamp(System.currentTimeMillis());
-        // TODO : Cambiar reportType y reportStatus a enums
-        return new Report(id, userId, threadId, reportedUserId,"THREAD", reportReason, createdAt,"OPEN");
+        // TODO : Cambiar reportStatus a enum
+        return new UserThreadReport(id, user, reportedThread, reportReason, createdAt,"OPEN");
     }
 
     @Override
-    public Pagination<Report> getThreadReportsPaginated(final int pageNum, final int pageSize){
-        List<Report> reports = jdbcTemplate.query("SELECT * FROM thread_reports tr " +
-                "LEFT JOIN report_status rs ON tr.report_status = rs.id LIMIT ? OFFSET ?",
+    public Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize){
+        List<UserThreadReport> reports = jdbcTemplate.query("SELECT *, " +
+                        "(tc.thread_id IS NOT NULL) AS is_closed, " +
+                        "COUNT(DISTINCT a.id) AS answer_count, " +
+                        "ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags, " +
+                        "ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments " +
+                        "FROM thread_reports tr " +
+                        "JOIN report_status rs ON tr.report_status = rs.id " +
+                        "JOIN users u ON tr.user_id = u.id " +
+                        "JOIN threads t ON tr.thread_id = t.id " +
+                        "JOIN users ru ON t.user_id = ru.id " +
+                        "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
+                        "LEFT JOIN answers a ON t.id = a.thread_id " +
+                        "LEFT JOIN thread_tags tt ON t.id = tt.thread_id " +
+                        "LEFT JOIN tags t2 ON tt.tag_id = t2.id " +
+                        "LEFT JOIN thread_attachments ta ON t.id = ta.thread_id " +
+                        "GROUP BY tr.id," +
+                        "u.id, " +
+                        "tc.thread_id, " +
+                        "rs.id, " +
+                        "a.id, " +
+                        "ru.id, " +
+                        "ta.thread_id, " +
+                        "ta.image_id, " +
+                        "t.id, " +
+                        "tt.thread_id, " +
+                        "tt.tag_id, " +
+                        "t2.id " +
+                        "LIMIT ? OFFSET ? ",
                 REPORT_ROW_MAPPER,
                 pageSize, (pageNum - 1) * pageSize).stream().toList();
 
@@ -352,20 +401,75 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
-    public Optional<Report> getThreadReportById(final long reportId){
-        return Optional.of(jdbcTemplate.query("SELECT * FROM thread_reports tr " +
-                        "LEFT JOIN report_status rs ON tr.report_status = rs.id " +
-                        "WHERE tr.id = ? ", REPORT_ROW_MAPPER, reportId).getFirst());
+    public Optional<UserThreadReport> getThreadReportById(final long reportId){
+        return Optional.of(jdbcTemplate.query("SELECT *, " +
+                "(tc.thread_id IS NOT NULL) AS is_closed, " +
+                "COUNT(DISTINCT a.id) AS answer_count, " +
+                "ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags, " +
+                "ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments " +
+                "FROM thread_reports tr " +
+                "JOIN report_status rs ON tr.report_status = rs.id " +
+                "JOIN users u ON tr.user_id = u.id " +
+                "JOIN threads t ON tr.thread_id = t.id " +
+                "JOIN users ru ON t.user_id = ru.id " +
+                "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
+                "LEFT JOIN answers a ON t.id = a.thread_id " +
+                "LEFT JOIN thread_tags tt ON t.id = tt.thread_id " +
+                "LEFT JOIN tags t2 ON tt.tag_id = t2.id " +
+                "LEFT JOIN thread_attachments ta ON t.id = ta.thread_id " +
+                "WHERE tr.id = ? " +
+                "GROUP BY tr.id," +
+                "u.id, " +
+                "tc.thread_id, " +
+                "rs.id, " +
+                "a.id, " +
+                "ru.id, " +
+                "ta.thread_id, " +
+                "ta.image_id, " +
+                "t.id, " +
+                "tt.thread_id, " +
+                "tt.tag_id, " +
+                "t2.id "
+                , REPORT_ROW_MAPPER, reportId).getFirst());
     }
 
     @Override
-    public Pagination<Report> getThreadReportsByUserIdPaginated(final long userId, final int pageNum, final int pageSize){
-        List<Report> reports = jdbcTemplate.query("SELECT * FROM thread_reports tr " +
-                        "LEFT JOIN report_status rs ON tr.report_status = rs.id WHERE tr.reported_id = ? LIMIT ? OFFSET ?",
+    public Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum, final int pageSize){
+        List<UserThreadReport> reports = jdbcTemplate.query("SELECT *, " +
+                        "(tc.thread_id IS NOT NULL) AS is_closed, " +
+                        "COUNT(DISTINCT a.id) AS answer_count, " +
+                        "ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags, " +
+                        "ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments " +
+                        "FROM thread_reports tr " +
+                        "JOIN report_status rs ON tr.report_status = rs.id " +
+                        "JOIN users u ON tr.user_id = u.id " +
+                        "JOIN threads t ON tr.thread_id = t.id " +
+                        "JOIN users ru ON t.user_id = ru.id " +
+                        "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
+                        "LEFT JOIN answers a ON t.id = a.thread_id " +
+                        "LEFT JOIN thread_tags tt ON t.id = tt.thread_id " +
+                        "LEFT JOIN tags t2 ON tt.tag_id = t2.id " +
+                        "LEFT JOIN thread_attachments ta ON t.id = ta.thread_id " +
+                        "WHERE ru.id = ? " +
+                        "GROUP BY tr.id," +
+                        "u.id, " +
+                        "tc.thread_id, " +
+                        "rs.id, " +
+                        "a.id, " +
+                        "ru.id, " +
+                        "ta.thread_id, " +
+                        "ta.image_id, " +
+                        "t.id, " +
+                        "tt.thread_id, " +
+                        "tt.tag_id, " +
+                        "t2.id " +
+                        "LIMIT ? OFFSET ?",
                 REPORT_ROW_MAPPER,
                 userId, pageSize, (pageNum - 1) * pageSize).stream().toList();
 
-        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM thread_reports tr WHERE tr.reported_id = ?", Long.class, userId));
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM thread_reports tr " +
+                "JOIN threads t ON tr.thread_id = t.id " +
+                "WHERE t.user_id = ?", Long.class, userId));
 
         return new Pagination<>(reports, pageNum, pageSize, total);
     }
