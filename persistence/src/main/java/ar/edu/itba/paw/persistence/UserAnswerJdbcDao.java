@@ -50,7 +50,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
             rs.getLong("user_id"),
             rs.getLong("thread_id"),
             rs.getLong("reported_id"),
-            "THREAD",
+            "ANSWER",
             rs.getString("report_reason"),
             rs.getTimestamp("created_at"),
             rs.getString("status"));
