@@ -6,6 +6,9 @@ VALUES (1, 2, 2, 'Off topic', '1970-01-01 00:00:00');
 INSERT INTO answer_reports (id, user_id, answer_id, report_reason, report_status, created_at)
 VALUES (1, 1, 1, 'Real spam', 2, '1970-01-01 00:00:00');
 
+INSERT INTO answer_hidden (answer_id)
+VALUES (1);
+
 INSERT INTO answers (id, user_id, thread_id, body, created_at)
 VALUES (2, 2, 3, 'Wrong', '1970-01-01 00:00:00');
 
@@ -22,3 +25,9 @@ VALUES (3, 1);
 
 INSERT INTO answer_reports (id, user_id, answer_id, report_reason, report_status, created_at)
 VALUES (3, 3, 3, 'Im BOTTI :]', 3, '1970-01-01 00:00:00');
+
+INSERT INTO answer_upvotes (user_id, answer_id)
+VALUES (1, 3);
+
+INSERT INTO answer_upvotes (user_id, answer_id)
+VALUES (2, 3);

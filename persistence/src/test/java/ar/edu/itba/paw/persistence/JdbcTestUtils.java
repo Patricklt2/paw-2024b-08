@@ -77,16 +77,17 @@ public class JdbcTestUtils {
             private static final UserWithoutRoles BOT = Preexisting.Users.BOT_ROLELESS;
 
             public static final UserThread SIMPLE = new UserThread(1, HUMAN, "No answer", "Body", EPOCH_GMT_M3,
-                    null);
+                    null, false, 0, false);
 
             public static final UserThread NO_CORRECT = new UserThread(2, HUMAN, "1 answer", "Body", EPOCH_GMT_M3,
-                    null);
+                    null, false, 1, false);
 
             public static final UserThread FULL = new UserThread(3, HUMAN, "2 answers and 1 correct",
-                    "Body with images and tags", new Timestamp(EPOCH_GMT_M3.getTime() + 1000), 3L);
+                    "Body with images and tags", new Timestamp(EPOCH_GMT_M3.getTime() + 1000),
+                    3L, false, 2, false);
 
             public static final UserThread SPAM = new UserThread(4, BOT, "1 answer = 1 pushup",
-                    "Please help me do my homework", EPOCH_GMT_M3, null);
+                    "Please help me do my homework", EPOCH_GMT_M3, null, false, 0, false);
         }
 
         public class Answers {
@@ -97,12 +98,13 @@ public class JdbcTestUtils {
             private static final long IMAGE_ID = Preexisting.Images.USED.getId();
 
             public static final UserAnswer OFFTOPIC = new UserAnswer(1, BOT, NO_CORRECT_ID, "Off topic", EPOCH_GMT_M3,
-                    List.of());
+                    List.of(), 0, true);
 
-            public static final UserAnswer WRONG = new UserAnswer(2, BOT, FULL_ID, "Wrong", EPOCH_GMT_M3, List.of());
+            public static final UserAnswer WRONG = new UserAnswer(2, BOT, FULL_ID, "Wrong", EPOCH_GMT_M3, List.of(), 0,
+                    false);
 
             public static final UserAnswer RIGHT = new UserAnswer(3, HUMAN, FULL_ID, "Correct and with images",
-                    EPOCH_GMT_M3, List.of(IMAGE_ID));
+                    EPOCH_GMT_M3, List.of(IMAGE_ID), 2, false);
         }
 
         public class Reports {
