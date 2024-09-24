@@ -1,10 +1,13 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 public interface TagDao {
     /**
@@ -46,4 +49,20 @@ public interface TagDao {
      * @return The list of tags.
      */
     List<Tag> getTopLevelTags();
+
+    /**
+     * Create a tag in the DB.
+     *
+     * @param tag Tag of the tag that will be created.
+     * @return The created tag.
+     * @throws InvalidEntryException if tag already exists.
+     */
+    Tag create(String tag);
+
+    /**
+     * Delete a tag by its id on the DB.
+     *
+     * @param id The id of the tag to be deleted.
+     */
+    void deleteTagById(final long id);
 }

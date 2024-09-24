@@ -2,18 +2,23 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
 @Repository
 public class TagJdbcDao implements TagDao {
     private final JdbcTemplate jdbcTemplate;
+    private final SimpleJdbcInsert jdbcInsert;
 
     private static final RowMapper<Tag> ROW_MAPPER = (rs, rowNum) -> new Tag(
             rs.getLong("id"),
@@ -21,6 +26,7 @@ public class TagJdbcDao implements TagDao {
 
     public TagJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
+        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("tag").usingGeneratedKeyColumns("id");
     }
 
     @Override
@@ -31,6 +37,27 @@ public class TagJdbcDao implements TagDao {
         final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM tags", Long.class));
 
         return new Pagination<>(tags, pageNum, pageSize, total);
+    }
+
+    @Override
+    public void deleteTagById(final long id){
+        jdbcTemplate.update("DELETE FROM tags WHERE id = ?", id);
+    }
+
+    @Override
+    public Tag create(String tag){
+        Map<String, Object> data = Map.of("tag", tag);
+
+        long id;
+
+        try{
+            id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
+                    .longValue();
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Tag with that tag already exists", e);
+        }
+
+        return new Tag(id, tag);
     }
 
     @Override

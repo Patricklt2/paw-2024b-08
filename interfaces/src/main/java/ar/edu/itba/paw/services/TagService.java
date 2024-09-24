@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
+import ar.edu.itba.paw.models.exceptions.TagExistsException;
 
 public interface TagService {
     /**
@@ -47,4 +48,20 @@ public interface TagService {
      * @throws IllegalArgumentException If pageSize or pageNum < 1.
      */
     Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Create a tag in the Service.
+     *
+     * @param tag Tag of the tag that will be created.
+     * @return The created tag.
+     * @throws TagExistsException If tag already exists.
+     */
+    Tag create(String tag);
+
+    /**
+     * Delete a tag by its id on the DB.
+     *
+     * @param id The id of the tag to be deleted.
+     */
+    void deleteTagById(final long id);
 }
