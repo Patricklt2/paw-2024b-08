@@ -117,8 +117,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         SELECT a.*,
                             u.email,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
-                            COALESCE(COUNT(au.answer_id), 0) AS vote_count,
-                            ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
+                            COALESCE(COUNT(au.user_id), 0) AS vote_count,
+                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
                         FROM answers a
                             JOIN users u ON a.user_id = u.id
                             LEFT JOIN answer_upvotes au ON au.answer_id = a.id
@@ -141,8 +141,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         SELECT a.*,
                             u.email,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
-                            COALESCE(COUNT(au.answer_id), 0) AS vote_count,
-                            ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
+                            COALESCE(COUNT(au.user_id), 0) AS vote_count,
+                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
                         FROM answers a
                             JOIN users u ON a.user_id = u.id
                             LEFT JOIN answer_upvotes au ON au.answer_id = a.id
@@ -180,8 +180,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 SELECT a.*,
                     u.email,
                     (ah.answer_id IS NOT NULL) AS is_hidden,
-                    COALESCE(COUNT(au.answer_id), 0) AS vote_count,
-                    ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
+                    COALESCE(COUNT(au.user_id), 0) AS vote_count,
+                    ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
                 FROM answers a
                     JOIN users u ON a.user_id = u.id
                     LEFT JOIN answer_upvotes au ON au.answer_id = a.id
@@ -268,8 +268,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         SELECT a.*,
                             u.email,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
-                            COALESCE(COUNT(au.answer_id), 0) AS vote_count,
-                            ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
+                            COALESCE(COUNT(au.user_id), 0) AS vote_count,
+                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
                         FROM answer_upvotes au
                             JOIN answers a ON au.answer_id = a.id
                             JOIN users u ON a.user_id = u.id
@@ -315,32 +315,48 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     @Override
     public Pagination<UserAnswerReport> getAnswerReports(final long pageNum, final long pageSize) {
-        List<UserAnswerReport> reports = jdbcTemplate.query("SELECT *, " +
-                "(ah.answer_id IS NOT NULL) AS is_hidden, " +
-                "COALESCE(COUNT(au.answer_id), 0) AS vote_count, " +
-                "ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments " +
-                "FROM answer_reports ar " +
-                "JOIN report_status rs ON ar.report_status = rs.id " +
-                "JOIN users u ON ar.user_id = u.id " +
-                "JOIN answers a ON ar.answer_id = a.id " +
-                "JOIN users ru ON a.user_id = ru.id " +
-                "LEFT JOIN answer_attachments aa ON a.id = aa.answer_id " +
-                "LEFT JOIN answer_upvotes au ON a.id = au.answer_id " +
-                "LEFT JOIN answer_hidden ah ON a.id = ah.answer_id " +
-                "GROUP BY ar.id, " +
-                "rs.id, " +
-                "u.id, " +
-                "a.id, " +
-                "ru.id, " +
-                "aa.answer_id, " +
-                "aa.image_id, " +
-                "ah.answer_id, " +
-                "au.answer_id, " +
-                "au.user_id " +
-                "ORDER BY a.created_at DESC " +
-                "LIMIT ? OFFSET ?",
-                REPORT_ROW_MAPPER,
-                pageSize, (pageNum - 1) * pageSize).stream().toList();
+        List<UserAnswerReport> reports = jdbcTemplate
+                .query("""
+                        SELECT ar.id AS ar_id,
+                            ar.report_reason AS ar_report_reason,
+                            ar.created_at AS ar_created_at,
+                            rs.status AS rs_status,
+                            u.id AS u_id,
+                            u.email AS u_email,
+                            a.id AS a_id,
+                            a.thread_id AS a_thread_id,
+                            a.body AS a_body,
+                            a.created_at AS a_created_at,
+                            ru.id AS ru_id,
+                            ru.email AS ru_email,
+                            (ah.answer_id IS NOT NULL) AS is_hidden,
+                            COALESCE(COUNT(au.user_id), 0) AS vote_count,
+                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (
+                                WHERE aa.image_id IS NOT NULL
+                            ) AS attachments
+                        FROM answer_reports ar
+                            JOIN report_status rs ON ar.report_status = rs.id
+                            JOIN users u ON ar.user_id = u.id
+                            JOIN answers a ON ar.answer_id = a.id
+                            JOIN users ru ON a.user_id = ru.id
+                            LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
+                            LEFT JOIN answer_upvotes au ON a.id = au.answer_id
+                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
+                        GROUP BY ar.id,
+                            rs.id,
+                            u.id,
+                            a.id,
+                            ru.id,
+                            aa.answer_id,
+                            aa.image_id,
+                            ah.answer_id,
+                            au.answer_id
+                        ORDER BY a.created_at DESC
+                        LIMIT ? OFFSET ?;
+                        """,
+                        REPORT_ROW_MAPPER,
+                        pageSize, (pageNum - 1) * pageSize)
+                .stream().toList();
 
         final long total = Objects
                 .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM answer_reports", Long.class));
@@ -365,8 +381,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             ru.id AS ru_id,
                             ru.email AS ru_email,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
-                            COALESCE(COUNT(au.answer_id), 0) AS vote_count,
-                            ARRAY_AGG(aa.image_id) FILTER (
+                            COALESCE(COUNT(au.user_id), 0) AS vote_count,
+                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (
                                 WHERE aa.image_id IS NOT NULL
                             ) AS attachments
                         FROM answer_reports ar
@@ -386,8 +402,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             aa.answer_id,
                             aa.image_id,
                             ah.answer_id,
-                            au.answer_id,
-                            au.user_id
+                            au.answer_id
                         ORDER BY vote_count DESC,
                             a.created_at DESC;
                         """,
@@ -398,32 +413,48 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public Pagination<UserAnswerReport> getAnswerReportsToUserIdPaginated(final long userId, final int pageNum,
             final int pageSize) {
-        List<UserAnswerReport> reports = jdbcTemplate.query("SELECT *, " +
-                "(ah.answer_id IS NOT NULL) AS is_hidden, " +
-                "COALESCE(COUNT(au.answer_id), 0) AS vote_count, " +
-                "ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments " +
-                "FROM answer_reports ar " +
-                "JOIN report_status rs ON ar.report_status = rs.id " +
-                "JOIN users u ON ar.user_id = u.id " +
-                "JOIN answers a ON ar.answer_id = a.id " +
-                "JOIN users ru ON a.user_id = ru.id " +
-                "LEFT JOIN answer_attachments aa ON a.id = aa.answer_id " +
-                "LEFT JOIN answer_upvotes au ON a.id = au.answer_id " +
-                "LEFT JOIN answer_hidden ah ON a.id = ah.answer_id " +
-                "WHERE ru.id = ? " +
-                "GROUP BY ar.id, " +
-                "rs.id, " +
-                "u.id, " +
-                "a.id, " +
-                "ru.id, " +
-                "aa.image_id, " +
-                "ah.answer_id, " +
-                "au.answer_id, " +
-                "au.user_id " +
-                "ORDER BY a.created_at DESC " +
-                "LIMIT ? OFFSET ?",
-                REPORT_ROW_MAPPER,
-                userId, pageSize, (pageNum - 1) * pageSize).stream().toList();
+        List<UserAnswerReport> reports = jdbcTemplate
+                .query("""
+                        SELECT ar.id AS ar_id,
+                            ar.report_reason AS ar_report_reason,
+                            ar.created_at AS ar_created_at,
+                            rs.status AS rs_status,
+                            u.id AS u_id,
+                            u.email AS u_email,
+                            a.id AS a_id,
+                            a.thread_id AS a_thread_id,
+                            a.body AS a_body,
+                            a.created_at AS a_created_at,
+                            ru.id AS ru_id,
+                            ru.email AS ru_email,
+                            (ah.answer_id IS NOT NULL) AS is_hidden,
+                            COALESCE(COUNT(au.user_id), 0) AS vote_count,
+                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (
+                                WHERE aa.image_id IS NOT NULL
+                            ) AS attachments
+                        FROM answer_reports ar
+                            JOIN report_status rs ON ar.report_status = rs.id
+                            JOIN users u ON ar.user_id = u.id
+                            JOIN answers a ON ar.answer_id = a.id
+                            JOIN users ru ON a.user_id = ru.id
+                            LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
+                            LEFT JOIN answer_upvotes au ON a.id = au.answer_id
+                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
+                        WHERE ru.id = ?
+                        GROUP BY ar.id,
+                            rs.id,
+                            u.id,
+                            a.id,
+                            ru.id,
+                            aa.image_id,
+                            ah.answer_id,
+                            au.answer_id
+                        ORDER BY a.created_at DESC
+                        LIMIT ? OFFSET ?;
+                        """,
+                        REPORT_ROW_MAPPER,
+                        userId, pageSize, (pageNum - 1) * pageSize)
+                .stream().toList();
 
         final long total = Objects
                 .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM answer_reports ar " +
