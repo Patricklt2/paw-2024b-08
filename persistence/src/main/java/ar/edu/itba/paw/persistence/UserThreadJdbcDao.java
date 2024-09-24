@@ -153,6 +153,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
+    @Deprecated(forRemoval = true)
     public Pagination<UserThread> getPaginated(final int pageNum, final int pageSize) {
         final List<UserThread> uts = jdbcTemplate
                 .query("""
@@ -187,6 +188,70 @@ public class UserThreadJdbcDao implements UserThreadDao {
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
 
+    /**
+     * Retrieves a page of the most recent threads in the DB
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param order    Order to be sorted by.
+     * @return A list of paginated threads in the specified page.
+     */
+    private Pagination<UserThread> getPaginatedSorted(final int pageNum, final int pageSize, Orders order) {
+        final String query = String.format("""
+                        SELECT t.*,
+                            u.email,
+                            (tc.thread_id IS NOT NULL) AS is_closed,
+                            (th.thread_id IS NOT NULL) AS is_hidden,
+                            COUNT(DISTINCT a.id) AS answer_count,
+                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
+                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
+                        FROM threads t
+                            JOIN users u ON t.user_id = u.id
+                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
+                            LEFT JOIN answers a ON t.id = a.thread_id
+                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
+                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
+                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
+                        GROUP BY t.id,
+                            u.email,
+                            tc.thread_id,
+                            th.thread_id
+                        %s
+                        LIMIT ? OFFSET ?;
+                        """, order);
+
+        final List<UserThread> uts = jdbcTemplate
+                .query(query,
+                        ROW_MAPPER, pageSize, (pageNum - 1) * pageSize)
+                .stream().toList();
+
+        final long total = Objects
+                .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads", Long.class));
+
+        return new Pagination<>(uts, pageNum, pageSize, total);
+    }
+
+    @Override
+    public Pagination<UserThread> getPaginatedCreatedAtAsc(final int pageNum, final int pageSize){
+        return getPaginatedSorted(pageNum, pageSize, Orders.CreatedAtAsc);
+    }
+
+    @Override
+    public Pagination<UserThread> getPaginatedCreatedAtDesc(final int pageNum, final int pageSize){
+        return getPaginatedSorted(pageNum, pageSize, Orders.CreatedAtDesc);
+    }
+
+    @Override
+    public Pagination<UserThread> getPaginatedAnswerCountAsc(final int pageNum, final int pageSize){
+        return getPaginatedSorted(pageNum, pageSize, Orders.AnswerCountAsc);
+    }
+
+    @Override
+    public Pagination<UserThread> getPaginatedAnswerCountDesc(final int pageNum, final int pageSize){
+        return getPaginatedSorted(pageNum, pageSize, Orders.AnswerCountDesc);
+    }
+
     @Override
     public Optional<UserThread> findById(long id) {
 
@@ -218,6 +283,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
+    @Deprecated(forRemoval = true)
     public Pagination<UserThread> findByUserIdPaginated(final long id, final int pageNum, final int pageSize) {
         final List<UserThread> uts = jdbcTemplate
                 .query("""
@@ -252,7 +318,74 @@ public class UserThreadJdbcDao implements UserThreadDao {
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
 
+    /**
+     * Retrieve the threads by the user's id in the DB
+     *
+     * @param id       The user's id to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param order    Order to be sorted by.
+     * @return A list of paginated threads that the user has created.
+     */
+    private Pagination<UserThread> findByUserIdPaginatedSorted(final long id, final int pageNum, final int pageSize, Orders order) {
+        final String query = String.format("""
+                        SELECT t.*,
+                            u.email,
+                            (tc.thread_id IS NOT NULL) AS is_closed,
+                            (th.thread_id IS NOT NULL) AS is_hidden,
+                            COUNT(DISTINCT a.id) AS answer_count,
+                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
+                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
+                        FROM threads t
+                            JOIN users u ON t.user_id = u.id
+                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
+                            LEFT JOIN answers a ON t.id = a.thread_id
+                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
+                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
+                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
+                        WHERE t.user_id = ?
+                        GROUP BY t.id,
+                            u.email,
+                            tc.thread_id,
+                            th.thread_id
+                        %s
+                        LIMIT ? OFFSET ?;
+                        """, order);
+
+        final List<UserThread> uts = jdbcTemplate
+                .query(query,
+                        ROW_MAPPER, id, pageSize, (pageNum - 1) * pageSize)
+                .stream().toList();
+
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads " +
+                "WHERE user_id = ?", Long.class, id));
+
+        return new Pagination<>(uts, pageNum, pageSize, total);
+    }
+
     @Override
+    public Pagination<UserThread> findByUserIdPaginatedCreatedAtAsc(final long id, final int pageNum, final int pageSize){
+        return findByUserIdPaginatedSorted(id, pageNum, pageSize, Orders.CreatedAtAsc);
+    }
+
+    @Override
+    public Pagination<UserThread> findByUserIdPaginatedCreatedAtDesc(final long id, final int pageNum, final int pageSize){
+        return findByUserIdPaginatedSorted(id, pageNum, pageSize, Orders.CreatedAtDesc);
+    }
+
+    @Override
+    public Pagination<UserThread> findByUserIdPaginatedAnswerCountAsc(final long id, final int pageNum, final int pageSize){
+        return findByUserIdPaginatedSorted(id, pageNum, pageSize, Orders.AnswerCountAsc);
+    }
+
+    @Override
+    public Pagination<UserThread> findByUserIdPaginatedAnswerCountDesc(final long id, final int pageNum, final int pageSize){
+        return findByUserIdPaginatedSorted(id, pageNum, pageSize, Orders.AnswerCountDesc);
+    }
+
+    @Override
+    @Deprecated(forRemoval = true)
     public Pagination<UserThread> findByTagsIdsPaginated(final List<Long> tags, final int pageNum, final int pageSize) {
         if (tags.isEmpty()) {
             throw new IllegalArgumentException("Empty tags list");
@@ -314,6 +447,99 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 .getFirst();
 
         return new Pagination<>(uts, pageNum, pageSize, total);
+    }
+
+    /**
+     * Retrieves the threads that have all the specified tags in the DB
+     *
+     * @param tags     The tags' ids to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param order    Order to be sorted by.
+     * @return A list of paginated threads that have the specified tags.
+     * @throws IllegalArgumentException If the tags list is empty.
+     */
+    private Pagination<UserThread> findByTagsIdsPaginatedSorted(final List<Long> tags, final int pageNum, final int pageSize, Orders order) {
+        if (tags.isEmpty()) {
+            throw new IllegalArgumentException("Empty tags list");
+        }
+
+        // PAIN
+        final String tags_rows = String.join(",",
+                new ArrayList<>(Collections.nCopies(tags.size(), "(CAST(? AS BIGINT))")));
+
+        final String sql = String
+                .format("""
+                        SELECT t.*,
+                            u.email,
+                            (tc.thread_id IS NOT NULL) AS is_closed,
+                            (th.thread_id IS NOT NULL) AS is_hidden,
+                            COUNT(DISTINCT a.id) AS answer_count,
+                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
+                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
+                        FROM threads t
+                            JOIN users u ON t.user_id = u.id
+                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
+                            LEFT JOIN answers a ON t.id = a.thread_id
+                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
+                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
+                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
+                        GROUP BY t.id,
+                            u.id,
+                            tc.thread_id,
+                            th.thread_id
+                        HAVING ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s]
+                        %s, t.created_at DESC
+                        LIMIT ? OFFSET ?;
+                        """, tags_rows, order);
+
+        List<Long> args = new ArrayList<>(tags);
+        args.add(Integer.valueOf(pageSize).longValue());
+        args.add(Integer.valueOf((pageNum - 1) * pageSize).longValue());
+
+        final List<UserThread> uts = jdbcTemplate.query(sql, ROW_MAPPER, args.toArray())
+                .stream()
+                .toList();
+
+        final String countSql = String
+                .format("""
+                        SELECT COUNT(*)
+                        FROM threads t
+                            JOIN thread_tags tt ON t.id = tt.thread_id
+                        WHERE tt.tag_id IN (
+                                SELECT tag_id
+                                FROM (VALUES %s) AS v(tag_id)
+                            );
+                        """, tags_rows);
+
+        final long total = jdbcTemplate.query(
+                        countSql,
+                        (rs, rowNum) -> rs.getLong(1),
+                        tags.toArray())
+                .getFirst();
+
+        return new Pagination<>(uts, pageNum, pageSize, total);
+    }
+
+    @Override
+    public Pagination<UserThread> findByTagsIdsPaginatedCreatedAtAsc(final List<Long> tags, final int pageNum, final int pageSize){
+        return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.CreatedAtAsc);
+    }
+
+    @Override
+    public Pagination<UserThread> findByTagsIdsPaginatedCreatedAtDesc(final List<Long> tags, final int pageNum, final int pageSize){
+        return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.CreatedAtDesc);
+    }
+
+    @Override
+    public Pagination<UserThread> findByTagsIdsPaginatedAnswerCountAsc(final List<Long> tags, final int pageNum, final int pageSize){
+        return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.AnswerCountAsc);
+    }
+
+    @Override
+    public Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int pageNum, final int pageSize){
+        return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.AnswerCountDesc);
     }
 
     @Override
@@ -413,7 +639,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         "tt.tag_id, " +
                         "t2.id, " +
                         "th.thread_id " +
-                        "ORDER BY t.created_at " +
+                        "ORDER BY t.created_at DESC " +
                         "LIMIT ? OFFSET ? ",
                 REPORT_ROW_MAPPER,
                 pageSize, (pageNum - 1) * pageSize).stream().toList();
@@ -456,7 +682,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "tt.tag_id, " +
                 "t2.id," +
                 "th.thread_id " +
-                "ORDER BY t.created_at "
+                "ORDER BY t.created_at DESC"
                 , REPORT_ROW_MAPPER, reportId).getFirst());
     }
 
@@ -493,7 +719,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         "tt.tag_id, " +
                         "t2.id, " +
                         "th.thread_id " +
-                        "ORDER BY t.created_at " +
+                        "ORDER BY t.created_at DESC " +
                         "LIMIT ? OFFSET ?",
                 REPORT_ROW_MAPPER,
                 userId, pageSize, (pageNum - 1) * pageSize).stream().toList();
@@ -557,6 +783,36 @@ public class UserThreadJdbcDao implements UserThreadDao {
             reportsJdbcInsert.execute(data);
         } else {
             throw new InvalidEntryException("Intended status does not exist", null);
+        }
+    }
+
+    private enum Orders {
+        CreatedAtAsc(asc("t.created_at")),
+        CreatedAtDesc(desc("t.created_at")),
+        AnswerCountAsc(asc("answer_count")),
+        AnswerCountDesc(desc("answer_count"));
+
+        final String query;
+
+        Orders(final String query) {
+            this.query = query;
+        }
+
+        private static String query(final String sort, final String column) {
+            return String.format("ORDER BY %s %s", column, sort);
+        }
+
+        private static String desc(final String column) {
+            return query("DESC", column);
+        }
+
+        private static String asc(final String column) {
+            return query("ASC", column);
+        }
+
+        @Override
+        public String toString(){
+            return query;
         }
     }
 }

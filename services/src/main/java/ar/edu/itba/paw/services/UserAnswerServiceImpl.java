@@ -189,6 +189,34 @@ public class UserAnswerServiceImpl implements UserAnswerService {
         LOGGER.info("Unhid answer with id {}", answerId);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswer> findByThreadIdPaginatedCreatedAtAsc(final UserThread thread, final int pageNum, final int pageSize){
+        LOGGER.debug("Searching for answers of thread {} > order createdAt ASC", thread);
+        return userAnswerDao.findByThreadIdPaginatedCreatedAtAsc(thread.getId(), pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswer> findByThreadIdPaginatedCreatedAtDesc(final UserThread thread, final int pageNum, final int pageSize){
+        LOGGER.debug("Searching for answers of thread {} > order createdAt DESC", thread);
+        return userAnswerDao.findByThreadIdPaginatedCreatedAtDesc(thread.getId(), pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswer> findByThreadIdPaginatedVotesAsc(final UserThread thread, final int pageNum, final int pageSize){
+        LOGGER.debug("Searching for answers of thread {} > order votes ASC", thread);
+        return userAnswerDao.findByThreadIdPaginatedVotesAsc(thread.getId(), pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswer> findByThreadIdPaginatedVotesDesc(final UserThread thread, final int pageNum, final int pageSize){
+        LOGGER.debug("Searching for answers of thread {} > order votes DESC", thread);
+        return userAnswerDao.findByThreadIdPaginatedVotesDesc(thread.getId(), pageNum, pageSize);
+    }
+
     private String getThreadUrl(final long id) {
         return String.format("http://pawserver.it.itba.edu.ar/paw-2024b-08/thread/%d", id);
     }

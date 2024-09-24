@@ -172,4 +172,124 @@ public interface UserThreadService {
      * @param status           The status to set.
      */
     void setReportStatus(UserThreadReport userThreadReport, ReportStatus status);
+
+    /**
+     * Retrieves a page of threads in the Service, ordered by creation date ascending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getPaginatedCreatedAtAsc(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves a page of threads in the Service, ordered by creation date descending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getPaginatedCreatedAtDesc(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves a page of threads in the Service, ordered by answer amount ascending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getPaginatedAnswerCountAsc(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves a page of threads in the Service, ordered by answer amount descending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getPaginatedAnswerCountDesc(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve the threads by the user's id in the Service, ordered by creation date ascending.
+     *
+     * @param user       The user to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that the user has created.
+     */
+    Pagination<UserThread> findByUserIdPaginatedCreatedAtAsc(final User user, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve the threads by the user's id in the Service, ordered by creation date descending.
+     *
+     * @param user       The user to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that the user has created.
+     */
+    Pagination<UserThread> findByUserIdPaginatedCreatedAtDesc(final User user, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve the threads by the user's id in the Service, ordered by answer count ascending.
+     *
+     * @param user       The user to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that the user has created.
+     */
+    Pagination<UserThread> findByUserIdPaginatedAnswerCountAsc(final User user, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve the threads by the user's id in the Service, ordered by answer count descending.
+     *
+     * @param user       The user to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that the user has created.
+     */
+    Pagination<UserThread> findByUserIdPaginatedAnswerCountDesc(final User user, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves the threads that have all the specified tags in the Service, ordered by creation date ascending
+     *
+     * @param tags     The tags' ids to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that have the specified tags.
+     * @throws IllegalArgumentException If the tags list is empty.
+     */
+    Pagination<UserThread> findByTagsIdsPaginatedCreatedAtAsc(final List<Long> tags, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves the threads that have all the specified tags in the Service, ordered by creation date descending
+     *
+     * @param tags     The tags' ids to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that have the specified tags.
+     * @throws IllegalArgumentException If the tags list is empty.
+     */
+    Pagination<UserThread> findByTagsIdsPaginatedCreatedAtDesc(final List<Long> tags, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves the threads that have all the specified tags in the Service, ordered by answer amount ascending
+     *
+     * @param tags     The tags' ids to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that have the specified tags.
+     * @throws IllegalArgumentException If the tags list is empty.
+     */
+    Pagination<UserThread> findByTagsIdsPaginatedAnswerCountAsc(final List<Long> tags, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves the threads that have all the specified tags in the Service, ordered by answer amount descending
+     *
+     * @param tags     The tags' ids to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that have the specified tags.
+     * @throws IllegalArgumentException If the tags list is empty.
+     */
+    Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int pageNum, final int pageSize);
 }

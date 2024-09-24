@@ -43,6 +43,7 @@ public interface UserAnswerService {
      * @return The Paginated thread if found.
      * @throws IllegalArgumentException If the page or pageSize are less than 1.
      */
+    @Deprecated(forRemoval = true)
     Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int pageNum, final int pageSize);
 
     /**
@@ -153,4 +154,44 @@ public interface UserAnswerService {
      * @param answerId ID of the answer to be unhidden.
      */
     void unhideAnswerById(final long answerId);
+
+    /**
+     * Get the answers to a thread by the thread's id in the Service, ordered by creation date ascending.
+     *
+     * @param thread The thread to search answers from.
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return The Paginated thread if found.
+     */
+    Pagination<UserAnswer> findByThreadIdPaginatedCreatedAtAsc(final UserThread thread, final int pageNum, final int pageSize);
+
+    /**
+     * Get the answers to a thread by the thread's id in the Service, ordered by creation date descending.
+     *
+     * @param thread The thread to search answers from.
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return The Paginated thread if found.
+     */
+    Pagination<UserAnswer> findByThreadIdPaginatedCreatedAtDesc(final UserThread thread, final int pageNum, final int pageSize);
+
+    /**
+     * Get the answers to a thread by the thread's id in the Service, ordered by vote count ascending.
+     *
+     * @param thread The thread to search answers from.
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return The Paginated thread if found.
+     */
+    Pagination<UserAnswer> findByThreadIdPaginatedVotesAsc(final UserThread thread, final int pageNum, final int pageSize);
+
+    /**
+     * Get the answers to a thread by the thread's id in the Service, ordered by vote count descending.
+     *
+     * @param thread The thread to search answers from.
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return The Paginated thread if found.
+     */
+    Pagination<UserAnswer> findByThreadIdPaginatedVotesDesc(final UserThread thread, final int pageNum, final int pageSize);
 }
