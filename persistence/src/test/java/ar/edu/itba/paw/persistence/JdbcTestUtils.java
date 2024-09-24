@@ -85,7 +85,7 @@ public class JdbcTestUtils {
         public class Answers {
             private static final UserWithoutRoles BOT = Preexisting.Users.BOT_ROLELESS;
             private static final UserWithoutRoles HUMAN = Preexisting.Users.HUMAN_ROLELESS;
-            private static final long NO_CORRECT_ID = Preexisting.Threads.FULL.getId();
+            private static final long NO_CORRECT_ID = Preexisting.Threads.NO_CORRECT.getId();
             private static final long FULL_ID = Preexisting.Threads.FULL.getId();
             private static final long IMAGE_ID = Preexisting.Images.USED.getId();
 
