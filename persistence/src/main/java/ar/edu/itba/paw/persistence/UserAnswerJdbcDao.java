@@ -55,19 +55,19 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 // Please, don't ask
                 : Arrays.stream((Object[]) attachmentsArray.getArray()).map(o -> (Long) o).toList();
 
-        return new UserAnswerReport(rs.getLong("ar.id"),
-                new UserWithoutRoles(rs.getLong("u.id"), rs.getString("u.email")),
-                new UserAnswer(rs.getLong("a.id"),
-                        new UserWithoutRoles(rs.getLong("ru.id"), rs.getString("ru.email")),
-                        rs.getLong("a.thread_id"),
-                        rs.getString("a.body"),
-                        rs.getTimestamp("a.created_at"),
+        return new UserAnswerReport(rs.getLong("ar_id"),
+                new UserWithoutRoles(rs.getLong("u_id"), rs.getString("u_email")),
+                new UserAnswer(rs.getLong("a_id"),
+                        new UserWithoutRoles(rs.getLong("ru_id"), rs.getString("ru_email")),
+                        rs.getLong("a_thread_id"),
+                        rs.getString("a_body"),
+                        rs.getTimestamp("a_created_at"),
                         attachments,
                         rs.getLong("vote_count"),
                         rs.getBoolean("is_hidden")),
-                rs.getString("ar.report_reason"),
-                rs.getTimestamp("ar.created_at"),
-                ReportStatus.valueOf(rs.getString("rs.status")));
+                rs.getString("ar_report_reason"),
+                rs.getTimestamp("ar_created_at"),
+                ReportStatus.valueOf(rs.getString("rs_status")));
     };
 
     public UserAnswerJdbcDao(final DataSource ds) {
@@ -350,31 +350,49 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     @Override
     public Optional<UserAnswerReport> getAnswerReportById(final long id) {
-        return Optional.of(jdbcTemplate.query("SELECT *, " +
-                "(ah.answer_id IS NOT NULL) AS is_hidden, " +
-                "COALESCE(COUNT(au.answer_id), 0) AS vote_count, " +
-                "ARRAY_AGG(aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments " +
-                "FROM answer_reports ar " +
-                "JOIN report_status rs ON ar.report_status = rs.id " +
-                "JOIN users u ON ar.user_id = u.id " +
-                "JOIN answers a ON ar.answer_id = a.id " +
-                "JOIN users ru ON a.user_id = ru.id " +
-                "LEFT JOIN answer_attachments aa ON a.id = aa.answer_id " +
-                "LEFT JOIN answer_upvotes au ON a.id = au.answer_id " +
-                "LEFT JOIN answer_hidden ah ON a.id = ah.answer_id " +
-                "WHERE ar.id = ? " +
-                "GROUP BY ar.id, " +
-                "rs.id, " +
-                "u.id, " +
-                "a.id, " +
-                "ru.id, " +
-                "aa.answer_id, " +
-                "aa.image_id, " +
-                "ah.answer_id, " +
-                "au.answer_id, " +
-                "au.user_id " +
-                "ORDER BY a.created_at DESC ",
-                REPORT_ROW_MAPPER, id).getFirst());
+        return Optional.of(jdbcTemplate
+                .query("""
+                        SELECT ar.id AS ar_id,
+                            ar.report_reason AS ar_report_reason,
+                            ar.created_at AS ar_created_at,
+                            rs.status AS rs_status,
+                            u.id AS u_id,
+                            u.email AS u_email,
+                            a.id AS a_id,
+                            a.thread_id AS a_thread_id,
+                            a.body AS a_body,
+                            a.created_at AS a_created_at,
+                            ru.id AS ru_id,
+                            ru.email AS ru_email,
+                            (ah.answer_id IS NOT NULL) AS is_hidden,
+                            COALESCE(COUNT(au.answer_id), 0) AS vote_count,
+                            ARRAY_AGG(aa.image_id) FILTER (
+                                WHERE aa.image_id IS NOT NULL
+                            ) AS attachments
+                        FROM answer_reports ar
+                            JOIN report_status rs ON ar.report_status = rs.id
+                            JOIN users u ON ar.user_id = u.id
+                            JOIN answers a ON ar.answer_id = a.id
+                            JOIN users ru ON a.user_id = ru.id
+                            LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
+                            LEFT JOIN answer_upvotes au ON a.id = au.answer_id
+                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
+                        WHERE ar.id = ?
+                        GROUP BY ar.id,
+                            rs.id,
+                            u.id,
+                            a.id,
+                            ru.id,
+                            aa.answer_id,
+                            aa.image_id,
+                            ah.answer_id,
+                            au.answer_id,
+                            au.user_id
+                        ORDER BY vote_count DESC,
+                            a.created_at DESC;
+                        """,
+                        REPORT_ROW_MAPPER, id)
+                .getFirst());
     }
 
     @Override

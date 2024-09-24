@@ -125,4 +125,63 @@ public class UserAnswerJdbcDaoTest {
         Assert.assertTrue(answers.getContent().contains(answer1));
         Assert.assertTrue(answers.getContent().contains(answer2));
     }
+
+    @Test
+    public void testGetAnswerReportById() {
+        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
+
+        final Optional<UserAnswerReport> maybeReport = answerDao.getAnswerReportById(report.getId());
+
+        Assert.assertTrue(maybeReport.isPresent());
+        Assert.assertEquals(report, maybeReport.get());
+    }
+
+    @Test
+    public void testGetAnswerReports() {
+        final UserAnswerReport report1 = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
+        final UserAnswerReport report2 = JdbcTestUtils.Preexisting.Reports.Answers.PENDING_REAL;
+        final UserAnswerReport report3 = JdbcTestUtils.Preexisting.Reports.Answers.CHAOS;
+
+        final Pagination<UserAnswerReport> reports = answerDao.getAnswerReports(1, 10);
+
+        Assert.assertEquals(3, reports.getTotal());
+        Assert.assertTrue(reports.getContent().contains(report1));
+        Assert.assertTrue(reports.getContent().contains(report2));
+        Assert.assertTrue(reports.getContent().contains(report3));
+    }
+
+    @Test
+    public void testGetAnswerReportsToUserIdPaginated() {
+
+    }
+
+    @Test
+    public void testHasReplied() {
+
+    }
+
+    @Test
+    public void testHasVoted() {
+
+    }
+
+    @Test
+    public void testRemoveVote() {
+
+    }
+
+    @Test
+    public void testReportUserAnswer() {
+
+    }
+
+    @Test
+    public void testSetReportStatus() {
+
+    }
+
+    @Test
+    public void testUpVote() {
+
+    }
 }
