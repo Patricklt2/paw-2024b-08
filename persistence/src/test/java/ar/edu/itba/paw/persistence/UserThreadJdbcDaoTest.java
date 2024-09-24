@@ -34,6 +34,7 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:images.sql")
 @Sql(scripts = "classpath:tags.sql")
+@Sql(scripts = "classpath:reports.sql")
 @Sql(scripts = "classpath:threads.sql")
 @Sql(scripts = "classpath:answers.sql")
 public class UserThreadJdbcDaoTest {
@@ -174,7 +175,7 @@ public class UserThreadJdbcDaoTest {
     public void testGetPaginated() {
         Pagination<UserThread> pagThreads = threadDao.getPaginated(1, 10);
 
-        Assert.assertEquals(3, pagThreads.getContent().size());
+        Assert.assertEquals(4, pagThreads.getContent().size());
         Assert.assertEquals(JdbcTestUtils.Preexisting.Threads.FULL, pagThreads.getContent().getFirst());
     }
 
@@ -215,8 +216,8 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
-    public void testFindByUserIdPBot() {
-        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.BOT;
+    public void testFindByUserIdPBotti() {
+        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.BOTTI;
 
         Pagination<UserThread> pThread = threadDao.findByUserIdPaginated(user.getId(), 1, 10);
         List<UserThread> threads = pThread.getContent();

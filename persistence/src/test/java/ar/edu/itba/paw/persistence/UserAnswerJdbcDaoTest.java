@@ -29,6 +29,7 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:images.sql")
 @Sql(scripts = "classpath:tags.sql")
+@Sql(scripts = "classpath:reports.sql")
 @Sql(scripts = "classpath:threads.sql")
 @Sql(scripts = "classpath:answers.sql")
 public class UserAnswerJdbcDaoTest {

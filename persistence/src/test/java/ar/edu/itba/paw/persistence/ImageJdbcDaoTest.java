@@ -28,6 +28,7 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:roles.sql")
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:tags.sql")
+@Sql(scripts = "classpath:reports.sql")
 @Sql(scripts = "classpath:threads.sql")
 public class ImageJdbcDaoTest {
     @Autowired

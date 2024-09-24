@@ -41,6 +41,9 @@ public class JdbcTestUtils {
                     .setTags(List.of(JdbcTestUtils.Preexisting.Tags.TAG, JdbcTestUtils.Preexisting.Tags.TAG2));
             JdbcTestUtils.Preexisting.Threads.FULL
                     .setAttachments(List.of(JdbcTestUtils.Preexisting.Images.USED.getId()));
+
+            JdbcTestUtils.Preexisting.Threads.SPAM.setTags(List.of());
+            JdbcTestUtils.Preexisting.Threads.SPAM.setAttachments(List.of());
         }
 
         public class Images {
@@ -71,6 +74,7 @@ public class JdbcTestUtils {
 
         public class Threads {
             private static final UserWithoutRoles HUMAN = Preexisting.Users.HUMAN_ROLELESS;
+            private static final UserWithoutRoles BOT = Preexisting.Users.BOT_ROLELESS;
 
             public static final UserThread SIMPLE = new UserThread(1, HUMAN, "No answer", "Body", EPOCH_GMT_M3,
                     null);
@@ -80,6 +84,9 @@ public class JdbcTestUtils {
 
             public static final UserThread FULL = new UserThread(3, HUMAN, "2 answers and 1 correct",
                     "Body with images and tags", new Timestamp(EPOCH_GMT_M3.getTime() + 1000), 3L);
+
+            public static final UserThread SPAM = new UserThread(4, BOT, "1 answer = 1 pushup",
+                    "Please help me do my homework", EPOCH_GMT_M3, null);
         }
 
         public class Answers {
@@ -96,6 +103,52 @@ public class JdbcTestUtils {
 
             public static final UserAnswer RIGHT = new UserAnswer(3, HUMAN, FULL_ID, "Correct and with images",
                     EPOCH_GMT_M3, List.of(IMAGE_ID));
+        }
+
+        public class Reports {
+            public class Threads {
+                private static final UserWithoutRoles BOTTI = Preexisting.Users.BOTTI_ROLELESS;
+                private static final UserWithoutRoles HUMAN = Preexisting.Users.HUMAN_ROLELESS;
+                private static final UserThread SIMPLE = Preexisting.Threads.SIMPLE;
+                private static final UserThread NO_CORRECT = Preexisting.Threads.NO_CORRECT;
+                private static final UserThread FULL = Preexisting.Threads.FULL;
+                private static final UserThread SPAM = Preexisting.Threads.SPAM;
+
+                public static final UserThreadReport TESTING = new UserThreadReport(1, HUMAN, SIMPLE, "Just testing",
+                        EPOCH_GMT_M3, ReportStatus.OPEN);
+
+                public static final UserThreadReport BOTTI_INTRO = new UserThreadReport(2, BOTTI, SIMPLE, "Im Botti",
+                        EPOCH_GMT_M3, ReportStatus.REJECTED);
+
+                public static final UserThreadReport CHAOS = new UserThreadReport(3, BOTTI, NO_CORRECT,
+                        "I will bring chaos to this world", EPOCH_GMT_M3, ReportStatus.REJECTED);
+
+                public static final UserThreadReport DESTROY = new UserThreadReport(4, BOTTI, FULL,
+                        "Seek and destroy every post", EPOCH_GMT_M3, ReportStatus.REJECTED);
+
+                public static final UserThreadReport REMAINS = new UserThreadReport(5, BOTTI, SPAM,
+                        "Until no one remains", EPOCH_GMT_M3, ReportStatus.OPEN);
+
+                public static final UserThreadReport REAL = new UserThreadReport(6, HUMAN, SPAM, "Real spam",
+                        EPOCH_GMT_M3, ReportStatus.APPROVED);
+            }
+
+            public class Answers {
+                private static final UserWithoutRoles BOTTI = Preexisting.Users.BOTTI_ROLELESS;
+                private static final UserWithoutRoles HUMAN = Preexisting.Users.HUMAN_ROLELESS;
+                private static final UserAnswer OFFTOPIC = Preexisting.Answers.OFFTOPIC;
+                private static final UserAnswer WRONG = Preexisting.Answers.WRONG;
+                private static final UserAnswer RIGHT = Preexisting.Answers.RIGHT;
+
+                public static final UserAnswerReport REAL = new UserAnswerReport(1, HUMAN, OFFTOPIC, "Real spam",
+                        EPOCH_GMT_M3, ReportStatus.APPROVED);
+
+                public static final UserAnswerReport PENDING_REAL = new UserAnswerReport(2, HUMAN, WRONG, "Also spam",
+                        EPOCH_GMT_M3, ReportStatus.OPEN);
+
+                public static final UserAnswerReport CHAOS = new UserAnswerReport(3, BOTTI, RIGHT, "Im BOTTI :]",
+                        EPOCH_GMT_M3, ReportStatus.REJECTED);
+            }
         }
     }
 }
