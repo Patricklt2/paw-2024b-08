@@ -487,8 +487,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     private enum Orders {
         CreatedAtAsc(asc("a.created_at")),
         CreatedAtDesc(desc("a.created_at")),
-        VotesAsc(asc("votes_count")),
-        VotesDesc(desc("votes_count"));
+        VotesAsc(asc("vote_count")),
+        VotesDesc(desc("vote_count"));
 
         final String query;
 
