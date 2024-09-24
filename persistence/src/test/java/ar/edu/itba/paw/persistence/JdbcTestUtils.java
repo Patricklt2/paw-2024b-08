@@ -104,7 +104,7 @@ public class JdbcTestUtils {
                     false);
 
             public static final UserAnswer RIGHT = new UserAnswer(3, HUMAN, FULL_ID, "Correct and with images",
-                    EPOCH_GMT_M3, List.of(IMAGE_ID), 2, false);
+                    new Timestamp(EPOCH_GMT_M3.getTime() + 1000), List.of(IMAGE_ID), 2, false);
         }
 
         public class Reports {

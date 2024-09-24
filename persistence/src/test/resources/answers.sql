@@ -16,7 +16,7 @@ INSERT INTO answer_reports (id, user_id, answer_id, report_reason, report_status
 VALUES (2, 1, 2, 'Also spam', 1, '1970-01-01 00:00:00');
 
 INSERT INTO answers (id, user_id, thread_id, body, created_at)
-VALUES (3, 1, 3, 'Correct and with images', '1970-01-01 00:00:00');
+VALUES (3, 1, 3, 'Correct and with images', '1970-01-01 00:00:01');
 
 UPDATE threads SET correct = 3 WHERE id = 3;
 
