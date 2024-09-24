@@ -19,6 +19,7 @@ import java.util.Optional;
 public class TagJdbcDao implements TagDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert jdbcInsert;
+    private final SimpleJdbcInsert hierarchyJdbcInsert;
 
     private static final RowMapper<Tag> ROW_MAPPER = (rs, rowNum) -> new Tag(
             rs.getLong("id"),
@@ -27,6 +28,7 @@ public class TagJdbcDao implements TagDao {
     public TagJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
         jdbcInsert = new SimpleJdbcInsert(ds).withTableName("tag").usingGeneratedKeyColumns("id");
+        hierarchyJdbcInsert = new SimpleJdbcInsert(ds).withTableName("tag_hierarchy");
     }
 
     @Override
@@ -61,6 +63,17 @@ public class TagJdbcDao implements TagDao {
     }
 
     @Override
+    public void setTagHierarchy(Tag childTag, Tag categoryTag){
+        Map<String, Object> data = Map.of("tag_id", childTag.getId(), "category_id", categoryTag.getId());
+
+        try {
+            hierarchyJdbcInsert.execute(data);
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Either one of the tags does not exist or the hierarchy already exists.", e);
+        }
+    }
+
+    @Override
     public List<Tag> getChildTagsByParentId(final long parentTagId){
         return jdbcTemplate.query("SELECT t.* FROM tags t " +
                         "JOIN tag_hierarchy th ON t.id = th.tag_id " +
@@ -81,5 +94,10 @@ public class TagJdbcDao implements TagDao {
     @Override
     public Optional<Tag> findByName(final String name) {
         return jdbcTemplate.query("SELECT id, tag FROM tags WHERE tag = ?", ROW_MAPPER, name).stream().findFirst();
+    }
+
+    @Override
+    public void removeTagHierarchy(Tag childTag, Tag categoryTag){
+       jdbcTemplate.update("DELETE FROM tag_hierarchy th WHERE th.tag_id = ? AND th.category_id = ?", childTag.getId(), categoryTag.getId());
     }
 }
