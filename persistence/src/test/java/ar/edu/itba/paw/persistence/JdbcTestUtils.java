@@ -29,7 +29,8 @@ public class JdbcTestUtils {
 
         public static void setup() {
             JdbcTestUtils.Preexisting.Users.HUMAN.setRoles(List.of(Roles.USER, Roles.ADMIN));
-            JdbcTestUtils.Preexisting.Users.BOT.setRoles(List.of(Roles.USER));
+            JdbcTestUtils.Preexisting.Users.BOT.setRoles(List.of(Roles.BLOCKED));
+            JdbcTestUtils.Preexisting.Users.BOTTI.setRoles(List.of());
 
             JdbcTestUtils.Preexisting.Threads.SIMPLE.setTags(List.of());
             JdbcTestUtils.Preexisting.Threads.SIMPLE.setAttachments(List.of());
