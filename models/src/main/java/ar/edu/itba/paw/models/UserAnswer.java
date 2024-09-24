@@ -19,7 +19,7 @@ public class UserAnswer extends UserContentWithAttachments {
      * @param createdAt   The creation date of the answer.
      * @param attachments The attachments ids of the answer.
      * @param votesCount  The amount of votes the answer has.
-     * @param isHidden  Whether the content should be shown or not.
+     * @param isHidden    Whether the content should be shown or not.
      */
     public UserAnswer(final long id, final UserWithoutRoles user, final long threadId, final String body,
             final Timestamp createdAt, final List<Long> attachments, final long votesCount, final boolean isHidden) {
@@ -65,16 +65,18 @@ public class UserAnswer extends UserContentWithAttachments {
         if (!(super.equals(obj) && obj instanceof UserAnswer other))
             return false;
 
-        return Objects.equals(threadId, other.getThreadId());
+        return Objects.equals(threadId, other.getThreadId()) &&
+                Objects.equals(votesCount, other.getVotesCount());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), getIsHidden(), threadId);
+        return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), getIsHidden(), threadId, votesCount);
     }
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, user=%s]", getClass().getSimpleName(), getId(), getUser());
+        return String.format("%s[id=%d, user=%s, threadId=%s, votesCount=%s, hidden=%b]", getClass().getSimpleName(),
+                getId(), getUser(), getThreadId(), getVotesCount(), getIsHidden());
     }
 }
