@@ -229,6 +229,14 @@ public class UserAnswerJdbcDaoTest {
         Assert.assertEquals(1, botti_votes);
     }
 
+    @Test(expected = InvalidEntryException.class)
+    public void testUpVoteTwice() {
+        final User user = JdbcTestUtils.Preexisting.Users.BOT;
+        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+
+        answerDao.upVote(user.getId(), answer.getId());
+    }
+
     @Test
     public void testRemoveVote() {
         final User user = JdbcTestUtils.Preexisting.Users.BOT;
@@ -274,5 +282,94 @@ public class UserAnswerJdbcDaoTest {
                 "id = " + report.getId() + " AND report_status = 2");
 
         Assert.assertEquals(1, count);
+    }
+
+    @Test
+    public void testFindByThreadIdPaginatedCreatedAtAsc() {
+        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+
+        final List<UserAnswer> answers = answerDao.findByThreadIdPaginatedCreatedAtAsc(answer.getThreadId(), 1,
+                10).getContent();
+        final UserAnswer lastAnswer = answers.get(answers.size() - 1);
+
+        Assert.assertNotNull(answers);
+        Assert.assertEquals(answer, lastAnswer);
+    }
+
+    @Test
+    public void testFindByThreadIdPaginatedCreatedAtDesc() {
+        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+
+        final Optional<UserAnswer> maybeAnswer = answerDao.findByThreadIdPaginatedCreatedAtDesc(answer.getThreadId(), 1,
+                10).getContent().stream().findFirst();
+
+        Assert.assertTrue(maybeAnswer.isPresent());
+        Assert.assertEquals(answer, maybeAnswer.get());
+    }
+
+    @Test
+    public void testFindByThreadIdPaginatedVotesAsc() {
+        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+
+        final List<UserAnswer> answers = answerDao.findByThreadIdPaginatedVotesAsc(answer.getThreadId(), 1,
+                10).getContent();
+        final UserAnswer lastAnswer = answers.get(answers.size() - 1);
+
+        Assert.assertNotNull(answers);
+        Assert.assertEquals(answer, lastAnswer);
+    }
+
+    @Test
+    public void testFindByThreadIdPaginatedVotesDesc() {
+        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+
+        final Optional<UserAnswer> maybeAnswer = answerDao.findByThreadIdPaginatedVotesDesc(answer.getThreadId(), 1,
+                10).getContent().stream().findFirst();
+
+        Assert.assertTrue(maybeAnswer.isPresent());
+        Assert.assertEquals(answer, maybeAnswer.get());
+    }
+
+    @Test
+    public void testHideAnswerById() {
+        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+
+        answerDao.hideAnswerById(answer.getId());
+
+        final int hidden = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_hidden",
+                "answer_id = " + answer.getId());
+
+        Assert.assertEquals(1, hidden);
+    }
+
+    @Test(expected = InvalidEntryException.class)
+    public void testHideHiddenAnswerById() {
+        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.OFFTOPIC;
+
+        answerDao.hideAnswerById(answer.getId());
+    }
+
+    @Test
+    public void testUnhideAnswerById() {
+        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.OFFTOPIC;
+
+        answerDao.unhideAnswerById(answer.getId());
+
+        final int hidden = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_hidden",
+                "answer_id = " + answer.getId());
+
+        Assert.assertEquals(0, hidden);
+    }
+
+    @Test
+    public void testUnhideVisibleAnswerById() {
+        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+
+        answerDao.unhideAnswerById(answer.getId());
+
+        final int hidden = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_hidden",
+                "answer_id = " + answer.getId());
+
+        Assert.assertEquals(0, hidden);
     }
 }
