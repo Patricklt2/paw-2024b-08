@@ -480,20 +480,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     @Override
     public void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status) {
-        final Long status_id = jdbcTemplate.queryForObject("SELECT id FROM report_status WHERE status LIKE ?",
-                Long.class, status.toString());
-
-        if (status_id != null) {
-            Map<String, Object> data = Map.of("id", userAnswerReport.getId(),
-                    "user_id", userAnswerReport.getUser().getId(),
-                    "answer_id", userAnswerReport.getReportedAnswer().getId(),
-                    "report_reason", userAnswerReport.getReportReason(),
-                    "report_status", status_id, "created_at",
-                    userAnswerReport.getReportDate());
-            reportsJdbcInsert.execute(data);
-        } else {
-            throw new InvalidEntryException("Intended status does not exist", null);
-        }
+        jdbcTemplate.update("UPDATE answer_reports SET report_status = ? WHERE id = ?", status.getId(),
+                userAnswerReport.getId());
     }
 
     private enum Orders {
