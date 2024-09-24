@@ -265,7 +265,9 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         "aa.answer_id, " +
                         "aa.image_id, " +
                         "ah.answer_id, " +
-                        "au.answer_id " +
+                        "au.answer_id, " +
+                        "au.user_id " +
+                        "ORDER BY vote_count DESC, a.created_at DESC " +
                         "LIMIT ? OFFSET ?",
                 REPORT_ROW_MAPPER,
                 pageSize, (pageNum - 1) * pageSize).stream().toList();
@@ -299,7 +301,9 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 "aa.answer_id, " +
                 "aa.image_id, " +
                 "ah.answer_id, " +
-                "au.answer_id ",
+                "au.answer_id, " +
+                "au.user_id " +
+                "ORDER BY vote_count DESC, a.created_at DESC ",
                 REPORT_ROW_MAPPER, id).getFirst());
     }
 
@@ -325,7 +329,9 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         "ru.id, " +
                         "aa.image_id, " +
                         "ah.answer_id, " +
-                        "au.answer_id " +
+                        "au.answer_id, " +
+                        "au.user_id " +
+                        "ORDER BY vote_count DESC, a.created_at DESC " +
                         "LIMIT ? OFFSET ?",
                 REPORT_ROW_MAPPER,
                 userId, pageSize, (pageNum - 1) * pageSize).stream().toList();

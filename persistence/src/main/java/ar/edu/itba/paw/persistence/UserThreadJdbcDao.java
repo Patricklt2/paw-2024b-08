@@ -413,6 +413,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         "tt.tag_id, " +
                         "t2.id, " +
                         "th.thread_id " +
+                        "ORDER BY t.created_at " +
                         "LIMIT ? OFFSET ? ",
                 REPORT_ROW_MAPPER,
                 pageSize, (pageNum - 1) * pageSize).stream().toList();
@@ -454,7 +455,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "tt.thread_id, " +
                 "tt.tag_id, " +
                 "t2.id," +
-                "th.thread_id "
+                "th.thread_id " +
+                "ORDER BY t.created_at "
                 , REPORT_ROW_MAPPER, reportId).getFirst());
     }
 
@@ -491,6 +493,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         "tt.tag_id, " +
                         "t2.id, " +
                         "th.thread_id " +
+                        "ORDER BY t.created_at " +
                         "LIMIT ? OFFSET ?",
                 REPORT_ROW_MAPPER,
                 userId, pageSize, (pageNum - 1) * pageSize).stream().toList();
