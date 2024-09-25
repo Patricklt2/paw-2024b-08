@@ -29,6 +29,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     private final SimpleJdbcInsert votesJdbcInsert;
     private final SimpleJdbcInsert attachmentsJdbcInsert;
     private final SimpleJdbcInsert hiddenJdbcInsert;
+    private final SimpleJdbcInsert answerReplyJdbcInsert;
 
     private static final RowMapper<UserAnswer> ROW_MAPPER = (rs, rowNum) -> {
         final Array attachmentsArray = rs.getArray("attachments");
@@ -78,6 +79,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         votesJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_upvotes");
         attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_attachments");
         hiddenJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_hidden");
+        answerReplyJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_reply").usingGeneratedKeyColumns("id");
     }
 
     @Override
@@ -107,6 +109,43 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         }
 
         return new UserAnswer(id, user, thread.getId(), answer, createdAt,
+                attachments.stream().map(Image::getId).toList());
+    }
+
+    @Override
+    public UserAnswer create(final UserWithoutRoles user, final UserThread thread, final UserAnswer answer ,final String answerBody,
+                             final List<Image> attachments) {
+        Map<String, Object> data = Map.of("user_id", user.getId(), "thread_id", thread.getId(), "body", answerBody);
+        long id;
+        try {
+            id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
+                    .longValue();
+
+            try {
+                Map<String, Object> data2 = Map.of("parent_id", answer.getId(), "reply_id", id);
+                jdbcInsert.execute(data2);
+            } catch (DataIntegrityViolationException e){
+                throw new InvalidEntryException("Answer to be replied / Reply does not exist", e);
+            }
+
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Answer with that UserId already exists", e);
+        } catch (NullPointerException e) {
+            throw new IllegalStateException("Unexpected error creating answer (KeyHolder is null)", e);
+        }
+
+        Timestamp createdAt = new Timestamp(System.currentTimeMillis());
+
+        try {
+            attachments.forEach(attch -> {
+                Map<String, Long> imageData = Map.of("answer_id", id, "image_id", attch.getId());
+                attachmentsJdbcInsert.execute(imageData);
+            });
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Attachment not found in DB", e);
+        }
+
+        return new UserAnswer(id, user, thread.getId(), answerBody, createdAt,
                 attachments.stream().map(Image::getId).toList());
     }
 

@@ -69,6 +69,43 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
+    @Transactional
+    public UserAnswer create(final UserWithoutRoles user, final UserThread thread, final UserAnswer answer ,final String answerBody,
+                             final List<byte[]> attachments) {
+        LOGGER.debug("Creating answer for user {} in answer {}", user, answer);
+
+        if (answerBody.isBlank()) {
+            throw new IllegalArgumentException("Answer cannot be empty");
+        }
+
+        LOGGER.debug("Creating images in DAO for answer");
+        List<Image> images = attachments.stream().map(imageService::create).toList();
+
+        final UserAnswer ua;
+        try {
+            ua = userAnswerDao.create(user, thread, answer, answerBody, images);
+            LOGGER.debug("New answer {}", ua);
+
+            final String templateName = "responseEmailTemplate";
+            emailService.sendSimpleMessageTemplate(
+                    thread.getUser().getEmail(),
+                    "A thread you own has been replied to!",
+                    Map.of(
+                            "thread_name", thread.getTitle(),
+                            "answer_body", answer,
+                            "url", getThreadUrl(thread.getId())),
+                    templateName);
+        } catch (InvalidEntryException e) {
+            // TODO: If an Image isn't found in the DB, it throws the same error
+            LOGGER.warn("User already replied this thread", e);
+            throw new UserAlreadyRepliedException("User already replied this thread", e);
+        }
+
+        LOGGER.info("Created answer with id {}", ua.getId());
+        return ua;
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Optional<UserAnswer> findById(final long id) {
         LOGGER.debug("Searching for answer with id {}", id);
