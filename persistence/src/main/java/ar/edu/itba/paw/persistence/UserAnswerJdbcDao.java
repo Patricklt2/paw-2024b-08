@@ -290,7 +290,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     @Override
     public boolean hasReplied(final long threadId, final long userId) {
-        return jdbcTemplate.query("SELECT EXISTS(SELECT 1 FROM answers WHERE thread_id = ? AND user_id = ?) AS value",
+        return jdbcTemplate.query("SELECT EXISTS(SELECT 1 FROM answers a LEFT JOIN answer_replies ar ON ar.reply_id = a.id WHERE a.thread_id = ? AND a.user_id = ? AND ar.parent_id IS NULL) AS value",
                 (rs, rn) -> rs.getBoolean("value"), threadId, userId).getFirst();
     }
 
