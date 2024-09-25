@@ -22,12 +22,15 @@
             <li><a href="${pageContext.request.contextPath}/tags" class="${param.current == 'tags-search' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.tags" /></a></li>
         </ul>
 
-        <form action="${pageContext.request.contextPath}/search?query={query}" method="get">
+        <form action="${pageContext.request.contextPath}/search" method="get" id="searchForm">
             <div class="search-container">
-                <input type="text" name="query" id="searchQuery" placeholder="Search..." class="search-input"/>
-                <button type="submit" class="search-thread-button">Search</button>
+                <input type="text" name="query" id="searchQuery" placeholder="Search..." class="search-input" />
+                <span class="search-icon" onclick="document.getElementById('searchForm').submit()">
+                    <i class="material-icons">search</i>
+                </span>
             </div>
         </form>
+
 
         <div class="buttons-container">
             <c:choose>
@@ -45,3 +48,4 @@
         </div>
     </nav>
 </header>
+

@@ -3,6 +3,7 @@
 <jsp:include page="components/paging.jsp" >
     <jsp:param name="urlPath" value="threads" />
     <jsp:param name="totalPages" value="5" />
+    <jsp:param name="searchParam" value="page" />
 </jsp:include>
 --%>
 
@@ -19,23 +20,23 @@
 
 <div class="paging-container">
     <c:if test="${param.totalPages > 1}">
-        <a href="<c:out value='${pageContext.request.contextPath}/${param.urlPath}?page=1' />" class="${cpg != 1 ? "" : "disabled"}">
+        <a href="<c:out value='${pageContext.request.contextPath}/${param.urlPath}?${param.searchParam}=1' />" class="${cpg != 1 ? "" : "disabled"}">
             <spring:message code="components.paging.first" />
         </a>
 
-        <a href="<c:out value='${pageContext.request.contextPath}/${param.urlPath}?page=${cpg - 1}' />" class="${cpg > 1 ? "" : "disabled"}">
+        <a href="<c:out value='${pageContext.request.contextPath}/${param.urlPath}?${param.searchParam}=${cpg - 1}' />" class="${cpg > 1 ? "" : "disabled"}">
             <spring:message code="components.paging.previous" />
         </a>
         
-        <a href="<c:out value='${pageContext.request.contextPath}/${param.urlPath}?page=${cpg}' />" class="current-page">
+        <a href="<c:out value='${pageContext.request.contextPath}/${param.urlPath}?${param.searchParam}=${cpg}' />" class="current-page">
             <c:out value="${cpg}" />
         </a>
 
-        <a href="<c:out value='${pageContext.request.contextPath}/${param.urlPath}?page=${cpg + 1}' />" class="${cpg + 1 <= param.totalPages ? "" : "disabled"}">
+        <a href="<c:out value='${pageContext.request.contextPath}/${param.urlPath}?${param.searchParam}=${cpg + 1}' />" class="${cpg + 1 <= param.totalPages ? "" : "disabled"}">
             <spring:message code="components.paging.next" />
         </a>
 
-        <a href="<c:out value='${pageContext.request.contextPath}/${param.urlPath}?page=${param.totalPages}' />" class="${cpg != param.totalPages ? "" : "disabled"}">
+        <a href="<c:out value='${pageContext.request.contextPath}/${param.urlPath}?${param.searchParam}=${param.totalPages}' />" class="${cpg != param.totalPages ? "" : "disabled"}">
             <spring:message code="components.paging.last" />
         </a>
     </c:if>

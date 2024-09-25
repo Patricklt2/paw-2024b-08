@@ -128,6 +128,7 @@
         <jsp:include page="components/paging.jsp" >
             <jsp:param name="urlPath" value="thread/${thread.id}" />
             <jsp:param name="totalPages" value="${pagination.totalPages}" />
+            <jsp:param name="searchParam" value="page" />
         </jsp:include>
 
         <c:if test="${!user_replied and !isThreadClosed}">
