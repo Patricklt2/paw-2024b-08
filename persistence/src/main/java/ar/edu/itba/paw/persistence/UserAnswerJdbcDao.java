@@ -123,7 +123,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
             try {
                 Map<String, Object> data2 = Map.of("parent_id", answer.getId(), "reply_id", id);
-                jdbcInsert.execute(data2);
+                answerReplyJdbcInsert.execute(data2);
             } catch (DataIntegrityViolationException e){
                 throw new InvalidEntryException("Answer to be replied / Reply does not exist", e);
             }
@@ -395,6 +395,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     }
 
     @Override
+    @Deprecated(forRemoval = true)
     public Pagination<UserAnswerReport> getAnswerReports(final long pageNum, final long pageSize) {
         List<UserAnswerReport> reports = jdbcTemplate
                 .query("""
@@ -443,6 +444,88 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM answer_reports", Long.class));
 
         return new Pagination<>(reports, pageNum, pageSize, total);
+    }
+
+
+    /**
+     * Retrieves a page of answer reports in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of reports per page.
+     * @param filter The filter to be applied when querying.
+     * @return A list of paginated answer reports.
+     */
+    private Pagination<UserAnswerReport> getAnswerReportsPaginated(final long pageNum, final long pageSize, UserThreadJdbcDao.Filters filter) {
+        final String query = String.format("""
+                        SELECT ar.id AS ar_id,
+                            ar.report_reason AS ar_report_reason,
+                            ar.created_at AS ar_created_at,
+                            rs.status AS rs_status,
+                            u.id AS u_id,
+                            u.email AS u_email,
+                            a.id AS a_id,
+                            a.thread_id AS a_thread_id,
+                            a.body AS a_body,
+                            a.created_at AS a_created_at,
+                            ru.id AS ru_id,
+                            ru.email AS ru_email,
+                            (ah.answer_id IS NOT NULL) AS is_hidden,
+                            COALESCE(COUNT(au.user_id), 0) AS vote_count,
+                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (
+                                WHERE aa.image_id IS NOT NULL
+                            ) AS attachments
+                        FROM answer_reports ar
+                            JOIN report_status rs ON ar.report_status = rs.id
+                            JOIN users u ON ar.user_id = u.id
+                            JOIN answers a ON ar.answer_id = a.id
+                            JOIN users ru ON a.user_id = ru.id
+                            LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
+                            LEFT JOIN answer_upvotes au ON a.id = au.answer_id
+                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
+                        %s
+                        GROUP BY ar.id,
+                            rs.id,
+                            u.id,
+                            a.id,
+                            ru.id,
+                            aa.answer_id,
+                            aa.image_id,
+                            ah.answer_id,
+                            au.answer_id
+                        ORDER BY a.created_at DESC
+                        LIMIT ? OFFSET ?;
+                        """, filter);
+
+        List<UserAnswerReport> reports = jdbcTemplate
+                .query(query,
+                        REPORT_ROW_MAPPER,
+                        pageSize, (pageNum - 1) * pageSize)
+                .stream().toList();
+
+        final long total = Objects
+                .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM answer_reports", Long.class));
+
+        return new Pagination<>(reports, pageNum, pageSize, total);
+    }
+
+    @Override
+    public Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final long pageNum, final long pageSize){
+        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.Open);
+    }
+
+    @Override
+    public Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final long pageNum, final long pageSize){
+        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.Approved);
+    }
+
+    @Override
+    public Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final long pageNum, final long pageSize){
+        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.Rejected);
+    }
+
+    @Override
+    public Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final long pageNum, final long pageSize){
+        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.All);
     }
 
     @Override

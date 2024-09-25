@@ -261,6 +261,34 @@ public class UserAnswerServiceImpl implements UserAnswerService {
         return userAnswerDao.findByAnswerIdPaginated(answer.getId(), pageNum, pageSize);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final long pageNum, final long pageSize){
+        LOGGER.debug("Searching for all open answer reports.");
+        return userAnswerDao.getOpenAnswerReportsPaginated(pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final long pageNum, final long pageSize){
+        LOGGER.debug("Searching for all approved answer reports.");
+        return userAnswerDao.getApprovedAnswerReportsPaginated(pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final long pageNum, final long pageSize){
+        LOGGER.debug("Searching for all rejected answer reports.");
+        return userAnswerDao.getRejectedAnswerReportsPaginated(pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final long pageNum, final long pageSize){
+        LOGGER.debug("Searching for all answer reports.");
+        return userAnswerDao.getAllAnswerReportsPaginated(pageNum, pageSize);
+    }
+
     private String getThreadUrl(final long id) {
         return String.format("http://pawserver.it.itba.edu.ar/paw-2024b-08/thread/%d", id);
     }

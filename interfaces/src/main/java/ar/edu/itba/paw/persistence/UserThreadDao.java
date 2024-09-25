@@ -142,6 +142,7 @@ public interface UserThreadDao {
      * @param pageSize The number of reports per page.
      * @return A list of paginated thread reports.
      */
+    @Deprecated(forRemoval = true)
     Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize);
 
     /**

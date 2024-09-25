@@ -125,6 +125,7 @@ public interface UserAnswerDao {
      * @param pageSize The number of reports per page.
      * @return A list of paginated answer reports.
      */
+    @Deprecated(forRemoval = true)
     Pagination<UserAnswerReport> getAnswerReports(final long pageNum, final long pageSize);
 
     /**
@@ -218,4 +219,36 @@ public interface UserAnswerDao {
      * @return The Paginated answers to the answer if found.
      */
     Pagination<UserAnswer> findByAnswerIdPaginated(final long answerId, final int pageNum, final int pageSize);
+
+    /**
+     *
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final long pageNum, final long pageSize);
+
+    /**
+     *
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final long pageNum, final long pageSize);
+
+    /**
+     *
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final long pageNum, final long pageSize);
+
+    /**
+     *
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final long pageNum, final long pageSize);
 }

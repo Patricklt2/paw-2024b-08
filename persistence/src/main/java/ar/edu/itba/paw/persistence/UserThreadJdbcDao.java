@@ -664,6 +664,15 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
 
+
+    /**
+     * Retrieves a page of thread reports in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of reports per page.
+     * @param filter The filter to be applied when querying.
+     * @return A list of paginated thread reports.
+     */
     private Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize, Filters filter) {
 
         final String query = String.format("""
@@ -699,7 +708,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         return new Pagination<>(reports, pageNum, pageSize, total);
     }
-    
+
     @Override
     public Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize) {
         return getThreadReportsPaginated(pageNum, pageSize, Filters.Open);
@@ -877,7 +886,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         }
     }
 
-    private enum Filters {
+    enum Filters {
         All(),
         Open(ReportStatus.OPEN),
         Approved(ReportStatus.APPROVED),
