@@ -29,6 +29,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     private final SimpleJdbcInsert votesJdbcInsert;
     private final SimpleJdbcInsert attachmentsJdbcInsert;
     private final SimpleJdbcInsert hiddenJdbcInsert;
+    private final SimpleJdbcInsert answerReplyJdbcInsert;
 
     private static final RowMapper<UserAnswer> ROW_MAPPER = (rs, rowNum) -> {
         final Array attachmentsArray = rs.getArray("attachments");
@@ -78,6 +79,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         votesJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_upvotes");
         attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_attachments");
         hiddenJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_hidden");
+        answerReplyJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_reply").usingGeneratedKeyColumns("id");
     }
 
     @Override
@@ -107,6 +109,43 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         }
 
         return new UserAnswer(id, user, thread.getId(), answer, createdAt,
+                attachments.stream().map(Image::getId).toList());
+    }
+
+    @Override
+    public UserAnswer create(final UserWithoutRoles user, final UserThread thread, final UserAnswer answer ,final String answerBody,
+                             final List<Image> attachments) {
+        Map<String, Object> data = Map.of("user_id", user.getId(), "thread_id", thread.getId(), "body", answerBody);
+        long id;
+        try {
+            id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
+                    .longValue();
+
+            try {
+                Map<String, Object> data2 = Map.of("parent_id", answer.getId(), "reply_id", id);
+                jdbcInsert.execute(data2);
+            } catch (DataIntegrityViolationException e){
+                throw new InvalidEntryException("Answer to be replied / Reply does not exist", e);
+            }
+
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Answer with that UserId already exists", e);
+        } catch (NullPointerException e) {
+            throw new IllegalStateException("Unexpected error creating answer (KeyHolder is null)", e);
+        }
+
+        Timestamp createdAt = new Timestamp(System.currentTimeMillis());
+
+        try {
+            attachments.forEach(attch -> {
+                Map<String, Long> imageData = Map.of("answer_id", id, "image_id", attch.getId());
+                attachmentsJdbcInsert.execute(imageData);
+            });
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Attachment not found in DB", e);
+        }
+
+        return new UserAnswer(id, user, thread.getId(), answerBody, createdAt,
                 attachments.stream().map(Image::getId).toList());
     }
 
@@ -144,23 +183,24 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
                             ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
                         FROM answers a
-                            JOIN users u ON a.user_id = u.id
-                            LEFT JOIN answer_upvotes au ON au.answer_id = a.id
-                            LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
-                            LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
-                        WHERE a.thread_id = ?
+                              JOIN users u ON a.user_id = u.id
+                              LEFT JOIN answer_upvotes au ON au.answer_id = a.id
+                              LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
+                              LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
+                              LEFT JOIN answer_replies ar ON ar.reply_id = a.id
+                        WHERE a.thread_id = ? AND ar.parent_id IS NULL
                         GROUP BY a.id,
-                            a.created_at,
-                            u.email,
-                            ah.answer_id
+                              a.created_at,
+                              u.email,
+                              ah.answer_id
                         ORDER BY vote_count DESC,
-                            a.created_at DESC
+                              a.created_at DESC
                         LIMIT ? OFFSET ?;
                         """,
                         ROW_MAPPER, threadId, pageSize, (pageNum - 1) * pageSize);
 
         long total = Objects
-                .requireNonNull(jdbcTemplate.queryForObject("SELECT count(*) FROM answers WHERE thread_id = ?",
+                .requireNonNull(jdbcTemplate.queryForObject("SELECT count(*) FROM answers a LEFT JOIN answer_replies ar ON ar.reply_id = a.id WHERE a.thread_id = ? AND ar.parent_id IS NULL",
                         Long.class, threadId));
 
         return new Pagination<>(answers, pageNum, pageSize, total);
@@ -178,22 +218,23 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
             final int pageSize, Orders order) {
         final String query = String.format("""
                 SELECT a.*,
-                    u.email,
-                    (ah.answer_id IS NOT NULL) AS is_hidden,
-                    COALESCE(COUNT(au.user_id), 0) AS vote_count,
-                    ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
-                FROM answers a
-                    JOIN users u ON a.user_id = u.id
-                    LEFT JOIN answer_upvotes au ON au.answer_id = a.id
-                    LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
-                    LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
-                WHERE a.thread_id = ?
-                GROUP BY a.id,
-                    a.created_at,
-                    u.email,
-                    ah.answer_id
-                %s,
-                    a.created_at DESC
+                           u.email,
+                           (ah.answer_id IS NOT NULL) AS is_hidden,
+                           COALESCE(COUNT(au.user_id), 0) AS vote_count,
+                           ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
+                    FROM answers a
+                             JOIN users u ON a.user_id = u.id
+                             LEFT JOIN answer_upvotes au ON au.answer_id = a.id
+                             LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
+                             LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
+                             LEFT JOIN answer_replies ar ON ar.reply_id = a.id
+                    WHERE a.thread_id = ? AND ar.parent_id IS NULL
+                    GROUP BY a.id,
+                             a.created_at,
+                             u.email,
+                             ah.answer_id
+                    %s,
+                             a.created_at DESC;
                 LIMIT ? OFFSET ?;
                 """, order);
 
@@ -202,8 +243,48 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         ROW_MAPPER, threadId, pageSize, (pageNum - 1) * pageSize);
 
         long total = Objects
-                .requireNonNull(jdbcTemplate.queryForObject("SELECT count(*) FROM answers WHERE thread_id = ?",
+                .requireNonNull(jdbcTemplate.queryForObject("""                              
+                                SELECT count(*)
+                                FROM answers a
+                                LEFT JOIN answer_replies ar ON ar.reply_id = a.id
+                                WHERE a.thread_id = ? AND ar.parent_id IS NULL""",
                         Long.class, threadId));
+
+        return new Pagination<>(answers, pageNum, pageSize, total);
+    }
+
+    @Override
+    public Pagination<UserAnswer> findByAnswerIdPaginated(final long answerId, final int pageNum,
+                                                                 final int pageSize) {
+        List<UserAnswer> answers = jdbcTemplate
+                .query("""
+                SELECT a.*,
+                       u.email,
+                       (ah.answer_id IS NOT NULL) AS is_hidden,
+                       COALESCE(COUNT(au.user_id), 0) AS vote_count,
+                       ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
+                FROM answers a
+                         JOIN users u ON a.user_id = u.id
+                         LEFT JOIN answer_upvotes au ON au.answer_id = a.id
+                         LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
+                         LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
+                         LEFT JOIN answer_replies ar ON ar.reply_id = a.id
+                WHERE ar.parent_id = ?
+                GROUP BY a.id,
+                         a.created_at,
+                         u.email,
+                         ah.answer_id
+                ORDER BY a.created_at DESC
+                LIMIT ? OFFSET ?;
+                """, ROW_MAPPER, answerId, pageSize, (pageNum - 1) * pageSize);
+
+        long total = Objects
+                .requireNonNull(jdbcTemplate.queryForObject("""                              
+                                SELECT count(*)
+                                FROM answers a
+                                LEFT JOIN answer_replies ar ON ar.reply_id = a.id
+                                WHERE ar.parent_id = ?""",
+                        Long.class, answerId));
 
         return new Pagination<>(answers, pageNum, pageSize, total);
     }
@@ -248,7 +329,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     @Override
     public boolean hasReplied(final long threadId, final long userId) {
-        return jdbcTemplate.query("SELECT EXISTS(SELECT 1 FROM answers WHERE thread_id = ? AND user_id = ?) AS value",
+        return jdbcTemplate.query("SELECT EXISTS(SELECT 1 FROM answers a LEFT JOIN answer_replies ar ON ar.reply_id = a.id WHERE a.thread_id = ? AND a.user_id = ? AND ar.parent_id IS NULL) AS value",
                 (rs, rn) -> rs.getBoolean("value"), threadId, userId).getFirst();
     }
 

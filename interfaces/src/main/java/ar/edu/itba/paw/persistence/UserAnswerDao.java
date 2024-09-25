@@ -24,6 +24,22 @@ public interface UserAnswerDao {
             final List<Image> attachments);
 
     /**
+     * Adds a new answer to the thread in the DB
+     *
+     * @param user        The user that is answering.
+     * @param thread      The thread to add the answer to.
+     * @param answer      The answer body.
+     * @param attachments The answer's attachments.
+     * @return The newly created answer.
+     * @throws InvalidEntryException If the user already replied to the thread.
+     * @throws InvalidEntryException If the answer to reply to is non-existent or the reply itself does not exist.
+     * @throws IllegalStateException If the generated key is not found.
+     * @throws InvalidEntryException If an attachment doesn't exist.
+     */
+    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final UserAnswer answer ,final String answerBody,
+                      final List<Image> attachments);
+
+    /**
      * Get the UserAnswer by id in the DB
      *
      * @param id The answer's id to search for.
@@ -192,4 +208,14 @@ public interface UserAnswerDao {
      * @return The Paginated thread if found.
      */
     Pagination<UserAnswer> findByThreadIdPaginatedVotesDesc(final long threadId, final int pageNum, final int pageSize);
+
+    /**
+     * Get the answers to an answer by the answer's id in the DB
+     *
+     * @param answerId ID of the answer for which all answers will be picked up
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return The Paginated answers to the answer if found.
+     */
+    Pagination<UserAnswer> findByAnswerIdPaginated(final long answerId, final int pageNum, final int pageSize);
 }
