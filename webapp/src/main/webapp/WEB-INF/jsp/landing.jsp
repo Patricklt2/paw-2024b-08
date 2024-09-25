@@ -16,9 +16,13 @@
     <div>
         <c:if test="${user_data != null}">
             <div class="button-position">
-                <a href="${pageContext.request.contextPath}/createThread">
-                    <button class="ask-question-button"><spring:message code="page.landing.ask" /></button>
-                </a>
+                <c:choose>
+                    <c:when test="${hasUserRole}">
+                        <a href="${pageContext.request.contextPath}/createThread">
+                            <button class="ask-question-button"><spring:message code="page.landing.ask" /></button>
+                        </a>
+                    </c:when>
+                </c:choose>
             </div>
         </c:if>
 
