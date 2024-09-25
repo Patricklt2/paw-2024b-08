@@ -7,12 +7,12 @@
 <head>
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/userAdmin.css" rel="stylesheet"/>
-    <title><spring:message code="page.profile.title" /></title>
+    <title><spring:message code="page.profile.tab.title" /></title>
 </head>
 <body>
 <jsp:include page="components/navbar.jsp"/>
 
-<h1 class="profile-title"><spring:message code="page.profile.welcome" />, <c:out value="${user.username}" />!</h1>
+<h1 class="profile-title"><spring:message code="page.admin.profile.title" /></h1>
 <main>
     <div class="admin-container">
         <div class="admin-menu">
