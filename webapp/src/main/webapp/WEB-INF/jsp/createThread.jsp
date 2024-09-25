@@ -25,7 +25,14 @@
     <form:textarea id="body" rows="10" cols="50" path="body"/>
     <form:errors path="body" element="p" cssStyle="color:red"/>
 
-    <a class="field-titles"><form:label path="tags"><spring:message code="page.create.form.tags" />:</form:label></a>
+    <a class="field-titles"><label for="tag_search"><spring:message code="page.create.form.tags" />:</label></a>
+    <div class="wrap">
+        <div class="js-sayt sayt">
+            <input type="text" id="tag_search" class="sayt__input">
+            <span class="js-sayt-suggestion sayt__suggestion"></span>
+            <span class="js-sayt-text-dump sayt__text-dump"></span>
+        </div>
+    </div>
     <div class="tags-container">
         <c:forEach var="tag" items="${tagList}">
             <form:checkbox path="tags" id="T-${tag.id}" value="${tag.tag}" style="display:none;" />
@@ -37,10 +44,8 @@
 
     <form:errors path="tags" element="p" cssStyle="color:red"/>
 
-    <form:label path="attachments"><spring:message code="page.create.form.images" /></form:label>
-    <a class="field-titles">
-        <form:input type="file" multiple="true" accept="image/png,image/jpeg" id="attachments" path="attachments" name="attachments[]" />
-    </a>
+    <a class="field-titles"><form:label path="attachments"><spring:message code="page.create.form.images" /></form:label></a>
+    <form:input type="file" multiple="true" accept="image/png,image/jpeg" id="attachments" path="attachments" name="attachments[]" />
     <form:errors path="attachments" element="p" cssStyle="color:red"/>
 
     <button type="submit" class="submit-button"><spring:message code="page.create.form.submit" /></button>
@@ -50,6 +55,14 @@
 </body>
 
 <script>
+    let curr = null;
+    let dictionary = [];
+
+    function closest(query) {
+        // Since the array is sorted, there's no need to iterate over all elements to find the closest match
+        return dictionary.find(e => e.name.startsWith(query)) ?? null;
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         const tags = document.querySelectorAll('.tag');
 
@@ -61,6 +74,46 @@
                     tag.classList.add('clicked');
                 }
             });
+        });
+
+        // https://codepen.io/dwidomski/pen/OWOBdr but with some tweaks :)
+        dictionary = [...tags].map(tag => ({
+            el: tag,
+            name: tag.innerText.trim()
+        })).sort((a, b) => a.name.localeCompare(b.name));
+
+        const sayt = document.querySelector('.js-sayt');
+        const suggestionOutput = document.querySelector('.js-sayt-suggestion');
+
+        function displaySuggestion(text) {
+            suggestionOutput.innerText = text;
+        }
+
+        sayt.addEventListener('keydown', event => {
+            if (event.key === 'Tab' && curr) {
+                event.preventDefault();
+
+                event.target.value = curr.name;
+                displaySuggestion("");
+            }
+
+            if (event.key === 'Enter' && curr) {
+                event.preventDefault();
+
+                curr.el.click();
+                curr = null;
+
+                event.target.value = "";
+                displaySuggestion("");
+            }
+        });
+
+        sayt.addEventListener('input', event => {
+            const input = event.target;
+            const value = input.value;
+
+            curr = value.length ? closest(value) : null;
+            displaySuggestion(curr ? curr.name : "");
         });
     });
 </script>
