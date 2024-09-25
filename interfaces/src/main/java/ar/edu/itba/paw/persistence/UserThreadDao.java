@@ -290,4 +290,36 @@ public interface UserThreadDao {
      * @throws IllegalArgumentException If the tags list is empty.
      */
     Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int pageNum, final int pageSize);
+
+    /**
+     *
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     *
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     *
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     *
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize);
 }
