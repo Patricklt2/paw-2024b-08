@@ -126,6 +126,7 @@ public interface UserAnswerService {
      * @param pageSize The number of reports per page.
      * @return A list of paginated answers' reports.
      */
+    @Deprecated(forRemoval = true)
     Pagination<UserAnswerReport> getAnswerReports(final long pageNum, final long pageSize);
 
     /**
@@ -219,4 +220,40 @@ public interface UserAnswerService {
      * @return The Paginated answers to the answer if found.
      */
     Pagination<UserAnswer> findByAnswerIdPaginated(final UserAnswer answer, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve all the open answer reports in the Service.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of answers per page.
+     * @return A list of paginated answer reports
+     */
+    Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final long pageNum, final long pageSize);
+
+    /**
+     * Retrieve all the approved answer reports in the Service.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of answers per page.
+     * @return A list of paginated answer reports
+     */
+    Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final long pageNum, final long pageSize);
+
+    /**
+     * Retrieve all the rejected answer reports in the Service.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of answers per page.
+     * @return A list of paginated answer reports
+     */
+    Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final long pageNum, final long pageSize);
+
+    /**
+     * Retrieve all the answer reports in the Service.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of answers per page.
+     * @return A list of paginated answer reports
+     */
+    Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final long pageNum, final long pageSize);
 }

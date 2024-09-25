@@ -108,6 +108,7 @@ form.create-thread .sayt {
     width: 100%;
     position: relative;
     padding: 10px;
+    background: white;
     border: 1px solid #23538a;
     display: inline-block;
     border-radius: 3px;

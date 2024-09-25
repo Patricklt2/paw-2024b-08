@@ -178,6 +178,7 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional(readOnly = true)
+    @Deprecated(forRemoval = true)
     public Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize){
         LOGGER.debug("Searching for all thread reports.");
         return userThreadDao.getThreadReportsPaginated(pageNum, pageSize);
@@ -285,5 +286,33 @@ public class UserThreadServiceImpl implements UserThreadService {
     public Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int pageNum, final int pageSize){
         LOGGER.debug("Searching for threads with tags {} > order answerCount DESC", tags);
         return userThreadDao.findByTagsIdsPaginatedAnswerCountDesc(tags, pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize) {
+        LOGGER.debug("Searching for all open thread reports.");
+        return userThreadDao.getOpenThreadReportsPaginated(pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int pageNum, final int pageSize) {
+        LOGGER.debug("Searching for all approved thread reports.");
+        return userThreadDao.getApprovedThreadReportsPaginated(pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int pageNum, final int pageSize) {
+        LOGGER.debug("Searching for all rejected thread reports.");
+        return userThreadDao.getRejectedThreadReportsPaginated(pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize) {
+        LOGGER.debug("Searching for all thread reports.");
+        return userThreadDao.getAllThreadReportsPaginated(pageNum, pageSize);
     }
 }

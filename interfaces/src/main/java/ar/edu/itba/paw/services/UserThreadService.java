@@ -145,6 +145,7 @@ public interface UserThreadService {
      * @param pageSize The number of reports per page.
      * @return A list of paginated threads' reports.
      */
+    @Deprecated(forRemoval = true)
     Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize);
 
     /**
@@ -292,4 +293,40 @@ public interface UserThreadService {
      * @throws IllegalArgumentException If the tags list is empty.
      */
     Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve all the open thread reports in the Service.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated thread reports
+     */
+    Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve all the approved thread reports in the Service.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated thread reports
+     */
+    Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve all the rejected thread reports in the Service.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated thread reports
+     */
+    Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve all the thread reports in the Service.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated thread reports
+     */
+    Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize);
 }
