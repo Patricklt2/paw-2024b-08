@@ -58,6 +58,7 @@
         <jsp:include page="components/paging.jsp" >
             <jsp:param name="urlPath" value="tags" />
             <jsp:param name="totalPages" value="${pagination.totalPages}" />
+            <jsp:param name="searchParam" value="page" />
         </jsp:include>
     </main>
     <jsp:include page="components/footer.jsp" />

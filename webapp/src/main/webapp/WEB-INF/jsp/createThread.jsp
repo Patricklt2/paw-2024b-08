@@ -59,8 +59,7 @@
     let dictionary = [];
 
     function closest(query) {
-        // Since the array is sorted, there's no need to iterate over all elements to find the closest match
-        return dictionary.find(e => e.name.startsWith(query)) ?? null;
+        return dictionary.find(e => e.name.toLowerCase().startsWith(query.toLowerCase())) ?? null;
     }
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -85,8 +84,15 @@
         const sayt = document.querySelector('.js-sayt');
         const suggestionOutput = document.querySelector('.js-sayt-suggestion');
 
-        function displaySuggestion(text) {
-            suggestionOutput.innerText = text;
+        function displaySuggestion(inputValue, suggestionText) {
+            if (!suggestionText) {
+                suggestionOutput.innerText = "";
+                return;
+            }
+
+            const remainingSuggestion = suggestionText.substring(inputValue.length);
+
+            suggestionOutput.innerText = inputValue + remainingSuggestion;
         }
 
         sayt.addEventListener('keydown', event => {
@@ -115,7 +121,7 @@
             const value = input.value;
 
             curr = value.length ? closest(value) : null;
-            displaySuggestion(curr ? curr.name : "");
+            displaySuggestion(value, curr ? curr.name : "");
         });
     });
 </script>

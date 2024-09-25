@@ -16,9 +16,13 @@
     <div>
         <c:if test="${user_data != null}">
             <div class="button-position">
-                <a href="${pageContext.request.contextPath}/createThread">
-                    <button class="ask-question-button"><spring:message code="page.landing.ask" /></button>
-                </a>
+                <c:choose>
+                    <c:when test="${hasUserRole}">
+                        <a href="${pageContext.request.contextPath}/createThread">
+                            <button class="ask-question-button"><spring:message code="page.landing.ask" /></button>
+                        </a>
+                    </c:when>
+                </c:choose>
             </div>
         </c:if>
 
@@ -45,6 +49,7 @@
             <jsp:include page="components/paging.jsp" >
                 <jsp:param name="urlPath" value="" />
                 <jsp:param name="totalPages" value="${pagination.totalPages}" />
+                <jsp:param name="searchParam" value="page" />
             </jsp:include>
         </section>
     </div>
