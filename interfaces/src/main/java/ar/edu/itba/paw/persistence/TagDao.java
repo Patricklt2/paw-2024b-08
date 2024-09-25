@@ -33,6 +33,7 @@ public interface TagDao {
      * @param pageSize Maximum page size.
      * @return A list of all tags paginated.
      */
+    @Deprecated(forRemoval = true)
     Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize);
 
     /**
