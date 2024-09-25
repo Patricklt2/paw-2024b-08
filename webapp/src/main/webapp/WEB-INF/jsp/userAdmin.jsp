@@ -26,19 +26,19 @@
                 <h3 class="admin-section-titles">Blocked Users</h3>
                 <div class="blocked-users-table">
                     <div class="blocked-user-row">
-                        <span class="blocked-user-name">User 1 - Reason: Offensive Language</span>
+                        <span class="blocked-user-name">User 1</span>
                         <button class="unblock-button">Unblock</button>
                     </div>
                     <div class="blocked-user-row">
-                        <span class="blocked-user-name">User 2 - Reason: Spam</span>
+                        <span class="blocked-user-name">User 2</span>
                         <button class="unblock-button">Unblock</button>
                     </div>
                     <div class="blocked-user-row">
-                        <span class="blocked-user-name">User 3 - Reason: Offensive Language</span>
+                        <span class="blocked-user-name">User 3</span>
                         <button class="unblock-button">Unblock</button>
                     </div>
                     <div class="blocked-user-row">
-                        <span class="blocked-user-name">User 4 - Reason: Inappropriate content</span>
+                        <span class="blocked-user-name">User 4</span>
                         <button class="unblock-button">Unblock</button>
                     </div>
                 </div>
