@@ -1,4 +1,5 @@
-form.create-thread h2, form.create-thread p {
+form.create-thread h2,
+form.create-thread p {
     text-align: center;
 }
 
@@ -21,7 +22,8 @@ form.create-thread {
     margin-bottom: -5px;
 }
 
-form.create-thread input, form.create-thread textarea {
+form.create-thread input,
+form.create-thread textarea {
     font-size: 14px;
     padding: 10px;
     margin: 10px 0;
@@ -38,8 +40,6 @@ form.create-thread label {
     color: #02263d;
     text-align: left;
     margin-top: 10px;
-    width: 60%;
-    display: block;
     margin-bottom: -5px;
 }
 
@@ -63,10 +63,10 @@ form.create-thread button[type="submit"] {
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-button:hover, input[type="submit"]:hover {
+button:hover,
+input[type="submit"]:hover {
     background-color: #ffffff;
     color: #015689;
-
 }
 
 .tags-container {
@@ -80,6 +80,8 @@ button:hover, input[type="submit"]:hover {
 }
 
 .tag {
+    display: none;
+    width: min-content;
     background-color: #b9ebff;
     border-radius: 12px;
     padding: 5px 10px;
@@ -94,12 +96,45 @@ button:hover, input[type="submit"]:hover {
 }
 
 .clicked {
-    background-color: #2b8eb4;
-    color: white;
-    border-color: #004a69;
+    display: block;
 }
 
-.submit-button{
+.submit-button {
     margin-top: 4px;
     margin-bottom: 20px;
+}
+
+form.create-thread .sayt {
+    width: 100%;
+    position: relative;
+    padding: 10px;
+    border: 1px solid #23538a;
+    display: inline-block;
+    border-radius: 3px;
+}
+
+form.create-thread .sayt__input {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    outline: 0;
+    padding: 0;
+    position: relative;
+    width: 100%;
+    z-index: 10;
+}
+
+form.create-thread .sayt__suggestion {
+    color: #23538a;
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    z-index: 5;
+}
+
+form.create-thread .sayt__input,
+form.create-thread .sayt__suggestion {
+    font-family: "SF Mono Light", monospace;
+    font-size: 16px;
 }
