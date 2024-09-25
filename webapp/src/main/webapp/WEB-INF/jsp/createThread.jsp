@@ -45,7 +45,7 @@
     <form:errors path="tags" element="p" cssStyle="color:red"/>
 
     <a class="field-titles"><form:label path="attachments"><spring:message code="page.create.form.images" /></form:label></a>
-    <form:input type="file" multiple="true" accept="image/png,image/jpeg" id="attachments" path="attachments" name="attachments[]" />
+    <form:input type="file" multiple="true" accept="image/png,image/jpeg" id="attachments" path="attachments" name="attachments[]" cssStyle="background:white"/>
     <form:errors path="attachments" element="p" cssStyle="color:red"/>
 
     <button type="submit" class="submit-button"><spring:message code="page.create.form.submit" /></button>
