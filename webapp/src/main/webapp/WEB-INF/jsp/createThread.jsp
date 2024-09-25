@@ -97,14 +97,16 @@
                 displaySuggestion("");
             }
 
-            if (event.key === 'Enter' && curr) {
+            if (event.key === 'Enter') {
                 event.preventDefault();
 
-                curr.el.click();
-                curr = null;
+                if (curr) {
+                    curr.el.click();
+                    curr = null;
 
-                event.target.value = "";
-                displaySuggestion("");
+                    event.target.value = "";
+                    displaySuggestion("");
+                }
             }
         });
 
