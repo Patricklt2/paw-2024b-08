@@ -221,34 +221,38 @@ public interface UserAnswerDao {
     Pagination<UserAnswer> findByAnswerIdPaginated(final long answerId, final int pageNum, final int pageSize);
 
     /**
+     * Retrieve all the open answer reports in the DB.
      *
-     * @param pageNum
-     * @param pageSize
-     * @return
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of answers per page.
+     * @return A list of paginated answer reports
      */
     Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final long pageNum, final long pageSize);
 
     /**
+     * Retrieve all the approved answer reports in the DB.
      *
-     * @param pageNum
-     * @param pageSize
-     * @return
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of answers per page.
+     * @return A list of paginated answer reports
      */
     Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final long pageNum, final long pageSize);
 
     /**
+     * Retrieve all the rejected answer reports in the DB.
      *
-     * @param pageNum
-     * @param pageSize
-     * @return
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of answers per page.
+     * @return A list of paginated answer reports
      */
     Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final long pageNum, final long pageSize);
 
     /**
+     * Retrieve all the answer reports in the DB.
      *
-     * @param pageNum
-     * @param pageSize
-     * @return
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of answers per page.
+     * @return A list of paginated answer reports
      */
     Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final long pageNum, final long pageSize);
 }
