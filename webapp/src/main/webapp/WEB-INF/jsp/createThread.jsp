@@ -79,7 +79,7 @@
         // https://codepen.io/dwidomski/pen/OWOBdr but with some tweaks :)
         dictionary = [...tags].map(tag => ({
             el: tag,
-            name: tag.innerText.trim()
+            name: tag.innerText.trim().toLowerCase()
         })).sort((a, b) => a.name.localeCompare(b.name));
 
         const sayt = document.querySelector('.js-sayt');
