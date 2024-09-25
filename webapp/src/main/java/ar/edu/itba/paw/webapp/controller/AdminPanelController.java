@@ -1,8 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.Report;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
@@ -58,7 +56,7 @@ public class AdminPanelController {
         //TODO: poner el jsp correcto
         ModelAndView mav = new ModelAndView("answerReports");
 
-        Pagination<Report> pagination = userAnswerService.getAnswerReports(page, 15);
+        Pagination<UserAnswerReport> pagination = userAnswerService.getAnswerReports(page, 15);
 
         if (page != 1 && pagination.getContent().isEmpty()) {
             pagination = userAnswerService.getAnswerReports(1, 15);
@@ -92,7 +90,7 @@ public class AdminPanelController {
         //TODO: poner el jsp correcto
         ModelAndView mav = new ModelAndView("threadReports");
 
-        Pagination<Report> pagination = userThreadService.getThreadReportsPaginated(page, 15);
+        Pagination<UserThreadReport> pagination = userThreadService.getThreadReportsPaginated(page, 15);
 
         if (page != 1 && pagination.getContent().isEmpty()) {
             pagination = userThreadService.getThreadReportsPaginated(1, 15);
