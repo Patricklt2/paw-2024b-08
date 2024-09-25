@@ -192,4 +192,14 @@ public interface UserAnswerDao {
      * @return The Paginated thread if found.
      */
     Pagination<UserAnswer> findByThreadIdPaginatedVotesDesc(final long threadId, final int pageNum, final int pageSize);
+
+    /**
+     * Get the answers to an answer by the answer's id in the DB
+     *
+     * @param answerId ID of the answer for which all answers will be picked up
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return The Paginated answers to the answer if found.
+     */
+    Pagination<UserAnswer> findByAnswerIdPaginated(final long answerId, final int pageNum, final int pageSize);
 }

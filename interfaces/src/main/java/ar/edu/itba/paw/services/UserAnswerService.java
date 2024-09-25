@@ -194,4 +194,14 @@ public interface UserAnswerService {
      * @return The Paginated thread if found.
      */
     Pagination<UserAnswer> findByThreadIdPaginatedVotesDesc(final UserThread thread, final int pageNum, final int pageSize);
+
+    /**
+     * Get the answers to an answer in the Service
+     *
+     * @param answer Answer for which all answers will be picked up
+     * @param pageNum  Page number required.
+     * @param pageSize Maximum page size.
+     * @return The Paginated answers to the answer if found.
+     */
+    Pagination<UserAnswer> findByAnswerIdPaginated(final UserAnswer answer, final int pageNum, final int pageSize);
 }
