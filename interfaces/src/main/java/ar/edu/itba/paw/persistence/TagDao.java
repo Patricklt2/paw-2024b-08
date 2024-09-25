@@ -1,10 +1,13 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 public interface TagDao {
     /**
@@ -46,4 +49,37 @@ public interface TagDao {
      * @return The list of tags.
      */
     List<Tag> getTopLevelTags();
+
+    /**
+     * Create a tag in the DB.
+     *
+     * @param tag Tag of the tag that will be created.
+     * @return The created tag.
+     * @throws InvalidEntryException if tag already exists.
+     */
+    Tag create(String tag);
+
+    /**
+     * Delete a tag by its id on the DB.
+     *
+     * @param id The id of the tag to be deleted.
+     */
+    void deleteTagById(final long id);
+
+    /**
+     * Set a tag hierarchy in the DB.
+     *
+     * @param childTag Tag that will be assigned a parent.
+     * @param categoryTag Category Tag that will be the parent of the child tag.
+     * @throws InvalidEntryException If either of the tags don't exist or the hierarchy already exists.
+     */
+    void setTagHierarchy(Tag childTag, Tag categoryTag);
+
+    /**
+     * Remove a tag hierarchy in the DB.
+     *
+     * @param childTag Tag whose parent will be removed.
+     * @param categoryTag Parent category tag that will be removed from the child.
+     */
+    void removeTagHierarchy(Tag childTag, Tag categoryTag);
 }

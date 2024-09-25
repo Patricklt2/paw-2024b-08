@@ -17,7 +17,10 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.annotation.Transactional;
 
+import ar.edu.itba.paw.models.Pagination;
+import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserWithoutRoles;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 
@@ -87,5 +90,36 @@ public class UserJdbcDaoTest {
 
         Assert.assertTrue(maybePswd.isPresent());
         Assert.assertEquals(JdbcTestUtils.Preexisting.Users.PASSWORD, maybePswd.get());
+    }
+
+    @Test
+    public void testGetAllUsersPaginated() {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+
+        Pagination<User> users = userDao.getAllUsersPaginated(1, 10);
+
+        Assert.assertEquals(3, users.getTotal());
+        Assert.assertTrue(users.getContent().contains(user));
+    }
+
+    @Test
+    public void testGetAllBlockedUsersPaginated() {
+        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.BOT_ROLELESS;
+
+        Pagination<User> users = userDao.getAllBlockedUsersPaginated(1, 10);
+
+        Assert.assertEquals(1, users.getTotal());
+        Assert.assertEquals(user, users.getContent().getFirst());
+    }
+
+    @Test
+    public void testSetUserRole() {
+        final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
+        final Roles role = Roles.ADMIN;
+
+        userDao.setUserRole(user.getId(), role);
+
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "user_roles",
+                "user_id = " + user.getId() + " AND role_id = (SELECT id FROM roles WHERE role = '" + role + "')"));
     }
 }

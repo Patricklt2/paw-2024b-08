@@ -5,6 +5,8 @@ import java.util.Optional;
 
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
+import ar.edu.itba.paw.models.exceptions.TagExistsException;
+import ar.edu.itba.paw.models.exceptions.TagHierarchyException;
 
 public interface TagService {
     /**
@@ -47,4 +49,37 @@ public interface TagService {
      * @throws IllegalArgumentException If pageSize or pageNum < 1.
      */
     Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Create a tag in the Service.
+     *
+     * @param tag Tag of the tag that will be created.
+     * @return The created tag.
+     * @throws TagExistsException If tag already exists.
+     */
+    Tag create(String tag);
+
+    /**
+     * Delete a tag by its id on the DB.
+     *
+     * @param id The id of the tag to be deleted.
+     */
+    void deleteTagById(final long id);
+
+    /**
+     * Set a tag hierarchy in the Service.
+     *
+     * @param childTag Tag that will be assigned a parent.
+     * @param categoryTag Category Tag that will be the parent of the child tag.
+     * @throws TagHierarchyException If either of the tags don't exist or the hierarchy already exists.
+     */
+    void setTagHierarchy(Tag childTag, Tag categoryTag);
+
+    /**
+     * Remove a tag hierarchy in the Service.
+     *
+     * @param childTag Tag whose parent will be removed.
+     * @param categoryTag Parent category tag that will be removed from the child.
+     */
+    void removeTagHierarchy(Tag childTag, Tag categoryTag);
 }

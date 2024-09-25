@@ -50,7 +50,6 @@ CREATE TABLE IF NOT EXISTS answers
     body       TEXT   NOT NULL,
     created_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
 
-    UNIQUE (user_id, thread_id),
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY (thread_id) REFERENCES threads (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
@@ -125,9 +124,8 @@ CREATE INDEX IF NOT EXISTS threads_idx_spanish
 
 CREATE TABLE IF NOT EXISTS thread_closed
 (
-    thread_id BIGINT,
+    thread_id BIGINT PRIMARY KEY,
 
-    PRIMARY KEY (thread_id),
     FOREIGN KEY (thread_id) REFERENCES threads (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
@@ -151,14 +149,12 @@ CREATE TABLE IF NOT EXISTS thread_reports
 (
     id            SERIAL PRIMARY KEY,
     user_id       BIGINT,
-    reported_id   BIGINT,
     thread_id     BIGINT,
     report_reason VARCHAR(255),
     report_status BIGINT,
     created_at    TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
 
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
-    FOREIGN KEY (reported_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY (report_status) REFERENCES report_status (id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY (thread_id) REFERENCES threads (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
@@ -167,14 +163,40 @@ CREATE TABLE IF NOT EXISTS answer_reports
 (
     id            SERIAL PRIMARY KEY,
     user_id       BIGINT,
-    reported_id   BIGINT,
     answer_id     BIGINT,
     report_reason VARCHAR(255),
     report_status BIGINT,
     created_at    TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
 
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
-    FOREIGN KEY (reported_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY (report_status) REFERENCES report_status (id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY (answer_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
+
+CREATE TABLE IF NOT EXISTS answer_hidden
+(
+    answer_id BIGINT PRIMARY KEY,
+
+    FOREIGN KEY (answer_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS thread_hidden
+(
+    thread_id BIGINT PRIMARY KEY,
+
+    FOREIGN KEY (thread_id) REFERENCES threads (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS answer_replies
+(
+    id        SERIAL PRIMARY KEY,
+    parent_id BIGINT NOT NULL,
+    reply_id  BIGINT NOT NULL,
+
+    FOREIGN KEY (parent_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (reply_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    UNIQUE (parent_id, reply_id)
+);
+
+ALTER TABLE answers
+    DROP CONSTRAINT IF EXISTS answers_user_id_thread_id_key;

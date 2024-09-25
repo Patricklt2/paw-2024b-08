@@ -52,10 +52,14 @@ public interface UserService {
      */
     Optional<String> getPasswordHash(User user);
 
+    /**
+     * Get the logged in user.
+     *
+     * @return The user data if logged in.
+     */
     public Optional<User> getCurrentUser();
 
     /**
-     *
      * Get all the users in the Service.
      *
      * @return A List of all the users in the Service.
@@ -63,7 +67,6 @@ public interface UserService {
     Pagination<User> getAllUsersPaginated(final long pageNum, final long pageSize);
 
     /**
-     *
      * Get all the blocked users in the Service.
      *
      * @return A List of all the blocked users in the Service.

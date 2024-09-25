@@ -41,4 +41,17 @@ public class UserProfileControler {
         mav.addObject("user", user);
         return mav;
     }
+
+    @RequestMapping(path = "/user/administrator", method = RequestMethod.GET)
+    public ModelAndView showUserAdministrator() {
+        User user = uS.getCurrentUser().orElse(null);
+        if (user == null) {
+            ModelAndView mav = new ModelAndView("redirect:/login");
+            mav.addObject("error", "You must be logged in to post an answer.");
+            return mav;
+        }
+        ModelAndView mav = new ModelAndView("userAdmin");
+        mav.addObject("user", user);
+        return mav;
+    }
 }

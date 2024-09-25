@@ -21,7 +21,7 @@ VALUES (
     );
 
 INSERT INTO user_roles (user_id, role_id)
-VALUES (2, 1);
+VALUES (2, 3);
 
 INSERT INTO users (id, email, password)
 VALUES (
