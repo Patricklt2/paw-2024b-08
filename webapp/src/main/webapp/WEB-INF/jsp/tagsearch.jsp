@@ -17,17 +17,14 @@
     <main>
         <h2 class="tagsearch-title"><spring:message code='page.search.tags.title' /></h2>
         <div class="tag-list">
-            <form action="<c:out value='${pageContext.request.contextPath}/tags' />" method="get">
+            <form id="tagsForm" action="<c:out value='${pageContext.request.contextPath}/tags' />" method="get">
                 <div class="tags-container">
                     <c:forEach var="tag" items="${tags}">
-                        <input type="checkbox" id="<c:out value='${tag.id}' />" name="t" class="tag-checkbox" style="display:none;" value="<c:out value='${tag.tag}' />" ${query.contains(tag.tag) ? "checked" : ""}>
+                        <input type="checkbox" id="<c:out value='${tag.id}' />" name="t" class="tag-checkbox" style="display:none;" value="<c:out value='${tag.tag}' />"${query.contains(tag.tag) ? "checked" : ""} onchange="this.form.submit()">
                         <label class="tag" for="<c:out value='${tag.id}' />">
                             <spring:message code="tags.value.${tag.tag}" htmlEscape="true" />
                         </label>
                     </c:forEach>
-                </div>
-                <div class="search-button-container">
-                    <button class="search-button" type="submit"><spring:message code="page.search.tags.submit" /></button>
                 </div>
             </form>
         </div>
