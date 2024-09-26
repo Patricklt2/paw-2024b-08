@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
@@ -9,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
+
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/admin")
@@ -57,20 +60,49 @@ public class AdminPanelController {
         return setPanelsData(new ModelAndView("userAdmin"), "threads", up, tp, ap);
     }
 
-    @RequestMapping(path = "/reports/threads/accept", method = RequestMethod.POST)
-    public ModelAndView adminPanelThreadReportsAccept(@RequestParam("id") Integer id,
+    @RequestMapping(path = "/reports/threads/accept/block", method = RequestMethod.POST)
+    public ModelAndView adminPanelThreadReportsAcceptAndBlock(@RequestParam("id") Integer id,
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
-        // TODO: implementar esto cuando existan los services
-        return new ModelAndView("redirect:/admin/reports/threads");
+
+        Optional<UserThreadReport> report = userThreadService.getThreadReportById(id);
+        if (report.isPresent()) {
+            UserThread thread = report.get().getReportedThread();
+            userThreadService.hideThreadById(thread.getId());
+            userService.setUserRole(thread.getUser().getId(), Roles.BLOCKED);
+            userThreadService.setReportStatus(report.get(), ReportStatus.APPROVED);
+        }
+
+        return adminPanelThreadReports(up, tp, ap);
+    }
+
+    @RequestMapping(path = "/reports/threads/accept", method = RequestMethod.POST)
+    public ModelAndView adminPanelThreadReportsAccept(@RequestParam("id") Integer id,
+                                                      @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+                                                      @RequestParam(defaultValue = "1") Integer ap) {
+
+        Optional<UserThreadReport> report = userThreadService.getThreadReportById(id);
+        if (report.isPresent()) {
+            UserThread thread = report.get().getReportedThread();
+            userThreadService.hideThreadById(thread.getId());
+            userThreadService.setReportStatus(report.get(), ReportStatus.APPROVED);
+        }
+
+        return adminPanelThreadReports(up, tp, ap);
     }
 
     @RequestMapping(path = "/reports/threads/reject", method = RequestMethod.POST)
     public ModelAndView adminPanelThreadReportsReject(@RequestParam("id") Integer id,
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
-        // TODO: implementar esto cuando existan los services
-        return new ModelAndView("redirect:/admin/reports/threads");
+
+        Optional<UserThreadReport> report = userThreadService.getThreadReportById(id);
+        if (report.isPresent()) {
+            UserThread thread = report.get().getReportedThread();
+            userThreadService.setReportStatus(report.get(), ReportStatus.REJECTED);
+        }
+
+        return adminPanelThreadReports(up, tp, ap);
     }
 
     // #endregion
@@ -83,20 +115,52 @@ public class AdminPanelController {
         return setPanelsData(new ModelAndView("userAdmin"), "users", up, tp, ap);
     }
 
+    @RequestMapping(path = "/reports/answers/accept/block", method = RequestMethod.POST)
+    public ModelAndView adminPanelAnswersReportsAcceptAndBlock(@RequestParam("id") Integer id,
+                                                              @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+                                                              @RequestParam(defaultValue = "1") Integer ap) {
+
+        Optional<UserAnswerReport> report = userAnswerService.getAnswerReportById(id);
+        if (report.isPresent()) {
+            UserAnswer answer = report.get().getReportedAnswer();
+            userAnswerService.hideAnswerById(answer.getId());
+            userService.setUserRole(answer.getUser().getId(), Roles.BLOCKED);
+            userAnswerService.setReportStatus(report.get(), ReportStatus.APPROVED);
+        }
+
+        return adminPanelThreadReports(up, tp, ap);
+    }
+
     @RequestMapping(path = "/reports/answers/accept", method = RequestMethod.POST)
     public ModelAndView adminPanelAnswerReportsAccept(@RequestParam("id") Integer id,
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
-        // TODO: implementar esto cuando existan los services
-        return setPagingParams(new ModelAndView("redirect:/admin/reports/answers"), up, tp, ap);
+
+        Optional<UserAnswerReport> report = userAnswerService.getAnswerReportById(id);
+
+        if (report.isPresent()) {
+            UserAnswer answer = report.get().getReportedAnswer();
+            userAnswerService.hideAnswerById(answer.getId());
+            userAnswerService.setReportStatus(report.get(), ReportStatus.APPROVED);
+        }
+
+        return adminPanelAnswerReports(up, tp, ap);
     }
 
     @RequestMapping(path = "/reports/answers/reject", method = RequestMethod.POST)
     public ModelAndView adminPanelAnswerReportsReject(@RequestParam("id") Integer id,
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
-        // TODO: implementar esto cuando existan los services
-        return setPagingParams(new ModelAndView("redirect:/admin/reports/answers"), up, tp, ap);
+
+        Optional<UserAnswerReport> report = userAnswerService.getAnswerReportById(id);
+
+        if (report.isPresent()) {
+            UserAnswer answer = report.get().getReportedAnswer();
+            userAnswerService.hideAnswerById(answer.getId());
+            userAnswerService.setReportStatus(report.get(), ReportStatus.REJECTED);
+        }
+
+        return adminPanelAnswerReports(up, tp, ap);
     }
 
     // #endregion
