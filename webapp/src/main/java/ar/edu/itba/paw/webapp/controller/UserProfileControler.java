@@ -23,7 +23,8 @@ public class UserProfileControler {
     private final UserService uS;
 
     @Autowired
-    public UserProfileControler(UserThreadService userThreadService, UserAnswerService userAnswerService, UserService userService, UserService uS) {
+    public UserProfileControler(UserThreadService userThreadService, UserAnswerService userAnswerService,
+            UserService userService, UserService uS) {
         this.uTS = userThreadService;
         this.uAS = userAnswerService;
         this.uS = uS;
@@ -38,19 +39,6 @@ public class UserProfileControler {
             return mav;
         }
         ModelAndView mav = new ModelAndView("userProfile");
-        mav.addObject("user", user);
-        return mav;
-    }
-
-    @RequestMapping(path = "/user/administrator", method = RequestMethod.GET)
-    public ModelAndView showUserAdministrator() {
-        User user = uS.getCurrentUser().orElse(null);
-        if (user == null) {
-            ModelAndView mav = new ModelAndView("redirect:/login");
-            mav.addObject("error", "You must be logged in to post an answer.");
-            return mav;
-        }
-        ModelAndView mav = new ModelAndView("userAdmin");
         mav.addObject("user", user);
         return mav;
     }
