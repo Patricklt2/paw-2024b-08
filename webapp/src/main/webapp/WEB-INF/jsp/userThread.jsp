@@ -7,6 +7,8 @@
 <head>
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/userthread.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
     <title><c:out value="${thread.title}"/></title>
 </head>
 <body>
@@ -92,23 +94,23 @@
                         <c:when test='${upvotedAnswers.contains(answer)}'>
                             <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/remove-upvote/${answer.id}'/>">
                                 <input type="hidden"/>
-                                <button class="answer-button">
-                                    <spring:message code="page.thread.removeupvote"/>
+                                <button class="icon-button">
+                                    <i class="fas fa-thumbs-up"></i>
                                 </button>
                             </form>
                         </c:when>
                         <c:otherwise>
                             <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/upvote/${answer.id}'/>">
                                 <input type="hidden"/>
-                                <button class="answer-button">
-                                    <spring:message code="page.thread.upvote"/>
+                                <button class="icon-button">
+                                    <i class="far fa-thumbs-up"></i>
                                 </button>
                             </form>
                         </c:otherwise>
                     </c:choose>
                     <c:choose>
                         <c:when test="${thread.correct == answer.id}">
-                            <img height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
+                            <img class="correct-answer" height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
                         </c:when>
                         <c:when test="${user_data != null && thread.user.id == user_data.id}">
                             <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}' />">
@@ -120,7 +122,7 @@
                         </c:when>
                     </c:choose>
                 </div>
-                <%-- @Santi, sorry :) --%>
+
                 <div class="attachments">
                     <c:forEach var="id" items="${answer.attachments}">
                         <img src="<c:out value='${pageContext.request.contextPath}/api/images/${id}' />" alt="attachment" class="attachment" />
