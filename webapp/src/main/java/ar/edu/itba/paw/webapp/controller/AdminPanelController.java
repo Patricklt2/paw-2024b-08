@@ -112,7 +112,7 @@ public class AdminPanelController {
     @RequestMapping(path = "/reports/answers", method = RequestMethod.GET)
     public ModelAndView adminPanelAnswerReports(@RequestParam(defaultValue = "1") Integer up,
             @RequestParam(defaultValue = "1") Integer tp, @RequestParam(defaultValue = "1") Integer ap) {
-        return setPanelsData(new ModelAndView("userAdmin"), "users", up, tp, ap);
+        return setPanelsData(new ModelAndView("userAdmin"), "answers", up, tp, ap);
     }
 
     @RequestMapping(path = "/reports/answers/accept/block", method = RequestMethod.POST)
@@ -185,9 +185,27 @@ public class AdminPanelController {
         final Integer ap = getSanitizedPage(answersPage);
 
         mav.addObject("current_view", current);
-        mav.addObject("blocked_users", userService.getAllBlockedUsersPaginated(up, PAGE_SIZE));
-        mav.addObject("thread_reports", userThreadService.getThreadReportsPaginated(tp, PAGE_SIZE));
-        mav.addObject("answer_reports", userAnswerService.getAnswerReports(ap, PAGE_SIZE));
+        switch(current) {
+            case "users":
+                mav.addObject("blocked_users", userService.getAllBlockedUsersPaginated(up, PAGE_SIZE).getContent());
+                mav.addObject("thread_reports", null);
+                mav.addObject("answer_reports", null);
+                break;
+            case "threads":
+                mav.addObject("blocked_users", null);
+                mav.addObject("thread_reports", userThreadService.getThreadReportsPaginated(tp, PAGE_SIZE).getContent());
+                mav.addObject("answer_reports", null);
+                break;
+            case "answers":
+                mav.addObject("blocked_users", null);
+                mav.addObject("thread_reports", null);
+                mav.addObject("answer_reports", userAnswerService.getAnswerReports(ap, PAGE_SIZE).getContent());
+                break;
+            default:
+                mav.addObject("blocked_users", null);
+                mav.addObject("thread_reports", null);
+                mav.addObject("answer_reports", null);
+        }
         setPagingParams(mav, up, tp, ap);
 
         return mav;
