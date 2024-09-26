@@ -48,6 +48,7 @@ public interface TagService {
      * @return A list of all tags paginated.
      * @throws IllegalArgumentException If pageSize or pageNum < 1.
      */
+    @Deprecated(forRemoval = true)
     Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize);
 
     /**

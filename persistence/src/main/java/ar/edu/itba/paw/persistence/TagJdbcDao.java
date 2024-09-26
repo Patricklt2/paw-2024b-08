@@ -32,6 +32,7 @@ public class TagJdbcDao implements TagDao {
     }
 
     @Override
+    @Deprecated(forRemoval = true)
     public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize) {
         final List<Tag> tags = jdbcTemplate.query("SELECT * FROM tags LIMIT ? OFFSET ?", ROW_MAPPER, pageSize,
                 (pageNum - 1) * pageSize);

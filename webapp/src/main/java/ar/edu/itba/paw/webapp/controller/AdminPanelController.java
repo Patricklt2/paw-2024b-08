@@ -11,107 +11,195 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
-@Controller
-public class AdminPanelController {
+import java.util.Optional;
 
+@Controller
+@RequestMapping("/admin")
+public class AdminPanelController {
     private final UserService userService;
     private final UserAnswerService userAnswerService;
     private final UserThreadService userThreadService;
 
     @Autowired
-    public AdminPanelController(UserService userService, UserAnswerService userAnswerService, UserThreadService userThreadService) {
+    public AdminPanelController(UserService userService, UserAnswerService userAnswerService,
+            UserThreadService userThreadService) {
         this.userService = userService;
         this.userAnswerService = userAnswerService;
         this.userThreadService = userThreadService;
     }
 
-    @RequestMapping(path = "/adminPanel/users", method = RequestMethod.GET)
-    public ModelAndView adminPanelUsers(@RequestParam(defaultValue = "1") Integer page) {
+    private static final int PAGE_SIZE = 15;
 
-        if (page <= 0) {
-            page = 1;
+    // #region User
+
+    @RequestMapping(path = "/", method = RequestMethod.GET)
+    public ModelAndView adminPanel() {
+        return new ModelAndView("redirect:/admin/users");
+    }
+
+    @RequestMapping(path = "/users", method = RequestMethod.GET)
+    public ModelAndView adminPanelUsers(@RequestParam(defaultValue = "1") Integer up,
+            @RequestParam(defaultValue = "1") Integer tp, @RequestParam(defaultValue = "1") Integer ap) {
+        return setPanelsData(new ModelAndView("userAdmin"), "users", up, tp, ap);
+    }
+
+    @RequestMapping(path = "/users/unblock", method = RequestMethod.POST)
+    public ModelAndView adminPanelUsersReportsUnblock(@RequestParam("id") Integer id,
+            @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+            @RequestParam(defaultValue = "1") Integer ap) {
+        return setPanelsData(new ModelAndView("userAdmin"), "users", up, tp, ap);
+    }
+
+    // #endregion
+
+    // #region Thread
+
+    @RequestMapping(path = "/reports/threads", method = RequestMethod.GET)
+    public ModelAndView adminPanelThreadReports(@RequestParam(defaultValue = "1") Integer up,
+            @RequestParam(defaultValue = "1") Integer tp, @RequestParam(defaultValue = "1") Integer ap) {
+        return setPanelsData(new ModelAndView("userAdmin"), "threads", up, tp, ap);
+    }
+
+    @RequestMapping(path = "/reports/threads/accept/block", method = RequestMethod.POST)
+    public ModelAndView adminPanelThreadReportsAcceptAndBlock(@RequestParam("id") Integer id,
+            @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+            @RequestParam(defaultValue = "1") Integer ap) {
+
+        Optional<UserThreadReport> report = userThreadService.getThreadReportById(id);
+        if (report.isPresent()) {
+            UserThread thread = report.get().getReportedThread();
+            userThreadService.hideThreadById(thread.getId());
+            userService.setUserRole(thread.getUser().getId(), Roles.BLOCKED);
+            userThreadService.setReportStatus(report.get(), ReportStatus.APPROVED);
         }
 
-        ModelAndView mav = new ModelAndView("adminPanelusers");
+        return adminPanelThreadReports(up, tp, ap);
+    }
 
-        Pagination<User> pagination = userService.getAllUsersPaginated(page, 15);
+    @RequestMapping(path = "/reports/threads/accept", method = RequestMethod.POST)
+    public ModelAndView adminPanelThreadReportsAccept(@RequestParam("id") Integer id,
+                                                      @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+                                                      @RequestParam(defaultValue = "1") Integer ap) {
 
-        if (page != 1 && pagination.getContent().isEmpty()) {
-            pagination = userService.getAllUsersPaginated(1, 15);
+        Optional<UserThreadReport> report = userThreadService.getThreadReportById(id);
+        if (report.isPresent()) {
+            UserThread thread = report.get().getReportedThread();
+            userThreadService.hideThreadById(thread.getId());
+            userThreadService.setReportStatus(report.get(), ReportStatus.APPROVED);
         }
 
-        mav.addObject("users", pagination.getContent());
-        mav.addObject("pagination", pagination);
+        return adminPanelThreadReports(up, tp, ap);
+    }
+
+    @RequestMapping(path = "/reports/threads/reject", method = RequestMethod.POST)
+    public ModelAndView adminPanelThreadReportsReject(@RequestParam("id") Integer id,
+            @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+            @RequestParam(defaultValue = "1") Integer ap) {
+
+        Optional<UserThreadReport> report = userThreadService.getThreadReportById(id);
+        if (report.isPresent()) {
+            UserThread thread = report.get().getReportedThread();
+            userThreadService.setReportStatus(report.get(), ReportStatus.REJECTED);
+        }
+
+        return adminPanelThreadReports(up, tp, ap);
+    }
+
+    // #endregion
+
+    // #region Answer
+
+    @RequestMapping(path = "/reports/answers", method = RequestMethod.GET)
+    public ModelAndView adminPanelAnswerReports(@RequestParam(defaultValue = "1") Integer up,
+            @RequestParam(defaultValue = "1") Integer tp, @RequestParam(defaultValue = "1") Integer ap) {
+        return setPanelsData(new ModelAndView("userAdmin"), "answers", up, tp, ap);
+    }
+
+    @RequestMapping(path = "/reports/answers/accept/block", method = RequestMethod.POST)
+    public ModelAndView adminPanelAnswersReportsAcceptAndBlock(@RequestParam("id") Integer id,
+                                                              @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+                                                              @RequestParam(defaultValue = "1") Integer ap) {
+
+        Optional<UserAnswerReport> report = userAnswerService.getAnswerReportById(id);
+        if (report.isPresent()) {
+            UserAnswer answer = report.get().getReportedAnswer();
+            userAnswerService.hideAnswerById(answer.getId());
+            userService.setUserRole(answer.getUser().getId(), Roles.BLOCKED);
+            userAnswerService.setReportStatus(report.get(), ReportStatus.APPROVED);
+        }
+
+        return adminPanelThreadReports(up, tp, ap);
+    }
+
+    @RequestMapping(path = "/reports/answers/accept", method = RequestMethod.POST)
+    public ModelAndView adminPanelAnswerReportsAccept(@RequestParam("id") Integer id,
+            @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+            @RequestParam(defaultValue = "1") Integer ap) {
+
+        Optional<UserAnswerReport> report = userAnswerService.getAnswerReportById(id);
+
+        if (report.isPresent()) {
+            UserAnswer answer = report.get().getReportedAnswer();
+            userAnswerService.hideAnswerById(answer.getId());
+            userAnswerService.setReportStatus(report.get(), ReportStatus.APPROVED);
+        }
+
+        return adminPanelAnswerReports(up, tp, ap);
+    }
+
+    @RequestMapping(path = "/reports/answers/reject", method = RequestMethod.POST)
+    public ModelAndView adminPanelAnswerReportsReject(@RequestParam("id") Integer id,
+            @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+            @RequestParam(defaultValue = "1") Integer ap) {
+
+        Optional<UserAnswerReport> report = userAnswerService.getAnswerReportById(id);
+
+        if (report.isPresent()) {
+            UserAnswer answer = report.get().getReportedAnswer();
+            userAnswerService.hideAnswerById(answer.getId());
+            userAnswerService.setReportStatus(report.get(), ReportStatus.REJECTED);
+        }
+
+        return adminPanelAnswerReports(up, tp, ap);
+    }
+
+    // #endregion
+
+    // #region Utilities
+
+    private int getSanitizedPage(Integer page) {
+        return page != null && page > 0 ? page : 1;
+    }
+
+    private ModelAndView setPagingParams(final ModelAndView mav, final Integer up, final Integer tp, final Integer ap) {
+        mav.addObject("up", getSanitizedPage(up));
+        mav.addObject("tp", getSanitizedPage(tp));
+        mav.addObject("ap", getSanitizedPage(ap));
+        return mav;
+    }
+
+    private ModelAndView setPanelsData(final ModelAndView mav, final String current, final Integer usersPage,
+            final Integer threadsPage, final Integer answersPage) {
+        final Integer up = getSanitizedPage(usersPage);
+        final Integer tp = getSanitizedPage(threadsPage);
+        final Integer ap = getSanitizedPage(answersPage);
+
+        mav.addObject("current_view", current);
+        switch(current) {
+            case "users":
+                mav.addObject("blocked_users", userService.getAllBlockedUsersPaginated(up, PAGE_SIZE).getContent());
+                break;
+            case "threads":
+                mav.addObject("thread_reports", userThreadService.getThreadReportsPaginated(tp, PAGE_SIZE).getContent());
+                break;
+            case "answers":
+                mav.addObject("answer_reports", userAnswerService.getAnswerReports(ap, PAGE_SIZE).getContent());
+                break;
+        }
+        setPagingParams(mav, up, tp, ap);
 
         return mav;
     }
 
-    @RequestMapping(path = "/adminPanel/answerReports", method = RequestMethod.GET)
-    public ModelAndView adminPanelAnswerReports(@RequestParam(defaultValue = "1") Integer page) {
-
-        if (page <= 0) {
-            page = 1;
-        }
-
-        //TODO: poner el jsp correcto
-        ModelAndView mav = new ModelAndView("answerReports");
-
-        Pagination<UserAnswerReport> pagination = userAnswerService.getAnswerReports(page, 15);
-
-        if (page != 1 && pagination.getContent().isEmpty()) {
-            pagination = userAnswerService.getAnswerReports(1, 15);
-        }
-
-        mav.addObject("answerReports", pagination.getContent());
-        mav.addObject("pagination", pagination);
-
-        return mav;
-    }
-
-    @RequestMapping(path = "/adminPanel/answerReports/accept", method = RequestMethod.POST)
-    public ModelAndView adminPanelAnswerReportsAccept(@RequestParam("id") Integer id) {
-        //TODO: implementar esto cuando existan los services
-        return new ModelAndView("redirect:/adminPanel/answerReports");
-    }
-
-    @RequestMapping(path = "/adminPanel/answerReports/reject", method = RequestMethod.POST)
-    public ModelAndView adminPanelAnswerReportsReject(@RequestParam("id") Integer id) {
-        //TODO: implementar esto cuando existan los services
-        return new ModelAndView("redirect:/adminPanel/answerReports");
-    }
-
-    @RequestMapping(path = "/adminPanel/threadReports", method = RequestMethod.GET)
-    public ModelAndView adminPanelThreadReports(@RequestParam(defaultValue = "1") Integer page) {
-
-        if (page <= 0) {
-            page = 1;
-        }
-
-        //TODO: poner el jsp correcto
-        ModelAndView mav = new ModelAndView("threadReports");
-
-        Pagination<UserThreadReport> pagination = userThreadService.getThreadReportsPaginated(page, 15);
-
-        if (page != 1 && pagination.getContent().isEmpty()) {
-            pagination = userThreadService.getThreadReportsPaginated(1, 15);
-        }
-
-        mav.addObject("threadReports", pagination.getContent());
-        mav.addObject("pagination", pagination);
-
-        return mav;
-    }
-
-    @RequestMapping(path = "/adminPanel/threadReports/accept", method = RequestMethod.POST)
-    public ModelAndView adminPanelThreadReportsAccept(@RequestParam("id") Integer id) {
-        //TODO: implementar esto cuando existan los services
-        return new ModelAndView("redirect:/adminPanel/threadReports");
-    }
-
-    @RequestMapping(path = "/adminPanel/threadReports/reject", method = RequestMethod.POST)
-    public ModelAndView adminPanelThreadReportsReject(@RequestParam("id") Integer id) {
-        //TODO: implementar esto cuando existan los services
-        return new ModelAndView("redirect:/adminPanel/threadReports");
-    }
-
+    // #endregion
 }
