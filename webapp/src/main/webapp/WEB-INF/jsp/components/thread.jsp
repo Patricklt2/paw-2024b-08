@@ -96,14 +96,17 @@
 <script>
     document.addEventListener("DOMContentLoaded", function() {
 
-        const dateContainer = document.getElementById("date-container");
-        const dateStr = dateContainer.getAttribute("data-date");
+        const dateContainers = document.querySelectorAll("[data-date]");
 
-        const date = new Date(dateStr);
+        dateContainers.forEach(function(dateContainer) {
+            const dateStr = dateContainer.getAttribute("data-date");
+            const date = new Date(dateStr);
 
-        const options = { year: 'numeric', month: 'short', day: 'numeric' };
-        const formattedDate = date.toLocaleDateString('en-US', options);
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            const formattedDate = date.toLocaleDateString('en-US', options);
 
-        dateContainer.innerHTML = formattedDate;
+            dateContainer.innerHTML = formattedDate;
+        });
     });
 </script>
+
