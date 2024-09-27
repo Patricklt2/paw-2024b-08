@@ -77,7 +77,7 @@
         <c:forEach var="answer" items="${answers}">
             <article class="answer">
                 <div class="answer-content">
-                    <div class="meta-info">
+                    <div class="${user_data != null ? "meta-info" : "meta-info-padded"}">
                         <span>
                             <spring:message code="page.thread.votecount" arguments="${answer.votesCount}" htmlEscape="true" />
                         </span>

@@ -105,8 +105,8 @@ footer {
 
 .answer-content p {
     font-size: 18px;
-    margin: 0;
     word-wrap: break-word;
+    margin: 5px 0 0;
 }
 
 .answer-meta {
@@ -130,7 +130,6 @@ footer {
     cursor: pointer;
     transition: background-color 0.3s ease, color 0.3s ease;
     margin-right: 0;
-    margin-top: 6px;
 }
 
 .answer-button:hover {
@@ -143,9 +142,22 @@ footer {
     color: #777;
 }
 
+.meta-info-padded {
+    font-size: 14px;
+    color: #777;
+    padding-top: 5px;
+}
+
 .meta-info a{
     text-decoration: none;
     color: #777;
+    margin-bottom: 5px;
+}
+
+.meta-info-padded a{
+    text-decoration: none;
+    color: #777;
+    margin-bottom: 5px;
 }
 
 .modal {
@@ -234,7 +246,6 @@ textarea {
     cursor: pointer;
     transition: background-color 0.3s ease, color 0.3s ease;
     margin-right: 0;
-    margin-top: 6px;
     font-size: 28px;
     color: #015689;
     text-align: center;
