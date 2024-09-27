@@ -70,6 +70,7 @@
             <jsp:param name="showBody" value="true"/>
             <jsp:param name="linked" value="false" />
             <jsp:param name="answered" value="${thread.correct != 0}" />
+            <jsp:param name="createdAt" value="${thread.createdAt}" />
         </jsp:include>
         </div>
 
