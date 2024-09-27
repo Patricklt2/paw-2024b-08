@@ -88,7 +88,22 @@
     <div class="${!param.showBody ? "right-info" : "right-info-alternate"}">
         <a href="${pageContext.request.contextPath}/user/profile/${answer.user.id}"><c:out value="${param.username}"/></a>
         <span><spring:message code="components.thread.asked" htmlEscape="true" /></span>
-
+        <div id="date-container" data-date="${param.createdAt}"></div>
     </div>
     </div>
 </article>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+
+        const dateContainer = document.getElementById("date-container");
+        const dateStr = dateContainer.getAttribute("data-date");
+
+        const date = new Date(dateStr);
+
+        const options = { year: 'numeric', month: 'short', day: 'numeric' };
+        const formattedDate = date.toLocaleDateString('en-US', options);
+
+        dateContainer.innerHTML = formattedDate;
+    });
+</script>
