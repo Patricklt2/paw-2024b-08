@@ -122,8 +122,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http
-                .sessionManagement(management -> management
-                        .invalidSessionUrl("/login"))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/admin/**").hasAuthority(Roles.ADMIN.toString())
                         .requestMatchers("/createThread").hasAuthority(Roles.USER.toString())
