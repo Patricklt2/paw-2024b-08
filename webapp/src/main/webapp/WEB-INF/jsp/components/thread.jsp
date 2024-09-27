@@ -39,6 +39,7 @@
     </div>
 
     <div class="right-side">
+
         <h2 class="thread-title-grid">
             <c:choose>
                 <c:when test="${param.linked}">
@@ -73,9 +74,21 @@
             </c:forEach>
         </div>
     </div>
-
+    <div>
+    <div class="right-right-side">
+        <div class="thread-options">
+            <button class="options-button" aria-label="Options">
+                &#x22EE;
+            </button>
+            <div class="options-menu">
+                <button class="report-thread-button">Reportar Thread</button>
+            </div>
+        </div>
+    </div>
     <div class="${!param.showBody ? "right-info" : "right-info-alternate"}">
+
         <span><spring:message code="components.thread.asked" htmlEscape="true" /></span>
         <span><c:out value="${param.username}"/></span>
+    </div>
     </div>
 </article>
