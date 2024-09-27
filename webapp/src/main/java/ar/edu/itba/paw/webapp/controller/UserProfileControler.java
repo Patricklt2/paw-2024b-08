@@ -32,7 +32,18 @@ public class UserProfileControler {
 
     @RequestMapping(path = "/user/profile", method = RequestMethod.GET)
     public ModelAndView showUserProfile() {
-        User user = uS.getCurrentUser().orElse(null);
+        Optional<User> user = uS.getCurrentUser();
+
+        if(user.isEmpty()) {
+            return new ModelAndView("redirect:/login");
+        }
+
+        return showNotCurrentUserProfile(user.get().getId());
+    }
+
+    @RequestMapping(path = "/user/profile/{userid}", method = RequestMethod.GET)
+    public ModelAndView showNotCurrentUserProfile(@PathVariable Long userid) {
+        User user = uS.findById(userid).orElse(null);
         if (user == null) {
             ModelAndView mav = new ModelAndView("redirect:/login");
             mav.addObject("error", "You must be logged in to post an answer.");

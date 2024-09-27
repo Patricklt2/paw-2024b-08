@@ -141,7 +141,11 @@ footer {
 .meta-info {
     font-size: 14px;
     color: #777;
+}
 
+.meta-info a{
+    text-decoration: none;
+    color: #777;
 }
 
 .modal {

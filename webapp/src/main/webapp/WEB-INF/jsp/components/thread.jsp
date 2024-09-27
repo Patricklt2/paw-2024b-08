@@ -86,9 +86,9 @@
         </div>
     </div>
     <div class="${!param.showBody ? "right-info" : "right-info-alternate"}">
-
+        <a href="${pageContext.request.contextPath}/user/profile/${answer.user.id}"><c:out value="${param.username}"/></a>
         <span><spring:message code="components.thread.asked" htmlEscape="true" /></span>
-        <span><c:out value="${param.username}"/></span>
+
     </div>
     </div>
 </article>

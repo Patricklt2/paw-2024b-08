@@ -81,9 +81,9 @@
                             <spring:message code="page.thread.votecount" arguments="${answer.votesCount}" htmlEscape="true" />
                         </span>
                         <br />
-                        <span>
+                        <a href="${pageContext.request.contextPath}/user/profile/${answer.user.id}">
                             <spring:message code="page.thread.answerer" arguments="${answer.user.username}" htmlEscape="true" />
-                        </span>
+                        </a>
                     </div>
                     <p>
                         <c:out value="${answer.body}" />
