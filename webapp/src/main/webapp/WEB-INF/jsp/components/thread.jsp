@@ -87,23 +87,23 @@
     </div>
     <div class="${!param.showBody ? "right-info" : "right-info-alternate"}">
         <a href="${pageContext.request.contextPath}/user/profile/${answer.user.id}"><c:out value="${param.username}"/></a>
-        <span><spring:message code="components.thread.asked" htmlEscape="true" /></span>
-        <div id="date-container" data-date="${param.createdAt}"></div>
+        <div id="date-container-<c:out value='${param.id}' />" data-date="${param.createdAt}"></div>
     </div>
     </div>
 </article>
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
+        const dateContainer = document.querySelectorAll("#date-container-<c:out value='${param.id}' />");
 
-        const dateContainer = document.getElementById("date-container");
-        const dateStr = dateContainer.getAttribute("data-date");
+        dateContainer.forEach(e => {
+            const dateStr = e.getAttribute("data-date");
+            const date = new Date(dateStr);
 
-        const date = new Date(dateStr);
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            const formattedDate = date.toLocaleDateString('en-US', options);
 
-        const options = { year: 'numeric', month: 'short', day: 'numeric' };
-        const formattedDate = date.toLocaleDateString('en-US', options);
-
-        dateContainer.innerHTML = formattedDate;
+            e.innerHTML = formattedDate;
+        });
     });
 </script>
