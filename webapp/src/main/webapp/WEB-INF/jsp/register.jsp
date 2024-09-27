@@ -16,8 +16,9 @@
 <body>
 
 <article>
-    <img class="img" src="${pageContext.request.contextPath}/resources/logo.png" alt="<spring:message code='misc.app.name'/>">
-
+    <a href="${pageContext.request.contextPath}/">
+        <img class="img" src="${pageContext.request.contextPath}/resources/logo.png" alt="<spring:message code='misc.app.name'/>">
+    </a>
     <form:form action="register" method="post" modelAttribute="register">
         <h2 class="form-title"><spring:message code="page.register.title" /></h2>
 
