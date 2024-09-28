@@ -31,7 +31,7 @@ public class UserJdbcDao implements UserDao {
         final List<Roles> roles = Objects.isNull(rolesArray)
                 ? List.of()
                 // Please, don't ask
-                : Arrays.asList((Object[]) rolesArray.getArray()).stream().map(o -> Roles.valueOf((String) o)).toList();
+                : Arrays.stream((Object[]) rolesArray.getArray()).map(o -> Roles.valueOf((String) o)).toList();
 
         return new User(rs.getLong("id"),
                 rs.getString("email"), roles);
@@ -92,25 +92,6 @@ public class UserJdbcDao implements UserDao {
                         """, ROW_MAPPER, email)
                 .stream().findFirst();
     }
-
-    @Override
-    public Optional<User> findByUsername(String user) {
-        final String email = String.format("%s@itba.edu.ar", user);
-
-        return jdbcTemplate
-                .query("""
-                    SELECT u.id,
-                        u.email,
-                        ARRAY_AGG(r.role) FILTER (WHERE r.role IS NOT NULL) AS roles
-                    FROM users u
-                        LEFT JOIN user_roles ur ON u.id = ur.user_id
-                        LEFT JOIN roles r ON ur.role_id = r.id
-                    WHERE u.email = ?
-                    GROUP BY u.id;
-                    """, ROW_MAPPER, email)
-                .stream().findFirst();
-    }
-
 
     @Override
     public Pagination<User> getAllUsersPaginated(final long pageNum, final long pageSize){

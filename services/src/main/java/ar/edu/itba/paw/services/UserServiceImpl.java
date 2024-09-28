@@ -126,6 +126,8 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public Optional<User> findByUsername(String user){
         LOGGER.debug("Searching for user with username {}", user);
-        return userDao.findByUsername(user);
+        final String email = String.format("%s@itba.edu.ar", user);
+        
+        return userDao.findByEmail(email);
     }
 }
