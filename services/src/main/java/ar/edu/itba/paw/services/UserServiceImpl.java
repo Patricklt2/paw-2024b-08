@@ -148,7 +148,11 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void removeUserPicture(User user){
-        imageService.delete(user.getProfilePicture().getId());
+        LOGGER.debug("Removing profile picture from user {}", user);
+        Image profilePicture = user.getProfilePicture();
+        if(profilePicture != null){
+            imageService.delete(profilePicture.getId());
+        }
     }
 
     @Override
