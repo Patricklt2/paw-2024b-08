@@ -200,3 +200,21 @@ CREATE TABLE IF NOT EXISTS answer_replies
 
 ALTER TABLE answers
     DROP CONSTRAINT IF EXISTS answers_user_id_thread_id_key;
+
+CREATE INDEX IF NOT EXISTS idx_thread_reports_report_status ON thread_reports (report_status);
+
+CREATE INDEX IF NOT EXISTS idx_users_id_email ON users (id, email);
+
+CREATE INDEX IF NOT EXISTS idx_threads_user_created_at ON threads (user_id, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_thread_closed_thread_id ON thread_closed (thread_id);
+
+CREATE INDEX IF NOT EXISTS idx_thread_hidden_thread_id ON thread_hidden (thread_id);
+
+CREATE INDEX IF NOT EXISTS idx_answers_thread_id ON answers (thread_id);
+
+CREATE INDEX IF NOT EXISTS idx_thread_tags_thread_id ON thread_tags (thread_id);
+
+CREATE INDEX IF NOT EXISTS idx_tags_id_tag ON tags (id, tag);
+
+CREATE INDEX IF NOT EXISTS idx_thread_attachments_thread_id ON thread_attachments (thread_id);
