@@ -755,7 +755,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public Optional<UserThreadReport> getThreadReportById(final long reportId) {
-        return Optional.of(jdbcTemplate.query("SELECT *, " +
+        return Optional.of(jdbcTemplate.query("SELECT tr.id, " +
+                "u.id, " +
+                "u.email, " +
+                "t.id, " +
+                "ru.id, " +
+                "ru.email, " +
+                "t.title, " +
+                "t.body, " +
+                "t.created_at, " +
+                "t.correct, " +
+                "tr.report_reason, " +
+                "tr.created_at, " +
+                "rs.status, " +
                 "(tc.thread_id IS NOT NULL) AS is_closed, " +
                 "(th.thread_id IS NOT NULL) AS is_hidden, " +
                 "COUNT(DISTINCT a.id) AS answer_count, " +
@@ -764,7 +776,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "FROM thread_reports tr " +
                 "JOIN report_status rs ON tr.report_status = rs.id " +
                 "JOIN users u ON tr.user_id = u.id " +
-                "JOIN threads t ON tr.reported_id = t.id " +
+                "JOIN threads t ON tr.thread_id = t.id " +
                 "JOIN users ru ON t.user_id = ru.id " +
                 "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
                 "LEFT JOIN thread_hidden th ON t.id = th.thread_id " +
@@ -792,7 +804,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum,
             final int pageSize) {
-        List<UserThreadReport> reports = jdbcTemplate.query("SELECT *, " +
+        List<UserThreadReport> reports = jdbcTemplate.query("SELECT tr.id, " +
+                        "u.id, " +
+                        "u.email, " +
+                        "t.id, " +
+                        "ru.id, " +
+                        "ru.email, " +
+                        "t.title, " +
+                        "t.body, " +
+                        "t.created_at, " +
+                        "t.correct, " +
+                        "tr.report_reason, " +
+                        "tr.created_at, " +
+                        "rs.status, " +
                 "(tc.thread_id IS NOT NULL) AS is_closed, " +
                 "(th.thread_id IS NOT NULL) AS is_hidden, " +
                 "COUNT(DISTINCT a.id) AS answer_count, " +
@@ -801,7 +825,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "FROM thread_reports tr " +
                 "JOIN report_status rs ON tr.report_status = rs.id " +
                 "JOIN users u ON tr.user_id = u.id " +
-                "JOIN threads t ON tr.reported_id = t.id " +
+                "JOIN threads t ON tr.thread_id = t.id " +
                 "JOIN users ru ON t.user_id = ru.id " +
                 "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
                 "LEFT JOIN thread_hidden th ON t.id = th.thread_id " +

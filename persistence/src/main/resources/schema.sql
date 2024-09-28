@@ -218,3 +218,16 @@ CREATE INDEX IF NOT EXISTS idx_thread_tags_thread_id ON thread_tags (thread_id);
 CREATE INDEX IF NOT EXISTS idx_tags_id_tag ON tags (id, tag);
 
 CREATE INDEX IF NOT EXISTS idx_thread_attachments_thread_id ON thread_attachments (thread_id);
+
+CREATE INDEX IF NOT EXISTS idx_answer_reports_report_status ON answer_reports (report_status);
+
+CREATE INDEX IF NOT EXISTS idx_users_id_email ON users (id, email);
+
+CREATE INDEX IF NOT EXISTS idx_answers_id_created_at ON answers (id, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_answer_attachments_answer_id ON answer_attachments (answer_id);
+
+CREATE INDEX IF NOT EXISTS idx_answer_upvotes_answer_id ON answer_upvotes (answer_id);
+
+CREATE INDEX IF NOT EXISTS idx_answer_hidden_answer_id ON answer_hidden (answer_id);
+
