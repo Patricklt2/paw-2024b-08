@@ -95,6 +95,7 @@ public class UserJdbcDao implements UserDao {
 
     @Override
     public Optional<User> findByUsername(String user) {
+        final String email = String.format("%s@itba.edu.ar", user);
 
         return jdbcTemplate
                 .query("""
@@ -104,9 +105,9 @@ public class UserJdbcDao implements UserDao {
                     FROM users u
                         LEFT JOIN user_roles ur ON u.id = ur.user_id
                         LEFT JOIN roles r ON ur.role_id = r.id
-                    WHERE SPLIT_PART(u.email, '@', 1) LIKE ?
+                    WHERE u.email = ?
                     GROUP BY u.id;
-                    """, ROW_MAPPER, user)
+                    """, ROW_MAPPER, email)
                 .stream().findFirst();
     }
 
