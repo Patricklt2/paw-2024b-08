@@ -49,21 +49,55 @@
                         <c:when test="${current_view.equals('threads')}">
                             <div id="reported-threads-list">
                                 <h4>Reported Threads</h4>
-                                <ul>
-                                    <li>Thread 1 - Reason: Duplicate Question</li>
-                                    <li>Thread 2 - Reason: Inappropriate Content</li>
-                                    <li>Thread 3 - Reason: Off-topic</li>
-                                </ul>
+                                <c:forEach var="thread_report" items="${thread_reports}">
+                                    <div class="answer-report" id="${thread_report.id}">
+                                        <div class="ar-body">
+                                            <p><strong>Answer:</strong> <c:out value="${thread_report.reportedThread.body}"/></p>
+                                            <p><strong>Reason:</strong> <c:out value="${thread_report.reportReason}"/></p>
+
+                                            <div class="ar-footer">
+                                                <form action="${pageContext.request.contextPath}/admin/reports/thread/accept?id=${thread_report.id}" method="POST" style="display: inline;">
+                                                    <button type="submit">Accept</button>
+                                                </form>
+
+                                                <form action="${pageContext.request.contextPath}/admin/reports/thread/acceptAndBlock?id=${thread_report.id}" method="POST" style="display: inline;">
+                                                    <button type="submit">Accept and Block</button>
+                                                </form>
+
+                                                <form action="${pageContext.request.contextPath}/admin/reports/thread/reject?id=${thread_report.id}" method="POST" style="display: inline;">
+                                                    <button type="submit">Reject</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </c:forEach>
                             </div>
                         </c:when>
                         <c:when test="${current_view.equals('answers')}">
                             <div id="reported-answers-list" style="display: block;">
                                 <h4>Reported Answers</h4>
-                                <ul>
-                                    <li>Answer 1 - Reason: Offensive Language</li>
-                                    <li>Answer 2 - Reason: Spam</li>
-                                    <li>Answer 3 - Reason: Inaccurate Information</li>
-                                </ul>
+                                <c:forEach var="answer_report" items="${answer_reports}">
+                                    <div class="answer-report" id="${answer_report.id}">
+                                        <div class="ar-body">
+                                            <p><strong>Answer:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></p>
+                                            <p><strong>Reason:</strong> <c:out value="${answer_report.reportReason}"/></p>
+
+                                            <div class="ar-footer">
+                                                <form action="${pageContext.request.contextPath}/admin/reports/answers/accept?id=${answer_report.id}" method="POST" style="display: inline;">
+                                                    <button type="submit">Accept</button>
+                                                </form>
+
+                                                <form action="${pageContext.request.contextPath}/admin/reports/answers/acceptAndBlock?id=${answer_report.id}" method="POST" style="display: inline;">
+                                                    <button type="submit">Accept and Block</button>
+                                                </form>
+
+                                                <form action="${pageContext.request.contextPath}/admin/reports/answers/reject?id=${answer_report.id}" method="POST" style="display: inline;">
+                                                    <button type="submit">Reject</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </c:forEach>
                             </div>
                         </c:when>
                     </c:choose>
@@ -76,5 +110,46 @@
 </main>
 
 <jsp:include page="components/footer.jsp"/>
+
+<script>
+    var currentReportId;
+
+    function showAnswerReportModal(element) {
+        var title = element.getAttribute('data-title');
+        var reason = element.getAttribute('data-reason');
+        currentReportId = element.getAttribute('data-id');
+
+        document.getElementById('modalAnswerTitle').textContent = title;
+        document.getElementById('modalAnswerReason').textContent = reason;
+
+        $('#answerReportModal').modal('show');
+    }
+
+    function closeAnswerReportModal() {
+        $('#answerReportModal').modal('hide');
+    }
+
+    function makePost() {
+        fetch('/report/submit', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '${_csrf.token}'  // Ensure CSRF protection is in place
+            },
+            body: JSON.stringify({
+                reportId: currentReportId
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Post submitted successfully!');
+                } else {
+                    alert('Error submitting post.');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+    }
+</script>
 </body>
 </html>

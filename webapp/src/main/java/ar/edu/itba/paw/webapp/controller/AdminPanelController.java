@@ -60,7 +60,7 @@ public class AdminPanelController {
         return setPanelsData(new ModelAndView("userAdmin"), "threads", up, tp, ap);
     }
 
-    @RequestMapping(path = "/reports/threads/accept/block", method = RequestMethod.POST)
+    @RequestMapping(path = "/reports/threads/acceptAndBlock", method = RequestMethod.POST)
     public ModelAndView adminPanelThreadReportsAcceptAndBlock(@RequestParam("id") Integer id,
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
@@ -115,7 +115,7 @@ public class AdminPanelController {
         return setPanelsData(new ModelAndView("userAdmin"), "answers", up, tp, ap);
     }
 
-    @RequestMapping(path = "/reports/answers/accept/block", method = RequestMethod.POST)
+    @RequestMapping(path = "/reports/answers/acceptAndBlock", method = RequestMethod.POST)
     public ModelAndView adminPanelAnswersReportsAcceptAndBlock(@RequestParam("id") Integer id,
                                                               @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
                                                               @RequestParam(defaultValue = "1") Integer ap) {

@@ -419,7 +419,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         FROM answer_reports ar
                             JOIN report_status rs ON ar.report_status = rs.id
                             JOIN users u ON ar.user_id = u.id
-                            JOIN answers a ON ar.answer_id = a.id
+                            JOIN answers a ON ar.reported_id = a.id
                             JOIN users ru ON a.user_id = ru.id
                             LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
                             LEFT JOIN answer_upvotes au ON a.id = au.answer_id
@@ -477,7 +477,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         FROM answer_reports ar
                             JOIN report_status rs ON ar.report_status = rs.id
                             JOIN users u ON ar.user_id = u.id
-                            JOIN answers a ON ar.answer_id = a.id
+                            JOIN answers a ON ar.reported_id = a.id
                             JOIN users ru ON a.user_id = ru.id
                             LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
                             LEFT JOIN answer_upvotes au ON a.id = au.answer_id
@@ -552,7 +552,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         FROM answer_reports ar
                             JOIN report_status rs ON ar.report_status = rs.id
                             JOIN users u ON ar.user_id = u.id
-                            JOIN answers a ON ar.answer_id = a.id
+                            JOIN answers a ON ar.reported_id = a.id
                             JOIN users ru ON a.user_id = ru.id
                             LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
                             LEFT JOIN answer_upvotes au ON a.id = au.answer_id
@@ -599,7 +599,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         FROM answer_reports ar
                             JOIN report_status rs ON ar.report_status = rs.id
                             JOIN users u ON ar.user_id = u.id
-                            JOIN answers a ON ar.answer_id = a.id
+                            JOIN answers a ON ar.reported_id = a.id
                             JOIN users ru ON a.user_id = ru.id
                             LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
                             LEFT JOIN answer_upvotes au ON a.id = au.answer_id
@@ -622,7 +622,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
         final long total = Objects
                 .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM answer_reports ar " +
-                        "JOIN answers a ON ar.answer_id = a.id " +
+                        "JOIN answers a ON ar.reported_id = a.id " +
                         "WHERE a.user_id = ?", Long.class, userId));
 
         return new Pagination<>(reports, pageNum, pageSize, total);

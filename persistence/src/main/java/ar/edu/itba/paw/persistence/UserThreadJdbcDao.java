@@ -631,7 +631,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "FROM thread_reports tr " +
                 "JOIN report_status rs ON tr.report_status = rs.id " +
                 "JOIN users u ON tr.user_id = u.id " +
-                "JOIN threads t ON tr.thread_id = t.id " +
+                "JOIN threads t ON tr.reported_id = t.id " +
                 "JOIN users ru ON t.user_id = ru.id " +
                 "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
                 "LEFT JOIN thread_hidden th ON t.id = th.thread_id " +
@@ -685,7 +685,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 FROM thread_reports tr
                 JOIN report_status rs ON tr.report_status = rs.id
                 JOIN users u ON tr.user_id = u.id
-                JOIN threads t ON tr.thread_id = t.id
+                JOIN threads t ON tr.reported_id = t.id
                 JOIN users ru ON t.user_id = ru.id
                 LEFT JOIN thread_closed tc ON t.id = tc.thread_id
                 LEFT JOIN thread_hidden th ON t.id = th.thread_id
@@ -740,7 +740,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "FROM thread_reports tr " +
                 "JOIN report_status rs ON tr.report_status = rs.id " +
                 "JOIN users u ON tr.user_id = u.id " +
-                "JOIN threads t ON tr.thread_id = t.id " +
+                "JOIN threads t ON tr.reported_id = t.id " +
                 "JOIN users ru ON t.user_id = ru.id " +
                 "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
                 "LEFT JOIN thread_hidden th ON t.id = th.thread_id " +
@@ -777,7 +777,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "FROM thread_reports tr " +
                 "JOIN report_status rs ON tr.report_status = rs.id " +
                 "JOIN users u ON tr.user_id = u.id " +
-                "JOIN threads t ON tr.thread_id = t.id " +
+                "JOIN threads t ON tr.reported_id = t.id " +
                 "JOIN users ru ON t.user_id = ru.id " +
                 "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
                 "LEFT JOIN thread_hidden th ON t.id = th.thread_id " +
@@ -806,7 +806,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         final long total = Objects
                 .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM thread_reports tr " +
-                        "JOIN threads t ON tr.thread_id = t.id " +
+                        "JOIN threads t ON tr.reported_id = t.id " +
                         "WHERE t.user_id = ?", Long.class, userId));
 
         return new Pagination<>(reports, pageNum, pageSize, total);
