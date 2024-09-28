@@ -29,6 +29,14 @@ public interface UserService {
     void setUserRole(long id, Roles role);
 
     /**
+     * Remove a user's role by its ID in the Service
+     *
+     * @param id   The ID of the user to set the role for.
+     * @param role The role to be assigned to the user.
+     */
+    void removeUserRole(long id, Roles role);
+
+    /**
      * Retrieve a user by its ID in the service
      *
      * @param id The ID to search for.

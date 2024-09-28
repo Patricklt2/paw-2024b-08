@@ -130,4 +130,17 @@ public class UserServiceImpl implements UserService {
         
         return userDao.findByEmail(email);
     }
+
+    @Override
+    @Transactional
+    public void removeUserRole(long id, Roles role){
+        try {
+            LOGGER.debug("Removing role {} from user {}", role, id);
+            userDao.removeUserRole(id, role);
+            LOGGER.info("Removed role {} from user {}", role, id);
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid user role", e);
+            throw new IllegalArgumentException("Invalid user role");
+        }
+    }
 }
