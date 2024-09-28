@@ -31,3 +31,9 @@ VALUES (1, 3);
 
 INSERT INTO answer_upvotes (user_id, answer_id)
 VALUES (2, 3);
+
+INSERT INTO answers (id, user_id, thread_id, body, created_at)
+VALUES (4, 2, 3, 'Yay!', '1970-01-01 00:00:02');
+
+INSERT INTO answer_replies (parent_id, reply_id)
+VALUES (3, 4);

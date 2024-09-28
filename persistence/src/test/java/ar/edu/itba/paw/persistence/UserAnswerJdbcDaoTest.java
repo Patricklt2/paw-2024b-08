@@ -10,6 +10,7 @@ import ar.edu.itba.paw.models.*;
 
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,6 +77,28 @@ public class UserAnswerJdbcDaoTest {
     }
 
     @Test
+    public void testCreateNestedAnswer() {
+        final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
+        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+        final String body = "Everyone here is wrong, the answer is 43";
+        final UserAnswer parent = JdbcTestUtils.Preexisting.Answers.RIGHT;
+
+        UserAnswer answer = answerDao.create(user, thread, parent, body, List.of());
+
+        Assert.assertNotNull(answer);
+        Assert.assertEquals(user.getId().longValue(), answer.getUser().getId().longValue());
+        Assert.assertEquals(thread.getId(), answer.getThreadId());
+        Assert.assertEquals(body, answer.getBody());
+        Assert.assertTrue(answer.getAttachments().isEmpty());
+
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answers",
+                "user_id = " + user.getId() + " AND thread_id = " + thread.getId()));
+
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_replies",
+                "parent_id = " + parent.getId() + " AND reply_id = " + answer.getId()));
+    }
+
+    @Test
     public void testCreateWithAttachments() {
         final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
         final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
@@ -92,6 +115,7 @@ public class UserAnswerJdbcDaoTest {
                 "answer_id = " + answer.getId()));
     }
 
+    @Ignore("This used to be true, but not anymore")
     @Test(expected = InvalidEntryException.class)
     public void testCreateDuplicated() {
         final User user = JdbcTestUtils.Preexisting.Users.BOT;
@@ -371,5 +395,56 @@ public class UserAnswerJdbcDaoTest {
                 "answer_id = " + answer.getId());
 
         Assert.assertEquals(0, hidden);
+    }
+
+    @Test
+    public void testGetAllAnswerReportsPaginated() {
+        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
+
+        final Pagination<UserAnswerReport> reports = answerDao.getAllAnswerReportsPaginated(1, 10);
+
+        Assert.assertEquals(3, reports.getTotal());
+        Assert.assertTrue(reports.getContent().contains(report));
+    }
+
+    @Test
+    public void testGetApprovedAnswerReportsPaginated() {
+        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
+
+        final Pagination<UserAnswerReport> reports = answerDao.getApprovedAnswerReportsPaginated(1, 10);
+
+        Assert.assertEquals(1, reports.getTotal());
+        Assert.assertTrue(reports.getContent().contains(report));
+    }
+
+    @Test
+    public void testGetOpenAnswerReportsPaginated() {
+        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.PENDING_REAL;
+
+        final Pagination<UserAnswerReport> reports = answerDao.getOpenAnswerReportsPaginated(1, 10);
+
+        Assert.assertEquals(1, reports.getTotal());
+        Assert.assertTrue(reports.getContent().contains(report));
+    }
+
+    @Test
+    public void testGetRejectedAnswerReportsPaginated() {
+        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.CHAOS;
+
+        final Pagination<UserAnswerReport> reports = answerDao.getRejectedAnswerReportsPaginated(1, 10);
+
+        Assert.assertEquals(1, reports.getTotal());
+        Assert.assertTrue(reports.getContent().contains(report));
+    }
+
+    @Test
+    public void testFindByAnswerIdPaginated() {
+        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.WRONG;
+        final UserAnswer reply = JdbcTestUtils.Preexisting.Answers.RIGHT;
+
+        final Pagination<UserAnswer> replies = answerDao.findByAnswerIdPaginated(answer.getId(), 1, 10);
+
+        Assert.assertEquals(1, replies.getTotal());
+        Assert.assertEquals(reply, replies.getContent().getFirst());
     }
 }

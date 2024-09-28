@@ -663,41 +663,42 @@ public class UserThreadJdbcDao implements UserThreadDao {
         return new Pagination<>(reports, pageNum, pageSize, total);
     }
 
-
-
     /**
      * Retrieves a page of thread reports in the DB.
      *
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of reports per page.
-     * @param filter The filter to be applied when querying.
+     * @param filter   The filter to be applied when querying.
      * @return A list of paginated thread reports.
      */
-    private Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize, Filters filter) {
+    private Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize,
+            Filters filter) {
 
-        final String query = String.format("""
-                SELECT *,
-                (tc.thread_id IS NOT NULL) AS is_closed,
-                (th.thread_id IS NOT NULL) AS is_hidden,
-                COUNT(DISTINCT a.id) AS answer_count,
-                ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
-                ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
-                FROM thread_reports tr
-                JOIN report_status rs ON tr.report_status = rs.id
-                JOIN users u ON tr.user_id = u.id
-                JOIN threads t ON tr.thread_id = t.id
-                JOIN users ru ON t.user_id = ru.id
-                LEFT JOIN thread_closed tc ON t.id = tc.thread_id
-                LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                LEFT JOIN answers a ON t.id = a.thread_id
-                LEFT JOIN thread_tags tt ON t.id = tt.thread_id
-                LEFT JOIN tags t2 ON tt.tag_id = t2.id
-                LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
-                %s
-                GROUP BY tr.id,u.id, tc.thread_id, rs.id, a.id, ru.id, ta.thread_id, ta.image_id, t.id, tt.thread_id, tt.tag_id, t2.id, th.thread_id
-                ORDER BY t.created_at DESC
-                LIMIT ? OFFSET ?
-                """, filter);
+        final String query = String.format(
+                """
+                        SELECT *,
+                        (tc.thread_id IS NOT NULL) AS is_closed,
+                        (th.thread_id IS NOT NULL) AS is_hidden,
+                        COUNT(DISTINCT a.id) AS answer_count,
+                        ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
+                        ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
+                        FROM thread_reports tr
+                        JOIN report_status rs ON tr.report_status = rs.id
+                        JOIN users u ON tr.user_id = u.id
+                        JOIN threads t ON tr.thread_id = t.id
+                        JOIN users ru ON t.user_id = ru.id
+                        LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                        LEFT JOIN thread_hidden th ON t.id = th.thread_id
+                        LEFT JOIN answers a ON t.id = a.thread_id
+                        LEFT JOIN thread_tags tt ON t.id = tt.thread_id
+                        LEFT JOIN tags t2 ON tt.tag_id = t2.id
+                        LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
+                        %s
+                        GROUP BY tr.id,u.id, tc.thread_id, rs.id, a.id, ru.id, ta.thread_id, ta.image_id, t.id, tt.thread_id, tt.tag_id, t2.id, th.thread_id
+                        ORDER BY t.created_at DESC
+                        LIMIT ? OFFSET ?
+                        """,
+                filter);
 
         List<UserThreadReport> reports = jdbcTemplate.query(query,
                 REPORT_ROW_MAPPER,
@@ -903,7 +904,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         }
 
         private static String query(final String status) {
-            return String.format("WHERE rs.status = %s", status);
+            return String.format("WHERE rs.status = '%s'", status);
         }
 
         @Override

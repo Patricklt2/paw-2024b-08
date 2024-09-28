@@ -27,7 +27,7 @@ public class TagJdbcDao implements TagDao {
 
     public TagJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
-        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("tag").usingGeneratedKeyColumns("id");
+        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("tags").usingGeneratedKeyColumns("id");
         hierarchyJdbcInsert = new SimpleJdbcInsert(ds).withTableName("tag_hierarchy");
     }
 
@@ -43,17 +43,17 @@ public class TagJdbcDao implements TagDao {
     }
 
     @Override
-    public void deleteTagById(final long id){
+    public void deleteTagById(final long id) {
         jdbcTemplate.update("DELETE FROM tags WHERE id = ?", id);
     }
 
     @Override
-    public Tag create(String tag){
+    public Tag create(String tag) {
         Map<String, Object> data = Map.of("tag", tag);
 
         long id;
 
-        try{
+        try {
             id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
                     .longValue();
         } catch (DataIntegrityViolationException e) {
@@ -64,26 +64,27 @@ public class TagJdbcDao implements TagDao {
     }
 
     @Override
-    public void setTagHierarchy(Tag childTag, Tag categoryTag){
+    public void setTagHierarchy(Tag childTag, Tag categoryTag) {
         Map<String, Object> data = Map.of("tag_id", childTag.getId(), "category_id", categoryTag.getId());
 
         try {
             hierarchyJdbcInsert.execute(data);
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Either one of the tags does not exist or the hierarchy already exists.", e);
+            throw new InvalidEntryException("Either one of the tags does not exist or the hierarchy already exists.",
+                    e);
         }
     }
 
     @Override
-    public List<Tag> getChildTagsByParentId(final long parentTagId){
+    public List<Tag> getChildTagsByParentId(final long parentTagId) {
         return jdbcTemplate.query("SELECT t.* FROM tags t " +
-                        "JOIN tag_hierarchy th ON t.id = th.tag_id " +
-                        "WHERE th.category_id = ?",
+                "JOIN tag_hierarchy th ON t.id = th.tag_id " +
+                "WHERE th.category_id = ?",
                 ROW_MAPPER, parentTagId);
     }
 
     @Override
-    public List<Tag> getTopLevelTags(){
+    public List<Tag> getTopLevelTags() {
         return jdbcTemplate.query("SELECT * FROM tags WHERE id NOT IN (SELECT tag_id FROM tag_hierarchy)", ROW_MAPPER);
     }
 
@@ -98,7 +99,8 @@ public class TagJdbcDao implements TagDao {
     }
 
     @Override
-    public void removeTagHierarchy(Tag childTag, Tag categoryTag){
-       jdbcTemplate.update("DELETE FROM tag_hierarchy th WHERE th.tag_id = ? AND th.category_id = ?", childTag.getId(), categoryTag.getId());
+    public void removeTagHierarchy(Tag childTag, Tag categoryTag) {
+        jdbcTemplate.update("DELETE FROM tag_hierarchy th WHERE th.tag_id = ? AND th.category_id = ?", childTag.getId(),
+                categoryTag.getId());
     }
 }
