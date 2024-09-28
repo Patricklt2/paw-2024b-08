@@ -37,17 +37,17 @@ public class AdminPanelController {
         return new ModelAndView("redirect:/admin/users");
     }
 
-    @RequestMapping(path = "/users", method = RequestMethod.GET)
+    @RequestMapping(path = "/blockedUsers", method = RequestMethod.GET)
     public ModelAndView adminPanelUsers(@RequestParam(defaultValue = "1") Integer up,
             @RequestParam(defaultValue = "1") Integer tp, @RequestParam(defaultValue = "1") Integer ap) {
-        return setPanelsData(new ModelAndView("userAdmin"), "users", up, tp, ap);
+        return setPanelsData(new ModelAndView("userAdmin"), "blockedUsers", up, tp, ap);
     }
 
-    @RequestMapping(path = "/users/unblock", method = RequestMethod.POST)
+    @RequestMapping(path = "/blockedUsers/unblock", method = RequestMethod.POST)
     public ModelAndView adminPanelUsersReportsUnblock(@RequestParam("id") Integer id,
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
-        return setPanelsData(new ModelAndView("userAdmin"), "users", up, tp, ap);
+        return setPanelsData(new ModelAndView("userAdmin"), "blockedUsers", up, tp, ap);
     }
 
     // #endregion
