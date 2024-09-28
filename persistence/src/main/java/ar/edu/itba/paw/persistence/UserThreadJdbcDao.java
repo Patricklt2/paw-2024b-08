@@ -854,7 +854,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         final long total = Objects
                 .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM thread_reports tr " +
-                        "JOIN threads t ON tr.reported_id = t.id " +
+                        "JOIN threads t ON tr.thread_id = t.id " +
                         "WHERE t.user_id = ?", Long.class, userId));
 
         return new Pagination<>(reports, pageNum, pageSize, total);
