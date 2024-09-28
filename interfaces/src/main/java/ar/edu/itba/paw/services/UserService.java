@@ -72,4 +72,12 @@ public interface UserService {
      * @return A List of all the blocked users in the Service.
      */
     Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize);
+
+    /**
+     * Retrieve a user by its username in the Service
+     *
+     * @param user The user to search for.
+     * @return A User if found in the Service.
+     */
+    Optional<User> findByUsername(String user);
 }

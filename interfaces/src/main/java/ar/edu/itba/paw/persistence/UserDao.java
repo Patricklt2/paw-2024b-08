@@ -67,4 +67,13 @@ public interface UserDao {
      * @return A List of all the blocked users in the db.
      */
     Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize);
+
+
+    /**
+     * Retrieve a user by its username in the DB
+     *
+     * @param user The user to search for.
+     * @return A User if found in the DB.
+     */
+    Optional<User> findByUsername(String user);
 }

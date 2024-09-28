@@ -121,4 +121,11 @@ public class UserServiceImpl implements UserService {
         LOGGER.debug("Searching for blocked users with page {} and page {}", pageNum, pageSize);
         return userDao.getAllBlockedUsersPaginated(pageNum, pageSize);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<User> findByUsername(String user){
+        LOGGER.debug("Searching for user with username {}", user);
+        return userDao.findByUsername(user);
+    }
 }

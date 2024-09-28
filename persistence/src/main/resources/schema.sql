@@ -228,4 +228,3 @@ CREATE INDEX IF NOT EXISTS idx_answer_attachments_answer_id ON answer_attachment
 CREATE INDEX IF NOT EXISTS idx_answer_upvotes_answer_id ON answer_upvotes (answer_id);
 
 CREATE INDEX IF NOT EXISTS idx_answer_hidden_answer_id ON answer_hidden (answer_id);
-
