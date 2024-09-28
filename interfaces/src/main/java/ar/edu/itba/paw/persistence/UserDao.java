@@ -75,4 +75,13 @@ public interface UserDao {
      * @return A List of all the blocked users in the db.
      */
     Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize);
+
+    /**
+     * Set a user's profile picture in the DB
+     *
+     * @param userId ID of user to set the profile picture for.
+     * @param imageId ID of the image that will be used as the profile picture.
+     * @throws InvalidEntryException If the imageId does not exist in the DB
+     */
+    void setUserPicture(long userId, long imageId);
 }

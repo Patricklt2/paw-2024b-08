@@ -2,9 +2,11 @@ package ar.edu.itba.paw.services;
 
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
 
 public interface UserService {
@@ -88,4 +90,20 @@ public interface UserService {
      * @return A User if found in the Service.
      */
     Optional<User> findByUsername(String user);
+
+    /**
+     * Remove a user's profile picture from the Service.
+     *
+     * @param user User to remove the profile picture from.
+     */
+    void removeUserPicture(User user);
+
+    /**
+     * Set a user's profile picture in the Service
+     *
+     * @param user User to set the profile picture for.
+     * @param image The image that will be used as the profile picture.
+     * @throws InvalidEntryException If the imageId does not exist in the DB
+     */
+    void setUserPicture(User user, Image image);
 }

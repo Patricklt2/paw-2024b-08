@@ -164,4 +164,13 @@ public class UserJdbcDao implements UserDao {
             throw new InvalidEntryException("Intended Role does not exist", null);
         }
     }
+
+    @Override
+    public void setUserPicture(long userId, long imageId) {
+        try {
+            jdbcTemplate.update("UPDATE users SET image_id = ? WHERE id = ?", imageId, userId);
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Image does not exist", e);
+        }
+    }
 }

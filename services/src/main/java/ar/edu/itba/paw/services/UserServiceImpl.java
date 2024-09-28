@@ -20,16 +20,17 @@ public class UserServiceImpl implements UserService {
     private final UserDao userDao;
 
     private final EmailValidationService es;
-
+    private final ImageService imageService;
     private final PasswordEncoder passwordEncoder;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
 
     public UserServiceImpl(final UserDao userDao, final EmailValidationService es,
-            final PasswordEncoder passwordEncoder) {
+            final PasswordEncoder passwordEncoder, final ImageService imageService) {
         this.userDao = userDao;
         this.es = es;
         this.passwordEncoder = passwordEncoder;
+        this.imageService = imageService;
     }
 
     @Override
@@ -141,6 +142,23 @@ public class UserServiceImpl implements UserService {
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
             throw new IllegalArgumentException("Invalid user role");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void removeUserPicture(User user){
+        imageService.delete(user.getProfilePicture().getId());
+    }
+
+    @Override
+    @Transactional
+    public void setUserPicture(User user, Image image){
+        try {
+            userDao.setUserPicture(user.getId(), image.getId());
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid user profile picture", e);
+            throw new IllegalArgumentException("Invalid user profile picture");
         }
     }
 }
