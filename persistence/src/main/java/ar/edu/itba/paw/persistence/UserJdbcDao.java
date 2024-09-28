@@ -146,8 +146,9 @@ public class UserJdbcDao implements UserDao {
                 (rs, rowNum) -> rs.getLong("id"), role.toString()).stream().findFirst().orElse(null);
 
         if (role_id != null) {
-            Map<String, Object> data = Map.of("user_id", id, "role_id", role_id);
-            jdbcInsertRoles.execute(data);
+                Map<String, Object> data = Map.of("user_id", id, "role_id", role_id);
+                jdbcTemplate.update("DELETE FROM user_roles WHERE user_id = ?", id);
+                jdbcInsertRoles.execute(data);
         } else {
             throw new InvalidEntryException("Intended Role does not exist", null);
         }
