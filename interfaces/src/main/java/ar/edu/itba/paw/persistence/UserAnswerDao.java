@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
@@ -32,12 +31,14 @@ public interface UserAnswerDao {
      * @param attachments The answer's attachments.
      * @return The newly created answer.
      * @throws InvalidEntryException If the user already replied to the thread.
-     * @throws InvalidEntryException If the answer to reply to is non-existent or the reply itself does not exist.
+     * @throws InvalidEntryException If the answer to reply to is non-existent or
+     *                               the reply itself does not exist.
      * @throws IllegalStateException If the generated key is not found.
      * @throws InvalidEntryException If an attachment doesn't exist.
      */
-    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final UserAnswer answer ,final String answerBody,
-                      final List<Image> attachments);
+    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final UserAnswer answer,
+            final String answerBody,
+            final List<Image> attachments);
 
     /**
      * Get the UserAnswer by id in the DB
@@ -161,37 +162,42 @@ public interface UserAnswerDao {
      * @param answerId ID of the answer to be hidden.
      * @throws InvalidEntryException If the thread is already hidden.
      */
-   void hideAnswerById(final long answerId);
+    void hideAnswerById(final long answerId);
 
     /**
      * Unhide an answer in the DB.
      *
      * @param answerId ID of the answer to be unhidden.
      */
-   void unhideAnswerById(final long answerId);
+    void unhideAnswerById(final long answerId);
 
     /**
-     * Get the answers to a thread by the thread's id in the DB, ordered by creation date ascending.
+     * Get the answers to a thread by the thread's id in the DB, ordered by creation
+     * date ascending.
      *
      * @param threadId The thread to search answers from.
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
      * @return The Paginated thread if found.
      */
-    Pagination<UserAnswer> findByThreadIdPaginatedCreatedAtAsc(final long threadId, final int pageNum, final int pageSize);
+    Pagination<UserAnswer> findByThreadIdPaginatedCreatedAtAsc(final long threadId, final int pageNum,
+            final int pageSize);
 
     /**
-     * Get the answers to a thread by the thread's id in the DB, ordered by creation date descending.
+     * Get the answers to a thread by the thread's id in the DB, ordered by creation
+     * date descending.
      *
      * @param threadId The thread to search answers from.
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
      * @return The Paginated thread if found.
      */
-    Pagination<UserAnswer> findByThreadIdPaginatedCreatedAtDesc(final long threadId, final int pageNum, final int pageSize);
+    Pagination<UserAnswer> findByThreadIdPaginatedCreatedAtDesc(final long threadId, final int pageNum,
+            final int pageSize);
 
     /**
-     * Get the answers to a thread by the thread's id in the DB, ordered by vote count ascending.
+     * Get the answers to a thread by the thread's id in the DB, ordered by vote
+     * count ascending.
      *
      * @param threadId The thread to search answers from.
      * @param pageNum  Page number required.
@@ -201,7 +207,8 @@ public interface UserAnswerDao {
     Pagination<UserAnswer> findByThreadIdPaginatedVotesAsc(final long threadId, final int pageNum, final int pageSize);
 
     /**
-     * Get the answers to a thread by the thread's id in the DB, ordered by vote count descending.
+     * Get the answers to a thread by the thread's id in the DB, ordered by vote
+     * count descending.
      *
      * @param threadId The thread to search answers from.
      * @param pageNum  Page number required.
