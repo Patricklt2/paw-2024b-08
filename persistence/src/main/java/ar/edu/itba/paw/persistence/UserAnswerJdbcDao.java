@@ -119,10 +119,10 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     }
 
     @Override
-    public UserAnswer create(final UserWithoutRoles user, final UserThread thread, final UserAnswer answer,
-            final String answerBody, final List<Image> attachments) {
+    public UserAnswer create(final UserWithoutRoles user, final UserAnswer answer, final String body,
+            final List<Image> attachments) {
         Map<String, Object> data = Map.of("user_id", user.getId(), "thread_id", answer.getThreadId(), "body",
-                answerBody);
+                body);
         long id;
         try {
             id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
@@ -152,7 +152,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
             throw new InvalidEntryException("Attachment not found in DB", e);
         }
 
-        return new UserAnswer(id, user, thread.getId(), answerBody, createdAt,
+        return new UserAnswer(id, user, answer.getThreadId(), body, createdAt,
                 attachments.stream().map(Image::getId).toList());
     }
 

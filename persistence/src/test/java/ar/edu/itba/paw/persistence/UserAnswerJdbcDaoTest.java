@@ -79,20 +79,19 @@ public class UserAnswerJdbcDaoTest {
     @Test
     public void testCreateNestedAnswer() {
         final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
         final String body = "Everyone here is wrong, the answer is 43";
         final UserAnswer parent = JdbcTestUtils.Preexisting.Answers.RIGHT;
 
-        UserAnswer answer = answerDao.create(user, thread, parent, body, List.of());
+        UserAnswer answer = answerDao.create(user, parent, body, List.of());
 
         Assert.assertNotNull(answer);
         Assert.assertEquals(user.getId().longValue(), answer.getUser().getId().longValue());
-        Assert.assertEquals(thread.getId(), answer.getThreadId());
+        Assert.assertEquals(parent.getThreadId(), answer.getThreadId());
         Assert.assertEquals(body, answer.getBody());
         Assert.assertTrue(answer.getAttachments().isEmpty());
 
         Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answers",
-                "user_id = " + user.getId() + " AND thread_id = " + thread.getId()));
+                "user_id = " + user.getId() + " AND thread_id = " + parent.getThreadId()));
 
         Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_replies",
                 "parent_id = " + parent.getId() + " AND reply_id = " + answer.getId()));
@@ -124,7 +123,7 @@ public class UserAnswerJdbcDaoTest {
         final List<Image> attachments = List.of(JdbcTestUtils.Preexisting.Images.USED,
                 JdbcTestUtils.Preexisting.Images.UNUSED);
 
-        UserAnswer answer = answerDao.create(user, thread, parent, body, attachments);
+        UserAnswer answer = answerDao.create(user, parent, body, attachments);
 
         Assert.assertNotNull(answer);
         Assert.assertEquals(attachments.stream().map(Image::getId).toList(), answer.getAttachments());

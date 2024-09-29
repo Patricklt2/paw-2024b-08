@@ -27,19 +27,19 @@ public interface UserAnswerService {
             final List<byte[]> attachments);
 
     /**
-     * Adds a new answer to the thread in the Service
+     * Adds a new answer to another answer in the service
      *
      * @param user        The user that is answering.
-     * @param thread      The thread to add the answer to.
-     * @param answer      The answer body.
+     * @param answer      The answer to reply to.
+     * @param body        The answer body.
      * @param attachments The answer's attachments.
      * @return The newly created answer.
      * @throws IllegalArgumentException If the answer is empty.
      * @throws IllegalStateException    If a DB layer exception happens
      *                                  ({@see UserAnswerDao})
      */
-    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final UserAnswer answer,
-            final String answerBody, final List<byte[]> attachments);
+    UserAnswer create(final UserWithoutRoles user, final UserAnswer answer, final String body,
+            final List<byte[]> attachments);
 
     /**
      * Get the UserAnswer by id in the service

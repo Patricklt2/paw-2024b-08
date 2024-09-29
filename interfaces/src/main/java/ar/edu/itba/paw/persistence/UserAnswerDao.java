@@ -23,11 +23,11 @@ public interface UserAnswerDao {
             final List<Image> attachments);
 
     /**
-     * Adds a new answer to the thread in the DB
+     * Adds a new answer to another answer in the DB
      *
      * @param user        The user that is answering.
-     * @param thread      The thread to add the answer to.
-     * @param answer      The answer body.
+     * @param answer      The answer to reply to.
+     * @param body        The answer body.
      * @param attachments The answer's attachments.
      * @return The newly created answer.
      * @throws InvalidEntryException If the user already replied to the thread.
@@ -36,8 +36,8 @@ public interface UserAnswerDao {
      * @throws IllegalStateException If the generated key is not found.
      * @throws InvalidEntryException If an attachment doesn't exist.
      */
-    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final UserAnswer answer,
-            final String answerBody, final List<Image> attachments);
+    UserAnswer create(final UserWithoutRoles user, final UserAnswer answer, final String body,
+            final List<Image> attachments);
 
     /**
      * Get the UserAnswer by id in the DB

@@ -12,21 +12,25 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
+
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
 @Service
 public class UserAnswerServiceImpl implements UserAnswerService {
     private final UserAnswerDao userAnswerDao;
 
+    private final UserThreadService threadService;
     private final ImageService imageService;
     private final EmailService emailService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(UserAnswerServiceImpl.class);
 
-    public UserAnswerServiceImpl(UserAnswerDao userAnswerDao, ImageService imageService, EmailService emailService) {
+    public UserAnswerServiceImpl(UserAnswerDao userAnswerDao, UserThreadService threadService,
+            ImageService imageService, EmailService emailService) {
         this.userAnswerDao = userAnswerDao;
 
+        this.threadService = threadService;
         this.imageService = imageService;
         this.emailService = emailService;
     }
@@ -61,8 +65,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional
-    public UserAnswer create(final UserWithoutRoles user, final UserThread thread, final UserAnswer answer,
-            final String answerBody, final List<byte[]> attachments) {
+    public UserAnswer create(final UserWithoutRoles user, final UserAnswer answer, final String answerBody,
+            final List<byte[]> attachments) {
         LOGGER.debug("Creating answer for user {} in answer {}", user, answer);
 
         if (answerBody.isBlank()) {
@@ -74,9 +78,11 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
         final UserAnswer ua;
         try {
-            ua = userAnswerDao.create(user, thread, answer, answerBody, images);
+            ua = userAnswerDao.create(user, answer, answerBody, images);
             LOGGER.debug("New answer {}", ua);
-            emailService.sendReplyNotification(thread, answer);
+
+            threadService.findById(ua.getThreadId())
+                    .ifPresent(thread -> emailService.sendReplyNotification(thread, ua));
         } catch (InvalidEntryException e) {
             // TODO: If an Image isn't found in the DB, it throws the same error
             LOGGER.warn("User already replied this thread", e);
