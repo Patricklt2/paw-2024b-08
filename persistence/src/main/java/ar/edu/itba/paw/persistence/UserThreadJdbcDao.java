@@ -79,21 +79,21 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 // Please, don't ask
                 : Arrays.stream((Object[]) attachmentsArray.getArray()).map(o -> (Long) o).toList();
 
-        return new UserThreadReport(rs.getLong("tr.id"),
-                new UserWithoutRoles(rs.getLong("u.id"), rs.getString("u.email")),
-                new UserThread(rs.getLong("t.id"),
-                        new UserWithoutRoles(rs.getLong("ru.id"), rs.getString("ru.email")),
-                        rs.getString("t.title"),
-                        rs.getString("t.body"),
-                        rs.getTimestamp("t.created_at"),
-                        rs.getLong("t.correct"),
+        return new UserThreadReport(rs.getLong("tr_id"),
+                new UserWithoutRoles(rs.getLong("u_id"), rs.getString("u_email")),
+                new UserThread(rs.getLong("t_id"),
+                        new UserWithoutRoles(rs.getLong("ru_id"), rs.getString("ru_email")),
+                        rs.getString("t_title"),
+                        rs.getString("t_body"),
+                        rs.getTimestamp("t_created_at"),
+                        rs.getLong("t_correct"),
                         rs.getBoolean("is_closed"),
                         rs.getLong("answer_count"),
                         tags, attachments,
                         rs.getBoolean("is_hidden")),
-                rs.getString("tr.report_reason"),
-                rs.getTimestamp("tr.created_at"),
-                ReportStatus.valueOf(rs.getString("rs.status")));
+                rs.getString("tr_report_reason"),
+                rs.getTimestamp("tr_created_at"),
+                ReportStatus.valueOf(rs.getString("rs_status")));
     };
 
     public UserThreadJdbcDao(final DataSource ds) {
@@ -685,22 +685,21 @@ public class UserThreadJdbcDao implements UserThreadDao {
      */
     private Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize,
             Filters filter) {
-
         final String query = String
                 .format("""
-                        SELECT tr.id,
-                            u.id,
-                            u.email,
-                            t.id,
-                            ru.id,
-                            ru.email,
-                            t.title,
-                            t.body,
-                            t.created_at,
-                            t.correct,
-                            tr.report_reason,
-                            tr.created_at,
-                            rs.status,
+                        SELECT DISTINCT tr.id AS tr_id,
+                            tr.report_reason AS tr_report_reason,
+                            tr.created_at AS tr_created_at,
+                            rs.status AS rs_status,
+                            u.id AS u_id,
+                            u.email AS u_email,
+                            t.id AS t_id,
+                            t.title AS t_title,
+                            t.body AS t_body,
+                            t.created_at AS t_created_at,
+                            t.correct AS t_correct,
+                            ru.id AS ru_id,
+                            ru.email AS ru_email,
                             (tc.thread_id IS NOT NULL) AS is_closed,
                             (th.thread_id IS NOT NULL) AS is_hidden,
                             COUNT(DISTINCT a.id) AS answer_count,
@@ -718,17 +717,16 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             LEFT JOIN tags t2 ON tt.tag_id = t2.id
                             LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
                         %s
-                        GROUP BY tr.id,u.id,
-                            tc.thread_id,
+                        GROUP BY tr.id,
                             rs.id,
-                            a.id,
+                            u.id,
+                            t.id,
                             ru.id,
+                            a.id,
+                            tc.thread_id,
                             ta.thread_id,
                             ta.image_id,
-                            t.id,
                             tt.thread_id,
-                            tt.tag_id,
-                            t2.id,
                             th.thread_id
                         ORDER BY t.created_at DESC
                         LIMIT ? OFFSET ?;
@@ -739,8 +737,15 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 REPORT_ROW_MAPPER,
                 pageSize, (pageNum - 1) * pageSize).stream().toList();
 
-        final long total = Objects
-                .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM thread_reports", Long.class));
+        final String totalQuery = String
+                .format("""
+                        SELECT COUNT(*)
+                        FROM thread_reports tr
+                            JOIN report_status rs ON tr.report_status = rs.id
+                        %s
+                        """, filter);
+
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(totalQuery, Long.class));
 
         return new Pagination<>(reports, pageNum, pageSize, total);
     }
@@ -767,19 +772,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public Optional<UserThreadReport> getThreadReportById(final long reportId) {
-        return Optional.of(jdbcTemplate.query("SELECT tr.id, " +
-                "u.id, " +
-                "u.email, " +
-                "t.id, " +
-                "ru.id, " +
-                "ru.email, " +
-                "t.title, " +
-                "t.body, " +
-                "t.created_at, " +
-                "t.correct, " +
-                "tr.report_reason, " +
-                "tr.created_at, " +
-                "rs.status, " +
+        return Optional.of(jdbcTemplate.query("SELECT tr.id AS tr_id, " +
+                "u.id AS u_id, " +
+                "u.email AS u_email, " +
+                "t.id AS t_id, " +
+                "ru.id AS ru_id, " +
+                "ru.email AS ru_email, " +
+                "t.title AS t_title, " +
+                "t.body AS t_body, " +
+                "t.created_at AS t_created_at, " +
+                "t.correct AS t_correct, " +
+                "tr.report_reason AS tr_report_reason, " +
+                "tr.created_at AS tr_created_at, " +
+                "rs.status AS rs_status, " +
                 "(tc.thread_id IS NOT NULL) AS is_closed, " +
                 "(th.thread_id IS NOT NULL) AS is_hidden, " +
                 "COUNT(DISTINCT a.id) AS answer_count, " +
@@ -816,19 +821,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum,
             final int pageSize) {
-        List<UserThreadReport> reports = jdbcTemplate.query("SELECT tr.id, " +
-                "u.id, " +
-                "u.email, " +
-                "t.id, " +
-                "ru.id, " +
-                "ru.email, " +
-                "t.title, " +
-                "t.body, " +
-                "t.created_at, " +
-                "t.correct, " +
-                "tr.report_reason, " +
-                "tr.created_at, " +
-                "rs.status, " +
+        List<UserThreadReport> reports = jdbcTemplate.query("SELECT tr.id AS tr_id, " +
+                "u.id AS u_id, " +
+                "u.email AS u_email, " +
+                "t.id AS t_id, " +
+                "ru.id AS ru_id, " +
+                "ru.email AS ru_email, " +
+                "t.title AS t_title, " +
+                "t.body AS t_body, " +
+                "t.created_at AS t_created_at, " +
+                "t.correct AS t_correct, " +
+                "tr.report_reason AS tr_report_reason, " +
+                "tr.created_at AS tr_created_at, " +
+                "rs.status AS rs_status, " +
                 "(tc.thread_id IS NOT NULL) AS is_closed, " +
                 "(th.thread_id IS NOT NULL) AS is_hidden, " +
                 "COUNT(DISTINCT a.id) AS answer_count, " +
