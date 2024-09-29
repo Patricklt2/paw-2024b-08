@@ -34,7 +34,7 @@ public class UserJdbcDao implements UserDao {
                 : Arrays.stream((Object[]) rolesArray.getArray()).map(o -> Roles.valueOf((String) o)).toList();
 
         return new User(rs.getLong("id"),
-                rs.getString("email"), roles);
+                rs.getString("email"), roles, rs.getLong("image_id"));
     };
 
     public UserJdbcDao(final DataSource ds) {
@@ -66,6 +66,7 @@ public class UserJdbcDao implements UserDao {
                 .query("""
                         SELECT u.id,
                             u.email,
+                            u.image_id,
                             ARRAY_AGG(r.role) FILTER (WHERE r.role IS NOT NULL) AS roles
                         FROM users u
                             LEFT JOIN user_roles ur ON u.id = ur.user_id
@@ -83,6 +84,7 @@ public class UserJdbcDao implements UserDao {
                 .query("""
                         SELECT u.id,
                             u.email,
+                            u.image_id,
                             ARRAY_AGG(r.role) FILTER (WHERE r.role IS NOT NULL) AS roles
                         FROM users u
                             LEFT JOIN user_roles ur ON u.id = ur.user_id
@@ -94,41 +96,43 @@ public class UserJdbcDao implements UserDao {
     }
 
     @Override
-    public Pagination<User> getAllUsersPaginated(final long pageNum, final long pageSize){
+    public Pagination<User> getAllUsersPaginated(final long pageNum, final long pageSize) {
         List<User> users = jdbcTemplate.query("""
-                        SELECT u.id,
-                        u.email,
-                        ARRAY_AGG(r.role) FILTER (WHERE r.role IS NOT NULL) AS roles
-                        FROM users u
-                            LEFT JOIN user_roles ur ON u.id = ur.user_id
-                            LEFT JOIN roles r ON ur.role_id = r.id
-                        GROUP BY u.id
-                        LIMIT ? OFFSET ?
-                        """, ROW_MAPPER, pageSize, (pageNum - 1) * pageSize).stream().toList();
+                SELECT u.id,
+                u.email,
+                u.image_id,
+                ARRAY_AGG(r.role) FILTER (WHERE r.role IS NOT NULL) AS roles
+                FROM users u
+                    LEFT JOIN user_roles ur ON u.id = ur.user_id
+                    LEFT JOIN roles r ON ur.role_id = r.id
+                GROUP BY u.id
+                LIMIT ? OFFSET ?;
+                """, ROW_MAPPER, pageSize, (pageNum - 1) * pageSize).stream().toList();
 
-        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM users"
-               , Long.class));
+        final long total = Objects
+                .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM users", Long.class));
 
         return new Pagination<>(users, pageNum, pageSize, total);
     }
 
     @Override
-    public Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize){
-        List<User> users = jdbcTemplate.query(""" 
-                        SELECT u.id,
-                               u.email,
-                               ARRAY_AGG(r.role) FILTER (WHERE r.role IS NOT NULL) AS roles
-                        FROM users u
-                        LEFT JOIN user_roles ur ON u.id = ur.user_id
-                        LEFT JOIN roles r ON ur.role_id = r.id
-                        WHERE r.role LIKE 'BLOCKED'
-                        GROUP BY u.id
-                        LIMIT ? OFFSET ?;
-                        """, ROW_MAPPER, pageSize, (pageNum - 1) * pageSize).stream().toList();
+    public Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize) {
+        List<User> users = jdbcTemplate.query("""
+                SELECT u.id,
+                    u.email,
+                    u.image_id,
+                    ARRAY_AGG(r.role) FILTER (WHERE r.role IS NOT NULL) AS roles
+                FROM users u
+                LEFT JOIN user_roles ur ON u.id = ur.user_id
+                LEFT JOIN roles r ON ur.role_id = r.id
+                WHERE r.role LIKE 'BLOCKED'
+                GROUP BY u.id
+                LIMIT ? OFFSET ?;
+                """, ROW_MAPPER, pageSize, (pageNum - 1) * pageSize).stream().toList();
 
         final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) " +
-                        "FROM user_roles ur " +
-                        "JOIN roles r ON ur.role_id = r.id AND r.role LIKE 'BLOCKED'", Long.class));
+                "FROM user_roles ur " +
+                "JOIN roles r ON ur.role_id = r.id AND r.role LIKE 'BLOCKED'", Long.class));
 
         return new Pagination<>(users, pageNum, pageSize, total);
     }
@@ -146,8 +150,8 @@ public class UserJdbcDao implements UserDao {
                 (rs, rowNum) -> rs.getLong("id"), role.toString()).stream().findFirst().orElse(null);
 
         if (role_id != null) {
-                Map<String, Object> data = Map.of("user_id", id, "role_id", role_id);
-                jdbcInsertRoles.execute(data);
+            Map<String, Object> data = Map.of("user_id", id, "role_id", role_id);
+            jdbcInsertRoles.execute(data);
         } else {
             throw new InvalidEntryException("Intended Role does not exist", null);
         }

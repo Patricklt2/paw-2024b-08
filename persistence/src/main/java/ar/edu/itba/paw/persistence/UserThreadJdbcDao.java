@@ -51,7 +51,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
         return new UserThread(
                 rs.getLong("id"),
                 new UserWithoutRoles(rs.getLong("user_id"),
-                        rs.getString("email")),
+                        rs.getString("email"),
+                        rs.getLong("image_id")),
                 rs.getString("title"),
                 rs.getString("body"),
                 rs.getTimestamp("created_at"),
@@ -80,9 +81,13 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 : Arrays.stream((Object[]) attachmentsArray.getArray()).map(o -> (Long) o).toList();
 
         return new UserThreadReport(rs.getLong("tr_id"),
-                new UserWithoutRoles(rs.getLong("u_id"), rs.getString("u_email")),
+                new UserWithoutRoles(rs.getLong("u_id"),
+                        rs.getString("u_email"),
+                        rs.getLong("u_image_id")),
                 new UserThread(rs.getLong("t_id"),
-                        new UserWithoutRoles(rs.getLong("ru_id"), rs.getString("ru_email")),
+                        new UserWithoutRoles(rs.getLong("ru_id"),
+                                rs.getString("ru_email"),
+                                rs.getLong("ru_image_id")),
                         rs.getString("t_title"),
                         rs.getString("t_body"),
                         rs.getTimestamp("t_created_at"),
@@ -158,6 +163,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 .query("""
                         SELECT t.*,
                             u.email,
+                            u.image_id,
                             (tc.thread_id IS NOT NULL) AS is_closed,
                             (th.thread_id IS NOT NULL) AS is_hidden,
                             COUNT(DISTINCT a.id) AS answer_count,
@@ -199,6 +205,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         final String query = String.format("""
                 SELECT t.*,
                     u.email,
+                    u.image_id,
                     (tc.thread_id IS NOT NULL) AS is_closed,
                     (th.thread_id IS NOT NULL) AS is_hidden,
                     COUNT(DISTINCT a.id) AS answer_count,
@@ -258,6 +265,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 .query("""
                         SELECT t.*,
                             u.email,
+                            u.image_id,
                             (tc.thread_id IS NOT NULL) AS is_closed,
                             (th.thread_id IS NOT NULL) AS is_hidden,
                             COUNT(DISTINCT a.id) AS answer_count,
@@ -288,6 +296,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 .query("""
                         SELECT t.*,
                             u.email,
+                            u.image_id,
                             (tc.thread_id IS NOT NULL) AS is_closed,
                             (th.thread_id IS NOT NULL) AS is_hidden,
                             COUNT(DISTINCT a.id) AS answer_count,
@@ -331,6 +340,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         final String query = String.format("""
                 SELECT t.*,
                     u.email,
+                    u.image_id,
                     (tc.thread_id IS NOT NULL) AS is_closed,
                     (th.thread_id IS NOT NULL) AS is_hidden,
                     COUNT(DISTINCT a.id) AS answer_count,
@@ -403,6 +413,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 .format("""
                         SELECT t.*,
                             u.email,
+                            u.image_id,
                             (tc.thread_id IS NOT NULL) AS is_closed,
                             (th.thread_id IS NOT NULL) AS is_hidden,
                             COUNT(DISTINCT a.id) AS answer_count,
@@ -477,6 +488,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 .format("""
                         SELECT t.*,
                             u.email,
+                            u.image_id,
                             (tc.thread_id IS NOT NULL) AS is_closed,
                             (th.thread_id IS NOT NULL) AS is_hidden,
                             COUNT(DISTINCT a.id) AS answer_count,
@@ -568,6 +580,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 .query("""
                         SELECT t.*,
                             u.email,
+                            u.image_id,
                             (tc.thread_id IS NOT NULL) AS is_closed,
                             (th.thread_id IS NOT NULL) AS is_hidden,
                             COUNT(DISTINCT a.id) AS answer_count,
@@ -625,6 +638,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         List<UserThreadReport> reports = jdbcTemplate.query("SELECT tr.id, " +
                 "u.id, " +
                 "u.email, " +
+                "u.image_id," +
                 "t.id, " +
                 "ru.id, " +
                 "ru.email, " +
@@ -693,6 +707,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             rs.status AS rs_status,
                             u.id AS u_id,
                             u.email AS u_email,
+                            u.image_id AS u_image_id,
                             t.id AS t_id,
                             t.title AS t_title,
                             t.body AS t_body,
@@ -700,6 +715,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             t.correct AS t_correct,
                             ru.id AS ru_id,
                             ru.email AS ru_email,
+                            ru.image_id AS ru_image_id,
                             (tc.thread_id IS NOT NULL) AS is_closed,
                             (th.thread_id IS NOT NULL) AS is_hidden,
                             COUNT(DISTINCT a.id) AS answer_count,
@@ -775,9 +791,11 @@ public class UserThreadJdbcDao implements UserThreadDao {
         return Optional.of(jdbcTemplate.query("SELECT tr.id AS tr_id, " +
                 "u.id AS u_id, " +
                 "u.email AS u_email, " +
+                "u.image_id AS u_image_id, " +
                 "t.id AS t_id, " +
                 "ru.id AS ru_id, " +
                 "ru.email AS ru_email, " +
+                "ru.image_id AS ru_image_id, " +
                 "t.title AS t_title, " +
                 "t.body AS t_body, " +
                 "t.created_at AS t_created_at, " +
@@ -824,9 +842,11 @@ public class UserThreadJdbcDao implements UserThreadDao {
         List<UserThreadReport> reports = jdbcTemplate.query("SELECT tr.id AS tr_id, " +
                 "u.id AS u_id, " +
                 "u.email AS u_email, " +
+                "u.image_id AS u_image_id, " +
                 "t.id AS t_id, " +
                 "ru.id AS ru_id, " +
                 "ru.email AS ru_email, " +
+                "ru.image_id AS ru_image_id, " +
                 "t.title AS t_title, " +
                 "t.body AS t_body, " +
                 "t.created_at AS t_created_at, " +

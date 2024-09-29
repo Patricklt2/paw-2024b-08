@@ -40,7 +40,9 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
         return new UserAnswer(
                 rs.getLong("id"),
-                new UserWithoutRoles(rs.getLong("user_id"), rs.getString("email")),
+                new UserWithoutRoles(rs.getLong("user_id"),
+                        rs.getString("email"),
+                        rs.getLong("image_id")),
                 rs.getLong("thread_id"),
                 rs.getString("body"),
                 rs.getTimestamp("created_at"),
@@ -57,9 +59,13 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 : Arrays.stream((Object[]) attachmentsArray.getArray()).map(o -> (Long) o).toList();
 
         return new UserAnswerReport(rs.getLong("ar_id"),
-                new UserWithoutRoles(rs.getLong("u_id"), rs.getString("u_email")),
+                new UserWithoutRoles(rs.getLong("u_id"),
+                        rs.getString("u_email"),
+                        rs.getLong("u_image_id")),
                 new UserAnswer(rs.getLong("a_id"),
-                        new UserWithoutRoles(rs.getLong("ru_id"), rs.getString("ru_email")),
+                        new UserWithoutRoles(rs.getLong("ru_id"),
+                                rs.getString("ru_email"),
+                                rs.getLong("ru_image_id")),
                         rs.getLong("a_thread_id"),
                         rs.getString("a_body"),
                         rs.getTimestamp("a_created_at"),
@@ -155,6 +161,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .query("""
                         SELECT a.*,
                             u.email,
+                            u.image_id,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
                             ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
@@ -179,6 +186,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .query("""
                         SELECT a.*,
                             u.email,
+                            u.image_id,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
                             ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
@@ -221,6 +229,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .format("""
                         SELECT a.*,
                             u.email,
+                            u.image_id,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
                             ARRAY_AGG(DISTINCT aa.image_id) FILTER (
@@ -263,21 +272,22 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         List<UserAnswer> answers = jdbcTemplate
                 .query("""
                         SELECT a.*,
-                               u.email,
-                               (ah.answer_id IS NOT NULL) AS is_hidden,
-                               COALESCE(COUNT(au.user_id), 0) AS vote_count,
-                               ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
+                            u.email,
+                            u.image_id,
+                            (ah.answer_id IS NOT NULL) AS is_hidden,
+                            COALESCE(COUNT(au.user_id), 0) AS vote_count,
+                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
                         FROM answers a
-                                 JOIN users u ON a.user_id = u.id
-                                 LEFT JOIN answer_upvotes au ON au.answer_id = a.id
-                                 LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
-                                 LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
-                                 LEFT JOIN answer_replies ar ON ar.reply_id = a.id
+                            JOIN users u ON a.user_id = u.id
+                            LEFT JOIN answer_upvotes au ON au.answer_id = a.id
+                            LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
+                            LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
+                            LEFT JOIN answer_replies ar ON ar.reply_id = a.id
                         WHERE ar.parent_id = ?
                         GROUP BY a.id,
-                                 a.created_at,
-                                 u.email,
-                                 ah.answer_id
+                            a.created_at,
+                            u.email,
+                            ah.answer_id
                         ORDER BY a.created_at DESC
                         LIMIT ? OFFSET ?;
                         """, ROW_MAPPER, answerId, pageSize, (pageNum - 1) * pageSize);
@@ -410,12 +420,14 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             rs.status AS rs_status,
                             u.id AS u_id,
                             u.email AS u_email,
+                            u.image_id AS u_image_id,
                             a.id AS a_id,
                             a.thread_id AS a_thread_id,
                             a.body AS a_body,
                             a.created_at AS a_created_at,
                             ru.id AS ru_id,
                             ru.email AS ru_email,
+                            ru.image_id AS ru_image_id,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
                             ARRAY_AGG(DISTINCT aa.image_id) FILTER (
@@ -469,12 +481,14 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             rs.status AS rs_status,
                             u.id AS u_id,
                             u.email AS u_email,
+                            u.image_id AS u_image_id,
                             a.id AS a_id,
                             a.thread_id AS a_thread_id,
                             a.body AS a_body,
                             a.created_at AS a_created_at,
                             ru.id AS ru_id,
                             ru.email AS ru_email,
+                            ru.image_id AS ru_image_id,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
                             ARRAY_AGG(DISTINCT aa.image_id) FILTER (
@@ -549,12 +563,14 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             rs.status AS rs_status,
                             u.id AS u_id,
                             u.email AS u_email,
+                            u.image_id AS u_image_id,
                             a.id AS a_id,
                             a.thread_id AS a_thread_id,
                             a.body AS a_body,
                             a.created_at AS a_created_at,
                             ru.id AS ru_id,
                             ru.email AS ru_email,
+                            ru.image_id AS ru_image_id,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
                             ARRAY_AGG(DISTINCT aa.image_id) FILTER (
@@ -596,12 +612,14 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             rs.status AS rs_status,
                             u.id AS u_id,
                             u.email AS u_email,
+                            u.image_id AS u_image_id,
                             a.id AS a_id,
                             a.thread_id AS a_thread_id,
                             a.body AS a_body,
                             a.created_at AS a_created_at,
                             ru.id AS ru_id,
                             ru.email AS ru_email,
+                            ru.image_id AS ru_image_id,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
                             ARRAY_AGG(DISTINCT aa.image_id) FILTER (
