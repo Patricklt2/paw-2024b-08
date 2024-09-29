@@ -1,3 +1,9 @@
+CREATE TABLE IF NOT EXISTS images
+(
+    id      SERIAL PRIMARY KEY,
+    content bytea NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS users
 (
     id       SERIAL PRIMARY KEY,
@@ -89,12 +95,6 @@ CREATE TABLE IF NOT EXISTS thread_tags
     PRIMARY KEY (thread_id, tag_id),
     FOREIGN KEY (thread_id) REFERENCES threads (id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE RESTRICT
-);
-
-CREATE TABLE IF NOT EXISTS images
-(
-    id      SERIAL PRIMARY KEY,
-    content bytea NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS thread_attachments
