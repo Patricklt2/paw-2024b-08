@@ -76,7 +76,8 @@ public class UserAnswer extends UserContentWithAttachments {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, user=%s, threadId=%s, votesCount=%s, hidden=%b]", getClass().getSimpleName(),
-                getId(), getUser(), getThreadId(), getVotesCount(), getIsHidden());
+        return String.format("%s[id=%d, user=%s, threadId=%d, body_hash=%s, votesCount=%s, hidden=%b]",
+                getClass().getSimpleName(), getId(), getUser(), getThreadId(), getBody().hashCode(), getVotesCount(),
+                getIsHidden());
     }
 }

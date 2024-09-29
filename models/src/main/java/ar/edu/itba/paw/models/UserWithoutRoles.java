@@ -75,6 +75,7 @@ public class UserWithoutRoles extends Identified<Long> {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, email=%s]", getClass().getSimpleName(), getId(), getEmail());
+        return String.format("%s[id=%d, email=%s, image=%d]", getClass().getSimpleName(), getId(), getEmail(),
+                getProfilePicture());
     }
 }

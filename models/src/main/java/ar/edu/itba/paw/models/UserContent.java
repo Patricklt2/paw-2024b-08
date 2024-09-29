@@ -79,6 +79,7 @@ public abstract class UserContent extends Identified<Long> {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, user=%s]", getClass().getSimpleName(), getId(), getUser());
+        return String.format("%s[id=%d, user=%s, body_hash=%s]", getClass().getSimpleName(), getId(), getUser(),
+                getBody().hashCode());
     }
 }

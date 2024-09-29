@@ -65,6 +65,7 @@ public abstract class UserContentWithAttachments extends UserContent {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%s, user=%s]", getClass().getSimpleName(), getId().toString(), getUser().getUsername());
+        return String.format("%s[id=%s, user=%s, body_hash=%s]", getClass().getSimpleName(), getId().toString(),
+                getUser().getUsername(), getBody().hashCode());
     }
 }

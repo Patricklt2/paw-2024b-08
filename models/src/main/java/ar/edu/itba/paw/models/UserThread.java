@@ -155,8 +155,9 @@ public class UserThread extends UserContentWithAttachments {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, title=%s, user=%s, correct=%d, closed=%b, tags=%s, attachments=%s, hidden=%s]",
-                getClass().getSimpleName(), getId(), getTitle(), getUser(), getCorrect(), getIsClosed(), getTags(),
-                getAttachments(), getIsHidden());
+        return String.format(
+                "%s[id=%d, title=%s, body_hash=%s, user=%s, correct=%d, closed=%b, tags=%s, attachments=%s, hidden=%s]",
+                getClass().getSimpleName(), getId(), getTitle(), getBody().hashCode(), getUser(), getCorrect(),
+                getIsClosed(), getTags(), getAttachments(), getIsHidden());
     }
 }
