@@ -37,8 +37,7 @@ public interface UserAnswerDao {
      * @throws InvalidEntryException If an attachment doesn't exist.
      */
     UserAnswer create(final UserWithoutRoles user, final UserThread thread, final UserAnswer answer,
-            final String answerBody,
-            final List<Image> attachments);
+            final String answerBody, final List<Image> attachments);
 
     /**
      * Get the UserAnswer by id in the DB
