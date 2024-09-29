@@ -622,7 +622,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     @Deprecated(forRemoval = true)
     public Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize) {
-        List<UserThreadReport> reports = jdbcTemplate.query("SELECT *, " +
+        List<UserThreadReport> reports = jdbcTemplate.query("SELECT tr.id, " +
+                        "u.id, " +
+                        "u.email, " +
+                        "t.id, " +
+                        "ru.id, " +
+                        "ru.email, " +
+                        "t.title, " +
+                        "t.body, " +
+                        "t.created_at, " +
+                        "t.correct, " +
+                        "tr.report_reason, " +
+                        "tr.created_at, " +
+                        "rs.status, " +
                 "(tc.thread_id IS NOT NULL) AS is_closed, " +
                 "(th.thread_id IS NOT NULL) AS is_hidden, " +
                 "COUNT(DISTINCT a.id) AS answer_count, " +
@@ -676,7 +688,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
     private Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize, Filters filter) {
 
         final String query = String.format("""
-                SELECT *,
+                SELECT tr.id,
+                u.id,
+                u.email,
+                t.id,
+                ru.id,
+                ru.email,
+                t.title,
+                t.body,
+                t.created_at,
+                t.correct,
+                tr.report_reason,
+                tr.created_at,
+                rs.status,
                 (tc.thread_id IS NOT NULL) AS is_closed,
                 (th.thread_id IS NOT NULL) AS is_hidden,
                 COUNT(DISTINCT a.id) AS answer_count,
@@ -731,7 +755,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public Optional<UserThreadReport> getThreadReportById(final long reportId) {
-        return Optional.of(jdbcTemplate.query("SELECT *, " +
+        return Optional.of(jdbcTemplate.query("SELECT tr.id, " +
+                "u.id, " +
+                "u.email, " +
+                "t.id, " +
+                "ru.id, " +
+                "ru.email, " +
+                "t.title, " +
+                "t.body, " +
+                "t.created_at, " +
+                "t.correct, " +
+                "tr.report_reason, " +
+                "tr.created_at, " +
+                "rs.status, " +
                 "(tc.thread_id IS NOT NULL) AS is_closed, " +
                 "(th.thread_id IS NOT NULL) AS is_hidden, " +
                 "COUNT(DISTINCT a.id) AS answer_count, " +
@@ -768,7 +804,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum,
             final int pageSize) {
-        List<UserThreadReport> reports = jdbcTemplate.query("SELECT *, " +
+        List<UserThreadReport> reports = jdbcTemplate.query("SELECT tr.id, " +
+                        "u.id, " +
+                        "u.email, " +
+                        "t.id, " +
+                        "ru.id, " +
+                        "ru.email, " +
+                        "t.title, " +
+                        "t.body, " +
+                        "t.created_at, " +
+                        "t.correct, " +
+                        "tr.report_reason, " +
+                        "tr.created_at, " +
+                        "rs.status, " +
                 "(tc.thread_id IS NOT NULL) AS is_closed, " +
                 "(th.thread_id IS NOT NULL) AS is_hidden, " +
                 "COUNT(DISTINCT a.id) AS answer_count, " +

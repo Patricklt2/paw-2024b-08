@@ -17,7 +17,9 @@
     <div class="user-box">
 
         <div class="user-left">
-            <img src="https://www.rollingstone.com/wp-content/uploads/2021/11/Many-faces-of-Duo.jpg?w=1581&h=1054&crop=1" alt="Profile Picture" class="profile-picture"/>
+            <div class="profile-picture" id="profile-picture">
+                <span class="initial"><c:out value="${user.username.substring(0, 1).toUpperCase()}" /></span>
+            </div>
             <p class="username"><c:out value="${user.username}" /></p>
         </div>
 
@@ -45,4 +47,39 @@
 
 <jsp:include page="components/footer.jsp"/>
 </body>
+<script>
+    function getRandomColor() {
+        const colors = [
+            '#AA47BD',
+            '#7D57C1',
+            '#7B1FA4',
+            '#79929E',
+            '#455A65',
+            '#EC417A',
+            '#C1175C',
+            '#5D6AC0',
+            '#0388D2',
+            '#0098A9',
+            '#00897B',
+            '#004D40',
+            '#68A039',
+            '#34691E',
+            '#8C6E63',
+            '#5D4138',
+            '#EF6C00',
+            '#F6511E',
+            '#BD360B'
+        ];
+
+        const randomIndex = Math.floor(Math.random() * colors.length);
+        return colors[randomIndex];
+    }
+
+
+    window.onload = function() {
+        const profilePicture = document.getElementById('profile-picture');
+        profilePicture.style.backgroundColor = getRandomColor();
+    }
+</script>
+
 </html>

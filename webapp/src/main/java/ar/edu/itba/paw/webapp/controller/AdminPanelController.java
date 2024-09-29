@@ -38,16 +38,53 @@ public class AdminPanelController {
     }
 
     @RequestMapping(path = "/users", method = RequestMethod.GET)
-    public ModelAndView adminPanelUsers(@RequestParam(defaultValue = "1") Integer up,
-            @RequestParam(defaultValue = "1") Integer tp, @RequestParam(defaultValue = "1") Integer ap) {
-        return setPanelsData(new ModelAndView("userAdmin"), "users", up, tp, ap);
+    public ModelAndView adminPanelUsers(@RequestParam(defaultValue = "1") Integer page, @RequestParam(defaultValue = "") String query) {
+        ModelAndView mav = new ModelAndView("userAdmin");
+        mav.addObject("current_view", "users");
+        if (!query.isEmpty()) {
+            Optional<User> user = userService.findByUsername(query);
+            if (user.isPresent()) {
+                mav.addObject("user", user.get());
+                mav.addObject("isAdmin", user.get().getRoles().contains(Roles.ADMIN));
+                mav.addObject("isBlocked", user.get().getRoles().contains(Roles.BLOCKED));
+            } else {
+                mav.addObject("user", null);
+            }
+        }
+        return mav;
     }
 
-    @RequestMapping(path = "/users/unblock", method = RequestMethod.POST)
-    public ModelAndView adminPanelUsersReportsUnblock(@RequestParam("id") Integer id,
+    @RequestMapping(path = "/users/block", method = RequestMethod.POST)
+    public ModelAndView adminPanelUsersBlock(@RequestParam(defaultValue = "1") Integer page, @RequestParam("id") Integer id) {
+        userService.setUserRole(id, Roles.BLOCKED);
+        return adminPanelUsers(page, "");
+    }
+
+    @RequestMapping(path = "/users/makeAdmin", method = RequestMethod.POST)
+    public ModelAndView adminPanelUsersMakeAdmin(@RequestParam(defaultValue = "1") Integer page, @RequestParam("id") Integer id) {
+        userService.setUserRole(id, Roles.ADMIN);
+        return adminPanelUsers(page, "");
+    }
+
+    @RequestMapping(path = "/users/removeAdmin", method = RequestMethod.POST)
+    public ModelAndView adminPanelUsersRemoveAdmin(@RequestParam(defaultValue = "1") Integer page, @RequestParam("id") Integer id) {
+        //TODO: this
+        return adminPanelUsers(page, "");
+    }
+
+
+    @RequestMapping(path = "/blockedUsers", method = RequestMethod.GET)
+    public ModelAndView adminPanelBlockedUsers(@RequestParam(defaultValue = "1") Integer up,
+            @RequestParam(defaultValue = "1") Integer tp, @RequestParam(defaultValue = "1") Integer ap) {
+        return setPanelsData(new ModelAndView("userAdmin"), "blockedUsers", up, tp, ap);
+    }
+
+    @RequestMapping(path = "/blockedUsers/unblock", method = RequestMethod.POST)
+    public ModelAndView adminPanelBlockedUsersUnblock(@RequestParam("id") Integer id,
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
-        return setPanelsData(new ModelAndView("userAdmin"), "users", up, tp, ap);
+        //TODO: this
+        return setPanelsData(new ModelAndView("userAdmin"), "blockedUsers", up, tp, ap);
     }
 
     // #endregion
@@ -60,7 +97,7 @@ public class AdminPanelController {
         return setPanelsData(new ModelAndView("userAdmin"), "threads", up, tp, ap);
     }
 
-    @RequestMapping(path = "/reports/threads/accept/block", method = RequestMethod.POST)
+    @RequestMapping(path = "/reports/threads/acceptAndBlock", method = RequestMethod.POST)
     public ModelAndView adminPanelThreadReportsAcceptAndBlock(@RequestParam("id") Integer id,
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
@@ -115,7 +152,7 @@ public class AdminPanelController {
         return setPanelsData(new ModelAndView("userAdmin"), "answers", up, tp, ap);
     }
 
-    @RequestMapping(path = "/reports/answers/accept/block", method = RequestMethod.POST)
+    @RequestMapping(path = "/reports/answers/acceptAndBlock", method = RequestMethod.POST)
     public ModelAndView adminPanelAnswersReportsAcceptAndBlock(@RequestParam("id") Integer id,
                                                               @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
                                                               @RequestParam(defaultValue = "1") Integer ap) {

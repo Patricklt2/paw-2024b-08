@@ -2,9 +2,11 @@ package ar.edu.itba.paw.services;
 
 import java.util.Optional;
 
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
 
 public interface UserService {
@@ -27,6 +29,14 @@ public interface UserService {
      * @param role The role to be assigned to the user.
      */
     void setUserRole(long id, Roles role);
+
+    /**
+     * Remove a user's role by its ID in the Service
+     *
+     * @param id   The ID of the user to set the role for.
+     * @param role The role to be assigned to the user.
+     */
+    void removeUserRole(long id, Roles role);
 
     /**
      * Retrieve a user by its ID in the service
@@ -72,4 +82,28 @@ public interface UserService {
      * @return A List of all the blocked users in the Service.
      */
     Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize);
+
+    /**
+     * Retrieve a user by its username in the Service
+     *
+     * @param user The user to search for.
+     * @return A User if found in the Service.
+     */
+    Optional<User> findByUsername(String user);
+
+    /**
+     * Remove a user's profile picture from the Service.
+     *
+     * @param user User to remove the profile picture from.
+     */
+    void removeUserPicture(User user);
+
+    /**
+     * Set a user's profile picture in the Service
+     *
+     * @param user User to set the profile picture for.
+     * @param image The image that will be used as the profile picture.
+     * @throws InvalidEntryException If the imageId does not exist in the DB
+     */
+    void setUserPicture(User user, Image image);
 }

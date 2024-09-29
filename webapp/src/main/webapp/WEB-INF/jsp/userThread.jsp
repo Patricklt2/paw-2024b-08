@@ -70,13 +70,14 @@
             <jsp:param name="showBody" value="true"/>
             <jsp:param name="linked" value="false" />
             <jsp:param name="answered" value="${thread.correct != 0}" />
+            <jsp:param name="createdAt" value="${thread.createdAt}" />
         </jsp:include>
         </div>
 
         <c:forEach var="answer" items="${answers}">
             <article class="answer">
                 <div class="answer-content">
-                    <div class="meta-info">
+                    <div class="${user_data != null ? "meta-info" : "meta-info-padded"}">
                         <span>
                             <spring:message code="page.thread.votecount" arguments="${answer.votesCount}" htmlEscape="true" />
                         </span>
