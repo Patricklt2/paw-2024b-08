@@ -106,6 +106,9 @@ public class JdbcTestUtils {
 
             public static final UserAnswer RIGHT = new UserAnswer(3, HUMAN, FULL_ID, "Correct and with images",
                     new Timestamp(EPOCH_GMT_M3.getTime() + 1000), List.of(IMAGE_ID), 2, false);
+
+            public static final UserAnswer INCEPTION = new UserAnswer(4, BOT, FULL_ID, "Yay!",
+                    new Timestamp(EPOCH_GMT_M3.getTime() + 2000), List.of(), 0, false);
         }
 
         public class Reports {

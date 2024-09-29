@@ -102,11 +102,29 @@ public class UserAnswerJdbcDaoTest {
     public void testCreateWithAttachments() {
         final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
         final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
-        final String body = "Everyone here is wrong, the answer is 43";
+        final String body = "Everyone here is wrong, the answer is 44";
         final List<Image> attachments = List.of(JdbcTestUtils.Preexisting.Images.USED,
                 JdbcTestUtils.Preexisting.Images.UNUSED);
 
         UserAnswer answer = answerDao.create(user, thread, body, attachments);
+
+        Assert.assertNotNull(answer);
+        Assert.assertEquals(attachments.stream().map(Image::getId).toList(), answer.getAttachments());
+
+        Assert.assertEquals(2, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_attachments",
+                "answer_id = " + answer.getId()));
+    }
+
+    @Test
+    public void testCreateNestedAnswerWithAttachments() {
+        final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
+        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+        final String body = "Everyone here is wrong, the answer is 45";
+        final UserAnswer parent = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final List<Image> attachments = List.of(JdbcTestUtils.Preexisting.Images.USED,
+                JdbcTestUtils.Preexisting.Images.UNUSED);
+
+        UserAnswer answer = answerDao.create(user, thread, parent, body, attachments);
 
         Assert.assertNotNull(answer);
         Assert.assertEquals(attachments.stream().map(Image::getId).toList(), answer.getAttachments());
@@ -439,8 +457,8 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testFindByAnswerIdPaginated() {
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.WRONG;
-        final UserAnswer reply = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final UserAnswer reply = JdbcTestUtils.Preexisting.Answers.INCEPTION;
 
         final Pagination<UserAnswer> replies = answerDao.findByAnswerIdPaginated(answer.getId(), 1, 10);
 
