@@ -879,6 +879,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public void deleteByThreadId(final long threadId) {
+        jdbcTemplate.update("UPDATE threads SET correct = NULL WHERE id = ?", threadId);
         jdbcTemplate.update("DELETE FROM threads WHERE id = ?", threadId);
     }
 
