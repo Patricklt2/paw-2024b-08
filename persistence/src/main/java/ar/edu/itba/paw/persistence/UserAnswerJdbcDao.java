@@ -121,7 +121,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public UserAnswer create(final UserWithoutRoles user, final UserThread thread, final UserAnswer answer,
             final String answerBody, final List<Image> attachments) {
-        Map<String, Object> data = Map.of("user_id", user.getId(), "thread_id", thread.getId(), "body", answerBody);
+        Map<String, Object> data = Map.of("user_id", user.getId(), "thread_id", answer.getThreadId(), "body",
+                answerBody);
         long id;
         try {
             id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
