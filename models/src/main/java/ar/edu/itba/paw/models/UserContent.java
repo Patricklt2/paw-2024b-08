@@ -20,7 +20,8 @@ public abstract class UserContent extends Identified<Long> {
      * @param createdAt The creation date of the content.
      * @param isHidden  Whether the content should be shown or not.
      */
-    public UserContent(final long id, final UserWithoutRoles user, final String body, final Timestamp createdAt, final boolean isHidden) {
+    public UserContent(final long id, final UserWithoutRoles user, final String body, final Timestamp createdAt,
+            final boolean isHidden) {
         super(id);
 
         this.user = user;
@@ -53,7 +54,9 @@ public abstract class UserContent extends Identified<Long> {
     /**
      * @return Whether the content should be shown or not.
      */
-    public boolean getIsHidden() {return isHidden;}
+    public boolean getIsHidden() {
+        return isHidden;
+    }
 
     @Override
     public boolean equals(Object obj) {
