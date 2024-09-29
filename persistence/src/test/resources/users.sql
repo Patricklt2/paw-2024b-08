@@ -1,10 +1,11 @@
--- Depends on roles.sql
+-- Depends on roles.sql and images.sql
 
-INSERT INTO users (id, email, password)
+INSERT INTO users (id, email, password, image_id)
 VALUES (
         1,
         'user@itba.edu.ar',
-        '123'
+        '123',
+        1
     );
 
 INSERT INTO user_roles (user_id, role_id)

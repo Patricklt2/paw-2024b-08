@@ -28,7 +28,6 @@ public class JdbcTestUtils {
         private static final Timestamp EPOCH_GMT_M3 = new Timestamp(10_800_000);
 
         public static void setup() {
-            JdbcTestUtils.Preexisting.Users.HUMAN.setRoles(List.of(Roles.USER, Roles.ADMIN));
             JdbcTestUtils.Preexisting.Users.BOT.setRoles(List.of(Roles.BLOCKED));
             JdbcTestUtils.Preexisting.Users.BOTTI.setRoles(List.of());
 
@@ -58,10 +57,13 @@ public class JdbcTestUtils {
         }
 
         public class Users {
-            public static final User HUMAN = new User(1, "user@itba.edu.ar");
+            private static final Long IMAGE_ID = Preexisting.Images.USED.getId();
+
+            public static final User HUMAN = new User(1, "user@itba.edu.ar", List.of(Roles.USER, Roles.ADMIN),
+                    IMAGE_ID);
             public static final User BOT = new User(2, "bot@itba.edu.ar");
             public static final User BOTTI = new User(3, "botti@itba.edu.ar");
-            public static final UserWithoutRoles HUMAN_ROLELESS = new UserWithoutRoles(1, "user@itba.edu.ar");
+            public static final UserWithoutRoles HUMAN_ROLELESS = new UserWithoutRoles(1, "user@itba.edu.ar", IMAGE_ID);
             public static final UserWithoutRoles BOT_ROLELESS = new UserWithoutRoles(2, "bot@itba.edu.ar");
             public static final UserWithoutRoles BOTTI_ROLELESS = new UserWithoutRoles(3, "botti@itba.edu.ar");
             public static final String PASSWORD = "123";

@@ -30,8 +30,8 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
 @Sql(scripts = "classpath:roles.sql")
-@Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:images.sql")
+@Sql(scripts = "classpath:users.sql")
 public class UserJdbcDaoTest {
     @Autowired
     private UserJdbcDao userDao;

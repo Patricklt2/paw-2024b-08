@@ -25,6 +25,7 @@ import java.util.Optional;
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
 @Sql(scripts = "classpath:roles.sql")
+@Sql(scripts = "classpath:images.sql")
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:email_validation.sql")
 public class EmailValidationJdbcDaoTest {
