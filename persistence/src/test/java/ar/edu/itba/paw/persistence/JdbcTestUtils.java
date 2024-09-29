@@ -88,7 +88,8 @@ public class JdbcTestUtils {
                     3L, false, 2, false);
 
             public static final UserThread SPAM = new UserThread(4, BOT, "1 answer = 1 pushup",
-                    "Please help me do my homework", EPOCH_GMT_M3, null, false, 0, false);
+                    "Please help me do my homework", new Timestamp(EPOCH_GMT_M3.getTime() + 1000), null, false, 0,
+                    true);
         }
 
         public class Answers {
@@ -106,6 +107,9 @@ public class JdbcTestUtils {
 
             public static final UserAnswer RIGHT = new UserAnswer(3, HUMAN, FULL_ID, "Correct and with images",
                     new Timestamp(EPOCH_GMT_M3.getTime() + 1000), List.of(IMAGE_ID), 2, false);
+
+            public static final UserAnswer INCEPTION = new UserAnswer(4, BOT, FULL_ID, "Yay!",
+                    new Timestamp(EPOCH_GMT_M3.getTime() + 2000), List.of(), 0, false);
         }
 
         public class Reports {
@@ -130,10 +134,10 @@ public class JdbcTestUtils {
                         "Seek and destroy every post", EPOCH_GMT_M3, ReportStatus.REJECTED);
 
                 public static final UserThreadReport REMAINS = new UserThreadReport(5, BOTTI, SPAM,
-                        "Until no one remains", EPOCH_GMT_M3, ReportStatus.OPEN);
+                        "Until no one remains", new Timestamp(EPOCH_GMT_M3.getTime() + 1000), ReportStatus.OPEN);
 
                 public static final UserThreadReport REAL = new UserThreadReport(6, HUMAN, SPAM, "Real spam",
-                        EPOCH_GMT_M3, ReportStatus.APPROVED);
+                        new Timestamp(EPOCH_GMT_M3.getTime() + 1000), ReportStatus.APPROVED);
             }
 
             public class Answers {

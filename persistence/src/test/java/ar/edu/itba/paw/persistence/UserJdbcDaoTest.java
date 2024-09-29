@@ -17,6 +17,7 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.annotation.Transactional;
 
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
@@ -30,6 +31,7 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @ContextConfiguration(classes = TestConfig.class)
 @Sql(scripts = "classpath:roles.sql")
 @Sql(scripts = "classpath:users.sql")
+@Sql(scripts = "classpath:images.sql")
 public class UserJdbcDaoTest {
     @Autowired
     private UserJdbcDao userDao;
@@ -121,5 +123,27 @@ public class UserJdbcDaoTest {
 
         Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "user_roles",
                 "user_id = " + user.getId() + " AND role_id = (SELECT id FROM roles WHERE role = '" + role + "')"));
+    }
+
+    @Test
+    public void testRemoveUserRole() {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final Roles role = Roles.USER;
+
+        userDao.removeUserRole(user.getId(), role);
+
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "user_roles",
+                "user_id = " + user.getId() + " AND role_id = (SELECT id FROM roles WHERE role = '" + role + "')"));
+    }
+
+    @Test
+    public void testSetUserPicture() {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final Image image = JdbcTestUtils.Preexisting.Images.UNUSED;
+
+        userDao.setUserPicture(user.getId(), image.getId());
+
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "users",
+                "id = " + user.getId() + " AND image_id = '" + image.getId() + "'"));
     }
 }

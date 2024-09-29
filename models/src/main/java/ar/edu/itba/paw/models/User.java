@@ -27,6 +27,11 @@ public class User extends UserWithoutRoles {
         this.roles = roles;
     }
 
+    public User(final long id, final String email, final List<Roles> roles, final Long profilePicture) {
+        super(id, email, profilePicture);
+        this.roles = roles;
+    }
+
     /**
      * @param roles The user's roles.
      * @throws IllegalStateException    If the roles are already set.

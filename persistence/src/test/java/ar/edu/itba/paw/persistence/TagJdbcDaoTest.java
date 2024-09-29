@@ -1,10 +1,12 @@
 package ar.edu.itba.paw.persistence;
 
+import java.util.List;
 import java.util.Optional;
 
 import javax.sql.DataSource;
 
 import ar.edu.itba.paw.models.Pagination;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -82,5 +84,67 @@ public class TagJdbcDaoTest {
         Optional<Tag> maybeTag = tagDao.findByName("fake");
 
         Assert.assertTrue(maybeTag.isEmpty());
+    }
+
+    @Test
+    public void testCreate() {
+        final String name = "Test";
+
+        final Tag tag = tagDao.create(name);
+
+        Assert.assertNotNull(tag);
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "tags", "tag = '" + name + "'"));
+    }
+
+    @Test
+    public void testDeleteTagById() {
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+
+        tagDao.deleteTagById(tag.getId());
+
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "tags", "id = " + tag.getId()));
+    }
+
+    @Test
+    public void testGetChildTagsByParentId() {
+        final Tag parent = JdbcTestUtils.Preexisting.Tags.TAG;
+        final Tag child = JdbcTestUtils.Preexisting.Tags.TAG2;
+
+        final List<Tag> childTag = tagDao.getChildTagsByParentId(parent.getId());
+
+        Assert.assertEquals(1, childTag.size());
+        Assert.assertEquals(child, childTag.get(0));
+    }
+
+    @Test
+    public void testGetTopLevelTags() {
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+
+        final List<Tag> tags = tagDao.getTopLevelTags();
+
+        Assert.assertEquals(1, tags.size());
+        Assert.assertEquals(tag, tags.get(0));
+    }
+
+    @Test
+    public void testRemoveTagHierarchy() {
+        final Tag parent = JdbcTestUtils.Preexisting.Tags.TAG;
+        final Tag child = JdbcTestUtils.Preexisting.Tags.TAG2;
+
+        tagDao.removeTagHierarchy(child, parent);
+
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "tag_hierarchy",
+                "tag_id = " + child.getId() + " AND category_id = " + parent.getId()));
+    }
+
+    @Test
+    public void testSetTagHierarchy() {
+        final Tag parent = JdbcTestUtils.Preexisting.Tags.TAG2;
+        final Tag child = JdbcTestUtils.Preexisting.Tags.TAG;
+
+        tagDao.setTagHierarchy(child, parent);
+
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "tag_hierarchy",
+                "tag_id = " + child.getId() + " AND category_id = " + parent.getId()));
     }
 }

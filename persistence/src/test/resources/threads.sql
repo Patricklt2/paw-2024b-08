@@ -34,13 +34,13 @@ INSERT INTO thread_reports (id, user_id, thread_id, report_reason, report_status
 VALUES (4, 3, 3, 'Seek and destroy every post', 3, '1970-01-01 00:00:00');
 
 INSERT INTO threads (id, user_id, title, body, created_at)
-VALUES (4, 2, '1 answer = 1 pushup', 'Please help me do my homework', '1970-01-01 00:00:00');
+VALUES (4, 2, '1 answer = 1 pushup', 'Please help me do my homework', '1970-01-01 00:00:01');
 
 INSERT INTO thread_reports (id, user_id, thread_id, report_reason, report_status, created_at)
-VALUES (5, 3, 4, 'Until no one remains', 1, '1970-01-01 00:00:00');
+VALUES (5, 3, 4, 'Until no one remains', 1, '1970-01-01 00:00:01');
 
 INSERT INTO thread_reports (id, user_id, thread_id, report_reason, report_status, created_at)
-VALUES (6, 1, 1, 'Real spam', 2, '1970-01-01 00:00:00');
+VALUES (6, 1, 4, 'Real spam', 2, '1970-01-01 00:00:01');
 
 INSERT INTO thread_hidden (thread_id)
 VALUES (4);

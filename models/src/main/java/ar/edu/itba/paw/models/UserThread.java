@@ -25,10 +25,11 @@ public class UserThread extends UserContentWithAttachments {
      *                    null if there is no correct answer.
      * @param isClosed    The status of the thread.
      * @param answerCount The amount of answers in the thread.
-     * @param isHidden  Whether the content should be shown or not.
+     * @param isHidden    Whether the content should be shown or not.
      */
     public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
-            final Timestamp createdAt, final Long correct, final boolean isClosed, final long answerCount, final boolean isHidden) {
+            final Timestamp createdAt, final Long correct, final boolean isClosed, final long answerCount,
+            final boolean isHidden) {
         super(id, user, body, createdAt, isHidden);
 
         this.isClosed = isClosed;
@@ -44,12 +45,12 @@ public class UserThread extends UserContentWithAttachments {
      * @param body        The body of the thread.
      * @param createdAt   The creation date of the thread.
      * @param correct     The identifier of the correct answer to the thread, or
-     *                    null if there is no correct answer.
+     *                    null if there is no correct answer (0 defaults to null).
      * @param isClosed    The status of the thread.
      * @param answerCount The amount of answers in the thread.
      * @param tags        The tags of the thread.
      * @param attachments The attachments of the thread.
-     * @param isHidden  Whether the content should be shown or not.
+     * @param isHidden    Whether the content should be shown or not.
      */
     public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
             final Timestamp createdAt, final Long correct, final boolean isClosed, final long answerCount,
@@ -58,7 +59,7 @@ public class UserThread extends UserContentWithAttachments {
 
         this.isClosed = isClosed;
         this.title = title;
-        this.correct = correct;
+        this.correct = correct != 0 ? correct : null;
         this.answerCount = answerCount;
         this.tags = tags;
         this.setAttachments(attachments);
@@ -154,7 +155,8 @@ public class UserThread extends UserContentWithAttachments {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, title=%s, user=%s, closed=%b, tags=%s, attachments=%s, hidden=%s]",
-                getClass().getSimpleName(), getId(), getTitle(), getUser(), getIsClosed(), getTags(), getAttachments(), getIsHidden());
+        return String.format("%s[id=%d, title=%s, user=%s, correct=%d, closed=%b, tags=%s, attachments=%s, hidden=%s]",
+                getClass().getSimpleName(), getId(), getTitle(), getUser(), getCorrect(), getIsClosed(), getTags(),
+                getAttachments(), getIsHidden());
     }
 }

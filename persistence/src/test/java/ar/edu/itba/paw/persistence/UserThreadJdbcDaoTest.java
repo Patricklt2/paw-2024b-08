@@ -164,11 +164,7 @@ public class UserThreadJdbcDaoTest {
         Optional<UserThread> maybeThread = threadDao.findById(full.getId());
 
         Assert.assertTrue(maybeThread.isPresent());
-        Assert.assertEquals(full.getId(), maybeThread.get().getId());
-        Assert.assertArrayEquals(full.getTags().stream().map(Tag::getId).toArray(),
-                maybeThread.get().getTags().stream().map(Tag::getId).toArray());
-        Assert.assertArrayEquals(full.getAttachments().toArray(),
-                maybeThread.get().getAttachments().toArray());
+        Assert.assertEquals(full, maybeThread.get());
     }
 
     @Test
@@ -264,5 +260,283 @@ public class UserThreadJdbcDaoTest {
     @Test(expected = IllegalArgumentException.class)
     public void testFindByTagIdsWrongPageNum() {
         threadDao.findByTagsIdsPaginated(List.of(), 0, 10);
+    }
+
+    @Test
+    public void testCloseThreadById() {
+        final UserThread open = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        threadDao.closeThreadById(open.getId());
+
+        Assert.assertEquals(1,
+                JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "thread_closed", "thread_id = " + open.getId()));
+    }
+
+    @Test
+    public void testDeleteByThreadId() {
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        threadDao.deleteByThreadId(full.getId());
+
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "threads", "id = " + full.getId()));
+    }
+
+    @Test
+    @Ignore("HSQLDB isn't compatible with the array operators from Postgres (https://www.postgresql.org/docs/9.1/functions-array.html)")
+    public void testFindByTagsIdsPaginatedAnswerCountAsc() {
+
+    }
+
+    @Test
+    @Ignore("HSQLDB isn't compatible with the array operators from Postgres (https://www.postgresql.org/docs/9.1/functions-array.html)")
+    public void testFindByTagsIdsPaginatedAnswerCountDesc() {
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
+        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao
+                .findByTagsIdsPaginatedAnswerCountDesc(List.of(tag.getId(), tag2.getId()), 1, 10).getContent();
+
+        Assert.assertEquals(2, threads.size());
+        Assert.assertEquals(thread, threads.getFirst());
+    }
+
+    @Test
+    @Ignore("HSQLDB isn't compatible with the array operators from Postgres (https://www.postgresql.org/docs/9.1/functions-array.html)")
+    public void testFindByTagsIdsPaginatedCreatedAtAsc() {
+
+    }
+
+    @Test
+    @Ignore("HSQLDB isn't compatible with the array operators from Postgres (https://www.postgresql.org/docs/9.1/functions-array.html)")
+    public void testFindByTagsIdsPaginatedCreatedAtDesc() {
+
+    }
+
+    @Test
+    public void testFindByUserIdPaginatedAnswerCountAsc() {
+        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
+        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao
+                .findByUserIdPaginatedAnswerCountAsc(user.getId(), 1, 10).getContent();
+
+        Assert.assertEquals(3, threads.size());
+        Assert.assertEquals(simple, threads.get(0));
+        Assert.assertEquals(noCorrect, threads.get(1));
+        Assert.assertEquals(full, threads.get(2));
+    }
+
+    @Test
+    public void testFindByUserIdPaginatedAnswerCountDesc() {
+        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
+        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao
+                .findByUserIdPaginatedAnswerCountDesc(user.getId(), 1, 10).getContent();
+
+        Assert.assertEquals(3, threads.size());
+        Assert.assertEquals(simple, threads.get(2));
+        Assert.assertEquals(noCorrect, threads.get(1));
+        Assert.assertEquals(full, threads.get(0));
+    }
+
+    @Test
+    public void testFindByUserIdPaginatedCreatedAtAsc() {
+        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao
+                .findByUserIdPaginatedCreatedAtAsc(user.getId(), 1, 10).getContent();
+
+        Assert.assertEquals(3, threads.size());
+        Assert.assertEquals(full, threads.get(threads.size() - 1));
+    }
+
+    @Test
+    public void testFindByUserIdPaginatedCreatedAtDesc() {
+        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao
+                .findByUserIdPaginatedCreatedAtDesc(user.getId(), 1, 10).getContent();
+
+        Assert.assertEquals(3, threads.size());
+        Assert.assertEquals(full, threads.getFirst());
+    }
+
+    @Test
+    public void testGetPaginatedAnswerCountAsc() {
+        final UserThread spam = JdbcTestUtils.Preexisting.Threads.SPAM;
+        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
+        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+
+        List<UserThread> threads = threadDao.getPaginatedAnswerCountAsc(1, 10).getContent();
+
+        Assert.assertEquals(4, threads.size());
+        Assert.assertEquals(simple, threads.getFirst());
+        Assert.assertTrue(threads.indexOf(noCorrect) > threads.indexOf(spam));
+    }
+
+    @Test
+    public void testGetPaginatedAnswerCountDesc() {
+        final UserThread spam = JdbcTestUtils.Preexisting.Threads.SPAM;
+        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao.getPaginatedAnswerCountDesc(1, 10).getContent();
+
+        Assert.assertEquals(4, threads.size());
+        Assert.assertEquals(full, threads.getFirst());
+        Assert.assertTrue(threads.indexOf(noCorrect) < threads.indexOf(spam));
+    }
+
+    @Test
+    public void testGetPaginatedCreatedAtAsc() {
+        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao.getPaginatedCreatedAtAsc(1, 10).getContent();
+
+        Assert.assertEquals(4, threads.size());
+        Assert.assertTrue(threads.indexOf(full) > threads.indexOf(simple));
+    }
+
+    @Test
+    public void testGetPaginatedCreatedAtDesc() {
+        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao.getPaginatedCreatedAtDesc(1, 10).getContent();
+
+        Assert.assertEquals(4, threads.size());
+        Assert.assertTrue(threads.indexOf(full) < threads.indexOf(simple));
+    }
+
+    @Test
+    public void testHideThreadById() {
+        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        threadDao.hideThreadById(thread.getId());
+
+        Assert.assertEquals(1,
+                JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "thread_hidden", "thread_id = " + thread.getId()));
+    }
+
+    @Test
+    public void testUnhideThreadById() {
+        final UserThread thread = JdbcTestUtils.Preexisting.Threads.SPAM;
+
+        threadDao.unhideThreadById(thread.getId());
+
+        Assert.assertEquals(0,
+                JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "thread_hidden", "thread_id = " + thread.getId()));
+    }
+
+    @Test
+    public void testOpenThreadById() {
+        final UserThread thread = JdbcTestUtils.Preexisting.Threads.SPAM;
+
+        threadDao.openThreadById(thread.getId());
+
+        Assert.assertEquals(1,
+                JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "thread_hidden", "thread_id = " + thread.getId()));
+    }
+
+    @Test
+    public void testReportUserThread() {
+        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        final UserThreadReport report = threadDao.reportUserThread(user, thread,
+                "I made such a good thread I'm reporting myself");
+
+        Assert.assertNotNull(report);
+        Assert.assertEquals(user, report.getUser());
+        Assert.assertEquals(thread, report.getReportedThread());
+
+        Assert.assertEquals(1,
+                JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "thread_reports",
+                        "thread_id = " + thread.getId() + " AND user_id = " + user.getId()));
+    }
+
+    @Test
+    public void testGetThreadReportById() {
+        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.REMAINS;
+
+        final Optional<UserThreadReport> maybeReport = threadDao.getThreadReportById(report.getId());
+
+        Assert.assertTrue(maybeReport.isPresent());
+        Assert.assertEquals(report, maybeReport.get());
+    }
+
+    @Test
+    public void testGetAllThreadReportsPaginated() {
+        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.REAL;
+
+        final Pagination<UserThreadReport> reports = threadDao.getAllThreadReportsPaginated(1, 10);
+
+        Assert.assertEquals(6, reports.getTotal());
+        Assert.assertTrue(reports.getContent().contains(report));
+    }
+
+    @Test
+    public void testGetOpenThreadReportsPaginated() {
+        // Also testing timestamps sorting
+        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.REMAINS;
+
+        final Pagination<UserThreadReport> reports = threadDao.getOpenThreadReportsPaginated(1, 10);
+
+        Assert.assertEquals(2, reports.getTotal());
+        Assert.assertEquals(report, reports.getContent().getFirst());
+    }
+
+    @Test
+    public void testGetApprovedThreadReportsPaginated() {
+        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.REAL;
+
+        final Pagination<UserThreadReport> reports = threadDao.getApprovedThreadReportsPaginated(1, 10);
+
+        Assert.assertEquals(1, reports.getTotal());
+        Assert.assertEquals(report, reports.getContent().getFirst());
+    }
+
+    @Test
+    public void testGetRejectedThreadReportsPaginated() {
+        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.DESTROY;
+
+        final Pagination<UserThreadReport> reports = threadDao.getRejectedThreadReportsPaginated(1, 10);
+
+        Assert.assertEquals(3, reports.getTotal());
+        Assert.assertEquals(report, reports.getContent().getFirst());
+    }
+
+    @Test
+    public void testGetThreadReportsToUserIdPaginated() {
+        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.BOT;
+        final UserThreadReport remains = JdbcTestUtils.Preexisting.Reports.Threads.REMAINS;
+        final UserThreadReport real = JdbcTestUtils.Preexisting.Reports.Threads.REAL;
+
+        final Pagination<UserThreadReport> reports = threadDao.getThreadReportsToUserIdPaginated(user.getId(), 1, 10);
+
+        Assert.assertEquals(2, reports.getTotal());
+        Assert.assertEquals(remains, reports.getContent().getFirst());
+        Assert.assertEquals(real, reports.getContent().getLast());
+    }
+
+    @Test
+    public void testSetReportStatus() {
+        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.TESTING;
+
+        threadDao.setReportStatus(report, ReportStatus.APPROVED);
+
+        final long count = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_reports",
+                "id = " + report.getId() + " AND report_status = 2");
+
+        Assert.assertEquals(1, count);
     }
 }
