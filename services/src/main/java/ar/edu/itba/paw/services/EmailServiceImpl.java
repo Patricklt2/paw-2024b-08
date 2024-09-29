@@ -10,11 +10,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.PropertySource;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
+
+import ar.edu.itba.paw.models.EmailValidation;
+import ar.edu.itba.paw.models.UserAnswer;
+import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.UserWithoutRoles;
 
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -34,22 +38,7 @@ public class EmailServiceImpl implements EmailService {
     private final static Logger LOGGER = LoggerFactory.getLogger(EmailServiceImpl.class);
 
     @Async
-    @Override
-    public void sendSimpleMessage(String to, String subject, String text) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(to);
-        message.setSubject(subject);
-        message.setFrom(email);
-        message.setText(text);
-        sender.send(message);
-
-        LOGGER.info("Simple email sent to {}", to);
-    }
-
-    @Async
-    @Override
-    public void sendSimpleMessageTemplate(String to, String subject, Map<String, Object> templateModel,
-            String templateName) {
+    private void sendTemplate(String to, String subject, Map<String, Object> templateModel, String templateName) {
 
         Context context = new Context();
         context.setVariables(templateModel);
@@ -70,5 +59,36 @@ public class EmailServiceImpl implements EmailService {
             // TODO: catch
             LOGGER.error("Error sending template email", e);
         }
+    }
+
+    @Override
+    public void sendEmailValidation(UserWithoutRoles user, EmailValidation validation) {
+        this.sendTemplate(
+                user.getEmail(),
+                "Verificá tu cuenta de ITBA Exchange",
+                Map.of("url", getVerificationUrl(validation), "username", user.getUsername()),
+                "verificationEmailTemplate");
+    }
+
+    @Override
+    public void sendReplyNotification(UserThread thread, UserAnswer answer) {
+        this.sendTemplate(
+                thread.getUser().getEmail(),
+                "A thread you own has been replied to!",
+                Map.of(
+                        "thread_name", thread.getTitle(),
+                        "answer_body", answer,
+                        "url", getThreadUrl(thread)),
+                "responseEmailTemplate");
+    }
+
+    private static final String BASE_URL = "http://pawserver.it.itba.edu.ar/paw-2024b-08";
+
+    private String getVerificationUrl(final EmailValidation v) {
+        return String.format("%s/verify/%s", BASE_URL, v.getToken());
+    }
+
+    private String getThreadUrl(final UserThread t) {
+        return String.format("%s/thread/%d", BASE_URL, t.getId());
     }
 }

@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Base64.Encoder;
-import java.util.Map;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.UserWithoutRoles;
@@ -34,16 +33,11 @@ public class EmailValidationServiceImpl implements EmailValidationService {
     public EmailValidation create(final UserWithoutRoles user) {
         try {
             final String token = generateSafeToken();
-            final String template = "verificationEmailTemplate";
 
             EmailValidation validation = evDao.create(user.getId(), token);
             LOGGER.debug("Email validation {}", validation);
 
-            es.sendSimpleMessageTemplate(
-                    user.getEmail(),
-                    "Verificá tu cuenta de ITBA Exchange",
-                    Map.of("url", getUrl(token), "username", user.getUsername()),
-                    template);
+            es.sendEmailValidation(user, validation);
 
             LOGGER.info("Created email validation for user {}", user);
             return validation;
@@ -97,12 +91,5 @@ public class EmailValidationServiceImpl implements EmailValidationService {
         String token = encoder.encodeToString(bytes);
         LOGGER.debug("Generated token {}", token);
         return token;
-    }
-
-    private String getUrl(final String token) {
-        // Use in local deployment:
-        // return "http://localhost:8080/webapp_war/thread/" + threadId;
-
-        return "http://pawserver.it.itba.edu.ar/paw-2024b-08/verify/" + token;
     }
 }
