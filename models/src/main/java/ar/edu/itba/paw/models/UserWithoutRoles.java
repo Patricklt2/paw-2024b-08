@@ -4,7 +4,7 @@ import java.util.Objects;
 
 public class UserWithoutRoles extends Identified<Long> {
     private final String email;
-    private final Image profilePicture;
+    private final Long profilePicture;
 
     /**
      * @param id    The identifier of the user.
@@ -17,11 +17,11 @@ public class UserWithoutRoles extends Identified<Long> {
     }
 
     /**
-     * @param id    The identifier of the user.
-     * @param email The email of the user.
+     * @param id             The identifier of the user.
+     * @param email          The email of the user.
      * @param profilePicture The profile picture of the user.
      */
-    public UserWithoutRoles(final long id, final String email, final Image profilePicture) {
+    public UserWithoutRoles(final long id, final String email, final Long profilePicture) {
         super(id);
         this.email = email;
         this.profilePicture = profilePicture;
@@ -37,7 +37,7 @@ public class UserWithoutRoles extends Identified<Long> {
     /**
      * @return The profile picture of the user.
      */
-    public Image getProfilePicture() {
+    public Long getProfilePicture() {
         return profilePicture;
     }
 

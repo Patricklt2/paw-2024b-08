@@ -125,16 +125,16 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<User> findByUsername(String user){
+    public Optional<User> findByUsername(String user) {
         LOGGER.debug("Searching for user with username {}", user);
         final String email = String.format("%s@itba.edu.ar", user);
-        
+
         return userDao.findByEmail(email);
     }
 
     @Override
     @Transactional
-    public void removeUserRole(long id, Roles role){
+    public void removeUserRole(long id, Roles role) {
         try {
             LOGGER.debug("Removing role {} from user {}", role, id);
             userDao.removeUserRole(id, role);
@@ -147,17 +147,17 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void removeUserPicture(User user){
+    public void removeUserPicture(User user) {
         LOGGER.debug("Removing profile picture from user {}", user);
-        Image profilePicture = user.getProfilePicture();
-        if(profilePicture != null){
-            imageService.delete(profilePicture.getId());
+        Long profilePicture = user.getProfilePicture();
+        if (profilePicture != null) {
+            imageService.delete(profilePicture);
         }
     }
 
     @Override
     @Transactional
-    public void setUserPicture(User user, Image image){
+    public void setUserPicture(User user, Image image) {
         try {
             userDao.setUserPicture(user.getId(), image.getId());
         } catch (InvalidEntryException e) {
