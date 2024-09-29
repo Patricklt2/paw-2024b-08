@@ -164,11 +164,7 @@ public class UserThreadJdbcDaoTest {
         Optional<UserThread> maybeThread = threadDao.findById(full.getId());
 
         Assert.assertTrue(maybeThread.isPresent());
-        Assert.assertEquals(full.getId(), maybeThread.get().getId());
-        Assert.assertArrayEquals(full.getTags().stream().map(Tag::getId).toArray(),
-                maybeThread.get().getTags().stream().map(Tag::getId).toArray());
-        Assert.assertArrayEquals(full.getAttachments().toArray(),
-                maybeThread.get().getAttachments().toArray());
+        Assert.assertEquals(full, maybeThread.get());
     }
 
     @Test

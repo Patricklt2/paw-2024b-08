@@ -432,7 +432,7 @@ public class UserAnswerJdbcDaoTest {
         final Pagination<UserAnswerReport> reports = answerDao.getApprovedAnswerReportsPaginated(1, 10);
 
         Assert.assertEquals(1, reports.getTotal());
-        Assert.assertTrue(reports.getContent().contains(report));
+        Assert.assertEquals(report, reports.getContent().getFirst());
     }
 
     @Test
@@ -442,7 +442,7 @@ public class UserAnswerJdbcDaoTest {
         final Pagination<UserAnswerReport> reports = answerDao.getOpenAnswerReportsPaginated(1, 10);
 
         Assert.assertEquals(1, reports.getTotal());
-        Assert.assertTrue(reports.getContent().contains(report));
+        Assert.assertEquals(report, reports.getContent().getFirst());
     }
 
     @Test
@@ -452,7 +452,7 @@ public class UserAnswerJdbcDaoTest {
         final Pagination<UserAnswerReport> reports = answerDao.getRejectedAnswerReportsPaginated(1, 10);
 
         Assert.assertEquals(1, reports.getTotal());
-        Assert.assertTrue(reports.getContent().contains(report));
+        Assert.assertEquals(report, reports.getContent().getFirst());
     }
 
     @Test
