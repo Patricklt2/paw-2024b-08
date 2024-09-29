@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS users
     password VARCHAR(255)        NOT NULL,
     image_id BIGINT NULL,
 
-    FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE CASCADE ON UPDATE RESTRICT
+    FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE SET NULL ON UPDATE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS email_validation
@@ -213,7 +213,7 @@ ALTER TABLE answers
 --ALTER TABLE users
 --    ADD CONSTRAINT fk_image_id
 --        FOREIGN KEY (image_id) REFERENCES images (id)
---            ON DELETE CASCADE
+--            ON DELETE SET NULL
 --            ON UPDATE RESTRICT;
 
 --------------------------------------------------------
