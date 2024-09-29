@@ -622,7 +622,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     @Deprecated(forRemoval = true)
     public Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize) {
-        List<UserThreadReport> reports = jdbcTemplate.query("SELECT *, " +
+        List<UserThreadReport> reports = jdbcTemplate.query("SELECT tr.id, " +
+                "u.id, " +
+                "u.email, " +
+                "t.id, " +
+                "ru.id, " +
+                "ru.email, " +
+                "t.title, " +
+                "t.body, " +
+                "t.created_at, " +
+                "t.correct, " +
+                "tr.report_reason, " +
+                "tr.created_at, " +
+                "rs.status, " +
                 "(tc.thread_id IS NOT NULL) AS is_closed, " +
                 "(th.thread_id IS NOT NULL) AS is_hidden, " +
                 "COUNT(DISTINCT a.id) AS answer_count, " +
@@ -674,31 +686,54 @@ public class UserThreadJdbcDao implements UserThreadDao {
     private Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize,
             Filters filter) {
 
-        final String query = String.format(
-                """
-                        SELECT *,
-                        (tc.thread_id IS NOT NULL) AS is_closed,
-                        (th.thread_id IS NOT NULL) AS is_hidden,
-                        COUNT(DISTINCT a.id) AS answer_count,
-                        ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
-                        ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
+        final String query = String
+                .format("""
+                        SELECT tr.id,
+                            u.id,
+                            u.email,
+                            t.id,
+                            ru.id,
+                            ru.email,
+                            t.title,
+                            t.body,
+                            t.created_at,
+                            t.correct,
+                            tr.report_reason,
+                            tr.created_at,
+                            rs.status,
+                            (tc.thread_id IS NOT NULL) AS is_closed,
+                            (th.thread_id IS NOT NULL) AS is_hidden,
+                            COUNT(DISTINCT a.id) AS answer_count,
+                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
+                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
                         FROM thread_reports tr
-                        JOIN report_status rs ON tr.report_status = rs.id
-                        JOIN users u ON tr.user_id = u.id
-                        JOIN threads t ON tr.thread_id = t.id
-                        JOIN users ru ON t.user_id = ru.id
-                        LEFT JOIN thread_closed tc ON t.id = tc.thread_id
-                        LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                        LEFT JOIN answers a ON t.id = a.thread_id
-                        LEFT JOIN thread_tags tt ON t.id = tt.thread_id
-                        LEFT JOIN tags t2 ON tt.tag_id = t2.id
-                        LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
+                            JOIN report_status rs ON tr.report_status = rs.id
+                            JOIN users u ON tr.user_id = u.id
+                            JOIN threads t ON tr.thread_id = t.id
+                            JOIN users ru ON t.user_id = ru.id
+                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
+                            LEFT JOIN answers a ON t.id = a.thread_id
+                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
+                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
+                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
                         %s
-                        GROUP BY tr.id,u.id, tc.thread_id, rs.id, a.id, ru.id, ta.thread_id, ta.image_id, t.id, tt.thread_id, tt.tag_id, t2.id, th.thread_id
+                        GROUP BY tr.id,u.id,
+                            tc.thread_id,
+                            rs.id,
+                            a.id,
+                            ru.id,
+                            ta.thread_id,
+                            ta.image_id,
+                            t.id,
+                            tt.thread_id,
+                            tt.tag_id,
+                            t2.id,
+                            th.thread_id
                         ORDER BY t.created_at DESC
-                        LIMIT ? OFFSET ?
+                        LIMIT ? OFFSET ?;
                         """,
-                filter);
+                        filter);
 
         List<UserThreadReport> reports = jdbcTemplate.query(query,
                 REPORT_ROW_MAPPER,
@@ -732,7 +767,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public Optional<UserThreadReport> getThreadReportById(final long reportId) {
-        return Optional.of(jdbcTemplate.query("SELECT *, " +
+        return Optional.of(jdbcTemplate.query("SELECT tr.id, " +
+                "u.id, " +
+                "u.email, " +
+                "t.id, " +
+                "ru.id, " +
+                "ru.email, " +
+                "t.title, " +
+                "t.body, " +
+                "t.created_at, " +
+                "t.correct, " +
+                "tr.report_reason, " +
+                "tr.created_at, " +
+                "rs.status, " +
                 "(tc.thread_id IS NOT NULL) AS is_closed, " +
                 "(th.thread_id IS NOT NULL) AS is_hidden, " +
                 "COUNT(DISTINCT a.id) AS answer_count, " +
@@ -769,7 +816,19 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum,
             final int pageSize) {
-        List<UserThreadReport> reports = jdbcTemplate.query("SELECT *, " +
+        List<UserThreadReport> reports = jdbcTemplate.query("SELECT tr.id, " +
+                "u.id, " +
+                "u.email, " +
+                "t.id, " +
+                "ru.id, " +
+                "ru.email, " +
+                "t.title, " +
+                "t.body, " +
+                "t.created_at, " +
+                "t.correct, " +
+                "tr.report_reason, " +
+                "tr.created_at, " +
+                "rs.status, " +
                 "(tc.thread_id IS NOT NULL) AS is_closed, " +
                 "(th.thread_id IS NOT NULL) AS is_hidden, " +
                 "COUNT(DISTINCT a.id) AS answer_count, " +

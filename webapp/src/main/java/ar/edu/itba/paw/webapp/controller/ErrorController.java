@@ -28,7 +28,7 @@ public class ErrorController {
         this.uTS = userThreadService;
         this.uAS = userAnswerService;
     }
-
+/*
     @ExceptionHandler(NoHandlerFoundException.class)
     public ModelAndView handle404Exception() {
         ModelAndView mav = new ModelAndView("404");
@@ -60,4 +60,5 @@ public class ErrorController {
         ModelAndView mav = new ModelAndView("500");
         return mav;
     }
+    */
 }

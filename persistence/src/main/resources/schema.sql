@@ -2,7 +2,10 @@ CREATE TABLE IF NOT EXISTS users
 (
     id       SERIAL PRIMARY KEY,
     email    VARCHAR(255) UNIQUE NOT NULL,
-    password VARCHAR(255)        NOT NULL
+    password VARCHAR(255)        NOT NULL,
+    image_id BIGINT NULL,
+
+    FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS email_validation
@@ -198,5 +201,47 @@ CREATE TABLE IF NOT EXISTS answer_replies
     UNIQUE (parent_id, reply_id)
 );
 
+-- TODO delete after deployment -------------------------------
 ALTER TABLE answers
     DROP CONSTRAINT IF EXISTS answers_user_id_thread_id_key;
+
+-- ESTO CORRANLO UNA SOLA VEZ PARA MODIFICAR SUS TABLAS LOCALMENTE, DESPUES COMENTENLO
+
+--ALTER TABLE users
+--    ADD COLUMN IF NOT EXISTS image_id BIGINT NULL;
+
+--ALTER TABLE users
+--    ADD CONSTRAINT fk_image_id
+--        FOREIGN KEY (image_id) REFERENCES images (id)
+--            ON DELETE CASCADE
+--            ON UPDATE RESTRICT;
+
+--------------------------------------------------------
+
+CREATE INDEX IF NOT EXISTS idx_thread_reports_report_status ON thread_reports (report_status);
+
+CREATE INDEX IF NOT EXISTS idx_users_id_email ON users (id, email);
+
+CREATE INDEX IF NOT EXISTS idx_threads_user_created_at ON threads (user_id, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_thread_closed_thread_id ON thread_closed (thread_id);
+
+CREATE INDEX IF NOT EXISTS idx_thread_hidden_thread_id ON thread_hidden (thread_id);
+
+CREATE INDEX IF NOT EXISTS idx_answers_thread_id ON answers (thread_id);
+
+CREATE INDEX IF NOT EXISTS idx_thread_tags_thread_id ON thread_tags (thread_id);
+
+CREATE INDEX IF NOT EXISTS idx_tags_id_tag ON tags (id, tag);
+
+CREATE INDEX IF NOT EXISTS idx_thread_attachments_thread_id ON thread_attachments (thread_id);
+
+CREATE INDEX IF NOT EXISTS idx_answer_reports_report_status ON answer_reports (report_status);
+
+CREATE INDEX IF NOT EXISTS idx_answers_id_created_at ON answers (id, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_answer_attachments_answer_id ON answer_attachments (answer_id);
+
+CREATE INDEX IF NOT EXISTS idx_answer_upvotes_answer_id ON answer_upvotes (answer_id);
+
+CREATE INDEX IF NOT EXISTS idx_answer_hidden_answer_id ON answer_hidden (answer_id);

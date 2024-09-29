@@ -4,6 +4,7 @@ import java.util.Objects;
 
 public class UserWithoutRoles extends Identified<Long> {
     private final String email;
+    private final Image profilePicture;
 
     /**
      * @param id    The identifier of the user.
@@ -12,6 +13,18 @@ public class UserWithoutRoles extends Identified<Long> {
     public UserWithoutRoles(final long id, final String email) {
         super(id);
         this.email = email;
+        this.profilePicture = null;
+    }
+
+    /**
+     * @param id    The identifier of the user.
+     * @param email The email of the user.
+     * @param profilePicture The profile picture of the user.
+     */
+    public UserWithoutRoles(final long id, final String email, final Image profilePicture) {
+        super(id);
+        this.email = email;
+        this.profilePicture = profilePicture;
     }
 
     /**
@@ -19,6 +32,13 @@ public class UserWithoutRoles extends Identified<Long> {
      */
     public String getEmail() {
         return email;
+    }
+
+    /**
+     * @return The profile picture of the user.
+     */
+    public Image getProfilePicture() {
+        return profilePicture;
     }
 
     /**
@@ -44,12 +64,13 @@ public class UserWithoutRoles extends Identified<Long> {
         if (!(super.equals(obj) && obj instanceof UserWithoutRoles other))
             return false;
 
-        return Objects.equals(email, other.getEmail());
+        return Objects.equals(email, other.getEmail())
+                && Objects.equals(profilePicture, other.getProfilePicture());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), email);
+        return Objects.hash(getId(), email, profilePicture);
     }
 
     @Override

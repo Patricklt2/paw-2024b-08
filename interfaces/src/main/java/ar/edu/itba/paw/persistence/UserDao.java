@@ -35,6 +35,14 @@ public interface UserDao {
     void setUserRole(long id, Roles role);
 
     /**
+     * Remove a user's role by its ID in the DB
+     *
+     * @param id   The ID of the user to set the role for.
+     * @param role The role to be assigned to the user.
+     */
+    void removeUserRole(long id, Roles role);
+
+    /**
      * Retrieve a user by its email in the DB
      *
      * @param email The email to search for.
@@ -67,4 +75,13 @@ public interface UserDao {
      * @return A List of all the blocked users in the db.
      */
     Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize);
+
+    /**
+     * Set a user's profile picture in the DB
+     *
+     * @param userId ID of user to set the profile picture for.
+     * @param imageId ID of the image that will be used as the profile picture.
+     * @throws InvalidEntryException If the imageId does not exist in the DB
+     */
+    void setUserPicture(long userId, long imageId);
 }
