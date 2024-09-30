@@ -9,6 +9,7 @@
     <link href="${pageContext.request.contextPath}/css/tagsearch.css" rel="stylesheet"/>
     <title><spring:message code='page.search.tags.title' /></title>
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
+    <script src="${pageContext.request.contextPath}/js/tags.js" defer></script>
 </head>
 <body>
     <jsp:include page="components/navbar.jsp">
@@ -77,71 +78,4 @@
     </main>
     <jsp:include page="components/footer.jsp" />
 </body>
-
-<script>
-    let curr = null;
-    let dictionary = [];
-
-    function closest(query) {
-        return dictionary.find(e => {
-            console.log(e.el);
-            if (e.el.classList.contains('clicked')) return false;
-            const normalized = query.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-            return e.name.toLowerCase().startsWith(normalized);
-        }) ?? null;
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-        const tags = document.querySelectorAll('.tag');
-
-        // https://codepen.io/dwidomski/pen/OWOBdr but with some tweaks :)
-        dictionary = [...tags].map(tag => ({
-            el: tag,
-            name: tag.innerText.trim().normalize('NFD').replace(/\p{Diacritic}/gu, '')
-        })).sort((a, b) => a.name.localeCompare(b.name));
-
-        const sayt = document.querySelector('.js-sayt');
-        const suggestionOutput = document.querySelector('.js-sayt-suggestion');
-
-        function displaySuggestion(inputValue, suggestionText) {
-            if (!suggestionText) {
-                suggestionOutput.innerText = "";
-                return;
-            }
-
-            const remainingSuggestion = suggestionText.substring(inputValue.length);
-
-            suggestionOutput.innerText = inputValue + remainingSuggestion;
-        }
-
-        sayt.addEventListener('keydown', event => {
-            if (event.key === 'Tab' && curr) {
-                event.preventDefault();
-
-                event.target.value = curr.name;
-                displaySuggestion("");
-            }
-
-            if (event.key === 'Enter') {
-                event.preventDefault();
-
-                if (curr) {
-                    curr.el.click();
-                    curr = null;
-
-                    event.target.value = "";
-                    displaySuggestion("");
-                }
-            }
-        });
-
-        sayt.addEventListener('input', event => {
-            const input = event.target;
-            const value = input.value;
-
-            curr = value.length ? closest(value) : null;
-            displaySuggestion(value, curr?.name);
-        });
-    });
-</script>
 </html>
