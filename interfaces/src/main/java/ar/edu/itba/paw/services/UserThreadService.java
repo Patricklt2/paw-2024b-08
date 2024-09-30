@@ -12,6 +12,7 @@ public interface UserThreadService {
     /**
      * Creates a new UserThread in the service
      *
+     * @implNote If a tag doesn't exist, it's quietly ignored.
      * @param user        The user that is creating the thread.
      * @param title       The thread's title.
      * @param body        The thread's body.
