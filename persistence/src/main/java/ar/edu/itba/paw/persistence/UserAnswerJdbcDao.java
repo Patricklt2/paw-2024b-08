@@ -174,7 +174,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         WHERE a.id = ?
                         GROUP BY a.id,
                             u.email,
-                            ah.answer_id;
+                            ah.answer_id,
+                            u.image_id;
                         """,
                         ROW_MAPPER, id)
                 .stream().findFirst();
@@ -197,11 +198,12 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                               LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
                               LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
                               LEFT JOIN answer_replies ar ON ar.reply_id = a.id
-                        WHERE a.thread_id = ? AND ar.parent_id IS NULL
+                        WHERE a.thread_id = ? AND ar.parent_id IS NULL AND ah.answer_id IS NULL
                         GROUP BY a.id,
                               a.created_at,
                               u.email,
-                              ah.answer_id
+                              ah.answer_id,
+                              u.image_id
                         ORDER BY vote_count DESC,
                               a.created_at DESC
                         LIMIT ? OFFSET ?;
@@ -210,7 +212,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
         long total = Objects
                 .requireNonNull(jdbcTemplate.queryForObject(
-                        "SELECT count(*) FROM answers a LEFT JOIN answer_replies ar ON ar.reply_id = a.id WHERE a.thread_id = ? AND ar.parent_id IS NULL",
+                        "SELECT count(*) FROM answers a LEFT JOIN answer_replies ar ON ar.reply_id = a.id LEFT JOIN answer_hidden ah ON a.id = ah.answer_id WHERE a.thread_id = ? AND ar.parent_id IS NULL AND ah.answer_id IS NULL",
                         Long.class, threadId));
 
         return new Pagination<>(answers, pageNum, pageSize, total);
@@ -247,7 +249,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         GROUP BY a.id,
                             a.created_at,
                             u.email,
-                            ah.answer_id
+                            ah.answer_id,
+                            u.image_id
                         %s,
                             a.created_at DESC
                         LIMIT ? OFFSET ?;
@@ -262,7 +265,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         SELECT count(*)
                         FROM answers a
                         LEFT JOIN answer_replies ar ON ar.reply_id = a.id
-                        WHERE a.thread_id = ? AND ar.parent_id IS NULL""",
+                        LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
+                        WHERE a.thread_id = ? AND ar.parent_id IS NULL AND ah.answer_id IS NULL""",
                         Long.class, threadId));
 
         return new Pagination<>(answers, pageNum, pageSize, total);
@@ -284,11 +288,12 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
                             LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
                             LEFT JOIN answer_replies ar ON ar.reply_id = a.id
-                        WHERE ar.parent_id = ?
+                        WHERE ar.parent_id = ? AND ah.answer_id IS NULL
                         GROUP BY a.id,
                             a.created_at,
                             u.email,
-                            ah.answer_id
+                            ah.answer_id,
+                            u.image_id
                         ORDER BY a.created_at DESC
                         LIMIT ? OFFSET ?;
                         """, ROW_MAPPER, answerId, pageSize, (pageNum - 1) * pageSize);
@@ -298,7 +303,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         SELECT count(*)
                         FROM answers a
                         LEFT JOIN answer_replies ar ON ar.reply_id = a.id
-                        WHERE ar.parent_id = ?""",
+                        LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
+                        WHERE ar.parent_id = ? AND ah.answer_id IS NULL""",
                         Long.class, answerId));
 
         return new Pagination<>(answers, pageNum, pageSize, total);
@@ -461,7 +467,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             aa.answer_id,
                             aa.image_id,
                             ah.answer_id,
-                            au.answer_id
+                            au.answer_id,
+                            u.image_id
                         ORDER BY a.created_at DESC
                         LIMIT ? OFFSET ?;
                         """,
@@ -523,7 +530,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             aa.answer_id,
                             aa.image_id,
                             ah.answer_id,
-                            au.answer_id
+                            au.answer_id,
+                            u.image_id
                         ORDER BY a.created_at DESC
                         LIMIT ? OFFSET ?;
                         """, filter);
@@ -605,7 +613,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             aa.answer_id,
                             aa.image_id,
                             ah.answer_id,
-                            au.answer_id
+                            au.answer_id,
+                            u.image_id
                         ORDER BY vote_count DESC,
                             a.created_at DESC;
                         """,
@@ -653,7 +662,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             ru.id,
                             aa.image_id,
                             ah.answer_id,
-                            au.answer_id
+                            au.answer_id,
+                            u.image_id
                         ORDER BY a.created_at DESC
                         LIMIT ? OFFSET ?;
                         """,

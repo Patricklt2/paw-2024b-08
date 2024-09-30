@@ -177,10 +177,12 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN tags t2 ON tt.tag_id = t2.id
                             LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
+                        WHERE th.thread_id IS NULL
                         GROUP BY t.id,
                             u.email,
                             tc.thread_id,
-                            th.thread_id
+                            th.thread_id,
+                            u.image_id
                         ORDER BY t.created_at DESC
                         LIMIT ? OFFSET ?;
                         """,
@@ -188,7 +190,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 .stream().toList();
 
         final long total = Objects
-                .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads", Long.class));
+                .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads t WHERE t.id NOT IN (SELECT thread_id FROM thread_hidden)", Long.class));
 
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
@@ -219,6 +221,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                     LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                     LEFT JOIN tags t2 ON tt.tag_id = t2.id
                     LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
+                WHERE th.thread_id IS NULL
                 GROUP BY t.id,
                     u.email,
                     tc.thread_id,
@@ -233,7 +236,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 .stream().toList();
 
         final long total = Objects
-                .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads", Long.class));
+                .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads t WHERE t.id NOT IN (SELECT thread_id FROM thread_hidden)", Long.class));
 
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
@@ -283,7 +286,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         GROUP BY t.id,
                             u.email,
                             tc.thread_id,
-                            th.thread_id;
+                            th.thread_id,
+                            u.image_id;
                         """, ROW_MAPPER, id)
                 .stream()
                 .findFirst();
@@ -310,18 +314,18 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN tags t2 ON tt.tag_id = t2.id
                             LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
-                        WHERE t.user_id = ?
+                        WHERE t.user_id = ? AND th.thread_id IS NULL
                         GROUP BY t.id,
                             u.email,
                             tc.thread_id,
-                            th.thread_id
+                            th.thread_id,
+                            u.image_id
                         LIMIT ? OFFSET ?;
                         """,
                         ROW_MAPPER, id, pageSize, (pageNum - 1) * pageSize)
                 .stream().toList();
 
-        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads " +
-                "WHERE user_id = ?", Long.class, id));
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads t WHERE t.user_id = ? AND t.id NOT IN (SELECT thread_id FROM thread_hidden)", Long.class, id));
 
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
@@ -354,11 +358,12 @@ public class UserThreadJdbcDao implements UserThreadDao {
                     LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                     LEFT JOIN tags t2 ON tt.tag_id = t2.id
                     LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
-                WHERE t.user_id = ?
+                WHERE t.user_id = ? AND th.thread_id IS NULL
                 GROUP BY t.id,
                     u.email,
                     tc.thread_id,
-                    th.thread_id
+                    th.thread_id,
+                    u.image_id
                 %s
                 LIMIT ? OFFSET ?;
                 """, order);
@@ -368,8 +373,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         ROW_MAPPER, id, pageSize, (pageNum - 1) * pageSize)
                 .stream().toList();
 
-        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads " +
-                "WHERE user_id = ?", Long.class, id));
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads t WHERE t.user_id = ? AND t.id NOT IN (SELECT thread_id FROM thread_hidden)", Long.class, id));
 
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
@@ -430,8 +434,9 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         GROUP BY t.id,
                             u.id,
                             tc.thread_id,
-                            th.thread_id
-                        HAVING ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s]
+                            th.thread_id,
+                            u.image_id
+                        HAVING th.thread_id IS NULL AND ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s]
                         ORDER BY t.created_at DESC
                         LIMIT ? OFFSET ?;
                         """, tags_rows);
@@ -449,10 +454,11 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         SELECT COUNT(*)
                         FROM threads t
                             JOIN thread_tags tt ON t.id = tt.thread_id
+                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
                         WHERE tt.tag_id IN (
                                 SELECT tag_id
                                 FROM (VALUES %s) AS v(tag_id)
-                            );
+                            ) AND th.thread_id IS NULL;
                         """, tags_rows);
 
         final long total = jdbcTemplate.query(
@@ -505,8 +511,9 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         GROUP BY t.id,
                             u.id,
                             tc.thread_id,
-                            th.thread_id
-                        HAVING ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s]
+                            th.thread_id,
+                            u.image_id
+                        HAVING th.thread_id IS NULL AND ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s]
                         %s, t.created_at DESC
                         LIMIT ? OFFSET ?;
                         """, tags_rows, order);
@@ -524,10 +531,11 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         SELECT COUNT(*)
                         FROM threads t
                             JOIN thread_tags tt ON t.id = tt.thread_id
+                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
                         WHERE tt.tag_id IN (
                                 SELECT tag_id
                                 FROM (VALUES %s) AS v(tag_id)
-                            );
+                            ) AND th.thread_id IS NULL;
                         """, tags_rows);
 
         final long total = jdbcTemplate.query(
@@ -598,11 +606,12 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN tags t2 ON tt.tag_id = t2.id
                             LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
-                        WHERE to_tsquery('english', ?) @@ to_tsvector('english', t.title || ' ' || t.body)
+                        WHERE to_tsquery('english', ?) @@ to_tsvector('english', t.title || ' ' || t.body) AND th.thread_id IS NULL
                         GROUP BY tc.thread_id,
                             t.id,
                             u.email,
-                            th.thread_id
+                            th.thread_id,
+                            u.image_id
                         ORDER BY rank DESC
                         LIMIT 10;
                         """,
@@ -677,7 +686,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "tt.thread_id, " +
                 "tt.tag_id, " +
                 "t2.id, " +
-                "th.thread_id " +
+                "th.thread_id, " +
+                "u.image_id " +
                 "ORDER BY t.created_at DESC " +
                 "LIMIT ? OFFSET ? ",
                 REPORT_ROW_MAPPER,
@@ -743,7 +753,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             ta.thread_id,
                             ta.image_id,
                             tt.thread_id,
-                            th.thread_id
+                            th.thread_id,
+                            u.image_id
                         ORDER BY t.created_at DESC
                         LIMIT ? OFFSET ?;
                         """,
@@ -830,6 +841,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "ta.image_id, " +
                 "t.id, " +
                 "tt.thread_id, " +
+                "u.image_id, " +
                 "tt.tag_id, " +
                 "t2.id," +
                 "th.thread_id " +
@@ -879,6 +891,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "ru.id, " +
                 "ta.thread_id, " +
                 "ta.image_id, " +
+                "u.image_id, " +
                 "t.id, " +
                 "tt.thread_id, " +
                 "tt.tag_id, " +
