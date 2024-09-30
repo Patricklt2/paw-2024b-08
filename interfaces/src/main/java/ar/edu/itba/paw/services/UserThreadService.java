@@ -56,6 +56,7 @@ public interface UserThreadService {
      * @throws IllegalArgumentException If the tags list is empty.
      * @throws IllegalArgumentException If the page or pageSize are less than 1.
      */
+    @Deprecated(forRemoval = true)
     Pagination<UserThread> findByTagsPaginated(final List<Tag> tags, final int pageNum, final int pageSize);
 
     /**
@@ -67,6 +68,7 @@ public interface UserThreadService {
      * @return A list of paginated threads that the user has created.
      * @throws IllegalArgumentException If the page or pageSize are less than 1.
      */
+    @Deprecated(forRemoval = true)
     Pagination<UserThread> findByUserPaginated(final User user, final int pageNum, final int pageSize);
 
     /**
@@ -77,6 +79,7 @@ public interface UserThreadService {
      * @return A list of paginated threads in the specified page.
      * @throws IllegalArgumentException If the page or pageSize are less than 1.
      */
+    @Deprecated(forRemoval = true)
     Pagination<UserThread> getPaginated(final int pageNum, final int pageSize);
 
     /**

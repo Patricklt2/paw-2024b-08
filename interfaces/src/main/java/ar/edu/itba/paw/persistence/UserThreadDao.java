@@ -52,6 +52,7 @@ public interface UserThreadDao {
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
+    @Deprecated(forRemoval = true)
     Pagination<UserThread> findByTagsIdsPaginated(final List<Long> tags, final int pageNum, final int pageSize);
 
     /**
@@ -62,6 +63,7 @@ public interface UserThreadDao {
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that the user has created.
      */
+    @Deprecated(forRemoval = true)
     Pagination<UserThread> findByUserIdPaginated(final long id, final int pageNum, final int pageSize);
 
     /**
@@ -71,6 +73,7 @@ public interface UserThreadDao {
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads in the specified page.
      */
+    @Deprecated(forRemoval = true)
     Pagination<UserThread> getPaginated(final int pageNum, final int pageSize);
 
     /**
