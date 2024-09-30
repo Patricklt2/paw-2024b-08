@@ -43,6 +43,11 @@ public class TagJdbcDao implements TagDao {
     }
 
     @Override
+    public List<Tag> getAll() {
+        return jdbcTemplate.query("SELECT * FROM tags", ROW_MAPPER);
+    }
+
+    @Override
     public void deleteTagById(final long id) {
         jdbcTemplate.update("DELETE FROM tags WHERE id = ?", id);
     }

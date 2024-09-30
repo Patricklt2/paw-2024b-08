@@ -51,6 +51,18 @@ public class TagJdbcDaoTest {
     }
 
     @Test
+    public void testGetAll() {
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
+
+        List<Tag> tags = tagDao.getAll();
+
+        Assert.assertEquals(JdbcTestUtils.countRowsInTable(jdbcTemplate, "tags"), tags.size());
+        Assert.assertTrue(tags.contains(tag));
+        Assert.assertTrue(tags.contains(tag2));
+    }
+
+    @Test
     public void testFindById() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
 

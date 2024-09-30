@@ -63,6 +63,14 @@ public class TagServiceImpl implements TagService {
     @Override
     @Cacheable("tags")
     @Transactional(readOnly = true)
+    public List<Tag> getAll() {
+        LOGGER.debug("Retrieving all tags");
+        return tagDao.getAll();
+    }
+
+    @Override
+    @Cacheable("tags")
+    @Transactional(readOnly = true)
     public List<Tag> getTopLevelTags() {
         LOGGER.debug("Retrieving top level tags");
         List<Tag> list = tagDao.getTopLevelTags();
@@ -72,7 +80,7 @@ public class TagServiceImpl implements TagService {
 
     @Override
     @Transactional
-    public Tag create(String tag){
+    public Tag create(String tag) {
         try {
             LOGGER.debug("Creating new tag {}", tag);
             Tag t = tagDao.create(tag);
@@ -86,14 +94,14 @@ public class TagServiceImpl implements TagService {
 
     @Override
     @Transactional
-    public void deleteTagById(final long id){
+    public void deleteTagById(final long id) {
         tagDao.deleteTagById(id);
         LOGGER.info("Deleted tag with id {}", id);
     }
 
     @Override
     @Transactional
-    public void setTagHierarchy(Tag childTag, Tag categoryTag){
+    public void setTagHierarchy(Tag childTag, Tag categoryTag) {
         try {
             LOGGER.debug("Creating new hierarchy {} > {}", categoryTag, childTag);
             tagDao.setTagHierarchy(childTag, categoryTag);
@@ -106,7 +114,7 @@ public class TagServiceImpl implements TagService {
 
     @Override
     @Transactional
-    public void removeTagHierarchy(Tag childTag, Tag categoryTag){
+    public void removeTagHierarchy(Tag childTag, Tag categoryTag) {
         tagDao.removeTagHierarchy(childTag, categoryTag);
         LOGGER.info("Deleted tag hierarchy {} > {}", categoryTag, childTag);
     }
