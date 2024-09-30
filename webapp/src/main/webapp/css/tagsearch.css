@@ -26,10 +26,10 @@ form.tag-search .tag {
 
 .tags-container {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     overflow-x: auto;
     padding: 0px 10px 10px 40px;
-    width: 60%;
     box-sizing: border-box;
     justify-content: flex-start;
 }
