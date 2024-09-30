@@ -370,6 +370,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .query("""
                         SELECT a.*,
                             u.email,
+                            u.image_id,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
                             ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
@@ -383,6 +384,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         GROUP BY a.id,
                             a.created_at,
                             u.email,
+                            u.image_id,
                             ah.answer_id
                         ORDER BY a.created_at DESC
                         LIMIT ? OFFSET ?;
