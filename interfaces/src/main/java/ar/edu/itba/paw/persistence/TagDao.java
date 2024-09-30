@@ -95,4 +95,12 @@ public interface TagDao {
      */
     @Deprecated(forRemoval = true)
     void removeTagHierarchy(Tag childTag, Tag categoryTag);
+
+    /**
+     * Retrieve a list of existing tags by a list of tags in the DB
+     *
+     * @param tags List of tags that will be retrieved from the db if they exist
+     * @return List of existing tags
+     */
+    List<Tag> getTags(List<String> tags);
 }

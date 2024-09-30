@@ -10,10 +10,7 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 @Repository
 public class TagJdbcDao implements TagDao {
@@ -107,5 +104,17 @@ public class TagJdbcDao implements TagDao {
     public void removeTagHierarchy(Tag childTag, Tag categoryTag) {
         jdbcTemplate.update("DELETE FROM tag_hierarchy th WHERE th.tag_id = ? AND th.category_id = ?", childTag.getId(),
                 categoryTag.getId());
+    }
+
+    @Override
+    public List<Tag> getTags(List<String> tags) {
+        if (tags == null || tags.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        String placeholders = String.join(",", Collections.nCopies(tags.size(), "?"));
+        String sql = String.format("SELECT * FROM tags WHERE tag IN ( %s )", placeholders);
+
+        return jdbcTemplate.query(sql, ROW_MAPPER, tags.toArray());
     }
 }
