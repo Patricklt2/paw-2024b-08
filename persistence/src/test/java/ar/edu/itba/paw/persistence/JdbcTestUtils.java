@@ -54,7 +54,6 @@ public class JdbcTestUtils {
         public class Tags {
             public static final Tag TAG = new Tag(1, "tag1");
             public static final Tag TAG2 = new Tag(2, "tag2");
-            public static final Tag TAG3 = new Tag(3, "tag3");
         }
 
         public class Users {

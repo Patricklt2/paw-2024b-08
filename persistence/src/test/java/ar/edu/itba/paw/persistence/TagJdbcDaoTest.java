@@ -164,7 +164,7 @@ public class TagJdbcDaoTest {
     public void testGetTags() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
         final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
-        final Tag tag3 = JdbcTestUtils.Preexisting.Tags.TAG3;
+        final Tag tag3 = new Tag(3, "fakeTag");
 
         List<Tag> tags = tagDao.getTags(List.of(tag.getTag(), tag2.getTag(), tag3.getTag()));
 
