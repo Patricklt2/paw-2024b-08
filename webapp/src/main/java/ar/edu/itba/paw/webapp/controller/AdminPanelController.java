@@ -227,10 +227,10 @@ public class AdminPanelController {
                 mav.addObject("blocked_users", userService.getAllBlockedUsersPaginated(up, PAGE_SIZE).getContent());
                 break;
             case "threads":
-                mav.addObject("thread_reports", userThreadService.getThreadReportsPaginated(tp, PAGE_SIZE).getContent());
+                mav.addObject("thread_reports", userThreadService.getOpenThreadReportsPaginated(tp, PAGE_SIZE).getContent());
                 break;
             case "answers":
-                mav.addObject("answer_reports", userAnswerService.getAnswerReports(ap, PAGE_SIZE).getContent());
+                mav.addObject("answer_reports", userAnswerService.getOpenAnswerReportsPaginated(ap, PAGE_SIZE).getContent());
                 break;
         }
         setPagingParams(mav, up, tp, ap);
