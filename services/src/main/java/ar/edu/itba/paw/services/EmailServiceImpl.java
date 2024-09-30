@@ -61,6 +61,7 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
+    @Async
     @Override
     public void sendEmailValidation(UserWithoutRoles user, EmailValidation validation) {
         this.sendTemplate(
@@ -70,6 +71,7 @@ public class EmailServiceImpl implements EmailService {
                 "verificationEmailTemplate");
     }
 
+    @Async
     @Override
     public void sendReplyNotification(UserThread thread, UserAnswer answer) {
         this.sendTemplate(
