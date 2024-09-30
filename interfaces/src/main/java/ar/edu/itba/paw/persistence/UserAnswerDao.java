@@ -96,7 +96,8 @@ public interface UserAnswerDao {
     /**
      * Get the upvoted answers by a user in the DB.
      *
-     * @deprecated Bugged method, use TBD method instead.
+     * @deprecated Bugged method, use {@link #getUpvotedAnswersIds(long, long)}
+     *             instead.
      * @param userId   ID of the user to check for.
      * @param threadId ID of the thread to check for.
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -106,6 +107,15 @@ public interface UserAnswerDao {
     @Deprecated(forRemoval = true)
     Pagination<UserAnswer> getUpvotedAnswersPaginated(final long userId, final long threadId, final int pageNum,
             final int pageSize);
+
+    /**
+     * Get the upvoted answers' ids by a user in the DB.
+     *
+     * @param userId   ID of the user to check for.
+     * @param threadId ID of the thread to check for.
+     * @return A list of all the upvoted answers' ids in the given thread.
+     */
+    List<Long> getUpvotedAnswersIds(final long userId, final long threadId);
 
     /**
      * Reports an answer in the DB.

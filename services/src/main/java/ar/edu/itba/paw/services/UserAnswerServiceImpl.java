@@ -151,6 +151,13 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<Long> getUpvotedAnswersIds(final UserWithoutRoles user, final UserThread thread) {
+        LOGGER.debug("Getting upvoted answers ids of user {} in thread {}", user, thread);
+        return userAnswerDao.getUpvotedAnswersIds(user.getId(), thread.getId());
+    }
+
+    @Override
     @Transactional
     public UserAnswerReport reportUserAnswer(final UserWithoutRoles user, final UserAnswer reportedAnswer,
             final String reportReason) {

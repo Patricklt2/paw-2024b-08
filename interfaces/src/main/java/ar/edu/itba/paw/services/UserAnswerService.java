@@ -99,7 +99,9 @@ public interface UserAnswerService {
     /**
      * Get a list of all upvoted answers by a user in a specific thread.
      *
-     * @deprecated Bugged method, use TBD method instead.
+     * @deprecated Bugged method, use
+     *             {@link #getUpvotedAnswersIds(UserWithoutRoles, UserThread)}
+     *             instead.
      * @param user   The user to check for.
      * @param thread The thread to check.
      * @return A list of all upvoted answers in the given thread
@@ -107,6 +109,15 @@ public interface UserAnswerService {
     @Deprecated(forRemoval = true)
     Pagination<UserAnswer> getUpvotedAnswersPaginated(final UserWithoutRoles user, UserThread thread, final int pageNum,
             final int pageSize);
+
+    /**
+     * Get a list of all upvoted answers' ids by a user in a specific thread.
+     *
+     * @param user   The user to check for.
+     * @param thread The thread to check.
+     * @return A list of all the upvoted answers' ids in the given thread.
+     */
+    List<Long> getUpvotedAnswersIds(final UserWithoutRoles user, final UserThread thread);
 
     /**
      * Adds a new report to the answer in the service.

@@ -391,6 +391,17 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     }
 
     @Override
+    public List<Long> getUpvotedAnswersIds(final long userId, final long threadId) {
+        return jdbcTemplate.queryForList("""
+                SELECT a.id
+                FROM answers a
+                    JOIN answer_upvotes au ON a.id = au.answer_id
+                WHERE au.user_id = ?
+                    AND a.thread_id = ?;
+                """, Long.class, userId, threadId);
+    }
+
+    @Override
     public UserAnswerReport reportUserAnswer(final UserWithoutRoles user, final UserAnswer reportedAnswer,
             final String reportReason) {
         Map<String, Object> data = Map.of("user_id", user.getId(), "answer_id", reportedAnswer.getId(), "reported_id",

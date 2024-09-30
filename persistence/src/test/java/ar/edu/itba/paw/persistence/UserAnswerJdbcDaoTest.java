@@ -255,6 +255,18 @@ public class UserAnswerJdbcDaoTest {
     }
 
     @Test
+    public void testGetUpvotedAnswersIds() {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+
+        final List<Long> upvoted = answerDao.getUpvotedAnswersIds(user.getId(), thread.getId());
+
+        Assert.assertEquals(1, upvoted.size());
+        Assert.assertEquals(answer.getId(), upvoted.get(0));
+    }
+
+    @Test
     public void testUpVote() {
         final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
