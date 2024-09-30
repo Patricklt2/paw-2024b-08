@@ -38,16 +38,11 @@ public class UserThreadServiceImpl implements UserThreadService {
         LOGGER.debug("Creating thread for user {}", user);
 
         LOGGER.debug("Validating tags for thread");
-        final List<Tag> t = tags.stream().map(name -> {
-            Optional<Tag> tag = tagService.findByName(name);
+        final List<Tag> t = tagService.getTags(tags);
 
-            if (tag.isEmpty()) {
-                LOGGER.warn("Tag not found: {}", name);
-                throw new IllegalArgumentException("Tag not found: " + name);
-            }
-
-            return tag.get();
-        }).toList();
+        if (t.size() != tags.size()) {
+            LOGGER.warn("Some tags were not found");
+        }
 
         LOGGER.debug("Creating images in DAO for thread");
         final List<Image> images = attachments.stream().map(imageService::create).toList();
