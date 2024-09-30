@@ -392,7 +392,7 @@ public class UserThreadJdbcDaoTest {
 
         Assert.assertEquals(3, threads.size());
         Assert.assertEquals(full, threads.getFirst());
-        Assert.assertTrue(threads.indexOf(noCorrect) < threads.indexOf(spam));
+        Assert.assertEquals(noCorrect, threads.get(1));
     }
 
     @Test
