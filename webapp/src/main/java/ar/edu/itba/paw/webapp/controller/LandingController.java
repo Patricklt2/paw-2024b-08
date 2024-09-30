@@ -37,7 +37,7 @@ public class LandingController {
     public ModelAndView landing(@RequestParam(defaultValue = "1") Integer page) {
         final ModelAndView mav = new ModelAndView("landing");
 
-        if (page <= 0 ) {
+        if (page <= 0) {
             page = 1;
         }
 
@@ -63,5 +63,10 @@ public class LandingController {
         mav.addObject("pagination", pagination);
 
         return mav;
+    }
+
+    @RequestMapping(path = "/success", method = RequestMethod.GET)
+    public ModelAndView success() {
+        return new ModelAndView("success");
     }
 }
