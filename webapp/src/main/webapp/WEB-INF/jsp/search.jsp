@@ -36,7 +36,7 @@
                     <jsp:param name="answerCount" value="${thread.answerCount}" />
                     <jsp:param name="showBody" value="false"/>
                     <jsp:param name="linked" value="true" />
-                    <jsp:param name="answered" value="${thread.correct != 0}" />
+                    <jsp:param name="answered" value="${thread.correct}" />
                     <jsp:param name="createdAt" value="${thread.createdAt}" />
                 </jsp:include>
             </c:forEach>
