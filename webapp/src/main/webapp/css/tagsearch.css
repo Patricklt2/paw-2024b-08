@@ -2,7 +2,7 @@
     padding: 0px 20px 5px;
 }
 
-.tag {
+form.tag-search .tag {
     display: none;
     background-color: #b9ebff;
     border-radius: 12px;
