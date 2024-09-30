@@ -1,4 +1,4 @@
-.tagsearch-title{
+.tagsearch-title {
     padding: 0px 20px 5px;
 }
 
@@ -16,11 +16,12 @@
     text-align: center;
 }
 
-.tag-checkbox:checked + .tag {
+.tag-checkbox:checked+.tag {
     background-color: #2b8eb4;
     color: white;
     border-color: #004a69;
 }
+
 .tags-container {
     display: flex;
     gap: 10px;
@@ -57,12 +58,48 @@
     color: #015689;
 }
 
-.results{
+.results {
     text-align: center;
 }
 
-.tag-list{
+.tag-list {
     align-items: start;
 }
 
+form.tag-search .sayt {
+    margin-left: 1.5rem;
+    margin-bottom: 1rem;
+    width: 30%;
+    position: relative;
+    padding: 10px;
+    background: white;
+    border: 1px solid #23538a;
+    display: inline-block;
+    border-radius: 3px;
+}
 
+form.tag-search .sayt__input {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    outline: 0;
+    padding: 0;
+    position: relative;
+    width: 100%;
+    z-index: 10;
+}
+
+form.tag-search .sayt__suggestion {
+    color: #23538a;
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    z-index: 5;
+}
+
+form.tag-search .sayt__input,
+form.tag-search .sayt__suggestion {
+    font-family: "SF Mono Light", monospace;
+    font-size: 16px;
+}

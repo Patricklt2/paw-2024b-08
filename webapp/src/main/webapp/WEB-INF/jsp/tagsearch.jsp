@@ -17,11 +17,27 @@
     <main>
         <h2 class="tagsearch-title"><spring:message code='page.search.tags.title' /></h2>
         <div class="tag-list">
-            <form id="tagsForm" action="<c:out value='${pageContext.request.contextPath}/tags' />" method="get">
+            <form id="tagsForm" class="tag-search" action="<c:out value='${pageContext.request.contextPath}/tags' />" method="get">
+                <div class="wrap">
+                    <div class="js-sayt sayt">
+                        <input type="text" id="tag_search" class="sayt__input" placeholder="Tag" autofocus />
+                        <span class="js-sayt-suggestion sayt__suggestion"></span>
+                        <span class="js-sayt-text-dump sayt__text-dump"></span>
+                    </div>
+                </div>
                 <div class="tags-container">
                     <c:forEach var="tag" items="${tags}">
-                        <input type="checkbox" id="<c:out value='${tag.id}' />" name="t" class="tag-checkbox" style="display:none;" value="<c:out value='${tag.tag}' />"${query.contains(tag.tag) ? "checked" : ""} onchange="this.form.submit()">
-                        <label class="tag" for="<c:out value='${tag.id}' />">
+                        <input
+                            type="checkbox"
+                            id="<c:out value='${tag.id}' />"
+                            name="t"
+                            class="tag-checkbox"
+                            style="display: none;"
+                            value="<c:out value='${tag.tag}' />"
+                            ${query.contains(tag.tag) ? "checked" : ""}
+                            onchange="this.form.submit()"
+                        />
+                        <label class="tag" for="<c:out value='${tag.id}' />" style="display: ${query.contains(tag.tag) ? 'block' : 'none'};">
                             <spring:message code="tags.value.${tag.tag}" htmlEscape="true" />
                         </label>
                     </c:forEach>
@@ -61,4 +77,66 @@
     </main>
     <jsp:include page="components/footer.jsp" />
 </body>
+
+<script>
+    let curr = null;
+    let dictionary = [];
+
+    function closest(query) {
+        return dictionary.find(e => e.name.toLowerCase().startsWith(query.toLowerCase())) ?? null;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const tags = document.querySelectorAll('.tag');
+
+        // https://codepen.io/dwidomski/pen/OWOBdr but with some tweaks :)
+        dictionary = [...tags].map(tag => ({
+            el: tag,
+            name: tag.innerText.trim()
+        })).sort((a, b) => a.name.localeCompare(b.name));
+
+        const sayt = document.querySelector('.js-sayt');
+        const suggestionOutput = document.querySelector('.js-sayt-suggestion');
+
+        function displaySuggestion(inputValue, suggestionText) {
+            if (!suggestionText) {
+                suggestionOutput.innerText = "";
+                return;
+            }
+
+            const remainingSuggestion = suggestionText.substring(inputValue.length);
+
+            suggestionOutput.innerText = inputValue + remainingSuggestion;
+        }
+
+        sayt.addEventListener('keydown', event => {
+            if (event.key === 'Tab' && curr) {
+                event.preventDefault();
+
+                event.target.value = curr.name;
+                displaySuggestion("");
+            }
+
+            if (event.key === 'Enter') {
+                event.preventDefault();
+
+                if (curr) {
+                    curr.el.click();
+                    curr = null;
+
+                    event.target.value = "";
+                    displaySuggestion("");
+                }
+            }
+        });
+
+        sayt.addEventListener('input', event => {
+            const input = event.target;
+            const value = input.value;
+
+            curr = value.length ? closest(value) : null;
+            displaySuggestion(value, curr ? curr.name : "");
+        });
+    });
+</script>
 </html>
