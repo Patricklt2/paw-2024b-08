@@ -55,16 +55,23 @@
             </c:choose>
         </h2>
 
-        <c:if test="${param.showBody}">
-            <p class="question-content">
-                <c:out value="${param.body}" />
-            </p>
-            <div class="attachments">
-                <c:forEach var="id" items="${requestScope.thread_attachments}">
-                    <img src="<c:out value='${pageContext.request.contextPath}/api/images/${id}' />" alt="attachment" class="attachment" />
-                </c:forEach>
-            </div>
-        </c:if>
+        <c:choose>
+            <c:when test="${param.showBody}">
+                <p class="question-content">
+                    <c:out value="${param.body}" />
+                </p>
+                <div class="attachments">
+                    <c:forEach var="id" items="${requestScope.thread_attachments}">
+                        <img src="<c:out value='${pageContext.request.contextPath}/api/images/${id}' />" alt="attachment" class="attachment" />
+                    </c:forEach>
+                </div>
+            </c:when>
+            <c:otherwise>
+                <p class="question-content ellipsis">
+                    <c:out value="${param.body}" />
+                </p>
+            </c:otherwise>
+        </c:choose>
 
         <div class="thread-tags-container">
             <c:forEach var="tag" items="${requestScope.thread_tags}">
@@ -107,4 +114,3 @@
         });
     });
 </script>
-
