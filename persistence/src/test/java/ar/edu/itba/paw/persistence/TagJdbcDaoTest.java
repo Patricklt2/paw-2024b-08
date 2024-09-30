@@ -159,4 +159,16 @@ public class TagJdbcDaoTest {
         Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "tag_hierarchy",
                 "tag_id = " + child.getId() + " AND category_id = " + parent.getId()));
     }
+
+    @Test
+    public void testGetTags() {
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
+        final Tag tag3 = JdbcTestUtils.Preexisting.Tags.TAG3;
+
+        List<Tag> tags = tagDao.getTags(List.of(tag.getTag(), tag2.getTag(), tag3.getTag()));
+
+        Assert.assertEquals(JdbcTestUtils.countRowsInTable(jdbcTemplate, "tags"), tags.size());
+        Assert.assertFalse(tags.contains(tag3));
+    }
 }
