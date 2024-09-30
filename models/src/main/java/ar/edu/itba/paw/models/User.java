@@ -61,6 +61,22 @@ public class User extends UserWithoutRoles {
         return roles;
     }
 
+    public boolean isUser() {
+        return roles.contains(Roles.USER);
+    }
+
+    public boolean isAdmin() {
+        return roles.contains(Roles.ADMIN);
+    }
+
+    public boolean isBlocked() {
+        return roles.contains(Roles.BLOCKED);
+    }
+
+    public boolean isRootAdmin() {
+        return roles.contains(Roles.ROOT_ADMIN);
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj)

@@ -216,7 +216,6 @@ ALTER TABLE answers
 --            ON DELETE SET NULL
 --            ON UPDATE RESTRICT;
 
---------------------------------------------------------
 
 CREATE INDEX IF NOT EXISTS idx_thread_reports_report_status ON thread_reports (report_status);
 
