@@ -128,19 +128,19 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
             id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
                     .longValue();
 
-            try {
-                Map<String, Object> data2 = Map.of("parent_id", answer.getId(), "reply_id", id);
-                answerReplyJdbcInsert.execute(data2);
-            } catch (DataIntegrityViolationException e) {
-                throw new InvalidEntryException("Answer to be replied / Reply does not exist", e);
-            }
-
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("Answer with that UserId already exists", e);
         } catch (NullPointerException e) {
             throw new IllegalStateException("Unexpected error creating answer (KeyHolder is null)", e);
         }
 
+        try {
+            Map<String, Object> data2 = Map.of("parent_id", answer.getId(), "reply_id", id);
+            answerReplyJdbcInsert.execute(data2);
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Answer to be replied / Reply does not exist", e);
+        }
+        
         Timestamp createdAt = new Timestamp(System.currentTimeMillis());
 
         try {
