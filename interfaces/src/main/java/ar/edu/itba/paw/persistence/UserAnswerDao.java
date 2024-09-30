@@ -50,6 +50,8 @@ public interface UserAnswerDao {
     /**
      * Get the answers to a thread by the thread's id in the DB
      *
+     * @deprecated Use the new sorted methods instead (for example,
+     *             {@link #findByThreadIdPaginatedCreatedAtDesc(long, int, int)}).
      * @param threadId The thread to search answers from.
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
@@ -131,6 +133,8 @@ public interface UserAnswerDao {
     /**
      * Retrieves a page of answer reports in the DB.
      *
+     * @deprecated Use the new filtered methods instead (for example,
+     *             {@link #getOpenAnswerReportsPaginated(int, int)}).
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of reports per page.
      * @return A list of paginated answer reports.
