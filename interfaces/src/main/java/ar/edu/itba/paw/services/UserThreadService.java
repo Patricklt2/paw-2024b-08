@@ -49,6 +49,8 @@ public interface UserThreadService {
     /**
      * Retrieves the threads that have all the specified tags in the service
      *
+     * @deprecated Use the new sorted methods instead (for example,
+     *             {@link #findByTagsIdsPaginatedCreatedAtDesc(List, int, int)}).
      * @param tags     The tags to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
@@ -62,6 +64,8 @@ public interface UserThreadService {
     /**
      * Retrieve the threads by the user's id in the service
      *
+     * @deprecated Use the new sorted methods instead (for example,
+     *             {@link #findByUserIdPaginatedCreatedAtDesc(User, int, int)}).
      * @param user     The user's threads to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
@@ -74,6 +78,8 @@ public interface UserThreadService {
     /**
      * Retrieves a page of the most recent threads in the Service
      *
+     * @deprecated Use the new sorted methods instead (for example,
+     *             {@link #getPaginatedCreatedAtDesc(int, int)}).
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads in the specified page.
@@ -142,6 +148,8 @@ public interface UserThreadService {
     /**
      * Get all the threads' reports in the service.
      * 
+     * @deprecated Use the new filtered methods instead (for example,
+     *             {@link #getOpenThreadReportsPaginated(int, int)}).
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of reports per page.
      * @return A list of paginated threads' reports.
@@ -150,18 +158,19 @@ public interface UserThreadService {
     Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize);
 
     /**
-     * Get
+     * Get a thread report by its id in the service.
      * 
-     * @param reportId
-     * @return
+     * @param reportId The report's id to search for.
+     * @return The report if found.
      */
     Optional<UserThreadReport> getThreadReportById(final long reportId);
 
     /**
+     * Get all the thread with reports by a user in the service.
      *
-     * @param userId
-     * @param pageNum
-     * @param pageSize
+     * @param userId   The user's id to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of reports per page.
      * @return
      */
     Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum,

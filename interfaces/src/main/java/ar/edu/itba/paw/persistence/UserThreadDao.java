@@ -46,6 +46,9 @@ public interface UserThreadDao {
     /**
      * Retrieves the threads that have all the specified tags in the DB
      *
+     * @deprecated Use the new sorted methods instead (for example,
+     *             {@link #findByTagsIdsPaginatedCreatedAtDesc(List<Long>, int,
+     *             int)}).
      * @param tags     The tags' ids to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
@@ -58,6 +61,8 @@ public interface UserThreadDao {
     /**
      * Retrieve the threads by the user's id in the DB
      *
+     * @deprecated Use the new sorted methods instead (for example,
+     *             {@link #findByUserIdPaginatedCreatedAtDesc(long, int, int)}).
      * @param id       The user's id to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
@@ -69,6 +74,8 @@ public interface UserThreadDao {
     /**
      * Retrieves a page of the most recent threads in the DB
      *
+     * @deprecated Use the new sorted methods instead (for example,
+     *             {@link #getPaginatedCreatedAtDesc(int, int)}).
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads in the specified page.
@@ -137,6 +144,8 @@ public interface UserThreadDao {
     /**
      * Retrieves a page of thread reports in the DB.
      *
+     * @deprecated Use the new filtered methods instead (for example,
+     *             {@link #getOpenThreadReportsPaginated(int, int)}).
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of reports per page.
      * @return A list of paginated thread reports.

@@ -52,6 +52,8 @@ public interface UserAnswerService {
     /**
      * Get the answers to a thread by the thread's id in the service.
      *
+     * @deprecated Use the new sorted methods instead (for example,
+     *             {@link #findByThreadIdPaginatedCreatedAtDesc(UserThread, int, int)}).
      * @param thread   The thread to search answers from.
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
@@ -133,6 +135,8 @@ public interface UserAnswerService {
     /**
      * Get all the answers' reports in the service.
      *
+     * @deprecated Use the new filtered methods instead (for example,
+     *             {@link #getOpenAnswerReportsPaginated(int, int)}).
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of reports per page.
      * @return A list of paginated answers' reports.
