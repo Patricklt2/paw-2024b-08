@@ -44,10 +44,10 @@ public class FilterThreadByTagController {
 
             List<Tag> filteredTagList = TAGS.stream()
                     .filter(tag -> query.contains(tag.getTag())).toList();
-            Pagination<UserThread> pagination = uts.findByTagsPaginated(filteredTagList, page, 15);
+            Pagination<UserThread> pagination = uts.findByTagsPaginatedCreatedAtDesc(filteredTagList, page, 15);
 
             if (page != 1 && pagination.getContent().isEmpty()) {
-                pagination = uts.findByTagsPaginated(filteredTagList, 1, 15);
+                pagination = uts.findByTagsPaginatedCreatedAtDesc(filteredTagList, 1, 15);
             }
 
             mav.addObject("query", filteredTagList.stream().map(Tag::getTag).toList());
