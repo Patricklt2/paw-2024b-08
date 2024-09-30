@@ -118,4 +118,14 @@ public class TagServiceImpl implements TagService {
         tagDao.removeTagHierarchy(childTag, categoryTag);
         LOGGER.info("Deleted tag hierarchy {} > {}", categoryTag, childTag);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Tag> getTags(List<String> tags){
+        LOGGER.debug("Retrieving tags {} tags", tags);
+        List<Tag> tagList = tagDao.getTags(tags);
+
+        LOGGER.info("Retrieved tags {}", tagList);
+        return tagList;
+    }
 }
