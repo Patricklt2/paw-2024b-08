@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
@@ -24,7 +23,7 @@ public interface UserThreadDao {
      * @implNote The attachments and tags are expected to be already stored.
      */
     UserThread create(final UserWithoutRoles user, final String title, final String body, final List<Tag> tags,
-                      final List<Image> attachments);
+            final List<Image> attachments);
 
     /**
      * Retrieve a UserThread by its id in the DB
@@ -80,7 +79,7 @@ public interface UserThreadDao {
      * @param thread The thread that the answer belongs to.
      * @param answer The answer to mark as correct.
      * @implNote The method doesn't check if the answer belongs to the thread.
-     * That's an application logic responsibility (service).
+     *           That's an application logic responsibility (service).
      */
     void markCorrect(final UserThread thread, final UserAnswer answer);
 
@@ -99,14 +98,12 @@ public interface UserThreadDao {
      */
     void closeThreadById(final long threadId);
 
-
     /**
      * Open a thread in the DB.
      *
      * @param threadId ID of the thread to be opened.
      */
     void openThreadById(final long threadId);
-
 
     /**
      * Hide a thread in the DB.
@@ -115,7 +112,6 @@ public interface UserThreadDao {
      * @throws InvalidEntryException If the thread is already hidden.
      */
     void hideThreadById(final long threadId);
-
 
     /**
      * Unhides a thread in the DB.
@@ -133,7 +129,7 @@ public interface UserThreadDao {
      * @return The newly created report.
      */
     UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread,
-                                      final String reportReason);
+            final String reportReason);
 
     /**
      * Retrieves a page of thread reports in the DB.
@@ -162,7 +158,7 @@ public interface UserThreadDao {
      * @return A list of paginated threads' reports.
      */
     Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum,
-                                                                   final int pageSize);
+            final int pageSize);
 
     /**
      * Set the status of a thread report in the DB.
@@ -209,7 +205,8 @@ public interface UserThreadDao {
     Pagination<UserThread> getPaginatedAnswerCountDesc(final int pageNum, final int pageSize);
 
     /**
-     * Retrieve the threads by the user's id in the DB, ordered by creation date ascending.
+     * Retrieve the threads by the user's id in the DB, ordered by creation date
+     * ascending.
      *
      * @param id       The user's id to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -219,7 +216,8 @@ public interface UserThreadDao {
     Pagination<UserThread> findByUserIdPaginatedCreatedAtAsc(final long id, final int pageNum, final int pageSize);
 
     /**
-     * Retrieve the threads by the user's id in the DB, ordered by creation date descending.
+     * Retrieve the threads by the user's id in the DB, ordered by creation date
+     * descending.
      *
      * @param id       The user's id to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -229,7 +227,8 @@ public interface UserThreadDao {
     Pagination<UserThread> findByUserIdPaginatedCreatedAtDesc(final long id, final int pageNum, final int pageSize);
 
     /**
-     * Retrieve the threads by the user's id in the DB, ordered by answer count ascending.
+     * Retrieve the threads by the user's id in the DB, ordered by answer count
+     * ascending.
      *
      * @param id       The user's id to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -239,7 +238,8 @@ public interface UserThreadDao {
     Pagination<UserThread> findByUserIdPaginatedAnswerCountAsc(final long id, final int pageNum, final int pageSize);
 
     /**
-     * Retrieve the threads by the user's id in the DB, ordered by answer count descending.
+     * Retrieve the threads by the user's id in the DB, ordered by answer count
+     * descending.
      *
      * @param id       The user's id to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -249,7 +249,8 @@ public interface UserThreadDao {
     Pagination<UserThread> findByUserIdPaginatedAnswerCountDesc(final long id, final int pageNum, final int pageSize);
 
     /**
-     * Retrieves the threads that have all the specified tags in the DB, ordered by creation date ascending
+     * Retrieves the threads that have all the specified tags in the DB, ordered by
+     * creation date ascending
      *
      * @param tags     The tags' ids to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -257,10 +258,12 @@ public interface UserThreadDao {
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
-    Pagination<UserThread> findByTagsIdsPaginatedCreatedAtAsc(final List<Long> tags, final int pageNum, final int pageSize);
+    Pagination<UserThread> findByTagsIdsPaginatedCreatedAtAsc(final List<Long> tags, final int pageNum,
+            final int pageSize);
 
     /**
-     * Retrieves the threads that have all the specified tags in the DB, ordered by creation date descending
+     * Retrieves the threads that have all the specified tags in the DB, ordered by
+     * creation date descending
      *
      * @param tags     The tags' ids to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -268,10 +271,12 @@ public interface UserThreadDao {
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
-    Pagination<UserThread> findByTagsIdsPaginatedCreatedAtDesc(final List<Long> tags, final int pageNum, final int pageSize);
+    Pagination<UserThread> findByTagsIdsPaginatedCreatedAtDesc(final List<Long> tags, final int pageNum,
+            final int pageSize);
 
     /**
-     * Retrieves the threads that have all the specified tags in the DB, ordered by answer amount ascending
+     * Retrieves the threads that have all the specified tags in the DB, ordered by
+     * answer amount ascending
      *
      * @param tags     The tags' ids to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -279,10 +284,12 @@ public interface UserThreadDao {
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
-    Pagination<UserThread> findByTagsIdsPaginatedAnswerCountAsc(final List<Long> tags, final int pageNum, final int pageSize);
+    Pagination<UserThread> findByTagsIdsPaginatedAnswerCountAsc(final List<Long> tags, final int pageNum,
+            final int pageSize);
 
     /**
-     * Retrieves the threads that have all the specified tags in the DB, ordered by answer amount descending
+     * Retrieves the threads that have all the specified tags in the DB, ordered by
+     * answer amount descending
      *
      * @param tags     The tags' ids to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -290,7 +297,8 @@ public interface UserThreadDao {
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
-    Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int pageNum, final int pageSize);
+    Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int pageNum,
+            final int pageSize);
 
     /**
      * Retrieve all the open thread reports in the DB.
