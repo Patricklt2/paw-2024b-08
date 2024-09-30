@@ -36,8 +36,7 @@ public class CreateThreadController {
 
     @ModelAttribute("tagList")
     public List<Tag> tagList() {
-        // TODO: Not nice
-        return tagService.getAllPaginated(1, 100).getContent();
+        return tagService.getAll();
     }
 
     @RequestMapping(path = "/createThread", method = RequestMethod.GET)

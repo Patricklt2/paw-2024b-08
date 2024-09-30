@@ -35,8 +35,7 @@ public class FilterThreadByTagController {
             page = 1;
         }
 
-        // TODO: Not nice
-        List<Tag> TAGS = ts.getAllPaginated(1, 100).getContent();
+        List<Tag> TAGS = ts.getAll();
 
         if (query != null) {
             if (query.size() > TAGS.size()) {
