@@ -135,14 +135,14 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional
-    public void openThreadById(final long threadId){
+    public void openThreadById(final long threadId) {
         userThreadDao.openThreadById(threadId);
         LOGGER.info("Opened thread with id {}", threadId);
     }
 
     @Override
     @Transactional
-    public void hideThreadById(final long threadId){
+    public void hideThreadById(final long threadId) {
         try {
             userThreadDao.hideThreadById(threadId);
             LOGGER.info("Hid thread with id {}", threadId);
@@ -154,24 +154,25 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional
-    public void unhideThreadById(final long threadId){
+    public void unhideThreadById(final long threadId) {
         userThreadDao.unhideThreadById(threadId);
         LOGGER.info("Unhid thread with id {}", threadId);
     }
 
     @Override
     @Transactional
-    public UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread, final String reportReason){
+    public UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread,
+            final String reportReason) {
         LOGGER.debug("Creating report by user {} to {}", user, reportedThread);
         UserThreadReport r = userThreadDao.reportUserThread(user, reportedThread, reportReason);
         LOGGER.info("Reported thread {}", r.getId());
         return r;
     }
 
-
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum, final int pageSize){
+    public Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum,
+            final int pageSize) {
         LOGGER.debug("Searching for all thread reports for user {}.", userId);
         return userThreadDao.getThreadReportsToUserIdPaginated(userId, pageNum, pageSize);
     }
@@ -179,21 +180,21 @@ public class UserThreadServiceImpl implements UserThreadService {
     @Override
     @Transactional(readOnly = true)
     @Deprecated(forRemoval = true)
-    public Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize){
+    public Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize) {
         LOGGER.debug("Searching for all thread reports.");
         return userThreadDao.getThreadReportsPaginated(pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<UserThreadReport> getThreadReportById(final long reportId){
+    public Optional<UserThreadReport> getThreadReportById(final long reportId) {
         LOGGER.debug("Searching for thread report with id {}", reportId);
         return userThreadDao.getThreadReportById(reportId);
     }
 
     @Override
     @Transactional
-    public void setReportStatus(UserThreadReport userThreadReport, ReportStatus status){
+    public void setReportStatus(UserThreadReport userThreadReport, ReportStatus status) {
         try {
             LOGGER.debug("Setting thread report {} status to {}", userThreadReport, status);
             userThreadDao.setReportStatus(userThreadReport, status);
@@ -206,86 +207,98 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> getPaginatedCreatedAtAsc(final int pageNum, final int pageSize){
+    public Pagination<UserThread> getPaginatedCreatedAtAsc(final int pageNum, final int pageSize) {
         LOGGER.debug("Getting all threads paginated > order createdAt ASC");
         return userThreadDao.getPaginatedCreatedAtAsc(pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> getPaginatedCreatedAtDesc(final int pageNum, final int pageSize){
+    public Pagination<UserThread> getPaginatedCreatedAtDesc(final int pageNum, final int pageSize) {
         LOGGER.debug("Getting all threads paginated > order createdAt DESC");
         return userThreadDao.getPaginatedCreatedAtDesc(pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> getPaginatedAnswerCountAsc(final int pageNum, final int pageSize){
+    public Pagination<UserThread> getPaginatedAnswerCountAsc(final int pageNum, final int pageSize) {
         LOGGER.debug("Getting all threads paginated > order answerCount ASC");
         return userThreadDao.getPaginatedAnswerCountAsc(pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> getPaginatedAnswerCountDesc(final int pageNum, final int pageSize){
+    public Pagination<UserThread> getPaginatedAnswerCountDesc(final int pageNum, final int pageSize) {
         LOGGER.debug("Getting all threads paginated > order answerCount ASC");
         return userThreadDao.getPaginatedAnswerCountDesc(pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> findByUserIdPaginatedCreatedAtAsc(final User user, final int pageNum, final int pageSize){
+    public Pagination<UserThread> findByUserIdPaginatedCreatedAtAsc(final User user, final int pageNum,
+            final int pageSize) {
         LOGGER.debug("Searching for threads by user {} > order createdAt ASC", user);
         return userThreadDao.findByUserIdPaginatedCreatedAtAsc(user.getId(), pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> findByUserIdPaginatedCreatedAtDesc(final User user, final int pageNum, final int pageSize){
+    public Pagination<UserThread> findByUserIdPaginatedCreatedAtDesc(final User user, final int pageNum,
+            final int pageSize) {
         LOGGER.debug("Searching for threads by user {} > order createdAt DESC", user);
         return userThreadDao.findByUserIdPaginatedCreatedAtDesc(user.getId(), pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> findByUserIdPaginatedAnswerCountAsc(final User user, final int pageNum, final int pageSize){
+    public Pagination<UserThread> findByUserIdPaginatedAnswerCountAsc(final User user, final int pageNum,
+            final int pageSize) {
         LOGGER.debug("Searching for threads by user {} > order answerCount ASC", user);
         return userThreadDao.findByUserIdPaginatedAnswerCountAsc(user.getId(), pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> findByUserIdPaginatedAnswerCountDesc(final User user, final int pageNum, final int pageSize){
+    public Pagination<UserThread> findByUserIdPaginatedAnswerCountDesc(final User user, final int pageNum,
+            final int pageSize) {
         LOGGER.debug("Searching for threads by user {} > order answerCount DESC", user);
         return userThreadDao.findByUserIdPaginatedAnswerCountDesc(user.getId(), pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> findByTagsIdsPaginatedCreatedAtAsc(final List<Long> tags, final int pageNum, final int pageSize){
+    public Pagination<UserThread> findByTagsPaginatedCreatedAtAsc(final List<Tag> tags, final int pageNum,
+            final int pageSize) {
         LOGGER.debug("Searching for threads with tags {} > order createdAt ASC", tags);
-        return userThreadDao.findByTagsIdsPaginatedCreatedAtAsc(tags, pageNum, pageSize);
+        return userThreadDao.findByTagsIdsPaginatedCreatedAtAsc(tags.stream().map(Tag::getId)
+                .toList(), pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> findByTagsIdsPaginatedCreatedAtDesc(final List<Long> tags, final int pageNum, final int pageSize){
+    public Pagination<UserThread> findByTagsPaginatedCreatedAtDesc(final List<Tag> tags, final int pageNum,
+            final int pageSize) {
         LOGGER.debug("Searching for threads with tags {} > order createdAt DESC", tags);
-        return userThreadDao.findByTagsIdsPaginatedCreatedAtDesc(tags, pageNum, pageSize);
+        return userThreadDao.findByTagsIdsPaginatedCreatedAtDesc(tags.stream().map(Tag::getId)
+                .toList(), pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> findByTagsIdsPaginatedAnswerCountAsc(final List<Long> tags, final int pageNum, final int pageSize){
+    public Pagination<UserThread> findByTagsPaginatedAnswerCountAsc(final List<Tag> tags, final int pageNum,
+            final int pageSize) {
         LOGGER.debug("Searching for threads with tags {} > order answerCount ASC", tags);
-        return userThreadDao.findByTagsIdsPaginatedAnswerCountAsc(tags, pageNum, pageSize);
+        return userThreadDao.findByTagsIdsPaginatedAnswerCountAsc(tags.stream().map(Tag::getId)
+                .toList(), pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int pageNum, final int pageSize){
+    public Pagination<UserThread> findByTagsPaginatedAnswerCountDesc(final List<Tag> tags, final int pageNum,
+            final int pageSize) {
         LOGGER.debug("Searching for threads with tags {} > order answerCount DESC", tags);
-        return userThreadDao.findByTagsIdsPaginatedAnswerCountDesc(tags, pageNum, pageSize);
+        return userThreadDao.findByTagsIdsPaginatedAnswerCountDesc(tags.stream().map(Tag::getId).toList(), pageNum,
+                pageSize);
     }
 
     @Override

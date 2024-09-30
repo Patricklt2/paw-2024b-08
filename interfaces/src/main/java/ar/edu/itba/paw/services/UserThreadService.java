@@ -50,7 +50,7 @@ public interface UserThreadService {
      * Retrieves the threads that have all the specified tags in the service
      *
      * @deprecated Use the new sorted methods instead (for example,
-     *             {@link #findByTagsIdsPaginatedCreatedAtDesc(List, int, int)}).
+     *             {@link #findByTagsPaginatedCreatedAtDesc(List, int, int)}).
      * @param tags     The tags to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
@@ -269,55 +269,54 @@ public interface UserThreadService {
     Pagination<UserThread> findByUserIdPaginatedAnswerCountDesc(final User user, final int pageNum, final int pageSize);
 
     /**
-     * Retrieves the threads that have all the specified tags in the Service,
+     * Retrieves the threads that have all the specified tags in the service,
      * ordered by creation date ascending
      *
-     * @param tags     The tags' ids to search for.
+     * @param tags     The tags to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
-    Pagination<UserThread> findByTagsIdsPaginatedCreatedAtAsc(final List<Long> tags, final int pageNum,
-            final int pageSize);
+    Pagination<UserThread> findByTagsPaginatedCreatedAtAsc(final List<Tag> tags, final int pageNum, final int pageSize);
 
     /**
-     * Retrieves the threads that have all the specified tags in the Service,
+     * Retrieves the threads that have all the specified tags in the service,
      * ordered by creation date descending
      *
-     * @param tags     The tags' ids to search for.
+     * @param tags     The tags to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
-    Pagination<UserThread> findByTagsIdsPaginatedCreatedAtDesc(final List<Long> tags, final int pageNum,
+    Pagination<UserThread> findByTagsPaginatedCreatedAtDesc(final List<Tag> tags, final int pageNum,
             final int pageSize);
 
     /**
-     * Retrieves the threads that have all the specified tags in the Service,
+     * Retrieves the threads that have all the specified tags in the service,
      * ordered by answer amount ascending
      *
-     * @param tags     The tags' ids to search for.
+     * @param tags     The tags to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
-    Pagination<UserThread> findByTagsIdsPaginatedAnswerCountAsc(final List<Long> tags, final int pageNum,
+    Pagination<UserThread> findByTagsPaginatedAnswerCountAsc(final List<Tag> tags, final int pageNum,
             final int pageSize);
 
     /**
-     * Retrieves the threads that have all the specified tags in the Service,
+     * Retrieves the threads that have all the specified tags in the service,
      * ordered by answer amount descending
      *
-     * @param tags     The tags' ids to search for.
+     * @param tags     The tags to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
-    Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int pageNum,
+    Pagination<UserThread> findByTagsPaginatedAnswerCountDesc(final List<Tag> tags, final int pageNum,
             final int pageSize);
 
     /**
