@@ -92,7 +92,7 @@
                 </div>
                 <div class="answer-meta">
                     <c:choose>
-                        <c:when test='${upvotedAnswers.contains(answer)}'>
+                        <c:when test='${upvotedAnswers.contains(answer.id)}'>
                             <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/remove-upvote/${answer.id}'/>">
                                 <input type="hidden"/>
                                 <button class="icon-button">
@@ -114,7 +114,7 @@
                             <img class="correct-answer" height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
                         </c:when>
                         <c:when test="${user_data != null && thread.user.id == user_data.id}">
-                            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}' />">
+                            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/selectAnswer' />">
                                 <input type="hidden" value="<c:out value='${answer.id}' />" name="selectedAnswer"/>
                                 <button class="answer-button">
                                     <spring:message code="page.thread.correct" />
