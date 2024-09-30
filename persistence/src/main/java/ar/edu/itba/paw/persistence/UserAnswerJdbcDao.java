@@ -128,19 +128,19 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
             id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
                     .longValue();
 
-            try {
-                Map<String, Object> data2 = Map.of("parent_id", answer.getId(), "reply_id", id);
-                answerReplyJdbcInsert.execute(data2);
-            } catch (DataIntegrityViolationException e) {
-                throw new InvalidEntryException("Answer to be replied / Reply does not exist", e);
-            }
-
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("Answer with that UserId already exists", e);
         } catch (NullPointerException e) {
             throw new IllegalStateException("Unexpected error creating answer (KeyHolder is null)", e);
         }
 
+        try {
+            Map<String, Object> data2 = Map.of("parent_id", answer.getId(), "reply_id", id);
+            answerReplyJdbcInsert.execute(data2);
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("Answer to be replied / Reply does not exist", e);
+        }
+        
         Timestamp createdAt = new Timestamp(System.currentTimeMillis());
 
         try {
@@ -370,6 +370,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .query("""
                         SELECT a.*,
                             u.email,
+                            u.image_id,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
                             ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
@@ -383,6 +384,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         GROUP BY a.id,
                             a.created_at,
                             u.email,
+                            u.image_id,
                             ah.answer_id
                         ORDER BY a.created_at DESC
                         LIMIT ? OFFSET ?;
