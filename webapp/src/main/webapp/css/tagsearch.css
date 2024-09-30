@@ -3,6 +3,7 @@
 }
 
 .tag {
+    display: none;
     background-color: #b9ebff;
     border-radius: 12px;
     padding: 5px 10px;
@@ -17,6 +18,7 @@
 }
 
 .tag-checkbox:checked+.tag {
+    display: block;
     background-color: #2b8eb4;
     color: white;
     border-color: #004a69;

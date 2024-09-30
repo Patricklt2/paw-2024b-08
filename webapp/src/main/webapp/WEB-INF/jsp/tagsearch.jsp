@@ -37,7 +37,7 @@
                             ${query.contains(tag.tag) ? "checked" : ""}
                             onchange="this.form.submit()"
                         />
-                        <label class="tag" for="<c:out value='${tag.id}' />" style="display: ${query.contains(tag.tag) ? 'block' : 'none'};">
+                        <label class="tag ${query.contains(tag.tag) ? 'clicked' : ''}" for="<c:out value='${tag.id}' />">
                             <spring:message code="tags.value.${tag.tag}" htmlEscape="true" />
                         </label>
                     </c:forEach>
@@ -83,7 +83,12 @@
     let dictionary = [];
 
     function closest(query) {
-        return dictionary.find(e => e.name.toLowerCase().startsWith(query.toLowerCase())) ?? null;
+        return dictionary.find(e => {
+            console.log(e.el);
+            if (e.el.classList.contains('clicked')) return false;
+            const normalized = query.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+            return e.name.toLowerCase().startsWith(normalized);
+        }) ?? null;
     }
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -92,7 +97,7 @@
         // https://codepen.io/dwidomski/pen/OWOBdr but with some tweaks :)
         dictionary = [...tags].map(tag => ({
             el: tag,
-            name: tag.innerText.trim()
+            name: tag.innerText.trim().normalize('NFD').replace(/\p{Diacritic}/gu, '')
         })).sort((a, b) => a.name.localeCompare(b.name));
 
         const sayt = document.querySelector('.js-sayt');
@@ -135,7 +140,7 @@
             const value = input.value;
 
             curr = value.length ? closest(value) : null;
-            displaySuggestion(value, curr ? curr.name : "");
+            displaySuggestion(value, curr?.name);
         });
     });
 </script>
