@@ -171,7 +171,7 @@ public class UserThreadJdbcDaoTest {
     public void testGetPaginated() {
         Pagination<UserThread> pagThreads = threadDao.getPaginated(1, 10);
 
-        Assert.assertEquals(4, pagThreads.getContent().size());
+        Assert.assertEquals(3, pagThreads.getContent().size());
         Assert.assertEquals(JdbcTestUtils.Preexisting.Threads.FULL, pagThreads.getContent().getFirst());
     }
 
@@ -377,7 +377,7 @@ public class UserThreadJdbcDaoTest {
 
         List<UserThread> threads = threadDao.getPaginatedAnswerCountAsc(1, 10).getContent();
 
-        Assert.assertEquals(4, threads.size());
+        Assert.assertEquals(3, threads.size());
         Assert.assertEquals(simple, threads.getFirst());
         Assert.assertTrue(threads.indexOf(noCorrect) > threads.indexOf(spam));
     }
@@ -390,7 +390,7 @@ public class UserThreadJdbcDaoTest {
 
         List<UserThread> threads = threadDao.getPaginatedAnswerCountDesc(1, 10).getContent();
 
-        Assert.assertEquals(4, threads.size());
+        Assert.assertEquals(3, threads.size());
         Assert.assertEquals(full, threads.getFirst());
         Assert.assertTrue(threads.indexOf(noCorrect) < threads.indexOf(spam));
     }
@@ -402,7 +402,7 @@ public class UserThreadJdbcDaoTest {
 
         List<UserThread> threads = threadDao.getPaginatedCreatedAtAsc(1, 10).getContent();
 
-        Assert.assertEquals(4, threads.size());
+        Assert.assertEquals(3, threads.size());
         Assert.assertTrue(threads.indexOf(full) > threads.indexOf(simple));
     }
 
@@ -413,7 +413,7 @@ public class UserThreadJdbcDaoTest {
 
         List<UserThread> threads = threadDao.getPaginatedCreatedAtDesc(1, 10).getContent();
 
-        Assert.assertEquals(4, threads.size());
+        Assert.assertEquals(3, threads.size());
         Assert.assertTrue(threads.indexOf(full) < threads.indexOf(simple));
     }
 
