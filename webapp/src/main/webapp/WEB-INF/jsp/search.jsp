@@ -22,25 +22,12 @@
             </div>
         </c:if>
 
-        <section class="questions-list">
-            <h2 class="featured"><spring:message code="page.search.text.results" /></h2>
-
-            <c:forEach var="thread" items="${threads}">
-                <c:set var="thread_tags" value="${thread.tags}" scope="request" />
-                <jsp:include page="components/thread.jsp" >
-                    <jsp:param name="id" value="${thread.id}" />
-                    <jsp:param name="title" value="${thread.title}" />
-                    <jsp:param name="body" value="${thread.body}" />
-                    <jsp:param name="username" value="${thread.user.username}" />
-                    <jsp:param name="closed" value="${thread.isClosed}" />
-                    <jsp:param name="answerCount" value="${thread.answerCount}" />
-                    <jsp:param name="showBody" value="false"/>
-                    <jsp:param name="linked" value="true" />
-                    <jsp:param name="answered" value="${thread.correct != null}" />
-                    <jsp:param name="createdAt" value="${thread.createdAt}" />
-                </jsp:include>
-            </c:forEach>
-        </section>
+        <spring:message code="page.search.text.results" var="title" />
+        <c:set var="threads" value="${threads}" scope="request" />
+        <jsp:include page="components/threadList.jsp">
+            <jsp:param name="title" value="${title}" />
+            <jsp:param name="totalPages" value="1" />
+        </jsp:include>
     </div>
 </main>
 

@@ -46,10 +46,10 @@
             </form>
             <div class="sort-button-position">
                 <button class="sorting-button" id="sortButton">
-        <span class="sorting-button-text">
-            <i class="material-icons">sort</i> Sort by
-            <i class="material-icons dropdown-arrow" id="dropdownArrow">arrow_drop_down</i>
-        </span>
+                <span class="sorting-button-text">
+                    <i class="material-icons">sort</i> Sort by
+                    <i class="material-icons dropdown-arrow" id="dropdownArrow">arrow_drop_down</i>
+                </span>
                 </button>
                 <div class="sort-dropdown" id="sortDropdown">
                     <ul>
@@ -62,35 +62,19 @@
             </div>
         </div>
         <div>
-            <c:if test="${!empty threads && !empty query}">
-                <c:forEach var="thread" items="${threads}">
-                    <c:set var="thread_tags" value="${thread.tags}" scope="request" />
-                    <jsp:include page="components/thread.jsp" >
-                        <jsp:param name="id" value="${thread.id}" />
-                        <jsp:param name="title" value="${thread.title}" />
-                        <jsp:param name="body" value="${thread.body}" />
-                        <jsp:param name="username" value="${thread.user.username}" />
-                        <jsp:param name="answerCount" value="${thread.answerCount}" />
-                        <jsp:param name="showBody" value="false"/>
-                        <jsp:param name="linked" value="true" />
-                        <jsp:param name="answered" value="${thread.correct != null}" />
-                        <jsp:param name="createdAt" value="${thread.createdAt}" />
-                    </jsp:include>
-                </c:forEach>
-            </c:if>
-            <c:if test="${empty threads && !empty query}">
-                <p class="results"><spring:message code="page.search.tags.results.empty" /></p>
-                <p class="results"><spring:message code="page.search.tags.results.empty.tip" /></p>
-            </c:if>
             <c:if test="${empty query}">
                 <p class="results"><spring:message code="page.search.tags.results.initial" /></p>
             </c:if>
+            <c:if test="${!empty query}">
+                <jsp:include page="components/threadList.jsp">
+                    <jsp:param name="title" value="" />
+
+                    <jsp:param name="urlPath" value="tags" />
+                    <jsp:param name="totalPages" value="${pagination.totalPages}" />
+                    <jsp:param name="searchParam" value="page" />
+                </jsp:include>
+            </c:if>
         </div>
-        <jsp:include page="components/paging.jsp" >
-            <jsp:param name="urlPath" value="tags" />
-            <jsp:param name="totalPages" value="${pagination.totalPages}" />
-            <jsp:param name="searchParam" value="page" />
-        </jsp:include>
     </main>
     <jsp:include page="components/footer.jsp" />
 </body>

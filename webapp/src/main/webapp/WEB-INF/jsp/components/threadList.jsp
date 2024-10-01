@@ -1,0 +1,61 @@
+<%-- Usage --%>
+<%--
+<c:set var="threads" value="${userthreads}" scope="request" />
+<jsp:include page="components/thread.jsp" >
+    <jsp:param name="title" value="User threads" />
+    <jsp:param name="urlPath" value="user/${username}/threads" />
+    <jsp:param name="totalPages" value="5" />
+    <jsp:param name="searchParam" value="page" />
+</jsp:include>
+--%>
+
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/components/threadList.css">
+
+<section class="questions-list">
+    <c:if test="${not empty param.title}">
+        <h2 class="featured">
+            <c:out value="${param.title}" />
+        </h2>
+    </c:if>
+
+    <c:if test="${!empty threads}">
+        <c:forEach var="thread" items="${requestScope.threads}">
+            <c:set var="thread_tags" value="${thread.tags}" scope="request" />
+            <jsp:include page="thread.jsp" >
+                <jsp:param name="id" value="${thread.id}" />
+                <jsp:param name="title" value="${thread.title}" />
+                <jsp:param name="body" value="${thread.body}" />
+                <jsp:param name="username" value="${thread.user.username}" />
+                <jsp:param name="closed" value="${thread.isClosed}" />
+                <jsp:param name="answerCount" value="${thread.answerCount}" />
+                <jsp:param name="createdAt" value="${thread.createdAt}" />
+                <jsp:param name="answered" value="${thread.correct != null}" />
+
+                <jsp:param name="showBody" value="false"/>
+                <jsp:param name="linked" value="true" />
+            </jsp:include>
+        </c:forEach>
+    </c:if>
+    <c:if test="${empty threads}">
+        <div class="error">
+            <h1>
+                <spring:message code="components.threadList.empty" />
+            </h1>
+            <img
+                src="https://cdn.dribbble.com/users/331307/screenshots/4688503/robot-drib.gif"
+                class="empty-list-gif"
+                alt="No results found" />
+        </div>
+    </c:if>
+
+    <br>
+
+    <jsp:include page="paging.jsp" >
+        <jsp:param name="urlPath" value="${param.urlPath}" />
+        <jsp:param name="totalPages" value="${param.totalPages}" />
+        <jsp:param name="searchParam" value="${param.searchParam}" />
+    </jsp:include>
+</section>

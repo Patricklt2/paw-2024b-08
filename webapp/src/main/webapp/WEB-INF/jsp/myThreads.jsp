@@ -22,35 +22,15 @@
             </div>
         </c:if>
 
-        <section class="questions-list">
-            <h2 class="featured">
-                <spring:message code="page.profile.user.threads" arguments="${user.username}" htmlEscape="true" />
-            </h2>
+        <spring:message code="page.profile.user.threads" arguments="${user.username}" var="title" htmlEscape="true" />
+        <c:set var="threads" value="${userthread}" scope="request" />
+        <jsp:include page="components/threadList.jsp">
+            <jsp:param name="title" value="${title}" />
 
-            <c:forEach var="thread" items="${userthread}">
-                <c:set var="thread_tags" value="${thread.tags}" scope="request" />
-                <jsp:include page="components/thread.jsp" >
-                    <jsp:param name="id" value="${thread.id}" />
-                    <jsp:param name="title" value="${thread.title}" />
-                    <jsp:param name="body" value="${thread.body}" />
-                    <jsp:param name="username" value="${thread.user.username}" />
-                    <jsp:param name="closed" value="${thread.isClosed}" />
-                    <jsp:param name="answerCount" value="${thread.answerCount}" />
-                    <jsp:param name="createdAt" value="${thread.createdAt}" />
-                    <jsp:param name="showBody" value="false"/>
-                    <jsp:param name="linked" value="true" />
-                    <jsp:param name="answered" value="${thread.correct != null}" />
-                </jsp:include>
-            </c:forEach>
-
-            <br>
-
-            <jsp:include page="components/paging.jsp" >
-                <jsp:param name="urlPath" value="" />
-                <jsp:param name="totalPages" value="${pagination.totalPages}" />
-                <jsp:param name="searchParam" value="page" />
-            </jsp:include>
-        </section>
+            <jsp:param name="urlPath" value="user/${user.username}/threads" />
+            <jsp:param name="totalPages" value="${pagination.totalPages}" />
+            <jsp:param name="searchParam" value="page" />
+        </jsp:include>
     </div>
 
 </main>

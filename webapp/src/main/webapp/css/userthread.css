@@ -58,22 +58,6 @@
     position: relative;
 }
 
-.questions-list{
-    align-items: center;
-}
-
-.questions-list h1 {
-    font-size: 30px;
-}
-
-.comment {
-    width: 42px;
-    height: 42px;
-    margin-right: 10px;
-    padding-right: 12px;
-    padding-top: 30px;
-}
-
 main {
     flex: 1;
     padding: 0px;

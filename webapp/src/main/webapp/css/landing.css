@@ -23,21 +23,3 @@
     background-color: #ffffff;
     color: #015689;
 }
-
-.featured {
-    padding-left: 20px;
-    padding-right: 20px;
-    padding-bottom: 20px;
-}
-
-.questions-list h1 {
-    font-size: 30px;
-}
-
-.comment {
-    width: 32px;
-    height: 32px;
-    margin-right: 10px;
-    padding-right: 12px;
-    padding-top: 30px;
-}
