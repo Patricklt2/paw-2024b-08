@@ -541,7 +541,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                                 WHERE t.id NOT IN (SELECT thread_id FROM thread_hidden)
                                 GROUP BY t.id
                                 HAVING ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s]
-                            );
+                            ) AS use_less;
                         """, tags_rows);
 
         final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(countSql, Long.class, tags.toArray()));
