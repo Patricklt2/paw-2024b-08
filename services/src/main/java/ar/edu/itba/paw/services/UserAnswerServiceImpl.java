@@ -51,10 +51,13 @@ public class UserAnswerServiceImpl implements UserAnswerService {
         try {
             ua = userAnswerDao.create(user, thread, answer, images);
             LOGGER.debug("New answer {}", ua);
+            this.upVote(user, ua);
+
             emailService.sendReplyNotification(thread, ua, LocaleContextHolder.getLocale());
         } catch (InvalidEntryException e) {
             // TODO: If an Image isn't found in the DB, it throws the same error
             LOGGER.warn("User already replied this thread", e);
+            // TODO: This is no longer true, an user can reply multiple times to a thread
             throw new UserAlreadyRepliedException("User already replied this thread", e);
         }
 
@@ -79,12 +82,14 @@ public class UserAnswerServiceImpl implements UserAnswerService {
         try {
             ua = userAnswerDao.create(user, answer, answerBody, images);
             LOGGER.debug("New answer {}", ua);
+            this.upVote(user, ua);
 
             threadService.findById(ua.getThreadId()).ifPresent(
                     thread -> emailService.sendReplyNotification(thread, ua, LocaleContextHolder.getLocale()));
         } catch (InvalidEntryException e) {
             // TODO: If an Image isn't found in the DB, it throws the same error
             LOGGER.warn("User already replied this thread", e);
+            // TODO: This is no longer true, an user can reply multiple times to a thread
             throw new UserAlreadyRepliedException("User already replied this thread", e);
         }
 
