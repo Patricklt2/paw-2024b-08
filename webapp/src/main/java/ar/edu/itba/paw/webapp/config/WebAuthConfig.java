@@ -146,7 +146,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers("/logout").authenticated()
                         // .requestMatchers("/admin").hasAuthority(Roles.ADMIN.toString())
                         // .requestMatchers(HttpMethod.POST, "/api/**").permitAll()
-                        .requestMatchers("/", "/tags", "/search", "/api/images/**").permitAll())
+                        .requestMatchers("/", "/tags", "/search", "/api/images/**", "/user/**").permitAll())
                 .formLogin(login -> login
                         .usernameParameter("email")
                         .passwordParameter("password")

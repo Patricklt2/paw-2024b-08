@@ -1,4 +1,5 @@
-html, body {
+html,
+body {
     height: 100%;
     margin: 0;
 }
@@ -69,7 +70,7 @@ main {
     border-top: 1px solid #74c7ea;
 }
 
-.user-info p{
+.user-info p {
     margin-bottom: 6px;
     margin-top: 6px;
     font-size: 18px;
@@ -81,10 +82,12 @@ main {
     gap: 10px;
 }
 
-button {
-    font-size: 16px;
+.user-content a {
+    text-align: center;
+    text-decoration: none;
+    font-size: 1.25rem;
     font-weight: bold;
-    padding: 10px;
+    padding: 6px;
     background-color: #002458;
     color: white;
     border-radius: 12px;
@@ -93,12 +96,11 @@ button {
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-button:hover {
+.user-content a:hover {
     background-color: #b9ebff;
     color: #002458;
 
 }
-
 
 .profile-title {
     padding-left: 40px;
@@ -119,5 +121,3 @@ button:hover {
 .initial {
     display: inline-block;
 }
-
-

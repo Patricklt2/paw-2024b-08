@@ -32,11 +32,14 @@
                 </div>
             </div>
 
-
             <div class="section">
-                <p class="section-title"><spring:message code="page.profile.my.content" /></p>
+                <p class="section-title">
+                    <spring:message code="page.profile.my.content" />
+                </p>
                 <div class="user-content">
-                    <button onclick="window.location.href='${pageContext.request.contextPath}/myThreads';" type="button"><spring:message code="page.profile.my.threads" /></button>
+                    <a href="<c:out value='${pageContext.request.contextPath}/user/${user.username}/threads' />">
+                        <spring:message code="page.profile.my.threads" />
+                    </a>
                     <%--button type="button">My Answers</button--%>
                 </div>
             </div>

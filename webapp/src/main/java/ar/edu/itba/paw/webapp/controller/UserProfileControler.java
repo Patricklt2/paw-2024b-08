@@ -1,20 +1,22 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.models.UserWithoutRoles;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.Optional;
+
+import ar.edu.itba.paw.models.Pagination;
+import ar.edu.itba.paw.models.UserThread;
 
 @Controller
 public class UserProfileControler {
@@ -24,33 +26,52 @@ public class UserProfileControler {
 
     @Autowired
     public UserProfileControler(UserThreadService userThreadService, UserAnswerService userAnswerService,
-            UserService userService, UserService uS) {
+            UserService userService) {
         this.uTS = userThreadService;
         this.uAS = userAnswerService;
-        this.uS = uS;
+        this.uS = userService;
     }
 
-    @RequestMapping(path = "/user/profile", method = RequestMethod.GET)
-    public ModelAndView showUserProfile() {
+    @RequestMapping(path = "/user", method = RequestMethod.GET)
+    public ModelAndView getCurrentUserProfile() {
         Optional<User> user = uS.getCurrentUser();
 
-        if(user.isEmpty()) {
+        if (user.isEmpty()) {
             return new ModelAndView("redirect:/login");
         }
 
-        return showNotCurrentUserProfile(user.get().getId());
+        return getUserProfile(user.get().getUsername());
     }
 
-    @RequestMapping(path = "/user/profile/{userid}", method = RequestMethod.GET)
-    public ModelAndView showNotCurrentUserProfile(@PathVariable Long userid) {
-        User user = uS.findById(userid).orElse(null);
+    @RequestMapping(path = "/user/{username}", method = RequestMethod.GET)
+    public ModelAndView getUserProfile(@PathVariable String username) {
+        User user = uS.findByUsername(username).orElse(null);
+
         if (user == null) {
-            ModelAndView mav = new ModelAndView("redirect:/login");
-            mav.addObject("error", "You must be logged in to post an answer.");
-            return mav;
+            return new ModelAndView("redirect:/error404");
         }
+
         ModelAndView mav = new ModelAndView("userProfile");
         mav.addObject("user", user);
+        return mav;
+    }
+
+    @RequestMapping(path = "/user/{username}/threads", method = RequestMethod.GET)
+    public ModelAndView getUserThreads(@PathVariable String username, @RequestParam(defaultValue = "1") Integer page) {
+        User user = uS.findByUsername(username).orElse(null);
+
+        if (user == null) {
+            return new ModelAndView("redirect:/error404");
+        }
+
+        final Pagination<UserThread> pagination = uTS.findByUserPaginatedCreatedAtDesc(user, page, 25);
+
+        ModelAndView mav = new ModelAndView("myThreads");
+
+        mav.addObject("user", user);
+        mav.addObject("userthread", pagination.getContent());
+        mav.addObject("pagination", pagination);
+
         return mav;
     }
 }

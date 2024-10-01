@@ -23,7 +23,9 @@
         </c:if>
 
         <section class="questions-list">
-            <h2 class="featured"><spring:message code="page.profile.my.threads" /></h2>
+            <h2 class="featured">
+                <spring:message code="page.profile.user.threads" arguments="${user.username}" htmlEscape="true" />
+            </h2>
 
             <c:forEach var="thread" items="${userthread}">
                 <c:set var="thread_tags" value="${thread.tags}" scope="request" />
@@ -34,6 +36,7 @@
                     <jsp:param name="username" value="${thread.user.username}" />
                     <jsp:param name="closed" value="${thread.isClosed}" />
                     <jsp:param name="answerCount" value="${thread.answerCount}" />
+                    <jsp:param name="createdAt" value="${thread.createdAt}" />
                     <jsp:param name="showBody" value="false"/>
                     <jsp:param name="linked" value="true" />
                     <jsp:param name="answered" value="${thread.correct != null}" />

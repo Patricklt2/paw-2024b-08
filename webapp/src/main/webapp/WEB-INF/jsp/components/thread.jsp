@@ -9,6 +9,7 @@
     <jsp:param name="body" value="Necesito saber cuál es la pregunta del año" />
     <jsp:param name="username" value="ITBA" />
     <jsp:param name="answerCount" value="3" />
+    <jsp:param name="createdAt" value="300000000" />
 
     <jsp:param name="showBody" value="false" />
     <jsp:param name="linked" value="true" />
@@ -82,20 +83,20 @@
         </div>
     </div>
     <div>
-    <div class="right-right-side">
-        <div class="thread-options">
-            <button class="options-button" aria-label="Options">
-                &#x22EE;
-            </button>
-            <div class="options-menu">
-                <button class="report-thread-button">Reportar Thread</button>
+        <div class="right-right-side">
+            <div class="thread-options">
+                <button class="options-button" aria-label="Options">
+                    &#x22EE;
+                </button>
+                <div class="options-menu">
+                    <button class="report-thread-button">Reportar Thread</button>
+                </div>
             </div>
         </div>
-    </div>
-    <div class="${!param.showBody ? "right-info" : "right-info-alternate"}">
-        <a href="${pageContext.request.contextPath}/user/profile/${answer.user.id}"><c:out value="${param.username}"/></a>
-        <div id="date-container-<c:out value='${param.id}' />" data-date="${param.createdAt}"></div>
-    </div>
+        <div class="${!param.showBody ? "right-info" : "right-info-alternate"}">
+            <a href="<c:out value='${pageContext.request.contextPath}/user/${param.username}' />"><c:out value="${param.username}"/></a>
+            <div id="date-container-<c:out value='${param.id}' />" data-date="<c:out value='${param.createdAt}' />"></div>
+        </div>
     </div>
 </article>
 
