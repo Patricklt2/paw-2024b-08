@@ -955,7 +955,9 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public void setReportStatus(UserThreadReport userAnswerReport, ReportStatus status) {
-        jdbcTemplate.update("UPDATE thread_reports SET report_status = ? WHERE id = ?", status.getId(),
+        final long status_id = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT id FROM report_status WHERE status LIKE ?", long.class, status.toString()));
+
+        jdbcTemplate.update("UPDATE thread_reports SET report_status = ? WHERE id = ?", status_id,
                 userAnswerReport.getId());
     }
 

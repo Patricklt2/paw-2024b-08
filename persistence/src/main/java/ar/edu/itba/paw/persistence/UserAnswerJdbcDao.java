@@ -700,7 +700,9 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     @Override
     public void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status) {
-        jdbcTemplate.update("UPDATE answer_reports SET report_status = ? WHERE id = ?", status.getId(),
+        final long status_id = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT id FROM report_status WHERE status LIKE ?", long.class, status.toString()));
+
+        jdbcTemplate.update("UPDATE answer_reports SET report_status = ? WHERE id = ?", status_id,
                 userAnswerReport.getId());
     }
 
