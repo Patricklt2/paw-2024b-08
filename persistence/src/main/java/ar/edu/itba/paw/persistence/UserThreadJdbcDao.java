@@ -533,13 +533,15 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         final String countSql = String
                 .format("""
-                        SELECT COUNT(DISTINCT t.id)
-                        FROM threads t
-                            JOIN thread_tags tt ON t.id = tt.thread_id
-                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                        GROUP BY th.thread_id
-                        HAVING th.thread_id IS NULL
-                            AND ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s];
+                        SELECT COUNT(*)
+                        FROM (
+                                SELECT DISTINCT t.id
+                                FROM threads t
+                                    JOIN thread_tags tt ON t.id = tt.thread_id
+                                WHERE t.id NOT IN (SELECT thread_id FROM thread_hidden)
+                                GROUP BY t.id
+                                HAVING ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s]
+                            );
                         """, tags_rows);
 
         final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(countSql, Long.class, tags.toArray()));
