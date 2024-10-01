@@ -469,11 +469,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             ) AND th.thread_id IS NULL;
                         """, tags_rows);
 
-        final long total = jdbcTemplate.query(
-                countSql,
-                (rs, rowNum) -> rs.getLong(1),
-                tags.toArray())
-                .getFirst();
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(countSql, Long.class, tags.toArray()));
 
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
@@ -546,11 +542,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             AND ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s];
                         """, tags_rows);
 
-        final long total = jdbcTemplate.query(
-                countSql,
-                (rs, rowNum) -> rs.getLong(1),
-                tags.toArray())
-                .getFirst();
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(countSql, Long.class, tags.toArray()));
 
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
@@ -807,7 +799,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public Optional<UserThreadReport> getThreadReportById(final long reportId) {
-        return Optional.of(jdbcTemplate.query("SELECT tr.id AS tr_id, " +
+        return jdbcTemplate.query("SELECT tr.id AS tr_id, " +
                 "u.id AS u_id, " +
                 "u.email AS u_email, " +
                 "u.image_id AS u_image_id, " +
@@ -853,7 +845,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "tt.tag_id, " +
                 "t2.id," +
                 "th.thread_id " +
-                "ORDER BY t.created_at DESC", REPORT_ROW_MAPPER, reportId).getFirst());
+                "ORDER BY t.created_at DESC", REPORT_ROW_MAPPER, reportId).stream().findFirst();
     }
 
     @Override
