@@ -6,7 +6,8 @@
     gap: 2rem;
 }
 
-.paging-container a {
+.paging-container button {
+    cursor: pointer;
     display: inline-block;
     padding: 10px;
     margin: 5px;
@@ -17,21 +18,21 @@
     transition: all 0.3s;
 }
 
-.paging-container a:hover:not(.current-page),
-.paging-container a:active:not(.current-page),
-.paging-container a:focus:not(.current-page),
+.paging-container button:hover:not(.current-page),
+.paging-container button:active:not(.current-page),
+.paging-container button:focus:not(.current-page),
 .paging-container .current-page {
     background-color: #015689;
     color: white;
 }
 
-.paging-container a:hover:not(.current-page),
-.paging-container a:active:not(.current-page),
-.paging-container a:focus:not(.current-page) {
+.paging-container button:hover:not(.current-page),
+.paging-container button:active:not(.current-page),
+.paging-container button:focus:not(.current-page) {
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
 }
 
-.paging-container a.disabled {
+.paging-container button.disabled {
     pointer-events: none;
     background-color: #ccc;
     color: #666;
