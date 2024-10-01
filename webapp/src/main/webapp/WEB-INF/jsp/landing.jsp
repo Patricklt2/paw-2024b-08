@@ -41,7 +41,7 @@
                     <jsp:param name="createdAt" value="${thread.createdAt}" />
                     <jsp:param name="showBody" value="false"/>
                     <jsp:param name="linked" value="true" />
-                    <jsp:param name="answered" value="${thread.correct}" />
+                    <jsp:param name="answered" value="${thread.correct != null}" />
                 </jsp:include>
             </c:forEach>
 

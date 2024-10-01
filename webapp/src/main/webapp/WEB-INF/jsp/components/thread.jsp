@@ -12,7 +12,7 @@
 
     <jsp:param name="showBody" value="false" />
     <jsp:param name="linked" value="true" />
-    <!-- ${thread.complete != 0}, for some JSP reason it isn't null -->
+    <!-- ${thread.complete != null} -->
     <jsp:param name="answered" value="false" />
 </jsp:include>
 --%>
