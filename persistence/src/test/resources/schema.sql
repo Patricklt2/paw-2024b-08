@@ -154,7 +154,7 @@ CREATE TABLE IF NOT EXISTS thread_reports
     user_id       BIGINT,
     thread_id     BIGINT,
     report_reason VARCHAR(255),
-    report_status BIGINT,
+    report_status BIGINT NOT NULL,
     created_at    TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
 
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
@@ -168,7 +168,7 @@ CREATE TABLE IF NOT EXISTS answer_reports
     user_id       BIGINT,
     answer_id     BIGINT,
     report_reason VARCHAR(255),
-    report_status BIGINT,
+    report_status BIGINT NOT NULL,
     created_at    TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
 
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
