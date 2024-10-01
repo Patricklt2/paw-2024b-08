@@ -62,7 +62,7 @@ public class UserThreadController {
         }
 
         if (thread.getIsClosed()) {
-            ModelAndView mav = new ModelAndView("redirect:/thread/{threadId}");
+            ModelAndView mav = new ModelAndView("redirect:/success");
             mav.addObject("error", "This thread is already closed.");
             return mav;
         }
@@ -70,7 +70,7 @@ public class UserThreadController {
         try {
             userAnswerService.create(user, thread, form.getBody(), form.getAttachmentsBytes());
         } catch (UserAlreadyRepliedException e) {
-            return new ModelAndView("redirect:/thread/{threadId}");
+            return new ModelAndView("redirect:/success");
         }
 
         return new ModelAndView("redirect:/success");
@@ -162,12 +162,12 @@ public class UserThreadController {
     // a 405 error
     @RequestMapping(path = "/thread/{threadId}/upvote/{answerId}", method = RequestMethod.GET)
     public ModelAndView threadViewUpvote(@PathVariable long threadId, @PathVariable long answerId) {
-        return new ModelAndView("/thread/{threadId}");
+        return new ModelAndView("redirect:/success");
     }
 
     @RequestMapping(path = "/thread/{threadId}/remove-upvote/{answerId}", method = RequestMethod.GET)
     public ModelAndView threadViewRemoveUpvote(@PathVariable long threadId, @PathVariable long answerId) {
-        return new ModelAndView("/thread/{threadId}");
+        return new ModelAndView("redirect:/success");
     }
 
     @RequestMapping(path = "/thread/{threadId}/upvote/{answerId}", method = RequestMethod.POST)
@@ -176,21 +176,19 @@ public class UserThreadController {
             @ModelAttribute("postAnswer") AnswerForm answerForm,
             BindingResult errors) {
 
-        if (upvotedAnswer < 0) {
-            return new ModelAndView("404");
+        if (upvotedAnswer == -1) {
+            return new ModelAndView("redirect:/success");
         }
 
         Optional<UserAnswer> answer = userAnswerService.findById(upvotedAnswer);
         Optional<User> user = userService.getCurrentUser();
 
-        if (answer.isEmpty() || user.isEmpty()) {
-            return new ModelAndView("404");
-        }
-
-        try {
-            userAnswerService.upVote(user.get(), answer.get());
-        } catch (Exception e) {
-            return new ModelAndView("500");
+        if (answer.isPresent() && user.isPresent()) {
+            try {
+                userAnswerService.upVote(user.get(), answer.get());
+            } catch (Exception e) {
+                return new ModelAndView("redirect:/success");
+            }
         }
 
         return new ModelAndView("redirect:/success");
@@ -202,21 +200,19 @@ public class UserThreadController {
             @ModelAttribute("postAnswer") AnswerForm answerForm,
             BindingResult errors) {
 
-        if (upvotedAnswer < 0) {
-            return new ModelAndView("redirect:/thread/{threadId}");
+        if (upvotedAnswer == -1) {
+            return new ModelAndView("redirect:/success");
         }
 
         Optional<UserAnswer> answer = userAnswerService.findById(upvotedAnswer);
         Optional<User> user = userService.getCurrentUser();
 
-        if (answer.isEmpty() || user.isEmpty()) {
-            return new ModelAndView("404");
-        }
-
-        try {
-            userAnswerService.removeVote(user.get(), answer.get());
-        } catch (Exception e) {
-            return new ModelAndView("500");
+        if (answer.isPresent() && user.isPresent()) {
+            try {
+                userAnswerService.removeVote(user.get(), answer.get());
+            } catch (Exception e) {
+                return new ModelAndView("redirect:/success");
+            }
         }
 
         return new ModelAndView("redirect:/success");

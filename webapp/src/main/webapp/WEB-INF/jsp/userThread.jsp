@@ -37,22 +37,26 @@
                                 </div>
                             </div>
                         </div>
-                        <div>
-                            <a href="javascript:void(0);" class="delete-thread-button" onclick="openClosePopup()">
-                                <spring:message code="page.thread.close" />
-                            </a>
-                            <div id="closePopup" class="modal">
-                                <div class="modal-content">
-                                    <span class="close" onclick="closeClosePopup()">&times;</span>
-                                    <h2 style="margin:0px"><spring:message code="page.thread.close" /></h2>
-                                    <p><spring:message code="page.thread.close.confirm"></spring:message></p>
-                                    <form class="close-content" method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/close'/>">
-                                        <button class="close-delete-modal-button" type="submit"><spring:message code="page.thread.close"/></button>
-                                    </form>
-                                    <button class="close-delete-modal-button" onclick="closeClosePopup()"><spring:message code="page.thread.cancel"/></button>
+                        <c:choose>
+                            <c:when test="${!isThreadClosed}">
+                                <div>
+                                    <a href="javascript:void(0);" class="delete-thread-button" onclick="openClosePopup()">
+                                        <spring:message code="page.thread.close" />
+                                    </a>
+                                    <div id="closePopup" class="modal">
+                                        <div class="modal-content">
+                                            <span class="close" onclick="closeClosePopup()">&times;</span>
+                                            <h2 style="margin:0px"><spring:message code="page.thread.close" /></h2>
+                                            <p><spring:message code="page.thread.close.confirm"></spring:message></p>
+                                            <form class="close-content" method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/close'/>">
+                                                <button class="close-delete-modal-button" type="submit"><spring:message code="page.thread.close"/></button>
+                                            </form>
+                                            <button class="close-delete-modal-button" onclick="closeClosePopup()"><spring:message code="page.thread.cancel"/></button>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
+                            </c:when>
+                        </c:choose>
                     </c:when>
                 </c:choose>
             </div>
