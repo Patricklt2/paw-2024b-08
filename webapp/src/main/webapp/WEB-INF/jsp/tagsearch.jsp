@@ -53,10 +53,10 @@
                 </button>
                 <div class="sort-dropdown" id="sortDropdown">
                     <ul>
-                        <li><a href="#">Date: Newest first</a></li>
-                        <li><a href="#">Date: Oldest first</a></li>
-                        <li><a href="#">Comments: High to Low</a></li>
-                        <li><a href="#">Comments: Low to High</a></li>
+                        <li href="#"><a >Date: Newest first</a></li>
+                        <li href="#"><a>Date: Oldest first</a></li>
+                        <li href="#"><a>Comments: High to Low</a></li>
+                        <li href="#"><a>Comments: Low to High</a></li>
                     </ul>
                 </div>
             </div>
