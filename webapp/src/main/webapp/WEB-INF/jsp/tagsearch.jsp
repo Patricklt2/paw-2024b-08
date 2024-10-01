@@ -44,6 +44,22 @@
                     </c:forEach>
                 </div>
             </form>
+            <div class="sort-button-position">
+                <button class="sorting-button" id="sortButton">
+        <span class="sorting-button-text">
+            <i class="material-icons">sort</i> Sort by
+            <i class="material-icons dropdown-arrow" id="dropdownArrow">arrow_drop_down</i>
+        </span>
+                </button>
+                <div class="sort-dropdown" id="sortDropdown">
+                    <ul>
+                        <li><a href="#">Date: Newest first</a></li>
+                        <li><a href="#">Date: Oldest first</a></li>
+                        <li><a href="#">Comments: High to Low</a></li>
+                        <li><a href="#">Comments: Low to High</a></li>
+                    </ul>
+                </div>
+            </div>
         </div>
         <div>
             <c:if test="${!empty threads && !empty query}">
@@ -78,4 +94,44 @@
     </main>
     <jsp:include page="components/footer.jsp" />
 </body>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const sortButton = document.getElementById('sortButton');
+        const sortDropdown = document.getElementById('sortDropdown');
+
+        sortButton.addEventListener('click', function(event) {
+            event.stopPropagation();
+            const isOpen = sortDropdown.classList.contains('show-dropdown');
+
+            if (isOpen) {
+                sortDropdown.classList.add('dropdown-width');
+                sortDropdown.classList.remove('show-dropdown');
+                sortButton.classList.remove('open');
+
+                setTimeout(() => {
+                    sortDropdown.style.visibility = 'hidden';
+                }, 300);
+            } else {
+                sortDropdown.style.visibility = 'visible';
+                sortDropdown.classList.add('show-dropdown');
+                sortButton.classList.add('open');
+            }
+        });
+
+        document.addEventListener('click', function(event) {
+            if (!sortButton.contains(event.target)) {
+                sortDropdown.classList.add('dropdown-width');
+                sortDropdown.classList.remove('show-dropdown');
+                sortButton.classList.remove('open');
+
+                setTimeout(() => {
+                    sortDropdown.style.visibility = 'hidden';
+                }, 300);
+            }
+        });
+    });
+
+</script>
+
 </html>
