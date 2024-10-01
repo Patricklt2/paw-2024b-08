@@ -190,7 +190,9 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 .stream().toList();
 
         final long total = Objects
-                .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads t WHERE t.id NOT IN (SELECT thread_id FROM thread_hidden)", Long.class));
+                .requireNonNull(jdbcTemplate.queryForObject(
+                        "SELECT COUNT(*) FROM threads t WHERE t.id NOT IN (SELECT thread_id FROM thread_hidden)",
+                        Long.class));
 
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
@@ -236,7 +238,9 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 .stream().toList();
 
         final long total = Objects
-                .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads t WHERE t.id NOT IN (SELECT thread_id FROM thread_hidden)", Long.class));
+                .requireNonNull(jdbcTemplate.queryForObject(
+                        "SELECT COUNT(*) FROM threads t WHERE t.id NOT IN (SELECT thread_id FROM thread_hidden)",
+                        Long.class));
 
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
@@ -325,7 +329,9 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         ROW_MAPPER, id, pageSize, (pageNum - 1) * pageSize)
                 .stream().toList();
 
-        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads t WHERE t.user_id = ? AND t.id NOT IN (SELECT thread_id FROM thread_hidden)", Long.class, id));
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM threads t WHERE t.user_id = ? AND t.id NOT IN (SELECT thread_id FROM thread_hidden)",
+                Long.class, id));
 
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
@@ -373,7 +379,9 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         ROW_MAPPER, id, pageSize, (pageNum - 1) * pageSize)
                 .stream().toList();
 
-        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM threads t WHERE t.user_id = ? AND t.id NOT IN (SELECT thread_id FROM thread_hidden)", Long.class, id));
+        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM threads t WHERE t.user_id = ? AND t.id NOT IN (SELECT thread_id FROM thread_hidden)",
+                Long.class, id));
 
         return new Pagination<>(uts, pageNum, pageSize, total);
     }
@@ -513,7 +521,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             tc.thread_id,
                             th.thread_id,
                             u.image_id
-                        HAVING th.thread_id IS NULL AND ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s]
+                        HAVING th.thread_id IS NULL
+                            AND ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s]
                         %s, t.created_at DESC
                         LIMIT ? OFFSET ?;
                         """, tags_rows, order);
@@ -528,14 +537,13 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         final String countSql = String
                 .format("""
-                        SELECT COUNT(*)
+                        SELECT COUNT(DISTINCT t.id)
                         FROM threads t
                             JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                        WHERE tt.tag_id IN (
-                                SELECT tag_id
-                                FROM (VALUES %s) AS v(tag_id)
-                            ) AND th.thread_id IS NULL;
+                        GROUP BY th.thread_id
+                        HAVING th.thread_id IS NULL
+                            AND ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s];
                         """, tags_rows);
 
         final long total = jdbcTemplate.query(
