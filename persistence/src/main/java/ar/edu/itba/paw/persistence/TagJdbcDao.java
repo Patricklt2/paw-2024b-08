@@ -109,11 +109,11 @@ public class TagJdbcDao implements TagDao {
     @Override
     public List<Tag> getTags(List<String> tags) {
         if (tags == null || tags.isEmpty()) {
-            return new ArrayList<>();
+            return List.of();
         }
 
         String placeholders = String.join(",", Collections.nCopies(tags.size(), "?"));
-        String sql = String.format("SELECT * FROM tags WHERE tag IN ( %s )", placeholders);
+        String sql = String.format("SELECT DISTINCT * FROM tags WHERE tag IN ( %s )", placeholders);
 
         return jdbcTemplate.query(sql, ROW_MAPPER, tags.toArray());
     }
