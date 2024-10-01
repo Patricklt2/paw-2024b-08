@@ -12,7 +12,7 @@
 <body>
 <jsp:include page="components/navbar.jsp"/>
 
-<h1 class="profile-title"><spring:message code="page.profile.welcome" />, <c:out value="${user.username}" />!</h1>
+<h1 class="profile-title"><spring:message code="page.profile.welcome" /> <c:out value="${user.username}" /></h1>
 <main>
     <div class="user-box">
         <div class="user-left">

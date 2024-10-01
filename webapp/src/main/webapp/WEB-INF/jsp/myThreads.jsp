@@ -10,7 +10,7 @@
 </head>
 <body>
 <jsp:include page="components/navbar.jsp">
-    <jsp:param name="current" value="home"/>
+    <jsp:param name="current" value="usercontent"/>
 </jsp:include>
 <main>
     <div>
