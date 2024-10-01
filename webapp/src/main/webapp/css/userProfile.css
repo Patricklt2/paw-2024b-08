@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+
 html,
 body {
     height: 100%;
@@ -106,18 +108,60 @@ main {
     padding-left: 40px;
 }
 
+
 .profile-picture {
+    position: relative;
     width: 180px;
     height: 180px;
     border-radius: 50%;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 100px;
-    color: white;
-    margin: auto auto 20px;
+    background-color: #015689;
+    overflow: hidden;
+    cursor: pointer;
 }
 
-.initial {
-    display: inline-block;
+
+.profile-picture .initial {
+    font-size: 100px;
+    color: white;
+    transition: filter 0.3s ease;
+}
+
+.profile-picture .edit-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 2;
+}
+
+.profile-picture .edit-overlay i {
+    font-size: 36px;
+    color: white;
+    margin-bottom: 5px;
+}
+
+
+.profile-picture .edit-overlay span {
+    font-size: 18px;
+    color: white;
+}
+
+
+.profile-picture:hover .initial {
+    filter: blur(4px);
+}
+
+.profile-picture:hover .edit-overlay {
+    opacity: 1;
 }

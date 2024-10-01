@@ -15,10 +15,13 @@
 <h1 class="profile-title"><spring:message code="page.profile.welcome" />, <c:out value="${user.username}" />!</h1>
 <main>
     <div class="user-box">
-
         <div class="user-left">
             <div class="profile-picture" id="profile-picture">
                 <span class="initial"><c:out value="${user.username.substring(0, 1).toUpperCase()}" /></span>
+                <div class="edit-overlay">
+                    <i class="material-icons">edit</i>
+                    <span>Cambiar foto</span>
+                </div>
             </div>
             <p class="username"><c:out value="${user.username}" /></p>
         </div>
