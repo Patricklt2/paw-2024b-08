@@ -49,3 +49,9 @@
     </nav>
 </header>
 
+<script>
+    window.addEventListener('load', () => {
+        const query = new URL(window.location).searchParams.get("query");
+        document.getElementById('searchQuery').value = query;
+    });
+</script>
