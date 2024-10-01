@@ -230,7 +230,7 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> findByUserIdPaginatedCreatedAtAsc(final User user, final int pageNum,
+    public Pagination<UserThread> findByUserPaginatedCreatedAtAsc(final User user, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for threads by user {} > order createdAt ASC", user);
         return userThreadDao.findByUserIdPaginatedCreatedAtAsc(user.getId(), pageNum, pageSize);
@@ -238,7 +238,7 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> findByUserIdPaginatedCreatedAtDesc(final User user, final int pageNum,
+    public Pagination<UserThread> findByUserPaginatedCreatedAtDesc(final User user, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for threads by user {} > order createdAt DESC", user);
         return userThreadDao.findByUserIdPaginatedCreatedAtDesc(user.getId(), pageNum, pageSize);
@@ -246,7 +246,7 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> findByUserIdPaginatedAnswerCountAsc(final User user, final int pageNum,
+    public Pagination<UserThread> findByUserPaginatedAnswerCountAsc(final User user, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for threads by user {} > order answerCount ASC", user);
         return userThreadDao.findByUserIdPaginatedAnswerCountAsc(user.getId(), pageNum, pageSize);
@@ -254,7 +254,7 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> findByUserIdPaginatedAnswerCountDesc(final User user, final int pageNum,
+    public Pagination<UserThread> findByUserPaginatedAnswerCountDesc(final User user, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for threads by user {} > order answerCount DESC", user);
         return userThreadDao.findByUserIdPaginatedAnswerCountDesc(user.getId(), pageNum, pageSize);

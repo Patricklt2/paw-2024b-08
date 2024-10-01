@@ -66,7 +66,7 @@ public interface UserThreadService {
      * Retrieve the threads by the user's id in the service
      *
      * @deprecated Use the new sorted methods instead (for example,
-     *             {@link #findByUserIdPaginatedCreatedAtDesc(User, int, int)}).
+     *             {@link #findByUserPaginatedCreatedAtDesc(User, int, int)}).
      * @param user     The user's threads to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
@@ -226,29 +226,7 @@ public interface UserThreadService {
     Pagination<UserThread> getPaginatedAnswerCountDesc(final int pageNum, final int pageSize);
 
     /**
-     * Retrieve the threads by the user's id in the Service, ordered by creation
-     * date ascending.
-     *
-     * @param user     The user to search for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated threads that the user has created.
-     */
-    Pagination<UserThread> findByUserIdPaginatedCreatedAtAsc(final User user, final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve the threads by the user's id in the Service, ordered by creation
-     * date descending.
-     *
-     * @param user     The user to search for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated threads that the user has created.
-     */
-    Pagination<UserThread> findByUserIdPaginatedCreatedAtDesc(final User user, final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve the threads by the user's id in the Service, ordered by answer count
+     * Retrieve the threads by a user in the service, ordered by creation date
      * ascending.
      *
      * @param user     The user to search for.
@@ -256,10 +234,10 @@ public interface UserThreadService {
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that the user has created.
      */
-    Pagination<UserThread> findByUserIdPaginatedAnswerCountAsc(final User user, final int pageNum, final int pageSize);
+    Pagination<UserThread> findByUserPaginatedCreatedAtAsc(final User user, final int pageNum, final int pageSize);
 
     /**
-     * Retrieve the threads by the user's id in the Service, ordered by answer count
+     * Retrieve the threads by a user in the service, ordered by creation date
      * descending.
      *
      * @param user     The user to search for.
@@ -267,7 +245,29 @@ public interface UserThreadService {
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that the user has created.
      */
-    Pagination<UserThread> findByUserIdPaginatedAnswerCountDesc(final User user, final int pageNum, final int pageSize);
+    Pagination<UserThread> findByUserPaginatedCreatedAtDesc(final User user, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve the threads by a user in the service, ordered by answer count
+     * ascending.
+     *
+     * @param user     The user to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that the user has created.
+     */
+    Pagination<UserThread> findByUserPaginatedAnswerCountAsc(final User user, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve the threads by a user in the service, ordered by answer count
+     * descending.
+     *
+     * @param user     The user to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that the user has created.
+     */
+    Pagination<UserThread> findByUserPaginatedAnswerCountDesc(final User user, final int pageNum, final int pageSize);
 
     /**
      * Retrieves the threads that have all the specified tags in the service,
