@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.services;
 
+import java.util.Locale;
 import java.util.Map;
 
 import javax.mail.MessagingException;
@@ -9,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -35,18 +37,22 @@ public class EmailServiceImpl implements EmailService {
     @Autowired
     private TemplateEngine templateEngine;
 
+    @Autowired
+    private MessageSource messageSource;
+
     private final static Logger LOGGER = LoggerFactory.getLogger(EmailServiceImpl.class);
 
     @Async
-    private void sendTemplate(String to, String subject, Map<String, Object> templateModel, String templateName) {
-
-        Context context = new Context();
+    private void sendTemplate(final String to, final String subject, final Map<String, Object> templateModel,
+            final String templateName, final Locale locale) {
+        Context context = new Context(locale);
         context.setVariables(templateModel);
         String body = templateEngine.process(templateName, context);
 
         try {
             MimeMessage message = sender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(body, true);
@@ -63,25 +69,30 @@ public class EmailServiceImpl implements EmailService {
 
     @Async
     @Override
-    public void sendEmailValidation(UserWithoutRoles user, EmailValidation validation) {
+    public void sendEmailValidation(final UserWithoutRoles user, final EmailValidation validation,
+            final Locale locale) {
         this.sendTemplate(
                 user.getEmail(),
-                "Verificá tu cuenta de ITBA Exchange",
-                Map.of("url", getVerificationUrl(validation), "username", user.getUsername()),
-                "verificationEmailTemplate");
+                messageSource.getMessage("email.response.subject", null, locale),
+                Map.of(
+                        "url", getVerificationUrl(validation),
+                        "username", user.getUsername()),
+                "verificationEmailTemplate",
+                locale);
     }
 
     @Async
     @Override
-    public void sendReplyNotification(UserThread thread, UserAnswer answer) {
+    public void sendReplyNotification(final UserThread thread, final UserAnswer answer, final Locale locale) {
         this.sendTemplate(
                 thread.getUser().getEmail(),
-                "A thread you own has been replied to!",
+                messageSource.getMessage("email.response.subject", null, locale),
                 Map.of(
                         "thread_name", thread.getTitle(),
-                        "answer_body", answer,
+                        "answer_body", answer.getBody(),
                         "url", getThreadUrl(thread)),
-                "responseEmailTemplate");
+                "responseEmailTemplate",
+                locale);
     }
 
     private static final String BASE_URL = "http://pawserver.it.itba.edu.ar/paw-2024b-08";

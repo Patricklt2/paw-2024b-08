@@ -8,13 +8,12 @@ import ar.edu.itba.paw.persistence.UserAnswerDao;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-
-import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
 @Service
 public class UserAnswerServiceImpl implements UserAnswerService {
@@ -52,7 +51,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
         try {
             ua = userAnswerDao.create(user, thread, answer, images);
             LOGGER.debug("New answer {}", ua);
-            emailService.sendReplyNotification(thread, ua);
+            emailService.sendReplyNotification(thread, ua, LocaleContextHolder.getLocale());
         } catch (InvalidEntryException e) {
             // TODO: If an Image isn't found in the DB, it throws the same error
             LOGGER.warn("User already replied this thread", e);
@@ -81,8 +80,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             ua = userAnswerDao.create(user, answer, answerBody, images);
             LOGGER.debug("New answer {}", ua);
 
-            threadService.findById(ua.getThreadId())
-                    .ifPresent(thread -> emailService.sendReplyNotification(thread, ua));
+            threadService.findById(ua.getThreadId()).ifPresent(
+                    thread -> emailService.sendReplyNotification(thread, ua, LocaleContextHolder.getLocale()));
         } catch (InvalidEntryException e) {
             // TODO: If an Image isn't found in the DB, it throws the same error
             LOGGER.warn("User already replied this thread", e);

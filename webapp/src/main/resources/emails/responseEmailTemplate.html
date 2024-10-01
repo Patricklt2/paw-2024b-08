@@ -13,18 +13,18 @@
     </header>
 
     <div style="margin: 0 5%;">
-        <h2 style="text-align: center;">Recibiste una respuesta a tu pregunta "<span th:text="${thread_name}"></span>"</h2>
+        <h2 style="text-align: center;" th:text="#{email.response.message.title (${thread_name})}"></h2>
         <p th:text="${answer_body}"></p>
         <div style="width: 100%; display: flex; text-align: center;">
             <a th:href="${url}"
+                th:text="#{email.response.cta}"
                 style="width: 30%; padding: 0.75rem; margin: 0 auto; font-size: large; text-decoration: none; border-radius: 2rem; color: white; background-color: #015689;">
-                Ver en la web
             </a>
         </div>
     </div>
 
     <footer style="width: 100%;">
-        <p style="text-align: center;">ITBA Exchange 2024</p>
+        <p style="text-align: center;" th:text="#{email.response.footer}"></p>
     </footer>
 </body>
 

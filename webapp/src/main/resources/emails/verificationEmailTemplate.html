@@ -13,23 +13,19 @@
     </header>
 
     <div style="margin: 0 5%;">
-        <h2 style="text-align: center;">Gracias por crearte una cuenta, <span th:text="${username}"></span></h2>
-        <p>¡Estás a un paso de potenciar tu experiencia universitaria!</p>
-        <p>
-            Para desbloquear todas las funcionalidades que una cuenta de ITBA Exchange te ofrece,
-            como abrir nuevos threads y contestar preguntas, es necesario que valides tu mail
-            haciendo click en el botón de abajo.
-        </p>
+        <h2 style="text-align: center;" th:text="#{email.verify.message.title (${username})}"></h2>
+        <p th:text="#{email.verify.message.subtitle}"></p>
+        <p th:text="#{email.verify.message.body}"></p>
         <div style="width: 100%; display: flex; text-align: center;">
             <a th:href="${url}"
-                style="width: 30%; padding: 0.75rem; margin: 0 auto; font-size: large; text-decoration: none; border-radius: 2rem; color: white; background-color: #015689;">
-                Validar cuenta
+                style="width: 30%; padding: 0.75rem; margin: 0 auto; font-size: large; text-decoration: none; border-radius: 2rem; color: white; background-color: #015689;"
+                th:text="#{email.verify.cta}">
             </a>
         </div>
     </div>
 
     <footer style="width: 100%;">
-        <p style="text-align: center;">¡Gracias por elegir ITBA Exchange!</p>
+        <p style="text-align: center;" th:text="#{email.verify.footer}"></p>
     </footer>
 </body>
 

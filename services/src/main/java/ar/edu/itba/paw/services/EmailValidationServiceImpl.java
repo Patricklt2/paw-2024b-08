@@ -14,6 +14,8 @@ import java.util.Base64;
 import java.util.Base64.Encoder;
 import java.util.Optional;
 
+import org.springframework.context.i18n.LocaleContextHolder;
+
 import ar.edu.itba.paw.models.UserWithoutRoles;
 
 @Service
@@ -37,7 +39,7 @@ public class EmailValidationServiceImpl implements EmailValidationService {
             EmailValidation validation = evDao.create(user.getId(), token);
             LOGGER.debug("Email validation {}", validation);
 
-            es.sendEmailValidation(user, validation);
+            es.sendEmailValidation(user, validation, LocaleContextHolder.getLocale());
 
             LOGGER.info("Created email validation for user {}", user);
             return validation;

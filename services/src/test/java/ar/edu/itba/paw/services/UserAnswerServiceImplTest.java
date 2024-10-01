@@ -17,6 +17,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -69,7 +70,7 @@ public class UserAnswerServiceImplTest {
                 Mockito.eq(BODY),
                 Mockito.eq(ATTACHMENT))).thenReturn(answer);
         Mockito.doNothing().when(emailServiceMock).sendReplyNotification(Mockito.eq(THREAD),
-                Mockito.any(UserAnswer.class));
+                Mockito.any(UserAnswer.class), Mockito.any(Locale.class));
 
         UserAnswer userAnswer = userAnswerService.create(USER, THREAD, BODY, BYTES_LIST);
         userAnswer.setAttachments(List.of(1L));
