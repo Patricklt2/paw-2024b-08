@@ -412,8 +412,11 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public UserAnswerReport reportUserAnswer(final UserWithoutRoles user, final UserAnswer reportedAnswer,
             final String reportReason) {
+
+        final long status_id = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT id FROM report_status WHERE status LIKE ?", long.class, ReportStatus.OPEN));
+
         Map<String, Object> data = Map.of("user_id", user.getId(), "answer_id", reportedAnswer.getId(), "reported_id",
-                reportedAnswer.getUser().getId(), "report_reason", reportReason);
+                reportedAnswer.getUser().getId(), "report_reason", reportReason, "report_status", status_id);
 
         long id;
         try {
