@@ -60,16 +60,20 @@
                             </c:choose>
 
                             <c:choose>
-                                <c:when test="${isAdmin}">
-                                    <form action="${pageContext.request.contextPath}/admin/users/removeAdmin?id=${user.id}" method="post">
-                                        <button type="submit">Remove Admin</button>
-                                    </form>
+                                <c:when test="${isCurrentUserRootAdmin}">
+                                    <c:choose>
+                                        <c:when test="${isAdmin && !isRootAdmin}">
+                                            <form action="${pageContext.request.contextPath}/admin/users/removeAdmin?id=${user.id}" method="post">
+                                                <button type="submit">Remove Admin</button>
+                                            </form>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <form action="${pageContext.request.contextPath}/admin/users/makeAdmin?id=${user.id}" method="post">
+                                                <button type="submit">Make Admin</button>
+                                            </form>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </c:when>
-                                <c:otherwise>
-                                    <form action="${pageContext.request.contextPath}/admin/users/makeAdmin?id=${user.id}" method="post">
-                                        <button type="submit">Make Admin</button>
-                                    </form>
-                                </c:otherwise>
                             </c:choose>
                         </c:when>
                     </c:choose>

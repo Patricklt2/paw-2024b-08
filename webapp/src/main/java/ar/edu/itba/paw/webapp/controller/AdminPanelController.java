@@ -45,8 +45,11 @@ public class AdminPanelController {
             Optional<User> user = userService.findByUsername(query);
             if (user.isPresent()) {
                 mav.addObject("user", user.get());
-                mav.addObject("isAdmin", user.get().getRoles().contains(Roles.ADMIN));
-                mav.addObject("isBlocked", user.get().getRoles().contains(Roles.BLOCKED));
+                mav.addObject("isAdmin", user.get().isAdmin());
+                mav.addObject("isRootAdmin", user.get().isRootAdmin());
+                mav.addObject("isBlocked", user.get().isBlocked());
+                Optional<User> currentUser = userService.getCurrentUser();
+                currentUser.ifPresent(value -> mav.addObject("isCurrentUserRootAdmin", value.isRootAdmin()));
             } else {
                 mav.addObject("user", null);
             }
@@ -57,6 +60,8 @@ public class AdminPanelController {
     @RequestMapping(path = "/users/block", method = RequestMethod.POST)
     public ModelAndView adminPanelUsersBlock(@RequestParam(defaultValue = "1") Integer page, @RequestParam("id") Integer id) {
         userService.setUserRole(id, Roles.BLOCKED);
+        userService.removeUserRole(id, Roles.USER);
+        userService.removeUserRole(id, Roles.ADMIN);
         return adminPanelUsers(page, "");
     }
 
@@ -68,7 +73,7 @@ public class AdminPanelController {
 
     @RequestMapping(path = "/users/removeAdmin", method = RequestMethod.POST)
     public ModelAndView adminPanelUsersRemoveAdmin(@RequestParam(defaultValue = "1") Integer page, @RequestParam("id") Integer id) {
-        //TODO: this
+        userService.removeUserRole(id, Roles.ADMIN);
         return adminPanelUsers(page, "");
     }
 
@@ -83,7 +88,8 @@ public class AdminPanelController {
     public ModelAndView adminPanelBlockedUsersUnblock(@RequestParam("id") Integer id,
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
-        //TODO: this
+        userService.removeUserRole(id, Roles.BLOCKED);
+        userService.setUserRole(id, Roles.USER);
         return setPanelsData(new ModelAndView("userAdmin"), "blockedUsers", up, tp, ap);
     }
 
