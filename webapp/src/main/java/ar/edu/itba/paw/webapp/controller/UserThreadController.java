@@ -177,20 +177,20 @@ public class UserThreadController {
             BindingResult errors) {
 
         if (upvotedAnswer < 0) {
-            return new ModelAndView("redirect:/error404" + threadId);
+            return new ModelAndView("404");
         }
 
         Optional<UserAnswer> answer = userAnswerService.findById(upvotedAnswer);
         Optional<User> user = userService.getCurrentUser();
 
         if (answer.isEmpty() || user.isEmpty()) {
-            return new ModelAndView("redirect:/error404");
+            return new ModelAndView("404");
         }
 
         try {
             userAnswerService.upVote(user.get(), answer.get());
         } catch (Exception e) {
-            return new ModelAndView("redirect:/error500");
+            return new ModelAndView("500");
         }
 
         return new ModelAndView("redirect:/success");
@@ -210,13 +210,13 @@ public class UserThreadController {
         Optional<User> user = userService.getCurrentUser();
 
         if (answer.isEmpty() || user.isEmpty()) {
-            return new ModelAndView("redirect:/error404");
+            return new ModelAndView("404");
         }
 
         try {
             userAnswerService.removeVote(user.get(), answer.get());
         } catch (Exception e) {
-            return new ModelAndView("redirect:/error500");
+            return new ModelAndView("500");
         }
 
         return new ModelAndView("redirect:/success");

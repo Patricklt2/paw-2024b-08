@@ -76,7 +76,7 @@ public class AuthController {
 
             return new ModelAndView("redirect:/?verified");
         } else {
-            return new ModelAndView("redirect:/error404");
+            return new ModelAndView("404");
         }
     }
 

@@ -48,7 +48,7 @@ public class UserProfileControler {
         User user = uS.findByUsername(username).orElse(null);
 
         if (user == null) {
-            return new ModelAndView("redirect:/error404");
+            return new ModelAndView("404");
         }
 
         ModelAndView mav = new ModelAndView("userProfile");
@@ -61,7 +61,7 @@ public class UserProfileControler {
         User user = uS.findByUsername(username).orElse(null);
 
         if (user == null) {
-            return new ModelAndView("redirect:/error404");
+            return new ModelAndView("404");
         }
 
         final Pagination<UserThread> pagination = uTS.findByUserPaginatedCreatedAtDesc(user, page, 25);
