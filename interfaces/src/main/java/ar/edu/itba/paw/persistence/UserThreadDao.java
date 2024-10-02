@@ -347,4 +347,13 @@ public interface UserThreadDao {
      * @return A list of paginated thread reports
      */
     Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve a random thread with potential to new answers in the DB.
+     * 
+     * @implNote Potential threads must be created in the last week, be open and
+     *           visible, have less than 3 answers and no answer marked as correct.
+     * @return A random thread, if no thread matches the criteria, an empty optional
+     */
+    Optional<UserThread> getRandomThread();
 }

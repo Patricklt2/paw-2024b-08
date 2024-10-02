@@ -963,6 +963,45 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 userAnswerReport.getId());
     }
 
+    @Override
+    public Optional<UserThread> getRandomThread() {
+        return jdbcTemplate
+                .query("""
+                        WITH potential_threads AS (
+                            SELECT t.*,
+                                u.email,
+                                u.image_id,
+                                (tc.thread_id IS NOT NULL) AS is_closed,
+                                (th.thread_id IS NOT NULL) AS is_hidden,
+                                COUNT(DISTINCT a.id) AS answer_count,
+                                ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
+                                ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
+                            FROM threads t
+                                JOIN users u ON t.user_id = u.id
+                                LEFT JOIN thread_closed tc ON t.id = tc.thread_id
+                                LEFT JOIN thread_hidden th ON t.id = th.thread_id
+                                LEFT JOIN answers a ON t.id = a.thread_id
+                                LEFT JOIN thread_tags tt ON t.id = tt.thread_id
+                                LEFT JOIN tags t2 ON tt.tag_id = t2.id
+                                LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
+                            WHERE th.thread_id IS NULL
+                                AND t.correct IS NULL
+                                AND t.created_at >= NOW() - INTERVAL '7 day'
+                            GROUP BY t.id,
+                                u.id,
+                                tc.thread_id,
+                                th.thread_id
+                            HAVING COUNT(DISTINCT a.id) <= 3
+                        )
+                        SELECT *
+                        FROM potential_threads
+                        LIMIT 1 OFFSET (
+                                SELECT COUNT(*) * RANDOM()
+                                FROM potential_threads
+                            );
+                        """, ROW_MAPPER).stream().findFirst();
+    };
+
     private enum Orders {
         CreatedAtAsc(asc("t.created_at")),
         CreatedAtDesc(desc("t.created_at")),

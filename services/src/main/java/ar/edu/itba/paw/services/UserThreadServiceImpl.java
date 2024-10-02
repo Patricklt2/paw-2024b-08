@@ -323,4 +323,10 @@ public class UserThreadServiceImpl implements UserThreadService {
         LOGGER.debug("Searching for all thread reports.");
         return userThreadDao.getAllThreadReportsPaginated(pageNum, pageSize);
     }
+
+    @Override
+    public Optional<UserThread> getRandomThread() {
+        LOGGER.debug("Searching for a random thread.");
+        return userThreadDao.getRandomThread();
+    }
 }
