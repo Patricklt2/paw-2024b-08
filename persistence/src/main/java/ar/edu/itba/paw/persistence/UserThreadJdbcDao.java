@@ -627,7 +627,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     public UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread,
             final String reportReason) {
         final long status_id = Objects.requireNonNull(jdbcTemplate
-                .queryForObject("SELECT id FROM report_status WHERE status LIKE ?", long.class, ReportStatus.OPEN));
+                .queryForObject("SELECT id FROM report_status WHERE status LIKE ?", long.class, ReportStatus.OPEN.toString()));
 
         Map<String, Object> data = Map.of("user_id", user.getId(), "thread_id", reportedThread.getId(), "reported_id",
                 reportedThread.getUser().getId(), "report_reason", reportReason, "report_status", status_id);
