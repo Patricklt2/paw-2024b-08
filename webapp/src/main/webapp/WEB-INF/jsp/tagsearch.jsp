@@ -10,6 +10,7 @@
     <title><spring:message code='page.search.tags.title' /></title>
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <script src="${pageContext.request.contextPath}/js/tags.js" defer></script>
+    <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
 </head>
 <body>
     <jsp:include page="components/navbar.jsp">

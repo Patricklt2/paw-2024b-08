@@ -8,6 +8,7 @@
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/userAdmin.css" rel="stylesheet"/>
     <title><spring:message code="page.profile.tab.title" /></title>
+    <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
 </head>
 <body>
 <jsp:include page="components/navbar.jsp"/>

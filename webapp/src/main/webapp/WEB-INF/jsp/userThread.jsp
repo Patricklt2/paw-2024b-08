@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 
     <title><c:out value="${thread.title}"/></title>
+    <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
 </head>
 <body>
 <jsp:include page="components/navbar.jsp">

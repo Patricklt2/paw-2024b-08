@@ -11,6 +11,7 @@
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <title><spring:message code="page.register.title" /></title>
     <link href="${pageContext.request.contextPath}/css/loginregister.css" rel="stylesheet" />
+    <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
 </head>
 
 <body>

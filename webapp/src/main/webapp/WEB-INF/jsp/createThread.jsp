@@ -11,6 +11,7 @@
     <meta charset="UTF-8">
     <title><spring:message code="page.create.title" /></title>
     <script src="${pageContext.request.contextPath}/js/tags.js" defer></script>
+    <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
 </head>
 <body>
 <jsp:include page="components/navbar.jsp" />
