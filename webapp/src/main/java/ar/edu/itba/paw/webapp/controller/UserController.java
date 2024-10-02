@@ -20,4 +20,11 @@ public class UserController {
     public User getLoggedUser() {
         return us.getCurrentUser().orElse(null);
     }
+
+    @ModelAttribute(name = "isAdmin", binding = false)
+    public boolean isLoggedUserAdmin() {
+        User user = getLoggedUser();
+
+        return user != null && user.isAdmin();
+    }
 }

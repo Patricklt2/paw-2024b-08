@@ -67,6 +67,8 @@ public class AdminPanelController {
 
     @RequestMapping(path = "/users/makeAdmin", method = RequestMethod.POST)
     public ModelAndView adminPanelUsersMakeAdmin(@RequestParam(defaultValue = "1") Integer page, @RequestParam("id") Integer id) {
+        userService.removeUserRole(id, Roles.BLOCKED);
+        userService.setUserRole(id, Roles.USER);
         userService.setUserRole(id, Roles.ADMIN);
         return adminPanelUsers(page, "");
     }
@@ -85,7 +87,7 @@ public class AdminPanelController {
     }
 
     @RequestMapping(path = "/blockedUsers/unblock", method = RequestMethod.POST)
-    public ModelAndView adminPanelBlockedUsersUnblock(@RequestParam("id") Integer id,
+    public ModelAndView adminPanelBlockedUsersUnblock(@RequestParam("id") Long id,
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
         userService.removeUserRole(id, Roles.BLOCKED);
@@ -229,7 +231,7 @@ public class AdminPanelController {
 
         mav.addObject("current_view", current);
         switch(current) {
-            case "users":
+            case "blockedUsers":
                 mav.addObject("blocked_users", userService.getAllBlockedUsersPaginated(up, PAGE_SIZE).getContent());
                 break;
             case "threads":

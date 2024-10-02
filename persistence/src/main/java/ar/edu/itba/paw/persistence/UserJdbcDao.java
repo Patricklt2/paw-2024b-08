@@ -163,7 +163,7 @@ public class UserJdbcDao implements UserDao {
                 (rs, rowNum) -> rs.getLong("id"), role.toString()).stream().findFirst().orElse(null);
 
         if (role_id != null) {
-            jdbcTemplate.update("DELETE FROM user_roles WHERE role_id LIKE ? AND user_id = ?", role_id, id);
+            jdbcTemplate.update("DELETE FROM user_roles WHERE role_id = ? AND user_id = ?", role_id, id);
         } else {
             throw new InvalidEntryException("Intended Role does not exist", null);
         }
