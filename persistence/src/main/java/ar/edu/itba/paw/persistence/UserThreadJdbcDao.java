@@ -626,7 +626,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread,
             final String reportReason) {
-        final long status_id = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT id FROM report_status WHERE status LIKE ?", long.class, ReportStatus.OPEN));
+        final long status_id = Objects.requireNonNull(jdbcTemplate
+                .queryForObject("SELECT id FROM report_status WHERE status LIKE ?", long.class, ReportStatus.OPEN));
 
         Map<String, Object> data = Map.of("user_id", user.getId(), "thread_id", reportedThread.getId(), "reported_id",
                 reportedThread.getUser().getId(), "report_reason", reportReason, "report_status", status_id);
@@ -955,7 +956,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public void setReportStatus(UserThreadReport userAnswerReport, ReportStatus status) {
-        final long status_id = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT id FROM report_status WHERE status LIKE ?", long.class, status.toString()));
+        final long status_id = Objects.requireNonNull(jdbcTemplate
+                .queryForObject("SELECT id FROM report_status WHERE status LIKE ?", long.class, status.toString()));
 
         jdbcTemplate.update("UPDATE thread_reports SET report_status = ? WHERE id = ?", status_id,
                 userAnswerReport.getId());
