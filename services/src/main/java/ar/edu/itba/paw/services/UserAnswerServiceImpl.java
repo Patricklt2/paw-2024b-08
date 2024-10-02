@@ -227,7 +227,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswer> findByThreadIdPaginatedCreatedAtAsc(final UserThread thread, final int pageNum,
+    public Pagination<UserAnswer> findByThreadPaginatedCreatedAtAsc(final UserThread thread, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for answers of thread {} > order createdAt ASC", thread);
         return userAnswerDao.findByThreadIdPaginatedCreatedAtAsc(thread.getId(), pageNum, pageSize);
@@ -235,7 +235,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswer> findByThreadIdPaginatedCreatedAtDesc(final UserThread thread, final int pageNum,
+    public Pagination<UserAnswer> findByThreadPaginatedCreatedAtDesc(final UserThread thread, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for answers of thread {} > order createdAt DESC", thread);
         return userAnswerDao.findByThreadIdPaginatedCreatedAtDesc(thread.getId(), pageNum, pageSize);
@@ -243,7 +243,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswer> findByThreadIdPaginatedVotesAsc(final UserThread thread, final int pageNum,
+    public Pagination<UserAnswer> findByThreadPaginatedVotesAsc(final UserThread thread, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for answers of thread {} > order votes ASC", thread);
         return userAnswerDao.findByThreadIdPaginatedVotesAsc(thread.getId(), pageNum, pageSize);
@@ -251,7 +251,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswer> findByThreadIdPaginatedVotesDesc(final UserThread thread, final int pageNum,
+    public Pagination<UserAnswer> findByThreadPaginatedVotesDesc(final UserThread thread, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for answers of thread {} > order votes DESC", thread);
         return userAnswerDao.findByThreadIdPaginatedVotesDesc(thread.getId(), pageNum, pageSize);
@@ -259,7 +259,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswer> findByAnswerIdPaginated(final UserAnswer answer, final int pageNum,
+    public Pagination<UserAnswer> findByAnswerPaginated(final UserAnswer answer, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for answers of answer {}", answer);
         return userAnswerDao.findByAnswerIdPaginated(answer.getId(), pageNum, pageSize);

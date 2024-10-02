@@ -53,7 +53,7 @@ public interface UserAnswerService {
      * Get the answers to a thread by the thread's id in the service.
      *
      * @deprecated Use the new sorted methods instead (for example,
-     *             {@link #findByThreadIdPaginatedCreatedAtDesc(UserThread, int, int)}).
+     *             {@link #findByThreadPaginatedCreatedAtDesc(UserThread, int, int)}).
      * @param thread   The thread to search answers from.
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
@@ -187,7 +187,7 @@ public interface UserAnswerService {
     void unhideAnswerById(final long answerId);
 
     /**
-     * Get the answers to a thread by the thread's id in the Service, ordered by
+     * Get the answers to a thread by a thread in the Service, ordered by
      * creation date ascending.
      *
      * @param thread   The thread to search answers from.
@@ -195,11 +195,11 @@ public interface UserAnswerService {
      * @param pageSize Maximum page size.
      * @return The Paginated thread if found.
      */
-    Pagination<UserAnswer> findByThreadIdPaginatedCreatedAtAsc(final UserThread thread, final int pageNum,
+    Pagination<UserAnswer> findByThreadPaginatedCreatedAtAsc(final UserThread thread, final int pageNum,
             final int pageSize);
 
     /**
-     * Get the answers to a thread by the thread's id in the Service, ordered by
+     * Get the answers to a thread by a thread in the Service, ordered by
      * creation date descending.
      *
      * @param thread   The thread to search answers from.
@@ -207,11 +207,11 @@ public interface UserAnswerService {
      * @param pageSize Maximum page size.
      * @return The Paginated thread if found.
      */
-    Pagination<UserAnswer> findByThreadIdPaginatedCreatedAtDesc(final UserThread thread, final int pageNum,
+    Pagination<UserAnswer> findByThreadPaginatedCreatedAtDesc(final UserThread thread, final int pageNum,
             final int pageSize);
 
     /**
-     * Get the answers to a thread by the thread's id in the Service, ordered by
+     * Get the answers to a thread by a thread in the Service, ordered by
      * vote count ascending.
      *
      * @param thread   The thread to search answers from.
@@ -219,11 +219,11 @@ public interface UserAnswerService {
      * @param pageSize Maximum page size.
      * @return The Paginated thread if found.
      */
-    Pagination<UserAnswer> findByThreadIdPaginatedVotesAsc(final UserThread thread, final int pageNum,
+    Pagination<UserAnswer> findByThreadPaginatedVotesAsc(final UserThread thread, final int pageNum,
             final int pageSize);
 
     /**
-     * Get the answers to a thread by the thread's id in the Service, ordered by
+     * Get the answers to a thread by a thread in the Service, ordered by
      * vote count descending.
      *
      * @param thread   The thread to search answers from.
@@ -231,7 +231,7 @@ public interface UserAnswerService {
      * @param pageSize Maximum page size.
      * @return The Paginated thread if found.
      */
-    Pagination<UserAnswer> findByThreadIdPaginatedVotesDesc(final UserThread thread, final int pageNum,
+    Pagination<UserAnswer> findByThreadPaginatedVotesDesc(final UserThread thread, final int pageNum,
             final int pageSize);
 
     /**
@@ -242,7 +242,7 @@ public interface UserAnswerService {
      * @param pageSize Maximum page size.
      * @return The Paginated answers to the answer if found.
      */
-    Pagination<UserAnswer> findByAnswerIdPaginated(final UserAnswer answer, final int pageNum, final int pageSize);
+    Pagination<UserAnswer> findByAnswerPaginated(final UserAnswer answer, final int pageNum, final int pageSize);
 
     /**
      * Retrieve all the open answer reports in the Service.
