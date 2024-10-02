@@ -64,31 +64,46 @@ public class UserThreadServiceImplTest {
 
     @Test
     public void testCreate() {
+        final List<String> tags = List.of(TAG.getTag());
+        Mockito.when(tagServiceMock.getTags(tags)).thenReturn(List.of(TAG));
         Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
-        Mockito.when(tagServiceMock.findByName(TAG.getTag())).thenReturn(Optional.of(TAG));
         Mockito.when(userThreadDaoMock.create(USER, TITLE, BODY, TAGS, ATTACHMENT))
                 .thenReturn(THREAD);
 
-        UserThread userThread = userThreadService.create(USER, TITLE, BODY, List.of(TAG.getTag()), BYTES_LIST);
+        UserThread userThread = userThreadService.create(USER, TITLE, BODY, tags, BYTES_LIST);
+
+        Assert.assertEquals(THREAD, userThread);
+    }
+
+    public void testCreateFilteredTag() {
+        final List<String> tags = List.of("AAA", TAG.getTag());
+        Mockito.when(tagServiceMock.getTags(Mockito.eq(tags))).thenReturn(List.of(TAG));
+        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
+        Mockito.when(userThreadDaoMock.create(USER, TITLE, BODY, TAGS, ATTACHMENT))
+                .thenReturn(THREAD);
+
+        final UserThread userThread = userThreadService.create(USER, TITLE, BODY, tags, BYTES_LIST);
 
         Assert.assertEquals(THREAD, userThread);
     }
 
     @Test(expected = NotFoundException.class)
     public void testCreateInvalidUser() {
-        Mockito.when(tagServiceMock.findByName(TAG.getTag())).thenReturn(Optional.of(TAG));
+        final List<String> tags = List.of(TAG.getTag());
+        Mockito.when(tagServiceMock.getTags(tags)).thenReturn(List.of(TAG));
         Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
         Mockito.when(userThreadDaoMock.create(USER, TITLE, BODY, TAGS, ATTACHMENT))
                 .thenThrow(InvalidEntryException.class);
 
-        userThreadService.create(USER, TITLE, BODY, List.of(TAG.getTag()), BYTES_LIST);
+        userThreadService.create(USER, TITLE, BODY, tags, BYTES_LIST);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testCreateInvalidTag() {
-        Mockito.when(tagServiceMock.findByName(Mockito.eq("AAA"))).thenReturn(Optional.empty());
+        final List<String> tags = List.of("AAA");
+        Mockito.when(tagServiceMock.getTags(Mockito.eq(tags))).thenReturn(List.of());
 
-        userThreadService.create(USER, TITLE, BODY, List.of("AAA"), BYTES_LIST);
+        userThreadService.create(USER, TITLE, BODY, tags, BYTES_LIST);
     }
 
     @Test

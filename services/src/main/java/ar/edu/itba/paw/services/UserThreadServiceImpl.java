@@ -44,6 +44,10 @@ public class UserThreadServiceImpl implements UserThreadService {
             LOGGER.warn("Some tags were not found");
         }
 
+        if (t.isEmpty()) {
+            throw new IllegalArgumentException("No valid tags provided");
+        }
+
         LOGGER.debug("Creating images in DAO for thread");
         final List<Image> images = attachments.stream().map(imageService::create).toList();
 
