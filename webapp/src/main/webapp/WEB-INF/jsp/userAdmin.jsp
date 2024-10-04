@@ -29,8 +29,8 @@
 
         <c:when test="${current_view.equals('users')}">
 
-        <form action="${pageContext.request.contextPath}/admin/users?query={query}" method="get">
-            <input type="text" name="query" placeholder="Search for a user" required />
+        <form action="${pageContext.request.contextPath}/admin/users?userQuery={userQuery}" method="get">
+            <input type="text" name="userQuery" placeholder="Search for a user" required />
             <button type="submit">Search</button>
         </form>
 

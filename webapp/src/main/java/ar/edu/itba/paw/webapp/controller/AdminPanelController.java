@@ -38,11 +38,11 @@ public class AdminPanelController {
     }
 
     @RequestMapping(path = "/users", method = RequestMethod.GET)
-    public ModelAndView adminPanelUsers(@RequestParam(defaultValue = "1") Integer page, @RequestParam(defaultValue = "") String query) {
+    public ModelAndView adminPanelUsers(@RequestParam(defaultValue = "1") Integer page, @RequestParam(defaultValue = "") String userQuery) {
         ModelAndView mav = new ModelAndView("userAdmin");
         mav.addObject("current_view", "users");
-        if (!query.isEmpty()) {
-            Optional<User> user = userService.findByUsername(query);
+        if (!userQuery.isEmpty()) {
+            Optional<User> user = userService.findByUsername(userQuery);
             if (user.isPresent()) {
                 mav.addObject("user", user.get());
                 mav.addObject("isAdmin", user.get().isAdmin());
@@ -62,7 +62,7 @@ public class AdminPanelController {
         userService.setUserRole(id, Roles.BLOCKED);
         userService.removeUserRole(id, Roles.USER);
         userService.removeUserRole(id, Roles.ADMIN);
-        return adminPanelUsers(page, "");
+        return new ModelAndView("redirect:/success");
     }
 
     @RequestMapping(path = "/users/makeAdmin", method = RequestMethod.POST)
@@ -70,13 +70,13 @@ public class AdminPanelController {
         userService.removeUserRole(id, Roles.BLOCKED);
         userService.setUserRole(id, Roles.USER);
         userService.setUserRole(id, Roles.ADMIN);
-        return adminPanelUsers(page, "");
+        return new ModelAndView("redirect:/success");
     }
 
     @RequestMapping(path = "/users/removeAdmin", method = RequestMethod.POST)
     public ModelAndView adminPanelUsersRemoveAdmin(@RequestParam(defaultValue = "1") Integer page, @RequestParam("id") Integer id) {
         userService.removeUserRole(id, Roles.ADMIN);
-        return adminPanelUsers(page, "");
+        return new ModelAndView("redirect:/success");
     }
 
 
@@ -92,7 +92,7 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer ap) {
         userService.removeUserRole(id, Roles.BLOCKED);
         userService.setUserRole(id, Roles.USER);
-        return setPanelsData(new ModelAndView("userAdmin"), "blockedUsers", up, tp, ap);
+        return new ModelAndView("redirect:/success");
     }
 
     // #endregion
