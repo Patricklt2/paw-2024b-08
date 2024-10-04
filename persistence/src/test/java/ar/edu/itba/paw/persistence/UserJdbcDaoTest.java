@@ -71,7 +71,7 @@ public class UserJdbcDaoTest {
         Optional<User> maybeUser = userDao.findById(user.getId());
 
         Assert.assertTrue(maybeUser.isPresent());
-        Assert.assertEquals(user.getId(), maybeUser.get().getId());
+        Assert.assertEquals(user, maybeUser.get());
     }
 
     @Test

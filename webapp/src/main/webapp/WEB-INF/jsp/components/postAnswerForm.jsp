@@ -22,4 +22,9 @@
 
     <br /><br />
     <button class="submit-answer-button" type="submit"><spring:message code="components.answer.submit" /></button>
+
+    <%-- Really big chances the user will see its reply at the top after creating it --%>
+    <input type="hidden" name="page" value="1" />
+    <input type="hidden" name="order" value="asc" />
+    <input type="hidden" name="argument" value="creation" />
 </form:form>
