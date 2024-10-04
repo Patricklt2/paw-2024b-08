@@ -10,6 +10,7 @@ import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.form.AnswerForm;
 
+import ar.edu.itba.paw.webapp.form.ReportForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -39,10 +40,12 @@ public class UserThreadController {
 
     @RequestMapping(path = "/thread/{threadId:\\d+}/postAnswer", method = RequestMethod.POST)
     public ModelAndView createAnswerPost(@PathVariable Long threadId,
+            @ModelAttribute("reportForm") ReportForm reportForm,
+            BindingResult reportErrors,
             @Valid @ModelAttribute("postAnswer") AnswerForm form,
             BindingResult errors, HttpServletRequest request) {
         if (errors.hasErrors()) {
-            ModelAndView mav = threadView(threadId, 1, form, errors);
+            ModelAndView mav = threadView(threadId, 1, reportForm, reportErrors, form, errors);
             mav.addObject("showModal", true);
             return mav;
         }
@@ -76,9 +79,50 @@ public class UserThreadController {
         return new ModelAndView("redirect:/success");
     }
 
+    @RequestMapping(path="/thread/{threadId}/reportThread", method = RequestMethod.POST)
+    public ModelAndView reportThread(@PathVariable Long threadId,
+                                     @ModelAttribute("reportForm") ReportForm reportForm,
+                                     BindingResult reportErrors,
+                                     @ModelAttribute("postAnswer") AnswerForm answerForm,
+                                     BindingResult errors) {
+        if (reportErrors.hasErrors()) {
+            return threadView(threadId, 1, reportForm, reportErrors, answerForm, errors);
+        }
+
+        User user = userService.getCurrentUser().orElse(null);
+        if (user != null) {
+            UserThread thread = userThreadService.findById(threadId).orElse(null);
+            if (thread != null) {
+                userThreadService.reportUserThread(user, thread, reportForm.getReportBody());
+            }
+        }
+        return new ModelAndView("redirect:/success");
+    }
+
+    @RequestMapping(path="/thread/{threadId}/answer/{answerId}/reportAnswer", method = RequestMethod.POST)
+    public ModelAndView reportAnswer(@PathVariable Long threadId, @PathVariable Long answerId, @ModelAttribute("reportForm") ReportForm reportForm,
+                                     BindingResult reportErrors,
+                                     @ModelAttribute("postAnswer") AnswerForm answerForm,
+                                     BindingResult errors) {
+        if (reportErrors.hasErrors()) {
+            return threadView(threadId, 1, reportForm, reportErrors, answerForm, errors);
+        }
+
+        User user = userService.getCurrentUser().orElse(null);
+        if (user != null) {
+            UserAnswer answer = userAnswerService.findById(answerId).orElse(null);
+            if (answer != null) {
+                userAnswerService.reportUserAnswer(user, answer, reportForm.getReportBody());
+            }
+        }
+        return new ModelAndView("redirect:/success");
+    }
+
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.GET)
     public ModelAndView threadView(@PathVariable long threadId,
             @RequestParam(defaultValue = "1") Integer page,
+            @ModelAttribute("reportForm") ReportForm reportForm,
+            BindingResult reportErrors,
             @ModelAttribute("postAnswer") AnswerForm answerForm,
             BindingResult errors) {
 
@@ -155,7 +199,7 @@ public class UserThreadController {
             userThreadService.markCorrect(thread.get(), answer.get());
         }
 
-        return threadView(threadId, 1, answerForm, errors);
+        return new ModelAndView("redirect:/success");
     }
 
     // TODO: not sure if this is the best way to do this, but this prevents getting
