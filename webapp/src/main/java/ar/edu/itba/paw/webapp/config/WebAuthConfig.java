@@ -125,6 +125,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/admin/**").hasAuthority(Roles.ADMIN.toString())
                         .requestMatchers("/createThread").hasAuthority(Roles.USER.toString())
+                        .requestMatchers(HttpMethod.POST, "/thread/{id}/reportThread").hasAuthority(Roles.USER.toString())
+                        .requestMatchers(HttpMethod.POST, "/thread/{id}/answer/{id}/reportAnswer").hasAuthority(Roles.USER.toString())
                         .requestMatchers(HttpMethod.POST, "/thread/{id}/selectAnswer")
                         .access((authentication, context) -> ownsThread(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
