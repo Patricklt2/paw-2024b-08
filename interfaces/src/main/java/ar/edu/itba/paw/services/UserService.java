@@ -28,6 +28,7 @@ public interface UserService {
      * @param id   The ID of the user to set the role for.
      * @param role The role to be assigned to the user.
      */
+    @Deprecated
     void setUserRole(long id, Roles role);
 
     /**
@@ -36,7 +37,38 @@ public interface UserService {
      * @param id   The ID of the user to set the role for.
      * @param role The role to be assigned to the user.
      */
+    @Deprecated
     void removeUserRole(long id, Roles role);
+
+
+    /**
+     * Make an admin by the user ID in the Service
+     *
+     * @param id   The ID of the user to make admin.
+     */
+    void makeAdmin(long id);
+
+    /**
+     * Set a user's role by its ID in the Service
+     *
+     * @param id   The ID of the user to be blocked.
+     */
+    void blockUser(long id);
+
+    /**
+     * Remove an admin by the user ID in the Service
+     *
+     * @param id   The ID of the user whose admin will be stripped.
+     */
+    void removeAdmin(long id);
+
+
+    /**
+     * Remove a user's role by its ID in the Service
+     *
+     * @param id   The ID of the user to unblock.
+     */
+    void unblockUser(long id);
 
     /**
      * Retrieve a user by its ID in the service

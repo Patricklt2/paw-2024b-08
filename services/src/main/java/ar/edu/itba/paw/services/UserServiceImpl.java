@@ -84,6 +84,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    @Deprecated
     public void setUserRole(long id, Roles role) {
         try {
             LOGGER.debug("Setting role {} to user {}", role, id);
@@ -134,6 +135,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    @Deprecated
     public void removeUserRole(long id, Roles role) {
         try {
             LOGGER.debug("Removing role {} from user {}", role, id);
@@ -165,4 +167,57 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("Invalid user profile picture");
         }
     }
+
+    @Override
+    @Transactional
+    public void blockUser(long id) {
+        try {
+            LOGGER.debug("Setting role {} to user {}", Roles.BLOCKED, id);
+            userDao.setUserRole(id, Roles.BLOCKED);
+            LOGGER.info("Set role {} to user {}", Roles.BLOCKED, id);
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid user role", e);
+            throw new IllegalArgumentException("Invalid user role");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void makeAdmin(long id) {
+        try {
+            LOGGER.debug("Setting role {} to user {}", Roles.ADMIN, id);
+            userDao.setUserRole(id, Roles.ADMIN);
+            LOGGER.info("Set role {} to user {}", Roles.ADMIN, id);
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid user role", e);
+            throw new IllegalArgumentException("Invalid user role");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void removeAdmin(long id) {
+        try {
+            LOGGER.debug("Removing role {} from user {}", Roles.ADMIN, id);
+            userDao.removeUserRole(id, Roles.ADMIN);
+            LOGGER.info("Removed role {} from user {}", Roles.ADMIN, id);
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid user role", e);
+            throw new IllegalArgumentException("Invalid user role");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void unblockUser(long id) {
+        try {
+            LOGGER.debug("Removing role {} from user {}", Roles.BLOCKED, id);
+            userDao.removeUserRole(id, Roles.BLOCKED);
+            LOGGER.info("Removed role {} from user {}", Roles.BLOCKED, id);
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid user role", e);
+            throw new IllegalArgumentException("Invalid user role");
+        }
+    }
+
 }
