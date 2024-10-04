@@ -80,9 +80,11 @@ public class AdminPanelController {
     public ModelAndView adminPanelBlockedUsers(@RequestParam(defaultValue = "1") Integer page) {
         ModelAndView mav = new ModelAndView("userAdmin");
         final int up = getSanitizedPage(page);
+        Pagination<User> pagination = userService.getAllBlockedUsersPaginated(up, PAGE_SIZE);
         mav.addObject("current_view", "blockedUsers");
         mav.addObject("up", getSanitizedPage(up));
-        mav.addObject("blocked_users", userService.getAllBlockedUsersPaginated(up, PAGE_SIZE).getContent());
+        mav.addObject("blocked_users", pagination.getContent());
+        mav.addObject("pagination", pagination);
         return mav;
     }
 
@@ -104,7 +106,9 @@ public class AdminPanelController {
         final int tp = getSanitizedPage(page);
         mav.addObject("current_view", "threads");
         mav.addObject("tp", getSanitizedPage(tp));
-        mav.addObject("thread_reports", userThreadService.getOpenThreadReportsPaginated(tp, PAGE_SIZE).getContent());
+        Pagination<UserThreadReport> pagination = userThreadService.getOpenThreadReportsPaginated(tp, PAGE_SIZE);
+        mav.addObject("thread_reports", pagination.getContent());
+        mav.addObject("pagination", pagination);
         return mav;
     }
 
@@ -166,7 +170,9 @@ public class AdminPanelController {
         final int ap = getSanitizedPage(page);
         mav.addObject("current_view", "answers");
         mav.addObject("ap", getSanitizedPage(ap));
-        mav.addObject("answer_reports", userAnswerService.getOpenAnswerReportsPaginated(ap, PAGE_SIZE).getContent());
+        Pagination<UserAnswerReport> pagination = userAnswerService.getAllAnswerReportsPaginated(ap, PAGE_SIZE);
+        mav.addObject("answer_reports", pagination.getContent());
+        mav.addObject("pagination", pagination);
         return mav;
     }
 
