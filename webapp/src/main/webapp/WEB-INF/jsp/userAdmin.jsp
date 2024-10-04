@@ -29,8 +29,8 @@
 
         <c:when test="${current_view.equals('users')}">
 
-        <form action="${pageContext.request.contextPath}/admin/users?query={query}" method="get">
-            <input type="text" name="query" placeholder="Search for a user" required />
+        <form action="${pageContext.request.contextPath}/admin/users?userQuery={userQuery}" method="get">
+            <input type="text" name="userQuery" placeholder="Search for a user" required />
             <button type="submit">Search</button>
         </form>
 
@@ -117,15 +117,15 @@
                                             <p><strong><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${thread_report.reportReason}"/></p>
 
                                             <div class="ar-footer">
-                                                <form action="${pageContext.request.contextPath}/admin/reports/thread/accept?id=${thread_report.id}" method="POST" style="display: inline;">
+                                                <form action="${pageContext.request.contextPath}/admin/reports/threads/accept?id=${thread_report.id}" method="POST" style="display: inline;">
                                                     <button type="submit"><spring:message code="page.admin.reports.accept"/></button>
                                                 </form>
 
-                                                <form action="${pageContext.request.contextPath}/admin/reports/thread/acceptAndBlock?id=${thread_report.id}" method="POST" style="display: inline;">
+                                                <form action="${pageContext.request.contextPath}/admin/reports/threads/acceptAndBlock?id=${thread_report.id}" method="POST" style="display: inline;">
                                                     <button type="submit"><spring:message code="page.admin.reports.accept.block"/></button>
                                                 </form>
 
-                                                <form action="${pageContext.request.contextPath}/admin/reports/thread/reject?id=${thread_report.id}" method="POST" style="display: inline;">
+                                                <form action="${pageContext.request.contextPath}/admin/reports/threads/reject?id=${thread_report.id}" method="POST" style="display: inline;">
                                                     <button type="submit"><spring:message code="page.admin.reports.reject"/></button>
                                                 </form>
                                             </div>

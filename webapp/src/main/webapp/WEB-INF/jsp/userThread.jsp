@@ -127,6 +127,16 @@
                             </form>
                         </c:when>
                     </c:choose>
+                    <div class="right-right-side">
+                        <div class="answer-options">
+                            <button class="options-button" aria-label="Options">
+                                &#x22EE;
+                            </button>
+                            <div class="options-menu">
+                                <button class="report-answer-button" onclick="openReportModal('${pageContext.request.contextPath}/thread/${thread.id}/answer/${answer.id}/reportAnswer')">Reportar respuesta</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="attachments">
@@ -159,6 +169,15 @@
                 </div>
             </div>
         </c:if>
+
+        <div id="reportModal" class="modal" style="display:none">
+            <div class="modal-content">
+                <span class="close" onclick="closeReportModal()">&times;</span>
+                <jsp:include page="components/reportForm.jsp">
+                    <jsp:param name="postPath" value="${param.postPath}"/>
+                </jsp:include>
+            </div>
+        </div>
     </section>
 </main>
 <jsp:include page="components/footer.jsp" />
@@ -189,6 +208,21 @@
         document.getElementById("closePopup").style.display = "none";
     }
 
+    function openReportModal(postPath) {
+        const reportModal = document.getElementById('reportModal');
+
+        const form = reportModal.querySelector('form');
+        form.action = postPath;
+
+        reportModal.style.display = 'block';
+    }
+
+    function closeReportModal() {
+        const reportModal = document.getElementById('reportModal');
+
+        reportModal.style.display = 'none';
+    }
+
 
     window.onclick = function(event) {
         const modal = document.getElementById("answerModal");
@@ -203,5 +237,6 @@
             openModal();
         }
     }
+
 </script>
 </html>

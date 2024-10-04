@@ -83,16 +83,20 @@
         </div>
     </div>
     <div>
-        <div class="right-right-side">
-            <div class="thread-options">
-                <button class="options-button" aria-label="Options">
-                    &#x22EE;
-                </button>
-                <div class="options-menu">
-                    <button class="report-thread-button">Reportar Thread</button>
+        <c:choose>
+            <c:when test="${param.showBody}">
+                <div class="right-right-side">
+                    <div class="thread-options">
+                        <button class="options-button" aria-label="Options">
+                            &#x22EE;
+                        </button>
+                        <div class="options-menu">
+                            <button class="report-thread-button" onclick="openReportModal('${pageContext.request.contextPath}/thread/${param.id}/reportThread')">Reportar Thread</button>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
+            </c:when>
+        </c:choose>
         <div class="${!param.showBody ? "right-info" : "right-info-alternate"}">
             <a href="<c:out value='${pageContext.request.contextPath}/user/${param.username}' />"><c:out value="${param.username}"/></a>
             <div id="date-container-<c:out value='${param.id}' />" data-date="<c:out value='${param.createdAt}' />"></div>
