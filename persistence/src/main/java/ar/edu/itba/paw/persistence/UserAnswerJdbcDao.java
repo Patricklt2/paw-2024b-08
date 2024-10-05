@@ -85,7 +85,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         votesJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_upvotes");
         attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_attachments");
         hiddenJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_hidden");
-        answerReplyJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_replies").usingGeneratedKeyColumns("id");
+        answerReplyJdbcInsert = new SimpleJdbcInsert(ds).withTableName("answer_replies");
     }
 
     @Override
