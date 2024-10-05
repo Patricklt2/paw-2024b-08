@@ -169,17 +169,21 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             u.image_id,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
-                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
+                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments,
+                            COALESCE(ar.level, 0) as level,
+                            (SELECT COUNT(*) FROM answer_replies WHERE parent_id = a.id) > 0 AS has_replies
                         FROM answers a
                             JOIN users u ON a.user_id = u.id
                             LEFT JOIN answer_upvotes au ON au.answer_id = a.id
                             LEFT JOIN answer_attachments aa ON aa.answer_id = a.id
                             LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
+                            LEFT JOIN answer_replies ar ON ar.reply_id = a.id
                         WHERE a.id = ?
                         GROUP BY a.id,
                             u.email,
                             ah.answer_id,
-                            u.image_id;
+                            u.image_id,
+                            ar.level;
                         """,
                         ROW_MAPPER, id)
                 .stream().findFirst();
@@ -195,7 +199,9 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             u.image_id,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
-                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
+                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments,
+                            COALESCE(ar.level, 0) as level,
+                            (SELECT COUNT(*) FROM answer_replies WHERE parent_id = a.id) > 0 AS has_replies
                         FROM answers a
                               JOIN users u ON a.user_id = u.id
                               LEFT JOIN answer_upvotes au ON au.answer_id = a.id
@@ -207,7 +213,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                               a.created_at,
                               u.email,
                               ah.answer_id,
-                              u.image_id
+                              u.image_id,
+                              ar.level
                         ORDER BY vote_count DESC,
                               a.created_at DESC
                         LIMIT ? OFFSET ?;
