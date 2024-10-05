@@ -57,6 +57,9 @@ public class WebConfig extends WebMvcConfigurerAdapter {
     @Value("classpath:roles.sql")
     private Resource roles;
 
+    @Value("classpath:reports.sql")
+    private Resource reports;
+
     @Autowired
     private Environment env;
 
@@ -132,6 +135,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         dbp.addScript(schema);
         dbp.addScript(tags);
         dbp.addScript(roles);
+        dbp.addScript(reports);
 
         return dbp;
     }
