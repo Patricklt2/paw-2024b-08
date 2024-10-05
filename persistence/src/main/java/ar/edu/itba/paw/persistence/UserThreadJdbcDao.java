@@ -786,17 +786,17 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, Filters.Open);
+        return getThreadReportsPaginated(pageNum, pageSize, Filters.OpenThread);
     }
 
     @Override
     public Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, Filters.Approved);
+        return getThreadReportsPaginated(pageNum, pageSize, Filters.ApprovedThread);
     }
 
     @Override
     public Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, Filters.Rejected);
+        return getThreadReportsPaginated(pageNum, pageSize, Filters.RejectedThread);
     }
 
     @Override
@@ -1034,24 +1034,31 @@ public class UserThreadJdbcDao implements UserThreadDao {
         }
     }
 
-    enum Filters {
+    public enum Filters {
         All(),
-        Open(ReportStatus.OPEN),
-        Approved(ReportStatus.APPROVED),
-        Rejected(ReportStatus.REJECTED);
+        OpenThread(ReportStatus.OPEN, true),
+        ApprovedThread(ReportStatus.APPROVED, true),
+        RejectedThread(ReportStatus.REJECTED, true),
+        OpenAnswer(ReportStatus.OPEN, false),
+        ApprovedAnswer(ReportStatus.APPROVED, false),
+        RejectedAnswer(ReportStatus.REJECTED, false);
 
-        final String query;
+        private final String query;
+        private final boolean isThreadFilter;
 
-        Filters(final ReportStatus status) {
-            this.query = query(status.toString());
+        Filters(final ReportStatus status, boolean isThreadFilter) {
+            this.query = query(status.toString(), isThreadFilter);
+            this.isThreadFilter = isThreadFilter;
         }
 
         Filters() {
             this.query = "";
+            this.isThreadFilter = false;
         }
 
-        private static String query(final String status) {
-            return String.format("WHERE rs.status = '%s' AND th.thread_id IS NOT NULL ", status);
+        private static String query(final String status, boolean isThreadFilter) {
+            String condition = isThreadFilter ? "th.thread_id IS NOT NULL" : "ah.answer_id IS NOT NULL";
+            return String.format("WHERE rs.status = '%s' AND %s", status, condition);
         }
 
         @Override

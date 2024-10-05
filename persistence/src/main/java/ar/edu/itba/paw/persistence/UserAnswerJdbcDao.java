@@ -550,6 +550,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         SELECT COUNT(*)
                         FROM answer_reports ar
                             JOIN report_status rs ON ar.report_status = rs.id
+                            JOIN answers a ON ar.answer_id = a.id
+                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
                         %s
                         """, filter);
 
@@ -560,17 +562,17 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     @Override
     public Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final long pageNum, final long pageSize) {
-        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.Open);
+        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.OpenAnswer);
     }
 
     @Override
     public Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final long pageNum, final long pageSize) {
-        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.Approved);
+        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.ApprovedAnswer);
     }
 
     @Override
     public Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final long pageNum, final long pageSize) {
-        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.Rejected);
+        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.RejectedAnswer);
     }
 
     @Override
