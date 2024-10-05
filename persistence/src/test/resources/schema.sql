@@ -192,11 +192,11 @@ CREATE TABLE IF NOT EXISTS thread_hidden
 
 CREATE TABLE IF NOT EXISTS answer_replies
 (
-    id        SERIAL PRIMARY KEY,
     parent_id BIGINT NOT NULL,
     reply_id  BIGINT NOT NULL,
+    level BIGINT NOT NULL,
 
+    PRIMARY KEY(reply_id),
     FOREIGN KEY (parent_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT,
-    FOREIGN KEY (reply_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT,
-    UNIQUE (parent_id, reply_id)
+    FOREIGN KEY (reply_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
