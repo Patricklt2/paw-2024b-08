@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Objects;
 
 public class ProfilePictureForm {
-    @UploadedFiles(maxFiles = 1)
+    @UploadedFiles(maxFiles = 1, required = true)
     private List<MultipartFile> attachments = new ArrayList<>();
 
     public void setAttachments(List<MultipartFile> attachments) {
