@@ -102,16 +102,16 @@ public class JdbcTestUtils {
             private static final long IMAGE_ID = Preexisting.Images.USED.getId();
 
             public static final UserAnswer OFFTOPIC = new UserAnswer(1, BOT, NO_CORRECT_ID, "Off topic", EPOCH_GMT_M3,
-                    List.of(), 0, true);
+                    List.of(), 0, true, 0, false);
 
             public static final UserAnswer WRONG = new UserAnswer(2, BOT, FULL_ID, "Wrong", EPOCH_GMT_M3, List.of(), 0,
-                    false);
+                    false, 0, false);
 
             public static final UserAnswer RIGHT = new UserAnswer(3, HUMAN, FULL_ID, "Correct and with images",
-                    new Timestamp(EPOCH_GMT_M3.getTime() + 1000), List.of(IMAGE_ID), 2, false);
+                    new Timestamp(EPOCH_GMT_M3.getTime() + 1000), List.of(IMAGE_ID), 2, false, 0, false);
 
             public static final UserAnswer INCEPTION = new UserAnswer(4, BOT, FULL_ID, "Yay!",
-                    new Timestamp(EPOCH_GMT_M3.getTime() + 2000), List.of(), 0, false);
+                    new Timestamp(EPOCH_GMT_M3.getTime() + 2000), List.of(), 0, false, 0, false);
         }
 
         public class Reports {

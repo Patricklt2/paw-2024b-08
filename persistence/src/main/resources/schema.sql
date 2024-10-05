@@ -194,8 +194,9 @@ CREATE TABLE IF NOT EXISTS answer_replies
 (
     parent_id BIGINT NOT NULL,
     reply_id  BIGINT NOT NULL,
+    level BIGINT NOT NULL,
 
-    PRIMARY KEY(parent_id, reply_id),
+    PRIMARY KEY(reply_id),
     FOREIGN KEY (parent_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY (reply_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
@@ -214,7 +215,6 @@ ALTER TABLE answers
 --        FOREIGN KEY (image_id) REFERENCES images (id)
 --            ON DELETE SET NULL
 --            ON UPDATE RESTRICT;
-
 
 CREATE INDEX IF NOT EXISTS idx_thread_reports_report_status ON thread_reports (report_status);
 
