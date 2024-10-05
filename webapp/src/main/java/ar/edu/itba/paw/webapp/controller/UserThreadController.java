@@ -178,7 +178,7 @@ public class UserThreadController {
 
         if (user.isPresent()) {
             upvotedAnswers = userAnswerService.getUpvotedAnswersIds(user.get(), thread);
-            ownsThread = user.get().getUsername().equals(thread.getOwner());
+            ownsThread = user.get().getUsername().equals(thread.getOwner()) || user.get().isAdmin() || user.get().isRootAdmin();
         } else {
             upvotedAnswers = Collections.emptyList();
             ownsThread = false;
