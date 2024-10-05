@@ -97,6 +97,11 @@
                     </c:forEach>
                 </div>
             </div>
+            <jsp:include page="components/paging.jsp" >
+                <jsp:param name="urlPath" value="admin/blockedUsers" />
+                <jsp:param name="totalPages" value="${pagination.totalPages}" />
+                <jsp:param name="searchParam" value="page" />
+            </jsp:include>
             </c:when>
             <c:when test="${current_view == 'threads' || current_view == 'answers'}">
                 <div id="reports-list" class="content-block" style="display: block;">
@@ -132,6 +137,11 @@
                                         </div>
                                     </div>
                                 </c:forEach>
+                                <jsp:include page="components/paging.jsp" >
+                                    <jsp:param name="urlPath" value="admin/reports/threads" />
+                                    <jsp:param name="totalPages" value="${pagination.totalPages}" />
+                                    <jsp:param name="searchParam" value="page" />
+                                </jsp:include>
                             </div>
                         </c:when>
                         <c:when test="${current_view.equals('answers')}">
@@ -160,6 +170,11 @@
                                     </div>
                                 </c:forEach>
                             </div>
+                            <jsp:include page="components/paging.jsp" >
+                                <jsp:param name="urlPath" value="admin/reports/answers" />
+                                <jsp:param name="totalPages" value="${pagination.totalPages}" />
+                                <jsp:param name="searchParam" value="page" />
+                            </jsp:include>
                         </c:when>
                     </c:choose>
                 </div>

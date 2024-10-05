@@ -146,7 +146,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .access((authentication, context) -> ownsThread(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
                         .requestMatchers("/logout").authenticated()
-                        .requestMatchers("/admin").hasAuthority(Roles.ADMIN.toString())
+                        .requestMatchers("/admin/**").hasAuthority(Roles.ADMIN.toString())
                         .requestMatchers("/admin/users/makeAdmin").hasAuthority(Roles.ROOT_ADMIN.toString())
                         .requestMatchers("/admin/users/removeAdmin").hasAuthority(Roles.ROOT_ADMIN.toString())
                         .requestMatchers(HttpMethod.POST, "/api/**").permitAll()

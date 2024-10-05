@@ -22,13 +22,32 @@ import javax.validation.Valid;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 @Controller
 public class UserThreadController {
     private final UserThreadService userThreadService;
     private final UserAnswerService userAnswerService;
     private final UserService userService;
+
+    private Pagination<UserAnswer> getThreadAnswers(final String order, final String argument, final UserThread thread,
+            final int page) {
+        final Map<String, Supplier<Pagination<UserAnswer>>> DESC = Map.of(
+                "creation", () -> userAnswerService.findByThreadPaginatedCreatedAtDesc(thread, page, 20),
+                "votes", () -> userAnswerService.findByThreadPaginatedVotesDesc(thread, page, 20));
+
+        final Map<String, Supplier<Pagination<UserAnswer>>> ASC = Map.of(
+                "creation", () -> userAnswerService.findByThreadPaginatedCreatedAtAsc(thread, page, 20),
+                "votes", () -> userAnswerService.findByThreadPaginatedVotesAsc(thread, page, 20));
+
+        final Map<String, Map<String, Supplier<Pagination<UserAnswer>>>> ANSWER_GETTER = Map.of(
+                "desc", DESC, "asc", ASC);
+
+        final Map<String, Supplier<Pagination<UserAnswer>>> ORDERING = ANSWER_GETTER.getOrDefault(order, DESC);
+        return ORDERING.getOrDefault(argument, ORDERING.get("creation")).get();
+    }
 
     @Autowired
     public UserThreadController(UserAnswerService userAnswerService, UserThreadService userThreadService,
@@ -40,12 +59,15 @@ public class UserThreadController {
 
     @RequestMapping(path = "/thread/{threadId:\\d+}/postAnswer", method = RequestMethod.POST)
     public ModelAndView createAnswerPost(@PathVariable Long threadId,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "desc") String order,
+            @RequestParam(defaultValue = "creation") String argument,
             @ModelAttribute("reportForm") ReportForm reportForm,
             BindingResult reportErrors,
             @Valid @ModelAttribute("postAnswer") AnswerForm form,
             BindingResult errors, HttpServletRequest request) {
         if (errors.hasErrors()) {
-            ModelAndView mav = threadView(threadId, 1, reportForm, reportErrors, form, errors);
+            ModelAndView mav = threadView(threadId, page, order, argument, reportForm, reportErrors, form, errors);
             mav.addObject("showModal", true);
             return mav;
         }
@@ -79,14 +101,17 @@ public class UserThreadController {
         return new ModelAndView("redirect:/success");
     }
 
-    @RequestMapping(path="/thread/{threadId}/reportThread", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId}/reportThread", method = RequestMethod.POST)
     public ModelAndView reportThread(@PathVariable Long threadId,
-                                     @ModelAttribute("reportForm") ReportForm reportForm,
-                                     BindingResult reportErrors,
-                                     @ModelAttribute("postAnswer") AnswerForm answerForm,
-                                     BindingResult errors) {
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "desc") String order,
+            @RequestParam(defaultValue = "creation") String argument,
+            @ModelAttribute("reportForm") ReportForm reportForm,
+            BindingResult reportErrors,
+            @ModelAttribute("postAnswer") AnswerForm answerForm,
+            BindingResult errors) {
         if (reportErrors.hasErrors()) {
-            return threadView(threadId, 1, reportForm, reportErrors, answerForm, errors);
+            return threadView(threadId, page, order, argument, reportForm, reportErrors, answerForm, errors);
         }
 
         User user = userService.getCurrentUser().orElse(null);
@@ -99,13 +124,17 @@ public class UserThreadController {
         return new ModelAndView("redirect:/success");
     }
 
-    @RequestMapping(path="/thread/{threadId}/answer/{answerId}/reportAnswer", method = RequestMethod.POST)
-    public ModelAndView reportAnswer(@PathVariable Long threadId, @PathVariable Long answerId, @ModelAttribute("reportForm") ReportForm reportForm,
-                                     BindingResult reportErrors,
-                                     @ModelAttribute("postAnswer") AnswerForm answerForm,
-                                     BindingResult errors) {
+    @RequestMapping(path = "/thread/{threadId}/answer/{answerId}/reportAnswer", method = RequestMethod.POST)
+    public ModelAndView reportAnswer(@PathVariable Long threadId, @PathVariable Long answerId,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "desc") String order,
+            @RequestParam(defaultValue = "creation") String argument,
+            @ModelAttribute("reportForm") ReportForm reportForm,
+            BindingResult reportErrors,
+            @ModelAttribute("postAnswer") AnswerForm answerForm,
+            BindingResult errors) {
         if (reportErrors.hasErrors()) {
-            return threadView(threadId, 1, reportForm, reportErrors, answerForm, errors);
+            return threadView(threadId, page, order, argument, reportForm, reportErrors, answerForm, errors);
         }
 
         User user = userService.getCurrentUser().orElse(null);
@@ -121,6 +150,8 @@ public class UserThreadController {
     @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.GET)
     public ModelAndView threadView(@PathVariable long threadId,
             @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "desc") String order,
+            @RequestParam(defaultValue = "creation") String argument,
             @ModelAttribute("reportForm") ReportForm reportForm,
             BindingResult reportErrors,
             @ModelAttribute("postAnswer") AnswerForm answerForm,
@@ -137,11 +168,7 @@ public class UserThreadController {
             return new ModelAndView("redirect:/");
         }
 
-        Pagination<UserAnswer> pagination = userAnswerService.findByThreadPaginated(thread, page, 15);
-
-        if (page != 1 && pagination.getContent().isEmpty()) {
-            pagination = userAnswerService.findByThreadPaginated(thread, 1, 15);
-        }
+        Pagination<UserAnswer> pagination = getThreadAnswers(order, argument, thread, page);
 
         Optional<User> user = userService.getCurrentUser();
 
