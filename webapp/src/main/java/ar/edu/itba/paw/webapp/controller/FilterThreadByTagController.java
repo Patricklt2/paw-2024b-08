@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 @Controller
 public class FilterThreadByTagController {
@@ -28,7 +31,7 @@ public class FilterThreadByTagController {
 
     @RequestMapping(path = "/tags", method = RequestMethod.GET)
     public ModelAndView tagFilterView(@RequestParam(name = "t", required = false) List<String> query,
-            @RequestParam(defaultValue = "1") Integer page) {
+            @RequestParam(defaultValue = "1") Integer page, @RequestParam(name = "order", required = false) String order){
         ModelAndView mav = new ModelAndView("tagsearch");
 
         if (page <= 0) {
@@ -44,12 +47,15 @@ public class FilterThreadByTagController {
 
             List<Tag> filteredTagList = TAGS.stream()
                     .filter(tag -> query.contains(tag.getTag())).toList();
-            Pagination<UserThread> pagination = uts.findByTagsPaginatedCreatedAtDesc(filteredTagList, page, 15);
 
-            if (page != 1 && pagination.getContent().isEmpty()) {
-                pagination = uts.findByTagsPaginatedCreatedAtDesc(filteredTagList, 1, 15);
-            }
+            Map<String, Function<Integer, Pagination<UserThread>>> orderBy = Map.of("newest", (p) -> uts.findByTagsPaginatedCreatedAtDesc(filteredTagList, p, 15),
+                    "oldest", (p) -> uts.findByTagsPaginatedCreatedAtAsc(filteredTagList, p, 15),
+                    "most_answers", (p) -> uts.findByTagsPaginatedAnswerCountDesc(filteredTagList, p, 15),
+                    "least_answers", (p) -> uts.findByTagsPaginatedAnswerCountAsc(filteredTagList, p, 15));
 
+            Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
+
+            mav.addObject("order", order);
             mav.addObject("query", filteredTagList.stream().map(Tag::getTag).toList());
             mav.addObject("threads", pagination.getContent());
             mav.addObject("pagination", pagination);
