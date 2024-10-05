@@ -539,7 +539,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             u.image_id
                         ORDER BY a.created_at DESC
                         LIMIT ? OFFSET ?;
-                        """, filter);
+                        """, filter.getQueryFor(UserAnswer.class));
 
         List<UserAnswerReport> reports = jdbcTemplate
                 .query(query, REPORT_ROW_MAPPER, pageSize, (pageNum - 1) * pageSize)
@@ -550,8 +550,10 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         SELECT COUNT(*)
                         FROM answer_reports ar
                             JOIN report_status rs ON ar.report_status = rs.id
+                            JOIN answers a ON ar.answer_id = a.id
+                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
                         %s
-                        """, filter);
+                        """, filter.getQueryFor(UserAnswer.class));
 
         final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(totalQuery, Long.class));
 

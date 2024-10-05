@@ -763,7 +763,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         ORDER BY t.created_at DESC
                         LIMIT ? OFFSET ?;
                         """,
-                        filter);
+                        filter.getQueryFor(UserThread.class));
 
         List<UserThreadReport> reports = jdbcTemplate.query(query,
                 REPORT_ROW_MAPPER,
@@ -777,7 +777,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             JOIN threads t ON t.id = tr.thread_id
                             LEFT JOIN thread_hidden th ON t.id = th.thread_id
                         %s
-                        """, filter);
+                        """, filter.getQueryFor(UserThread.class));
 
         final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(totalQuery, Long.class));
 
@@ -1034,7 +1034,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         }
     }
 
-    enum Filters {
+    public enum Filters {
         All(),
         Open(ReportStatus.OPEN),
         Approved(ReportStatus.APPROVED),
@@ -1051,7 +1051,11 @@ public class UserThreadJdbcDao implements UserThreadDao {
         }
 
         private static String query(final String status) {
-            return String.format("WHERE rs.status = '%s' AND th.thread_id IS NOT NULL ", status);
+            return String.format("WHERE rs.status = '%s'", status);
+        }
+
+        public String getQueryFor(Class<?> containerClass) {
+            return query.isEmpty() ? query : String.format("%s AND %s", query, containerClass.equals(UserThread.class) ? "th.thread_id IS NOT NULL" : "ah.answer_id IS NOT NULL");
         }
 
         @Override

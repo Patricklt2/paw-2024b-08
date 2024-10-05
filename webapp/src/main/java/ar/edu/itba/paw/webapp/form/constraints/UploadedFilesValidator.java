@@ -10,16 +10,22 @@ public class UploadedFilesValidator implements ConstraintValidator<UploadedFiles
             "application/octet-stream");
 
     private boolean required;
+    private int maxFiles;
 
     @Override
     public void initialize(UploadedFiles constraint) {
         this.required = constraint.required();
+        this.maxFiles = constraint.maxFiles();
     }
 
     @Override
     public boolean isValid(List<MultipartFile> files, ConstraintValidatorContext context) {
         if (files == null || files.isEmpty()) {
             return !required;
+        }
+
+        if (files.size() > maxFiles) {
+            return false;
         }
 
         return files.stream().allMatch(this::isValidFile);
