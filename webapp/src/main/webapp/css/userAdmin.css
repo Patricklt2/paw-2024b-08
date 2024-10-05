@@ -195,6 +195,30 @@
     font-weight: bold;
 }
 
+.report-buttons button a{
+    color:white;
+    text-decoration: none;
+}
+
+.ar-body{
+    border-top: 1px solid lightgrey;
+    margin-top: 5px;
+}
+
+.accept-block-button {
+    padding: 5px 15px;
+    background-color: #c77900;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 20px
+}
+
+.accept-block-button:hover{
+    background-color: #9f6101;
+}
+
 .report-buttons button:hover {
     background-color: #003e81;
 }
@@ -207,4 +231,11 @@
 
 .admin-menu-options{
     text-decoration: none;
+}
+
+.reports-titles{
+        margin-right: 5px;
+        font-size: 16px;
+        font-weight: bold;
+        color: #015689;
 }
