@@ -44,23 +44,16 @@
                         </label>
                     </c:forEach>
                 </div>
-            </form>
-            <div class="sort-button-position">
-                <button class="sorting-button" id="sortButton">
-                <span class="sorting-button-text">
-                    <i class="material-icons">sort</i> Sort by
-                    <i class="material-icons dropdown-arrow" id="dropdownArrow">arrow_drop_down</i>
-                </span>
-                </button>
-                <div class="sort-dropdown" id="sortDropdown">
-                    <ul>
-                        <li href="#"><a >Date: Newest first</a></li>
-                        <li href="#"><a>Date: Oldest first</a></li>
-                        <li href="#"><a>Comments: High to Low</a></li>
-                        <li href="#"><a>Comments: Low to High</a></li>
-                    </ul>
+                <div class="sort-button-position">
+                    <select name="order" class="sorting-button" id="sortButton" onchange="this.form.submit()">
+                        <option value="newest" ${(empty param.order || param.order == 'newest') ? 'selected': ''}>Newest</option>
+                        <option value="oldest" ${param.order == 'oldest' ? 'selected': ''}>Oldest</option>
+                        <option value="most_answers" ${param.order == 'most_answers' ? 'selected': ''}>Most Answers</option>
+                        <option value="least_answers" ${param.order == 'least_answers' ? 'selected': ''}>Least Answers</option>
+                    </select>
                 </div>
-            </div>
+            </form>
+
         </div>
         <div>
             <c:if test="${empty query}">
