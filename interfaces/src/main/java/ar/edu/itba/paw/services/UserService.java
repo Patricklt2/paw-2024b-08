@@ -2,7 +2,6 @@ package ar.edu.itba.paw.services;
 
 import java.util.Optional;
 
-import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
@@ -40,33 +39,31 @@ public interface UserService {
     @Deprecated
     void removeUserRole(long id, Roles role);
 
-
     /**
      * Make an admin by the user ID in the Service
      *
-     * @param id   The ID of the user to make admin.
+     * @param id The ID of the user to make admin.
      */
     void makeAdmin(long id);
 
     /**
      * Set a user's role by its ID in the Service
      *
-     * @param id   The ID of the user to be blocked.
+     * @param id The ID of the user to be blocked.
      */
     void blockUser(long id);
 
     /**
      * Remove an admin by the user ID in the Service
      *
-     * @param id   The ID of the user whose admin will be stripped.
+     * @param id The ID of the user whose admin will be stripped.
      */
     void removeAdmin(long id);
-
 
     /**
      * Remove a user's role by its ID in the Service
      *
-     * @param id   The ID of the user to unblock.
+     * @param id The ID of the user to unblock.
      */
     void unblockUser(long id);
 
@@ -133,7 +130,7 @@ public interface UserService {
     /**
      * Set a user's profile picture in the Service
      *
-     * @param user User to set the profile picture for.
+     * @param user  User to set the profile picture for.
      * @param image The image that will be used as the profile picture.
      * @throws InvalidEntryException If the imageId does not exist in the DB
      */
