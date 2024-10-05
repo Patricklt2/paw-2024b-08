@@ -1,6 +1,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 <!DOCTYPE html>
 <html lang="<spring:message code='misc.language.code' />">
@@ -23,25 +24,47 @@
 </c:choose>
 <main>
     <div class="user-box">
-        <div class="user-left">
-            <div class="profile-picture" id="profile-picture">
-                <span class="initial"><c:out value="${user.username.substring(0, 1).toUpperCase()}" /></span>
+        <form:form class="user-left" action="${pageContext.request.contextPath}/user/${user.username}" method="post" modelAttribute="pfp_form" enctype="multipart/form-data">
+            <c:if test="${isCurrentUsersProfile}">
+                <form:input
+                    type="file"
+                    accept="image/png,image/jpeg"
+                    id="pfp"
+                    path="attachments"
+                    name="attachments[]"
+                    cssStyle="display: none"
+                    onchange="this.form.submit()"
+                />
+                <form:errors path="attachments" element="p" cssStyle="color:red"/>
+            </c:if>
+            <div class="profile-picture" id="profile-picture" onclick="document.querySelector('input#pfp')?.click()">
+                <c:choose>
+                    <c:when test="${user.profilePicture != null}">
+                        <img
+                            src="<c:out value='${pageContext.request.contextPath}/api/images/${user.profilePicture}' />"
+                            alt="<spring:message code='page.profile.pfp' />"
+                        />
+                    </c:when>
+                    <c:otherwise>
+                        <span class="initial"><c:out value="${user.username.substring(0, 1).toUpperCase()}" /></span>
+                    </c:otherwise>
+                </c:choose>
                 <c:if test="${isCurrentUsersProfile}">
                     <div class="edit-overlay">
                         <i class="material-icons">edit</i>
-                        <span>Cambiar foto</span>
+                        <span><spring:message code="page.profile.pfp.edit" /></span>
                     </div>
                 </c:if>
             </div>
             <p class="username"><c:out value="${user.username}" /></p>
-        </div>
+        </form:form>
 
         <div class="user-right">
             <div class="section">
                 <p class="section-title"><spring:message code="page.profile.my.info" /></p>
                 <div class="user-info">
                     <p><strong><spring:message code="page.profile.email" />:</strong> <c:out value="${user.email}" /></p>
-                    <p><strong><spring:message code="page.profile.language" />:</strong> English</p>
+                    <p><strong><spring:message code="page.profile.language" />:</strong> <spring:message code="misc.language.name" /></p>
                 </div>
             </div>
 
