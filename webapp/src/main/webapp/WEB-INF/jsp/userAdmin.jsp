@@ -5,13 +5,15 @@
 <!DOCTYPE html>
 <html lang="<spring:message code='misc.language.code' />">
 <head>
-    <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
+    <link rel="icon" href="${pageContex.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/userAdmin.css" rel="stylesheet"/>
     <title><spring:message code="page.profile.tab.title" /></title>
     <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
 </head>
 <body>
-<jsp:include page="components/navbar.jsp"/>
+<jsp:include page="components/navbar.jsp">
+    <jsp:param name="current" value="admin"/>
+</jsp:include>
 
 <h1 class="profile-title"><spring:message code="page.admin.profile.title" /></h1>
 <main>
@@ -19,9 +21,9 @@
     <div class="admin-container">
         <div class="admin-menu">
             <ul>
-                <li id="users" class="${current_view == 'users' ? 'menu-item selected' : 'menu-item not-selected'}"><a href="${pageContext.request.contextPath}/admin/users"><spring:message code="page.admin.users"/></a></li>
-                <li id="blocked-users" class="${current_view == 'blockedUsers' ? 'menu-item selected' : 'menu-item not-selected'}"><a href="${pageContext.request.contextPath}/admin/blockedUsers"><spring:message code="page.admin.blockedUsers"/></a></li>
-                <li id="reports" class="${(current_view == 'threads' || current_view == 'answers') ? 'menu-item selected' : 'menu-item not-selected'}"><a href="${pageContext.request.contextPath}/admin/reports/threads"><spring:message code="page.admin.reports"/></a></li>
+                <li id="users" onclick="location.href='${pageContext.request.contextPath}/admin/users';" style="cursor: pointer;" class="${current_view == 'users' ? 'menu-item selected' : 'menu-item not-selected'}"><a class="admin-menu-options" ><spring:message code="page.admin.users"/></a></li>
+                <li id="blocked-users" onclick="location.href='${pageContext.request.contextPath}/admin/blockedUsers';" class="${current_view == 'blockedUsers' ? 'menu-item selected' : 'menu-item not-selected'}"><a class="admin-menu-options"><spring:message code="page.admin.blockedUsers"/></a></li>
+                <li id="reports" onclick="location.href='${pageContext.request.contextPath}/admin/reports/threads';" class="${(current_view == 'threads' || current_view == 'answers') ? 'menu-item selected' : 'menu-item not-selected'}"><a class="admin-menu-options"><spring:message code="page.admin.reports"/></a></li>
             </ul>
         </div>
 
@@ -29,47 +31,44 @@
 
         <c:when test="${current_view.equals('users')}">
 
-        <form action="${pageContext.request.contextPath}/admin/users?userQuery={userQuery}" method="get">
-            <input type="text" name="userQuery" placeholder="Search for a user" required />
-            <button type="submit">Search</button>
-        </form>
-
         <div class="content-area">
+            <form action="${pageContext.request.contextPath}/admin/users?userQuery={userQuery}" method="get">
+                <input class="user-search-tab" type="text" name="userQuery" placeholder="Search for a user" required />
+                <button type="submit" class="search-user-button">Search</button>
+            </form>
             <div id="blocked-users-list" class="content-block">
                 <div class="blocked-users-table">
                     <c:choose>
                         <c:when test="${user != null}">
-                            <span>${user.username}</span>
+                            <span class="user-name">${user.username}</span>
                             <c:if test="${isAdmin}">
-                                <span>Admin </span>
-                            </c:if>
-                            <c:if test="${isBlocked}">
-                                <span>Blocked</span>
+                                <span class="admin-label">Admin</span>
                             </c:if>
 
-                            <c:choose>
-                                <c:when test="${isBlocked}">
-                                    <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${user.id}" method="post">
-                                        <button type="submit">Unblock</button>
+                            <div class="user-status">
+                                <c:if test="${isBlocked}">
+                                    <span class="blocked-status">Blocked</span>
+                                    <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${user.id}" method="post" style="display: inline;">
+                                        <button type="submit" class="unblock-button">Unblock</button>
                                     </form>
-                                </c:when>
-                                <c:otherwise>
-                                    <form action="${pageContext.request.contextPath}/admin/users/block?id=${user.id}" method="post">
-                                        <button type="submit">Block</button>
+                                </c:if>
+                                <c:if test="${!isBlocked}">
+                                    <form action="${pageContext.request.contextPath}/admin/users/block?id=${user.id}" method="post" style="display: inline;">
+                                        <button type="submit" class="block-button">Block</button>
                                     </form>
-                                </c:otherwise>
-                            </c:choose>
+                                </c:if>
+                            </div>
 
                             <c:choose>
                                 <c:when test="${isCurrentUserRootAdmin}">
                                     <c:choose>
                                         <c:when test="${isAdmin && !isRootAdmin}">
-                                            <form action="${pageContext.request.contextPath}/admin/users/removeAdmin?id=${user.id}" method="post">
+                                            <form action="${pageContext.request.contextPath}/admin/users/removeAdmin?id=${user.id}" method="post" style="display: inline;">
                                                 <button type="submit">Remove Admin</button>
                                             </form>
                                         </c:when>
                                         <c:otherwise>
-                                            <form action="${pageContext.request.contextPath}/admin/users/makeAdmin?id=${user.id}" method="post">
+                                            <form action="${pageContext.request.contextPath}/admin/users/makeAdmin?id=${user.id}" method="post" style="display: inline;">
                                                 <button type="submit">Make Admin</button>
                                             </form>
                                         </c:otherwise>
@@ -85,18 +84,26 @@
         <c:when test="${current_view.equals('blockedUsers')}">
         <div class="content-area">
             <div id="blocked-users-list" class="content-block">
-                <h3 class="admin-section-titles"><spring:message code="page.admin.blockedUsers"/></h3>
-                <div class="blocked-users-table">
+                <h3 class="admin-section-titles">
+                    <spring:message code="page.admin.blockedUsers"/>
+                </h3>
+                <div class="blocked-users-table-busec">
                     <c:forEach var="user" items="${blocked_users}">
-                        <div class="blocked-user-row">
-                            <span class="blocked-user-name"><c:out value="${user.username}"/></span>
+                        <div class="blocked-user-row-busec">
+                <span class="user-name">
+                    <c:out value="${user.username}"/>
+                </span>
                             <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${user.id}" method="POST" style="display: inline;">
-                                <button type="submit"><spring:message code="page.admin.blockedUsers.unblock"/></button>
+                                <button type="submit" class="unblock-button">
+                                    <spring:message code="page.admin.blockedUsers.unblock"/>
+                                </button>
                             </form>
                         </div>
                     </c:forEach>
                 </div>
             </div>
+
+
             <jsp:include page="components/paging.jsp" >
                 <jsp:param name="urlPath" value="admin/blockedUsers" />
                 <jsp:param name="totalPages" value="${pagination.totalPages}" />

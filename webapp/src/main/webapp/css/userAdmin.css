@@ -4,7 +4,7 @@
 }
 
 .profile-title {
-    padding-left: 40px;
+    padding-left: 20px;
 }
 
 .admin-menu {
@@ -12,6 +12,7 @@
     background-color: #f5f5f5;
     border-right: 1px solid #dcdcdc;
     padding: 20px;
+    text-decoration: none;
 }
 
 .admin-menu ul {
@@ -32,6 +33,7 @@
     border-radius: 5px;
     font-size: 18px;
     font-weight: bold;
+    cursor: pointer
 }
 
 .admin-menu .not-selected {
@@ -39,9 +41,10 @@
     border-radius: 5px;
     font-size: 18px;
     font-weight: bold;
+    cursor: pointer
 }
 
-.admin-menu .not-selected:hover{
+.admin-menu .not-selected:hover {
     background-color: #d2d2d2;
     color: black;
 }
@@ -49,31 +52,109 @@
 .content-area {
     flex-grow: 1;
     padding: 20px;
+    background-color: #fff;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    margin: 20px 80px;
 }
 
 .content-block {
     display: block;
 }
 
-#blocked-users-list, #reports-list {
-    padding: 10px;
-    background-color: #fff;
-    border-radius: 5px;
-    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
-}
-
-
 .blocked-users-table {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 5px;
+    padding-left: 10px;
+    border-bottom: 1px solid lightgrey;
+    margin-top: 6px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
 }
+
+.blocked-users-table-busec {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 12px;
+}
+
 
 .blocked-user-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid #dcdcdc;
+    width: 100%;
+}
+
+.blocked-user-row-busec {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 5px;
+    padding-left: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid lightgrey;
+    margin-bottom: 12px;
+}
+
+
+.user-status {
+    display: flex;
+    align-items: center;
+}
+
+.blocked-status {
+    margin-right: 10px;
+}
+
+.user-name {
+    margin-right: 50px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #015689;
+}
+
+.block-button {
+    padding: 5px 15px;
+    background-color: #c51515;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 20px
+}
+
+.block-button:hover {
+    background-color: #a11212;
+}
+
+.user-search-tab {
+    border-radius: 50px;
+    height: 28px;
+    width: 250px;
+    padding-left: 12px;
+    font-size: 14px;
+    border: 2px solid darkgrey;
+}
+
+.search-user-button {
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 5px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease, border 0.3s ease;
+    background-color: #002e44;
+    color: #f6f6f6;
+    border: 2px solid #002e44;
+}
+
+.search-user-button:hover{
+    background-color: #007bff;
+    border-color: #007bff;
 }
 
 .blocked-user-name {
@@ -88,6 +169,7 @@
     border: none;
     border-radius: 5px;
     cursor: pointer;
+    margin-right: 20px
 }
 
 .unblock-button:hover {
@@ -96,7 +178,7 @@
 
 .report-buttons {
     margin-bottom: 10px;
-    display:flex;
+    display: flex;
     padding-left: 10px;
 }
 
@@ -117,9 +199,12 @@
     background-color: #003e81;
 }
 
-.admin-section-titles{
+.admin-section-titles {
     font-size: 24px;
     margin-top: 6px;
     font-weight: bold;
 }
 
+.admin-menu-options{
+    text-decoration: none;
+}
