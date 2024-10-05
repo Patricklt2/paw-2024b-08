@@ -134,5 +134,5 @@ public interface UserService {
      * @param image The image that will be used as the profile picture.
      * @throws InvalidEntryException If the imageId does not exist in the DB
      */
-    void setUserPicture(User user, Image image);
+    void setUserPicture(User user, byte[] image);
 }
