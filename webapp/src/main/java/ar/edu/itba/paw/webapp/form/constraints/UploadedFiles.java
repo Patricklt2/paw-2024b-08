@@ -18,4 +18,6 @@ public @interface UploadedFiles {
     Class<? extends Payload>[] payload() default {};
 
     boolean required() default false;
+
+    int maxFiles() default 5;
 }
