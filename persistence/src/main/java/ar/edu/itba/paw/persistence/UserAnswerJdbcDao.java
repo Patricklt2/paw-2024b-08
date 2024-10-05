@@ -539,7 +539,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             u.image_id
                         ORDER BY a.created_at DESC
                         LIMIT ? OFFSET ?;
-                        """, filter);
+                        """, filter.getQueryFor(UserAnswer.class));
 
         List<UserAnswerReport> reports = jdbcTemplate
                 .query(query, REPORT_ROW_MAPPER, pageSize, (pageNum - 1) * pageSize)
@@ -553,7 +553,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             JOIN answers a ON ar.answer_id = a.id
                             LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
                         %s
-                        """, filter);
+                        """, filter.getQueryFor(UserAnswer.class));
 
         final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(totalQuery, Long.class));
 
@@ -562,17 +562,17 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     @Override
     public Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final long pageNum, final long pageSize) {
-        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.OpenAnswer);
+        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.Open);
     }
 
     @Override
     public Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final long pageNum, final long pageSize) {
-        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.ApprovedAnswer);
+        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.Approved);
     }
 
     @Override
     public Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final long pageNum, final long pageSize) {
-        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.RejectedAnswer);
+        return getAnswerReportsPaginated(pageNum, pageSize, UserThreadJdbcDao.Filters.Rejected);
     }
 
     @Override
