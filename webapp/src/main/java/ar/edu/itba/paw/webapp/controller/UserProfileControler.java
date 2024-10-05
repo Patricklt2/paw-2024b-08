@@ -50,8 +50,16 @@ public class UserProfileControler {
         if (user == null) {
             return new ModelAndView("404");
         }
+        Optional<User> currentUser = uS.getCurrentUser();
+
+        boolean isCurrentUsersProfile = false;
+
+        if (currentUser.isPresent()) {
+            isCurrentUsersProfile = currentUser.get().equals(user);
+        }
 
         ModelAndView mav = new ModelAndView("userProfile");
+        mav.addObject("isCurrentUsersProfile", isCurrentUsersProfile);
         mav.addObject("user", user);
         return mav;
     }
