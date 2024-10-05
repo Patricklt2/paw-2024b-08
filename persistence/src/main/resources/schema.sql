@@ -202,8 +202,8 @@ CREATE TABLE IF NOT EXISTS answer_replies
 );
 
 -- TODO delete after deployment -------------------------------
-ALTER TABLE answers
-    DROP CONSTRAINT IF EXISTS answers_user_id_thread_id_key;
+-- ALTER TABLE answers
+--    DROP CONSTRAINT IF EXISTS answers_user_id_thread_id_key;
 
 -- ESTO CORRANLO UNA SOLA VEZ PARA MODIFICAR SUS TABLAS LOCALMENTE, DESPUES COMENTENLO
 
