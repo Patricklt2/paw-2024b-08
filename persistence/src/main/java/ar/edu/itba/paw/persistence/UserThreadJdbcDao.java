@@ -774,6 +774,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         SELECT COUNT(*)
                         FROM thread_reports tr
                             JOIN report_status rs ON tr.report_status = rs.id
+                            JOIN threads t ON t.id = tr.thread_id
+                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
                         %s
                         """, filter);
 
