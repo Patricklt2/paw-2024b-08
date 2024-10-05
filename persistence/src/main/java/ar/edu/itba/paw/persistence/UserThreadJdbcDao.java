@@ -1049,7 +1049,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         }
 
         private static String query(final String status) {
-            return String.format("WHERE rs.status = '%s'", status);
+            return String.format("WHERE rs.status = '%s' AND th.thread_id IS NOT NULL ", status);
         }
 
         @Override
