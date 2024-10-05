@@ -763,7 +763,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         ORDER BY t.created_at DESC
                         LIMIT ? OFFSET ?;
                         """,
-                        filter);
+                        filter.getQueryFor(UserThread.class));
 
         List<UserThreadReport> reports = jdbcTemplate.query(query,
                 REPORT_ROW_MAPPER,
@@ -777,7 +777,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             JOIN threads t ON t.id = tr.thread_id
                             LEFT JOIN thread_hidden th ON t.id = th.thread_id
                         %s
-                        """, filter);
+                        """, filter.getQueryFor(UserThread.class));
 
         final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(totalQuery, Long.class));
 
@@ -786,17 +786,17 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, Filters.OpenThread);
+        return getThreadReportsPaginated(pageNum, pageSize, Filters.Open);
     }
 
     @Override
     public Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, Filters.ApprovedThread);
+        return getThreadReportsPaginated(pageNum, pageSize, Filters.Approved);
     }
 
     @Override
     public Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, Filters.RejectedThread);
+        return getThreadReportsPaginated(pageNum, pageSize, Filters.Rejected);
     }
 
     @Override
@@ -1036,29 +1036,26 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     public enum Filters {
         All(),
-        OpenThread(ReportStatus.OPEN, true),
-        ApprovedThread(ReportStatus.APPROVED, true),
-        RejectedThread(ReportStatus.REJECTED, true),
-        OpenAnswer(ReportStatus.OPEN, false),
-        ApprovedAnswer(ReportStatus.APPROVED, false),
-        RejectedAnswer(ReportStatus.REJECTED, false);
+        Open(ReportStatus.OPEN),
+        Approved(ReportStatus.APPROVED),
+        Rejected(ReportStatus.REJECTED);
 
-        private final String query;
-        private final boolean isThreadFilter;
+        final String query;
 
-        Filters(final ReportStatus status, boolean isThreadFilter) {
-            this.query = query(status.toString(), isThreadFilter);
-            this.isThreadFilter = isThreadFilter;
+        Filters(final ReportStatus status) {
+            this.query = query(status.toString());
         }
 
         Filters() {
             this.query = "";
-            this.isThreadFilter = false;
         }
 
-        private static String query(final String status, boolean isThreadFilter) {
-            String condition = isThreadFilter ? "th.thread_id IS NOT NULL" : "ah.answer_id IS NOT NULL";
-            return String.format("WHERE rs.status = '%s' AND %s", status, condition);
+        private static String query(final String status) {
+            return String.format("WHERE rs.status = '%s'", status);
+        }
+
+        public String getQueryFor(Class<?> containerClass) {
+            return query.isEmpty() ? query : String.format("%s AND %s", query, containerClass.equals(UserThread.class) ? "th.thread_id IS NOT NULL" : "ah.answer_id IS NOT NULL");
         }
 
         @Override
