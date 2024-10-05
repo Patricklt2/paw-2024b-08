@@ -10,6 +10,8 @@ import java.util.Objects;
 public class UserAnswer extends UserContentWithAttachments {
     private final Long threadId;
     private final long votesCount;
+    private final long level;
+    private final boolean hasReplies;
 
     /**
      * @param id          The identifier of the answer.
@@ -20,11 +22,16 @@ public class UserAnswer extends UserContentWithAttachments {
      * @param attachments The attachments ids of the answer.
      * @param votesCount  The amount of votes the answer has.
      * @param isHidden    Whether the content should be shown or not.
+     * @param level       Indicates the level in the reply hierarchy
+     * @param hasReplies  Indicates whether an answer has replies or not.
      */
     public UserAnswer(final long id, final UserWithoutRoles user, final long threadId, final String body,
-            final Timestamp createdAt, final List<Long> attachments, final long votesCount, final boolean isHidden) {
+            final Timestamp createdAt, final List<Long> attachments, final long votesCount, final boolean isHidden,
+                      final long level, final boolean hasReplies) {
         super(id, user, body, createdAt, isHidden);
 
+        this.level = level;
+        this.hasReplies = hasReplies;
         this.threadId = threadId;
         this.votesCount = votesCount;
         this.setAttachments(attachments);
@@ -40,7 +47,7 @@ public class UserAnswer extends UserContentWithAttachments {
      */
     public UserAnswer(final long id, final UserWithoutRoles user, final long threadId, final String body,
             final Timestamp createdAt, final List<Long> attachments) {
-        this(id, user, threadId, body, createdAt, attachments, 0, false);
+        this(id, user, threadId, body, createdAt, attachments, 0, false, 0, false);
     }
 
     /**
@@ -57,6 +64,16 @@ public class UserAnswer extends UserContentWithAttachments {
         return votesCount;
     }
 
+    /**
+     * @return The level of the answer.
+     */
+    public long getLevel() {return level;}
+
+    /**
+     * @return Whether the answer has replies.
+     */
+    public boolean getHasReplies() {return hasReplies;}
+
     @Override
     public boolean equals(final Object obj) {
         if (this == obj)
@@ -66,18 +83,20 @@ public class UserAnswer extends UserContentWithAttachments {
             return false;
 
         return Objects.equals(threadId, other.getThreadId()) &&
-                Objects.equals(votesCount, other.getVotesCount());
+                Objects.equals(votesCount, other.getVotesCount()) &&
+                Objects.equals(level, other.getLevel()) &&
+                Objects.equals(hasReplies, other.hasReplies);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), getIsHidden(), threadId, votesCount);
+        return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), getIsHidden(), threadId, votesCount, level, hasReplies);
     }
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, user=%s, threadId=%d, body_hash=%s, votesCount=%s, hidden=%b]",
+        return String.format("%s[id=%d, user=%s, threadId=%d, body_hash=%s, votesCount=%s, hidden=%b, level=%d, hasReplies=%b]",
                 getClass().getSimpleName(), getId(), getUser(), getThreadId(), getBody().hashCode(), getVotesCount(),
-                getIsHidden());
+                getIsHidden(), getLevel(), getHasReplies());
     }
 }
