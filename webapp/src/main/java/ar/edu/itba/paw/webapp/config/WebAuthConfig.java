@@ -71,6 +71,18 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     }
 
     // TODO: Move to a separate class
+    private AuthorizationDecision ownsProfile(Authentication auth, String username) {
+        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
+            return new AuthorizationDecision(false);
+        }
+
+        User user = details.getUser();
+
+        return new AuthorizationDecision(
+                Objects.equals(username, user.getUsername()) && user.getRoles().contains(Roles.USER));
+    };
+
+    // TODO: Move to a separate class
     private AuthorizationDecision ownsThread(Authentication auth, long threadId) {
         if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
             return new AuthorizationDecision(false);
@@ -125,8 +137,10 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/admin/**").hasAuthority(Roles.ADMIN.toString())
                         .requestMatchers("/createThread").hasAuthority(Roles.USER.toString())
-                        .requestMatchers(HttpMethod.POST, "/thread/{id}/reportThread").hasAuthority(Roles.USER.toString())
-                        .requestMatchers(HttpMethod.POST, "/thread/{id}/answer/{id}/reportAnswer").hasAuthority(Roles.USER.toString())
+                        .requestMatchers(HttpMethod.POST, "/thread/{id}/reportThread")
+                        .hasAuthority(Roles.USER.toString())
+                        .requestMatchers(HttpMethod.POST, "/thread/{id}/answer/{id}/reportAnswer")
+                        .hasAuthority(Roles.USER.toString())
                         .requestMatchers(HttpMethod.POST, "/thread/{id}/selectAnswer")
                         .access((authentication, context) -> ownsThread(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
@@ -145,6 +159,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers("/thread/{id}/delete")
                         .access((authentication, context) -> ownsThread(authentication.get(),
                                 Long.parseLong(context.getVariables().get("id"))))
+                        .requestMatchers(HttpMethod.POST, "/user/{username}/**")
+                        .access((authentication, context) -> ownsProfile(authentication.get(),
+                                context.getVariables().get("username")))
                         .requestMatchers("/logout").authenticated()
                         .requestMatchers("/admin/**").hasAuthority(Roles.ADMIN.toString())
                         .requestMatchers("/admin/users/makeAdmin").hasAuthority(Roles.ROOT_ADMIN.toString())
