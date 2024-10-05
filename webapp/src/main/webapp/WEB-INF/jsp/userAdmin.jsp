@@ -5,7 +5,7 @@
 <!DOCTYPE html>
 <html lang="<spring:message code='misc.language.code' />">
 <head>
-    <link rel="icon" href="${pageContex.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
+    <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/userAdmin.css" rel="stylesheet"/>
     <title><spring:message code="page.profile.tab.title" /></title>
     <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
@@ -111,11 +111,12 @@
             </jsp:include>
             </c:when>
             <c:when test="${current_view == 'threads' || current_view == 'answers'}">
+            <div class="content-area">
                 <div id="reports-list" class="content-block" style="display: block;">
                     <h3 class="admin-section-titles">Reports</h3>
                     <div class="report-buttons">
-                        <button><a href="${pageContext.request.contextPath}/admin/reports/threads"><spring:message code="page.admin.reports.threads"/></a></button>
-                        <button><a href="${pageContext.request.contextPath}/admin/reports/answers"><spring:message code="page.admin.reports.answers"/></a></button>
+                        <button onclick="location.href='${pageContext.request.contextPath}/admin/reports/threads';"><a><spring:message code="page.admin.reports.threads"/></a></button>
+                        <button onclick="location.href='${pageContext.request.contextPath}/admin/reports/answers';"><a><spring:message code="page.admin.reports.answers"/></a></button>
                     </div>
                     <c:choose>
                         <c:when test="${current_view.equals('threads')}">
@@ -124,21 +125,21 @@
                                 <c:forEach var="thread_report" items="${thread_reports}">
                                     <div class="answer-report" id="${thread_report.id}">
                                         <div class="ar-body">
-                                            <p><strong><spring:message code="page.admin.reports.threads.title"/>:</strong> <c:out value="${thread_report.reportedThread.title}"/></p>
-                                            <p><strong><spring:message code="page.admin.reports.threads.body"/>:</strong> <c:out value="${thread_report.reportedThread.body}"/></p>
-                                            <p><strong><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${thread_report.reportReason}"/></p>
+                                            <p><strong class="reports-titles"><spring:message code="page.admin.reports.threads.title"/>:</strong> <c:out value="${thread_report.reportedThread.title}"/></p>
+                                            <p><strong class="reports-titles"><spring:message code="page.admin.reports.threads.body"/>:</strong> <c:out value="${thread_report.reportedThread.body}"/></p>
+                                            <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${thread_report.reportReason}"/></p>
 
                                             <div class="ar-footer">
                                                 <form action="${pageContext.request.contextPath}/admin/reports/threads/accept?id=${thread_report.id}" method="POST" style="display: inline;">
-                                                    <button type="submit"><spring:message code="page.admin.reports.accept"/></button>
+                                                    <button type="submit" class="unblock-button"><spring:message code="page.admin.reports.accept"/></button>
                                                 </form>
 
                                                 <form action="${pageContext.request.contextPath}/admin/reports/threads/acceptAndBlock?id=${thread_report.id}" method="POST" style="display: inline;">
-                                                    <button type="submit"><spring:message code="page.admin.reports.accept.block"/></button>
+                                                    <button type="submit" class="accept-block-button"><spring:message code="page.admin.reports.accept.block"/></button>
                                                 </form>
 
                                                 <form action="${pageContext.request.contextPath}/admin/reports/threads/reject?id=${thread_report.id}" method="POST" style="display: inline;">
-                                                    <button type="submit"><spring:message code="page.admin.reports.reject"/></button>
+                                                    <button type="submit" class="block-button"><spring:message code="page.admin.reports.reject"/></button>
                                                 </form>
                                             </div>
                                         </div>
@@ -157,20 +158,20 @@
                                 <c:forEach var="answer_report" items="${answer_reports}">
                                     <div class="answer-report" id="${answer_report.id}">
                                         <div class="ar-body">
-                                            <p><strong><spring:message code="page.admin.reports.answers.body"/>:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></p>
-                                            <p><strong><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${answer_report.reportReason}"/></p>
+                                            <p><strong class="reports-titles"><spring:message code="page.admin.reports.answers.body"/>:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></p>
+                                            <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${answer_report.reportReason}"/></p>
 
                                             <div class="ar-footer">
                                                 <form action="${pageContext.request.contextPath}/admin/reports/answers/accept?id=${answer_report.id}" method="POST" style="display: inline;">
-                                                    <button type="submit"><spring:message code="page.admin.reports.accept"/></button>
+                                                    <button type="submit"  class="unblock-button"><spring:message code="page.admin.reports.accept"/></button>
                                                 </form>
 
                                                 <form action="${pageContext.request.contextPath}/admin/reports/answers/acceptAndBlock?id=${answer_report.id}" method="POST" style="display: inline;">
-                                                    <button type="submit"><spring:message code="page.admin.reports.accept.block"/></button>
+                                                    <button type="submit" class="accept-block-button"><spring:message code="page.admin.reports.accept.block"/></button>
                                                 </form>
 
                                                 <form action="${pageContext.request.contextPath}/admin/reports/answers/reject?id=${answer_report.id}" method="POST" style="display: inline;">
-                                                    <button type="submit"><spring:message code="page.admin.reports.reject"/></button>
+                                                    <button type="submit" class="block-button" ><spring:message code="page.admin.reports.reject"/></button>
                                                 </form>
                                             </div>
                                         </div>
@@ -187,6 +188,7 @@
                 </div>
             </c:when>
             </c:choose>
+        </div>
     </div>
 
 
