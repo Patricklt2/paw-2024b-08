@@ -25,6 +25,5 @@
 
     <%-- Really big chances the user will see its reply at the top after creating it --%>
     <input type="hidden" name="page" value="1" />
-    <input type="hidden" name="order" value="asc" />
-    <input type="hidden" name="argument" value="creation" />
+    <input type="hidden" name="order" value="newest" />
 </form:form>

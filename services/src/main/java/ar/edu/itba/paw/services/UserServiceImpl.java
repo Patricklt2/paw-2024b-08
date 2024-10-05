@@ -159,9 +159,16 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void setUserPicture(User user, Image image) {
+    public void setUserPicture(User user, byte[] image) {
+        LOGGER.debug("Setting profile picture to user {}", user);
+
+        LOGGER.debug("Creating profile picture in DAO for user {}", user);
+        final Image pfp = imageService.create(image);
+
         try {
-            userDao.setUserPicture(user.getId(), image.getId());
+            LOGGER.debug("Setting profile picture {} to user {}", pfp, user);
+            userDao.setUserPicture(user.getId(), pfp.getId());
+            LOGGER.info("Set profile picture {} to user {}", pfp.getId(), user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user profile picture", e);
             throw new IllegalArgumentException("Invalid user profile picture");
