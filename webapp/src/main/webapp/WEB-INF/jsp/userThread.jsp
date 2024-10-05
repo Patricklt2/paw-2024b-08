@@ -79,6 +79,15 @@
         </jsp:include>
         </div>
 
+        <form id="answer-search" class="answer-search" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}' />" method="get">
+            <div class="sort-button-position">
+                <select name="order" class="sorting-button" id="sortButton" onchange="this.form.submit()">
+                    <option value="newest" ${(empty param.order || param.order == 'newest') ? 'selected': ''}>Newest</option>
+                    <option value="oldest" ${param.order == 'oldest' ? 'selected': ''}>Oldest</option>
+                </select>
+            </div>
+        </form>
+
         <c:forEach var="answer" items="${answers}">
             <article class="answer">
                 <div class="answer-content">
