@@ -42,16 +42,16 @@ public class AdminPanelController {
         ModelAndView mav = new ModelAndView("userAdmin");
         mav.addObject("current_view", "users");
         if (!userQuery.isEmpty()) {
-            Optional<User> user = userService.findByUsername(userQuery);
-            if (user.isPresent()) {
-                mav.addObject("user", user.get());
-                mav.addObject("isAdmin", user.get().isAdmin());
-                mav.addObject("isRootAdmin", user.get().isRootAdmin());
-                mav.addObject("isBlocked", user.get().isBlocked());
+            Optional<User> userMatch = userService.findByUsername(userQuery);
+            if (userMatch.isPresent()) {
+                mav.addObject("userMatch", userMatch.get());
+                mav.addObject("isMatchAdmin", userMatch.get().isAdmin());
+                mav.addObject("isMatchRootAdmin", userMatch.get().isRootAdmin());
+                mav.addObject("isMatchBlocked", userMatch.get().isBlocked());
                 Optional<User> currentUser = userService.getCurrentUser();
                 currentUser.ifPresent(value -> mav.addObject("isCurrentUserRootAdmin", value.isRootAdmin()));
             } else {
-                mav.addObject("user", null);
+                mav.addObject("userMatch", null);
             }
         }
         return mav;
