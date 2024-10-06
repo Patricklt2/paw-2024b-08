@@ -19,28 +19,28 @@
 
 <main>
 
-    <jsp:include page="components/answer.jsp" >
-        <jsp:param name="id" value="${originalAnswer.id}" />
-        <jsp:param name="votesCount" value="${String.valueOf(originalAnswer.votesCount)}" />
-        <jsp:param name="body" value="${originalAnswer.body}" />
-        <jsp:param name="username" value="${originalAnswer.user.username}" />
-        <jsp:param name="threadId" value="${thread.id}" />
-        <jsp:param name="threadOwner" value="${thread.user.id}"/>
-        <jsp:param name="isCorrect" value="${thread.id == thread.correct}"/>
-        <jsp:param name="upvotedAnswers" value="${upvotedAnswers}" />
-        <jsp:param name="userData" value="${user_data}" />
-        <jsp:param name="userDataId" value="${user_data.id}" />
-        <jsp:param name="thread" value="${thread}" />
-    </jsp:include>
+    <button type="button" onclick="history.back()">Go Back</button>
 
-    <div class="button-position">
-        <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">
-            <spring:message code="page.thread.reply" />
-        </a>
+    <div class="original-answer">
+        <jsp:include page="components/answer.jsp" >
+            <jsp:param name="id" value="${originalAnswer.id}" />
+            <jsp:param name="votesCount" value="${String.valueOf(originalAnswer.votesCount)}" />
+            <jsp:param name="body" value="${originalAnswer.body}" />
+            <jsp:param name="username" value="${originalAnswer.user.username}" />
+            <jsp:param name="threadId" value="${thread.id}" />
+            <jsp:param name="threadOwner" value="${thread.user.id}"/>
+            <jsp:param name="isCorrect" value="${thread.id == thread.correct}"/>
+            <jsp:param name="upvotedAnswers" value="${upvotedAnswers}" />
+            <jsp:param name="userData" value="${user_data}" />
+            <jsp:param name="userDataId" value="${user_data.id}" />
+            <jsp:param name="thread" value="${thread}" />
+            <jsp:param name="answerRedirectionButton" value="${false}"/>
+        </jsp:include>
     </div>
 
-    <c:forEach var="answer" items="${answerAnswers}">
-        <c:set var="answerAttachments" value="${answer.attachments}" scope="request" />
+    <div class="answer-list">
+        <c:forEach var="answer" items="${answerAnswers}">
+            <c:set var="answerAttachments" value="${answer.attachments}" scope="request" />
             <jsp:include page="components/answer.jsp" >
                 <jsp:param name="id" value="${answer.id}" />
                 <jsp:param name="votesCount" value="${String.valueOf(answer.votesCount)}" />
@@ -53,8 +53,16 @@
                 <jsp:param name="userData" value="${user_data}" />
                 <jsp:param name="userDataId" value="${user_data.id}" />
                 <jsp:param name="thread" value="${thread}" />
+                <jsp:param name="answerRedirectionButton" value="${false}"/>
             </jsp:include>
-    </c:forEach>
+        </c:forEach>
+    </div>
+
+    <div class="button-position">
+        <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">
+            <spring:message code="page.thread.reply" />
+        </a>
+    </div>
 
     <div id="reportModal" class="modal" style="display:none">
         <div class="modal-content">
@@ -69,10 +77,16 @@
         <div class="modal-content">
             <span class="close" onclick="closeModal()">&times;</span>
             <jsp:include page="components/postAnswerForm.jsp">
-                <jsp:param name="postPath" value="thread/${thread.id}/answer/${originalAnswer.id}/postAnswer"/>
+                <jsp:param name="postPath" value="answer/${originalAnswer.id}/postAnswer"/>
             </jsp:include>
         </div>
     </div>
+
+    <jsp:include page="components/paging.jsp" >
+        <jsp:param name="urlPath" value="answer/${originalAnswer.id}" />
+        <jsp:param name="totalPages" value="${pagination.totalPages}" />
+        <jsp:param name="searchParam" value="page" />
+    </jsp:include>
 
 </main>
 </body>

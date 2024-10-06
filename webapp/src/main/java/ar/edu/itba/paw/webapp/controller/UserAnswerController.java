@@ -67,6 +67,7 @@ public class UserAnswerController {
         mav.addObject("originalAnswer", originalAnswer.get());
         mav.addObject("answerAnswers", answerAnswers.getContent());
         mav.addObject("errors", answerErrors);
+        mav.addObject("pagination", answerAnswers);
 
         return mav;
     }

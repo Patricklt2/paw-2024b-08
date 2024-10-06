@@ -60,6 +60,15 @@
                 </div>
             </div>
         </div>
+        <c:choose>
+            <c:when test="${param.answerRedirectionButton}">
+                <div class="comment-section">
+                    <a href="${pageContext.request.contextPath}/answer/${param.id}">
+                        <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment" />
+                    </a>
+                </div>
+            </c:when>
+        </c:choose>
     </div>
 
     <div class="attachments">
