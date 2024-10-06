@@ -15,37 +15,37 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 @Controller
 public class LandingController {
     private final UserService us;
-    private final TagService ts;
     private final UserThreadService uts;
-    private final UserAnswerService uas;
 
     @Autowired
-    public LandingController(final UserService us, final TagService ts,
-            final UserThreadService uts, final UserAnswerService uas) {
+    public LandingController(final UserService us, final UserThreadService uts) {
         this.us = us;
-        this.ts = ts;
         this.uts = uts;
-        this.uas = uas;
     }
 
     @RequestMapping(path = "/", method = RequestMethod.GET)
-    public ModelAndView landing(@RequestParam(defaultValue = "1") Integer page) {
+    public ModelAndView landing(@RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "newest") String order) {
         final ModelAndView mav = new ModelAndView("landing");
 
         if (page <= 0) {
             page = 1;
         }
 
-        Pagination<UserThread> pagination = uts.getPaginated(page, 15);
+        Map<String, Function<Integer, Pagination<UserThread>>> orderBy = Map.of(
+                "newest", (p) -> uts.getPaginatedCreatedAtDesc(p, 15),
+                "oldest", (p) -> uts.getPaginatedCreatedAtAsc(p, 15),
+                "most_answers", (p) -> uts.getPaginatedAnswerCountDesc(p, 15),
+                "least_answers", (p) -> uts.getPaginatedAnswerCountAsc(p, 15));
 
-        if (page != 1 && pagination.getContent().isEmpty()) {
-            pagination = uts.getPaginated(1, 15);
-        }
+        Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
 
         Optional<User> user = us.getCurrentUser();
 
