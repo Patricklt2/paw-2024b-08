@@ -191,21 +191,6 @@ CREATE TABLE IF NOT EXISTS answer_replies
     FOREIGN KEY (reply_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
--- TODO delete after deployment -------------------------------
--- ALTER TABLE answers
---    DROP CONSTRAINT IF EXISTS answers_user_id_thread_id_key;
-
---ALTER TABLE users
---    ADD COLUMN IF NOT EXISTS image_id BIGINT NULL;
-
---ALTER TABLE users
---    ADD CONSTRAINT fk_image_id
---        FOREIGN KEY (image_id) REFERENCES images (id)
---            ON DELETE SET NULL
---            ON UPDATE RESTRICT;
-
--- DROP TABLE tag_hierarchy;
-
 CREATE INDEX IF NOT EXISTS idx_thread_reports_report_status ON thread_reports (report_status);
 
 CREATE INDEX IF NOT EXISTS idx_threads_user_created_at ON threads (user_id, created_at);
