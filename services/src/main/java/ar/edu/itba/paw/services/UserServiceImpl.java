@@ -178,7 +178,7 @@ public class UserServiceImpl implements UserService {
     public void verifyUser(long id) {
         try {
             LOGGER.debug("Verifying user {}", id);
-            this.setUserRole(id, Roles.ADMIN);
+            this.setUserRole(id, Roles.USER);
             es.deleteById(id);
             LOGGER.info("Verified user {}", id);
         } catch (InvalidEntryException e) {
