@@ -7,7 +7,7 @@
     <div class="answer-content">
         <div class="${param.userData != null ? "meta-info" : "meta-info-padded"}">
                         <span>
-                           <!--spring:message code="page.thread.votecount" arguments="${param.votesCount}" htmlEscape="true"-->
+                           <spring:message code="page.thread.votecount" arguments="${requestScope.votesCount}" htmlEscape="true"/>
                         </span>
             <br />
             <a href="${pageContext.request.contextPath}/user/${param.username}">
@@ -20,7 +20,7 @@
     </div>
     <div class="answer-meta">
         <c:choose>
-            <c:when test='${param.upvotedAnswers.contains(param.id)}'>
+            <c:when test='${param.isUpvoted}'>
                 <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${param.threadId}/remove-upvote/${param.id}'/>">
                     <input type="hidden"/>
                     <button class="icon-button">
@@ -63,7 +63,7 @@
         <c:choose>
             <c:when test="${param.answerRedirectionButton}">
                 <div class="comment-section">
-                    <a href="${pageContext.request.contextPath}/answer/${param.id}">
+                    <a href="${pageContext.request.contextPath}/thread/${param.threadId}/answer/${param.id}">
                         <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment" />
                     </a>
                 </div>

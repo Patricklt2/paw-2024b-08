@@ -85,7 +85,7 @@ public class UserAnswerServiceImplTest {
         userAnswer.setAttachments(List.of(1L));
 
         Assert.assertNotNull(userAnswer);
-        Assert.assertEquals(1, userAnswer.getVotesCount());
+        Assert.assertEquals(1, userAnswer.getVotesCount().longValue());
         Assert.assertEquals(answer, userAnswer);
     }
 

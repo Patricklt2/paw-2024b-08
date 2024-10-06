@@ -22,15 +22,16 @@
     <button type="button" onclick="history.back()">Go Back</button>
 
     <div class="original-answer">
+        <c:set var="answerAttachments" value="${answer.attachments}" scope="request" />
+        <c:set var="votesCount" value="${originalAnswer.votesCount}" scope="request" />
         <jsp:include page="components/answer.jsp" >
             <jsp:param name="id" value="${originalAnswer.id}" />
-            <jsp:param name="votesCount" value="${String.valueOf(originalAnswer.votesCount)}" />
             <jsp:param name="body" value="${originalAnswer.body}" />
             <jsp:param name="username" value="${originalAnswer.user.username}" />
             <jsp:param name="threadId" value="${thread.id}" />
             <jsp:param name="threadOwner" value="${thread.user.id}"/>
             <jsp:param name="isCorrect" value="${thread.id == thread.correct}"/>
-            <jsp:param name="upvotedAnswers" value="${upvotedAnswers}" />
+            <jsp:param name="isUpvoted" value="${upvotedAnswers.contains(originalAnswer.id)}" />
             <jsp:param name="userData" value="${user_data}" />
             <jsp:param name="userDataId" value="${user_data.id}" />
             <jsp:param name="thread" value="${thread}" />
@@ -40,16 +41,16 @@
 
     <div class="answer-list">
         <c:forEach var="answer" items="${answerAnswers}">
+            <c:set var="votesCount" value="${answer.votesCount}" scope="request" />
             <c:set var="answerAttachments" value="${answer.attachments}" scope="request" />
             <jsp:include page="components/answer.jsp" >
                 <jsp:param name="id" value="${answer.id}" />
-                <jsp:param name="votesCount" value="${String.valueOf(answer.votesCount)}" />
                 <jsp:param name="body" value="${answer.body}" />
                 <jsp:param name="username" value="${answer.user.username}" />
                 <jsp:param name="threadId" value="${thread.id}" />
                 <jsp:param name="threadOwner" value="${thread.user.id}"/>
                 <jsp:param name="isCorrect" value="${answer.id == thread.correct}"/>
-                <jsp:param name="upvotedAnswers" value="${upvotedAnswers}" />
+                <jsp:param name="isUpvoted" value="${upvotedAnswers.contains(answer.id)}" />
                 <jsp:param name="userData" value="${user_data}" />
                 <jsp:param name="userDataId" value="${user_data.id}" />
                 <jsp:param name="thread" value="${thread}" />
@@ -77,13 +78,13 @@
         <div class="modal-content">
             <span class="close" onclick="closeModal()">&times;</span>
             <jsp:include page="components/postAnswerForm.jsp">
-                <jsp:param name="postPath" value="answer/${originalAnswer.id}/postAnswer"/>
+                <jsp:param name="postPath" value="thread/${thread.id}/answer/${originalAnswer.id}/postAnswer"/>
             </jsp:include>
         </div>
     </div>
 
     <jsp:include page="components/paging.jsp" >
-        <jsp:param name="urlPath" value="answer/${originalAnswer.id}" />
+        <jsp:param name="urlPath" value="thread/${thread.id}/answer/${originalAnswer.id}" />
         <jsp:param name="totalPages" value="${pagination.totalPages}" />
         <jsp:param name="searchParam" value="page" />
     </jsp:include>

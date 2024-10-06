@@ -18,6 +18,8 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 @Controller
@@ -35,8 +37,9 @@ public class UserAnswerController {
         this.userService = userService;
     }
 
-    @RequestMapping(path = "/answer/{answerId}", method = RequestMethod.GET)
+    @RequestMapping(path = "thread/{threadId}/answer/{answerId}", method = RequestMethod.GET)
     public ModelAndView answerDetail(@PathVariable Long answerId,
+                                     @PathVariable Long threadId,
                                      @RequestParam(defaultValue = "1") Integer page,
                                      @ModelAttribute("reportForm") ReportForm reportForm,
                                      BindingResult reportErrors,
@@ -50,36 +53,56 @@ public class UserAnswerController {
 
         Optional<UserAnswer> originalAnswer = userAnswerService.findById(answerId);
         if (originalAnswer.isEmpty()) {
-            return new ModelAndView("redirect:/");
+            return new ModelAndView("redirect:/thread/{threadId}");
         }
 
         Pagination<UserAnswer> answerAnswers = userAnswerService.findByAnswerPaginated(originalAnswer.get(), page, PAGE_SIZE);
 
-        long threadId = originalAnswer.get().getThreadId();
+        long tid = originalAnswer.get().getThreadId();
 
-        Optional<UserThread> thread = userThreadService.findById(threadId);
+        if (tid != threadId) {
+            return new ModelAndView("redirect:/thread/{threadId}");
+        }
+
+        Optional<UserThread> thread = userThreadService.findById(tid);
 
         if (thread.isEmpty()) {
             return new ModelAndView("redirect:/thread/{threadId}");
+        }
+
+        Optional<User> user = userService.getCurrentUser();
+
+        List<Long> upvotedAnswers;
+
+        boolean ownsThread;
+
+        if (user.isPresent()) {
+            upvotedAnswers = userAnswerService.getUpvotedAnswersIds(user.get(), thread.get());
+            ownsThread = user.get().getUsername().equals(thread.get().getOwner()) || user.get().isAdmin() || user.get().isRootAdmin();
+        } else {
+            upvotedAnswers = Collections.emptyList();
+            ownsThread = false;
         }
 
         mav.addObject("thread", thread.get());
         mav.addObject("originalAnswer", originalAnswer.get());
         mav.addObject("answerAnswers", answerAnswers.getContent());
         mav.addObject("errors", answerErrors);
+        mav.addObject("upvotedAnswers", upvotedAnswers);
         mav.addObject("pagination", answerAnswers);
 
         return mav;
     }
 
-    @RequestMapping(path = "/answer/{answerId}/postAnswer", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId}/answer/{answerId}/postAnswer", method = RequestMethod.POST)
     public ModelAndView answerDetailAnswer(@PathVariable Long answerId,
-                                         @ModelAttribute("reportForm") ReportForm reportForm,
-                                         BindingResult reportErrors,
-                                         @Valid @ModelAttribute("postAnswer") AnswerForm answerForm,
-                                         BindingResult answerErrors, HttpServletRequest request) {
+                                           @PathVariable Long threadId,
+                                           @ModelAttribute("reportForm") ReportForm reportForm,
+                                           BindingResult reportErrors,
+                                           @Valid @ModelAttribute("postAnswer") AnswerForm answerForm,
+                                           BindingResult answerErrors, HttpServletRequest request) {
         if (answerErrors.hasErrors()) {
-            ModelAndView mav = answerDetail(answerId, 1, reportForm, reportErrors, answerForm, answerErrors);
+            ModelAndView mav = answerDetail(answerId, threadId, 1, reportForm, reportErrors, answerForm, answerErrors);
             mav.addObject("showModal", true);
             return mav;
         }
@@ -97,9 +120,13 @@ public class UserAnswerController {
             return new ModelAndView("redirect:/");
         }
 
-        long threadId = answer.get().getThreadId();
+        long tid = answer.get().getThreadId();
 
-        UserThread thread = userThreadService.findById(threadId).orElse(null);
+        if (tid != threadId) {
+            return new ModelAndView("redirect:/");
+        }
+
+        UserThread thread = userThreadService.findById(tid).orElse(null);
         if (thread == null) {
             ModelAndView mav = new ModelAndView("redirect:/");
             mav.addObject("error", "Thread not found.");
