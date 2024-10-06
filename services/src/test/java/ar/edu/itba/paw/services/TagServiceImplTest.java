@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.persistence.TagJdbcDao;
 import org.junit.Assert;
@@ -92,9 +91,10 @@ public class TagServiceImplTest {
     }
 
     @Test
-    public void getTags(){
-        Mockito.when(tagDaoMock.getTags(Mockito.eq(List.of(TAG1.getTag(),TAG2.getTag(),TAG3.getTag())))).thenReturn(List.of(TAG1, TAG2, TAG3));
-        List<Tag> tags = tagService.getTags(List.of(TAG1.getTag(),TAG2.getTag(),TAG3.getTag()));
+    public void getTags() {
+        Mockito.when(tagDaoMock.getTags(Mockito.eq(List.of(TAG1.getTag(), TAG2.getTag(), TAG3.getTag()))))
+                .thenReturn(List.of(TAG1, TAG2, TAG3));
+        List<Tag> tags = tagService.getTags(List.of(TAG1.getTag(), TAG2.getTag(), TAG3.getTag()));
 
         Assert.assertNotNull(tags);
         Assert.assertEquals(3, tags.size());
@@ -104,7 +104,7 @@ public class TagServiceImplTest {
     }
 
     @Test
-    public void getTagsEmpty(){
+    public void getTagsEmpty() {
         Mockito.when(tagDaoMock.getTags(List.of())).thenReturn(List.of());
         List<Tag> tags = tagService.getTags(List.of());
 
