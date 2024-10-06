@@ -3,8 +3,6 @@
 .button-position {
     display: flex;
     align-items: start;
-    margin-bottom: 10px;
-    padding-left: 20%;
 }
 
 .delete-thread-button{
@@ -298,11 +296,7 @@ form.answer-search .sayt__suggestion {
 
 .sorting-button i {
     font-size: 22px;
-}
-
-.sort-button-position {
-    position: relative;
-    padding-right: 30px;
+    padding-right: 6px;
 }
 
 .sort-dropdown {
@@ -361,20 +355,21 @@ form.answer-search .sayt__suggestion {
 .sorting-button {
     display: flex;
     align-items: center;
-    background-color: #015689;
-    color: white;
     padding: 8px 10px;
-    border-radius: 4px;
+    border-radius: 10px;
     cursor: pointer;
     font-size: 16px;
-    border: 2px solid #015689;
     transition: background-color 0.3s ease, color 0.3s ease;
-    width: 165px;
+    width: 120px;
+    background-color: #b9ebff;
+    color: #2846a4;
+    border: 2px solid #2846a4;
+    font-weight: bold;
 }
 
 .sorting-button:hover {
-    background-color: #f6f6f6;
-    color: #015689;
+    background-color: #2846a4;
+    color: white;
 }
 
 .dropdown-arrow {
@@ -387,4 +382,22 @@ form.answer-search .sayt__suggestion {
 
 .dropdown-width{
     width:164px;
+}
+
+.button-and-sort-container {
+    display: flex;
+    justify-content: space-between; /* Espacio entre los elementos */
+    align-items: center; /* Alinea verticalmente en el centro */
+    margin-bottom: 15px; /* Espaciado inferior */
+    width: 60%;
+    margin-left: 20%;
+}
+
+.button-position {
+    margin-right: auto; /* Permite que el botón se mantenga a la izquierda */
+}
+
+.sort-button-container {
+    display: flex; /* Asegúrate de que el contenedor del botón de ordenación esté en flex */
+    align-items: center; /* Alinea verticalmente */
 }

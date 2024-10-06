@@ -6,7 +6,7 @@
     border-style: solid;
     border-width: thin;
     width: 60%;
-    margin: 20px auto;
+    margin: 20px auto 10px;
     display: grid;
     grid-template-columns: 10% 70% 20%;
     padding-left: 0px;
