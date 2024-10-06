@@ -35,5 +35,5 @@ VALUES (2, 3);
 INSERT INTO answers (id, user_id, thread_id, body, created_at)
 VALUES (4, 2, 3, 'Yay!', '1970-01-01 00:00:02');
 
-INSERT INTO answer_replies (parent_id, reply_id)
-VALUES (3, 4);
+INSERT INTO answer_replies (parent_id, reply_id, level)
+VALUES (3, 4, 1);
