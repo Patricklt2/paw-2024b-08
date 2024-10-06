@@ -218,8 +218,6 @@ CREATE INDEX IF NOT EXISTS idx_answers_thread_id ON answers (thread_id);
 
 CREATE INDEX IF NOT EXISTS idx_thread_tags_thread_id ON thread_tags (thread_id);
 
-CREATE INDEX IF NOT EXISTS idx_tags_id_tag ON tags (id, tag);
-
 CREATE INDEX IF NOT EXISTS idx_thread_tags_tag_id ON thread_tags (tag_id);
 
 CREATE INDEX IF NOT EXISTS idx_thread_attachments_thread_id ON thread_attachments (thread_id);
