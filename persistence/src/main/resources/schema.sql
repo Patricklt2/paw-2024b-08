@@ -195,8 +195,6 @@ CREATE TABLE IF NOT EXISTS answer_replies
 -- ALTER TABLE answers
 --    DROP CONSTRAINT IF EXISTS answers_user_id_thread_id_key;
 
--- ESTO CORRANLO UNA SOLA VEZ PARA MODIFICAR SUS TABLAS LOCALMENTE, DESPUES COMENTENLO
-
 --ALTER TABLE users
 --    ADD COLUMN IF NOT EXISTS image_id BIGINT NULL;
 
@@ -205,6 +203,8 @@ CREATE TABLE IF NOT EXISTS answer_replies
 --        FOREIGN KEY (image_id) REFERENCES images (id)
 --            ON DELETE SET NULL
 --            ON UPDATE RESTRICT;
+
+-- DROP TABLE tag_hierarchy;
 
 CREATE INDEX IF NOT EXISTS idx_thread_reports_report_status ON thread_reports (report_status);
 
@@ -219,6 +219,8 @@ CREATE INDEX IF NOT EXISTS idx_answers_thread_id ON answers (thread_id);
 CREATE INDEX IF NOT EXISTS idx_thread_tags_thread_id ON thread_tags (thread_id);
 
 CREATE INDEX IF NOT EXISTS idx_tags_id_tag ON tags (id, tag);
+
+CREATE INDEX IF NOT EXISTS idx_thread_tags_tag_id ON thread_tags (tag_id);
 
 CREATE INDEX IF NOT EXISTS idx_thread_attachments_thread_id ON thread_attachments (thread_id);
 
