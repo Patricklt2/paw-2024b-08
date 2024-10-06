@@ -35,8 +35,8 @@ public class UserAnswerController {
         this.userService = userService;
     }
 
-    @RequestMapping(path = "/thread/{threadId}/answer/{answerId}/detail", method = RequestMethod.GET)
-    public ModelAndView answerDetail(@PathVariable Long threadId, @PathVariable Long answerId,
+    @RequestMapping(path = "/answer/{answerId}", method = RequestMethod.GET)
+    public ModelAndView answerDetail(@PathVariable Long answerId,
                                      @RequestParam(defaultValue = "1") Integer page,
                                      @ModelAttribute("reportForm") ReportForm reportForm,
                                      BindingResult reportErrors,
@@ -48,18 +48,20 @@ public class UserAnswerController {
 
         ModelAndView mav = new ModelAndView("userAnswer");
 
+        Optional<UserAnswer> originalAnswer = userAnswerService.findById(answerId);
+        if (originalAnswer.isEmpty()) {
+            return new ModelAndView("redirect:/");
+        }
+
+        Pagination<UserAnswer> answerAnswers = userAnswerService.findByAnswerPaginated(originalAnswer.get(), page, PAGE_SIZE);
+
+        long threadId = originalAnswer.get().getThreadId();
+
         Optional<UserThread> thread = userThreadService.findById(threadId);
 
         if (thread.isEmpty()) {
             return new ModelAndView("redirect:/thread/{threadId}");
         }
-
-        Optional<UserAnswer> originalAnswer = userAnswerService.findById(answerId);
-        if (originalAnswer.isEmpty()) {
-            return new ModelAndView("redirect:/thread/{threadId}");
-        }
-
-        Pagination<UserAnswer> answerAnswers = userAnswerService.findByAnswerPaginated(originalAnswer.get(), page, PAGE_SIZE);
 
         mav.addObject("thread", thread.get());
         mav.addObject("originalAnswer", originalAnswer.get());
@@ -69,15 +71,14 @@ public class UserAnswerController {
         return mav;
     }
 
-    @RequestMapping(path = "/thread/{threadId:\\d+}/answer/{answerId}/postAnswer", method = RequestMethod.POST)
-    public ModelAndView answerDetailAnswer(@PathVariable Long threadId,
-                                         @PathVariable Long answerId,
+    @RequestMapping(path = "/answer/{answerId}/postAnswer", method = RequestMethod.POST)
+    public ModelAndView answerDetailAnswer(@PathVariable Long answerId,
                                          @ModelAttribute("reportForm") ReportForm reportForm,
                                          BindingResult reportErrors,
                                          @Valid @ModelAttribute("postAnswer") AnswerForm answerForm,
                                          BindingResult answerErrors, HttpServletRequest request) {
         if (answerErrors.hasErrors()) {
-            ModelAndView mav = answerDetail(threadId, answerId, 1, reportForm, reportErrors, answerForm, answerErrors);
+            ModelAndView mav = answerDetail(answerId, 1, reportForm, reportErrors, answerForm, answerErrors);
             mav.addObject("showModal", true);
             return mav;
         }
@@ -88,6 +89,14 @@ public class UserAnswerController {
             mav.addObject("error", "You must be logged in to post an answer.");
             return mav;
         }
+
+        Optional<UserAnswer> answer = userAnswerService.findById(answerId);
+
+        if (answer.isEmpty() || answer.get().getLevel() != 0) {
+            return new ModelAndView("redirect:/");
+        }
+
+        long threadId = answer.get().getThreadId();
 
         UserThread thread = userThreadService.findById(threadId).orElse(null);
         if (thread == null) {
@@ -102,9 +111,7 @@ public class UserAnswerController {
             return mav;
         }
 
-        Optional<UserAnswer> answer = userAnswerService.findById(answerId);
-
-        answer.ifPresent(userAnswer -> userAnswerService.create(user, userAnswer, answerForm.getBody(), answerForm.getAttachmentsBytes()));
+        userAnswerService.create(user, answer.get(), answerForm.getBody(), answerForm.getAttachmentsBytes());
 
         return new ModelAndView("redirect:/success");
     }

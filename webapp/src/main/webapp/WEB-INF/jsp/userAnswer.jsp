@@ -41,19 +41,19 @@
 
     <c:forEach var="answer" items="${answerAnswers}">
         <c:set var="answerAttachments" value="${answer.attachments}" scope="request" />
-        <jsp:include page="components/answer.jsp" >
-            <jsp:param name="id" value="${answer.id}" />
-            <jsp:param name="votesCount" value="${String.valueOf(answer.votesCount)}" />
-            <jsp:param name="body" value="${answer.body}" />
-            <jsp:param name="username" value="${answer.user.username}" />
-            <jsp:param name="threadId" value="${thread.id}" />
-            <jsp:param name="threadOwner" value="${thread.user.id}"/>
-            <jsp:param name="isCorrect" value="${thread.id == thread.correct}"/>
-            <jsp:param name="upvotedAnswers" value="${upvotedAnswers}" />
-            <jsp:param name="userData" value="${user_data}" />
-            <jsp:param name="userDataId" value="${user_data.id}" />
-            <jsp:param name="thread" value="${thread}" />
-        </jsp:include>
+            <jsp:include page="components/answer.jsp" >
+                <jsp:param name="id" value="${answer.id}" />
+                <jsp:param name="votesCount" value="${String.valueOf(answer.votesCount)}" />
+                <jsp:param name="body" value="${answer.body}" />
+                <jsp:param name="username" value="${answer.user.username}" />
+                <jsp:param name="threadId" value="${thread.id}" />
+                <jsp:param name="threadOwner" value="${thread.user.id}"/>
+                <jsp:param name="isCorrect" value="${answer.id == thread.correct}"/>
+                <jsp:param name="upvotedAnswers" value="${upvotedAnswers}" />
+                <jsp:param name="userData" value="${user_data}" />
+                <jsp:param name="userDataId" value="${user_data.id}" />
+                <jsp:param name="thread" value="${thread}" />
+            </jsp:include>
     </c:forEach>
 
     <div id="reportModal" class="modal" style="display:none">
