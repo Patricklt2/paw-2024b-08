@@ -239,4 +239,4 @@ ANALYZE answer_reports;
 ANALYZE thread_reports;
 ANALYZE thread_closed;
 ANALYZE thread_attachments;
-ANALYZE thread_tags
+ANALYZE thread_tags;
