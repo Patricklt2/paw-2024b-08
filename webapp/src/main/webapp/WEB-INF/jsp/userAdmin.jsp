@@ -40,6 +40,7 @@
             <div id="blocked-users-list" class="content-block">
                 <div class="blocked-users-table">
                     <c:choose>
+<<<<<<< Updated upstream
                         <c:when test="${user != null}">
                             <span class="user-name">${user.username}</span>
                             <c:if test="${isBlocked}">
@@ -52,17 +53,30 @@
                             <div class="user-status">
                                 <c:if test="${isBlocked}">
                                     <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${user.id}" method="post" style="display: inline;">
+=======
+                        <c:when test="${userMatch != null}">
+                            <span class="user-name">${userMatch.username}</span>
+                            <c:if test="${isMatchAdmin}">
+                                <span class="admin-label">Admin</span>
+                            </c:if>
+
+                            <div class="user-status">
+                                <c:if test="${isMatchBlocked}">
+                                    <span class="blocked-status">Blocked</span>
+                                    <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${userMatch.id}" method="post" style="display: inline;">
+>>>>>>> Stashed changes
                                         <button type="submit" class="unblock-button">Unblock</button>
                                     </form>
                                 </c:if>
-                                <c:if test="${!isBlocked}">
-                                    <form action="${pageContext.request.contextPath}/admin/users/block?id=${user.id}" method="post" style="display: inline;">
+                                <c:if test="${!isMatchBlocked}">
+                                    <form action="${pageContext.request.contextPath}/admin/users/block?id=${userMatch.id}" method="post" style="display: inline;">
                                         <button type="submit" class="block-button">Block</button>
                                     </form>
                                 </c:if>
 
                                 <div class="admin-buttons">
                                     <c:choose>
+<<<<<<< Updated upstream
                                         <c:when test="${isCurrentUserRootAdmin}">
                                             <c:choose>
                                                 <c:when test="${isAdmin && !isRootAdmin}">
@@ -77,6 +91,18 @@
                                                 </c:otherwise>
                                             </c:choose>
                                         </c:when>
+=======
+                                        <c:when test="${isMatchAdmin && !isMatchRootAdmin}">
+                                            <form action="${pageContext.request.contextPath}/admin/users/removeAdmin?id=${userMatch.id}" method="post" style="display: inline;">
+                                                <button type="submit">Remove Admin</button>
+                                            </form>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <form action="${pageContext.request.contextPath}/admin/users/makeAdmin?id=${userMatch.id}" method="post" style="display: inline;">
+                                                <button type="submit">Make Admin</button>
+                                            </form>
+                                        </c:otherwise>
+>>>>>>> Stashed changes
                                     </c:choose>
                                 </div>
                             </div>
@@ -96,9 +122,9 @@
                     <c:forEach var="user" items="${blocked_users}">
                         <div class="blocked-user-row-busec">
                 <span class="user-name">
-                    <c:out value="${user.username}"/>
+                    <c:out value="${userMatch.username}"/>
                 </span>
-                            <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${user.id}" method="POST" style="display: inline;">
+                            <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${userMatch.id}" method="POST" style="display: inline;">
                                 <button type="submit" class="unblock-button">
                                     <spring:message code="page.admin.blockedUsers.unblock"/>
                                 </button>
