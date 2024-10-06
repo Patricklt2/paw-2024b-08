@@ -54,6 +54,39 @@ public class LandingController {
         return mav;
     }
 
+    /**
+     * @deprecated Unused
+     */
+    @Deprecated(forRemoval = true)
+    @RequestMapping(path = "/myThreads", method = RequestMethod.GET)
+    public ModelAndView myThreads(@RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "newest") String order) {
+        if (page <= 0) {
+            page = 1;
+        }
+
+        Optional<User> user = us.getCurrentUser();
+
+        if (user.isEmpty()) {
+            return new ModelAndView("redirect:/");
+        }
+
+        final ModelAndView mav = new ModelAndView("myThreads");
+
+        Map<String, Function<Integer, Pagination<UserThread>>> orderBy = Map.of(
+                "newest", (p) -> uts.getPaginatedCreatedAtDesc(p, 15),
+                "oldest", (p) -> uts.getPaginatedCreatedAtAsc(p, 15),
+                "most_answers", (p) -> uts.getPaginatedAnswerCountDesc(p, 15),
+                "least_answers", (p) -> uts.getPaginatedAnswerCountAsc(p, 15));
+
+        Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
+
+        mav.addObject("userthread", pagination.getContent());
+        mav.addObject("pagination", pagination);
+
+        return mav;
+    }
+
     @RequestMapping(path = "/success", method = RequestMethod.GET)
     public ModelAndView success() {
         return new ModelAndView("success");
