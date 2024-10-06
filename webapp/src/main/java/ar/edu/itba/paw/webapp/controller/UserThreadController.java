@@ -11,6 +11,7 @@ import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.form.AnswerForm;
 
 import ar.edu.itba.paw.webapp.form.ReportForm;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -167,7 +168,8 @@ public class UserThreadController {
 
         if (user.isPresent()) {
             upvotedAnswers = userAnswerService.getUpvotedAnswersIds(user.get(), thread);
-            ownsThread = user.get().getUsername().equals(thread.getOwner()) || user.get().isAdmin() || user.get().isRootAdmin();
+            ownsThread = user.get().getUsername().equals(thread.getOwner()) || user.get().isAdmin()
+                    || user.get().isRootAdmin();
         } else {
             upvotedAnswers = Collections.emptyList();
             ownsThread = false;
