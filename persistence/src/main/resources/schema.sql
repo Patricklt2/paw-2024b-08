@@ -208,8 +208,6 @@ CREATE TABLE IF NOT EXISTS answer_replies
 
 CREATE INDEX IF NOT EXISTS idx_thread_reports_report_status ON thread_reports (report_status);
 
-CREATE INDEX IF NOT EXISTS idx_users_id_email ON users (id, email);
-
 CREATE INDEX IF NOT EXISTS idx_threads_user_created_at ON threads (user_id, created_at);
 
 CREATE INDEX IF NOT EXISTS idx_thread_closed_thread_id ON thread_closed (thread_id);
