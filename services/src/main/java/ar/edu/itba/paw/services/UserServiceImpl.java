@@ -82,9 +82,14 @@ public class UserServiceImpl implements UserService {
         return userDao.getPasswordHash(user.getId());
     }
 
-    @Override
+    /**
+     * Set a user's role by its ID in the Service
+     *
+     * @param id   The ID of the user to set the role for.
+     * @param role The role to be assigned to the user.
+     */
     @Transactional
-    public void setUserRole(long id, Roles role) {
+    private void setUserRole(long id, Roles role) {
         try {
             LOGGER.debug("Setting role {} to user {}", role, id);
             userDao.setUserRole(id, role);
@@ -132,7 +137,12 @@ public class UserServiceImpl implements UserService {
         return userDao.findByEmail(email);
     }
 
-    @Override
+    /**
+     * Remove a user's role by its ID in the Service
+     *
+     * @param id   The ID of the user to set the role for.
+     * @param role The role to be assigned to the user.
+     */
     @Transactional
     public void removeUserRole(long id, Roles role) {
         try {
@@ -191,9 +201,9 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void blockUser(long id) {
         try {
-            LOGGER.debug("Setting role {} to user {}", Roles.BLOCKED, id);
-            userDao.setUserRole(id, Roles.BLOCKED);
-            LOGGER.info("Set role {} to user {}", Roles.BLOCKED, id);
+            LOGGER.debug("Blocking user {}", id);
+            this.setUserRole(id, Roles.BLOCKED);
+            LOGGER.info("Blocked user {}", id);
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
             throw new IllegalArgumentException("Invalid user role");
@@ -204,9 +214,9 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void makeAdmin(long id) {
         try {
-            LOGGER.debug("Setting role {} to user {}", Roles.ADMIN, id);
-            userDao.setUserRole(id, Roles.ADMIN);
-            LOGGER.info("Set role {} to user {}", Roles.ADMIN, id);
+            LOGGER.debug("Making user {} an admin", id);
+            this.setUserRole(id, Roles.ADMIN);
+            LOGGER.info("Added user {} as admin", id);
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
             throw new IllegalArgumentException("Invalid user role");
@@ -217,9 +227,9 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void removeAdmin(long id) {
         try {
-            LOGGER.debug("Removing role {} from user {}", Roles.ADMIN, id);
-            userDao.removeUserRole(id, Roles.ADMIN);
-            LOGGER.info("Removed role {} from user {}", Roles.ADMIN, id);
+            LOGGER.debug("Removing user {} from admins", id);
+            this.removeUserRole(id, Roles.ADMIN);
+            LOGGER.info("Removed user {} as admin", id);
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
             throw new IllegalArgumentException("Invalid user role");
@@ -230,13 +240,12 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void unblockUser(long id) {
         try {
-            LOGGER.debug("Removing role {} from user {}", Roles.BLOCKED, id);
-            userDao.removeUserRole(id, Roles.BLOCKED);
-            LOGGER.info("Removed role {} from user {}", Roles.BLOCKED, id);
+            LOGGER.debug("Unblocking user {}", id);
+            this.removeUserRole(id, Roles.BLOCKED);
+            LOGGER.info("Unblocked user {}", id);
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
             throw new IllegalArgumentException("Invalid user role");
         }
     }
-
 }

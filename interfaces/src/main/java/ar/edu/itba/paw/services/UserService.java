@@ -3,7 +3,6 @@ package ar.edu.itba.paw.services;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
@@ -20,26 +19,6 @@ public interface UserService {
      * @throws UserExistsException      If the email is already in use.
      */
     User create(String email, String password);
-
-    /**
-     * Set a user's role by its ID in the Service
-     *
-     * @deprecated Will be turned into a private method in the future.
-     * @param id   The ID of the user to set the role for.
-     * @param role The role to be assigned to the user.
-     */
-    @Deprecated(forRemoval = true)
-    void setUserRole(long id, Roles role);
-
-    /**
-     * Remove a user's role by its ID in the Service
-     *
-     * @deprecated Will be turned into a private method in the future.
-     * @param id   The ID of the user to set the role for.
-     * @param role The role to be assigned to the user.
-     */
-    @Deprecated(forRemoval = true)
-    void removeUserRole(long id, Roles role);
 
     /**
      * Verify an user by the user ID in the service
