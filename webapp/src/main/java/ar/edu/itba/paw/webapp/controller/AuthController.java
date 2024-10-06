@@ -22,8 +22,6 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
 
-import ar.edu.itba.paw.models.Roles;
-
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
@@ -58,8 +56,7 @@ public class AuthController {
         Optional<EmailValidation> val = es.findByToken(token);
 
         if (val.isPresent()) {
-            us.setUserRole(val.get().getId(), Roles.USER);
-            es.deleteById(val.get().getId());
+            us.verifyUser(val.get().getId());
 
             Optional<User> user = us.getCurrentUser();
 
