@@ -274,7 +274,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             ah.answer_id,
                             u.image_id,
                             ar.level
-                        ORDER BY a.created_at DESC
+                        ORDER BY a.created_at
                         LIMIT ? OFFSET ?;
                         """, ROW_MAPPER, answerId, pageSize, (pageNum - 1) * pageSize);
 
