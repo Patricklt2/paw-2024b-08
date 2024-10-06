@@ -175,6 +175,20 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    public void verifyUser(long id) {
+        try {
+            LOGGER.debug("Verifying user {}", id);
+            this.setUserRole(id, Roles.ADMIN);
+            es.deleteById(id);
+            LOGGER.info("Verified user {}", id);
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid user role", e);
+            throw new IllegalArgumentException("Invalid user role");
+        }
+    }
+
+    @Override
+    @Transactional
     public void blockUser(long id) {
         try {
             LOGGER.debug("Setting role {} to user {}", Roles.BLOCKED, id);

@@ -42,6 +42,13 @@ public interface UserService {
     void removeUserRole(long id, Roles role);
 
     /**
+     * Verify an user by the user ID in the service
+     *
+     * @param id The ID of the user to verify.
+     */
+    void verifyUser(long id);
+
+    /**
      * Make an admin by the user ID in the Service
      *
      * @param id The ID of the user to make admin.
