@@ -24,10 +24,12 @@ import java.util.Optional;
 public class UserAnswerServiceImplTest {
     private final static long ID = 1L;
     private final static long CORRECT = 1L;
+    private final static long ID2 = 2L;
 
     private final static String EMAIL = "user@itba.edu.ar";
 
     private final static String BODY = "Testing random body";
+    private final static String BODY2 = "Testing random body2";
 
     private final static String TITLE = "Testing UserThread";
 
@@ -44,6 +46,7 @@ public class UserAnswerServiceImplTest {
     private final static UserThread THREAD = new UserThread(ID, USER, TITLE, BODY, CREATED_AT, CORRECT);
 
     private final static UserAnswer answer = new UserAnswer(ID, USER, ID, BODY, CREATED_AT, List.of());
+    private final static UserAnswer answer2 = new UserAnswer(ID2, USER, ID, BODY2, CREATED_AT, List.of(), 1, false, 1, false);
 
     @InjectMocks
     private UserAnswerServiceImpl userAnswerService;
@@ -55,11 +58,15 @@ public class UserAnswerServiceImplTest {
     private ImageService imageServiceMock;
 
     @Mock
+    private UserThreadService userThreadServiceMock;
+
+    @Mock
     private EmailService emailServiceMock;
 
     @BeforeClass
     public static void setUp() {
         answer.setAttachments(ATTACHMENTS_ID);
+        answer2.setAttachments(ATTACHMENTS_ID);
     }
 
     @Test
@@ -76,6 +83,7 @@ public class UserAnswerServiceImplTest {
         userAnswer.setAttachments(List.of(1L));
 
         Assert.assertNotNull(userAnswer);
+        Assert.assertEquals(1, userAnswer.getVotesCount());
         Assert.assertEquals(answer, userAnswer);
     }
 
@@ -88,6 +96,22 @@ public class UserAnswerServiceImplTest {
                 Mockito.eq(ATTACHMENT))).thenThrow(InvalidEntryException.class);
 
         userAnswerService.create(USER, THREAD, BODY, BYTES_LIST);
+    }
+
+    @Test
+    public void testCreateReply(){
+        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(new Image(ID, BYTES));
+        Mockito.when(userAnswerDaoMock.create(Mockito.eq(USER),
+                Mockito.eq(answer),
+                Mockito.eq(BODY2),
+                Mockito.eq(ATTACHMENT))).thenReturn(answer2);
+
+        UserAnswer userAnswer = userAnswerService.create(USER, answer, BODY2, BYTES_LIST);
+        userAnswer.setAttachments(List.of(1L));
+
+        Assert.assertNotNull(userAnswer);
+        Assert.assertEquals(answer2, userAnswer);
+        Assert.assertEquals(userAnswer.getLevel(), 1);
     }
 
     @Test
@@ -108,33 +132,5 @@ public class UserAnswerServiceImplTest {
 
         Optional<UserAnswer> userAnswer = userAnswerService.findById(ID);
         Assert.assertTrue(userAnswer.isEmpty());
-    }
-
-    @Test
-    public void testFindByThreadP() {
-        final String BODY2 = "Testing random body 2";
-        final long ID2 = 2L;
-
-        final UserAnswer answer2 = new UserAnswer(ID2, new UserWithoutRoles(ID2, "testing@itba.edu.ar"), ID, BODY2,
-                CREATED_AT, ATTACHMENTS_ID);
-
-        Mockito.when(userAnswerDaoMock.findByThreadIdPaginated(ID, 1, 10))
-                .thenReturn(new Pagination<>(List.of(answer, answer2), 1, 10, 2));
-
-        Pagination<UserAnswer> userAnswers = userAnswerService.findByThreadPaginated(THREAD, 1, 10);
-
-        Assert.assertEquals(2, userAnswers.getContent().size());
-        for (UserAnswer userAnswer : userAnswers.getContent()) {
-            Assert.assertTrue(answer.equals(userAnswer) || answer2.equals(userAnswer));
-        }
-    }
-
-    @Test
-    public void testFindByThreadEmptyP() {
-        Mockito.when(userAnswerDaoMock.findByThreadIdPaginated(ID, 1, 10))
-                .thenReturn(new Pagination<>(List.of(), 1, 10, 0));
-
-        Pagination<UserAnswer> userAnswer = userAnswerService.findByThreadPaginated(THREAD, 1, 10);
-        Assert.assertTrue(userAnswer.getContent().isEmpty());
     }
 }

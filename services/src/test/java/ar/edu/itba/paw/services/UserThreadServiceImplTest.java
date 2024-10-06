@@ -75,6 +75,7 @@ public class UserThreadServiceImplTest {
         Assert.assertEquals(THREAD, userThread);
     }
 
+    @Test
     public void testCreateFilteredTag() {
         final List<String> tags = List.of("AAA", TAG.getTag());
         Mockito.when(tagServiceMock.getTags(Mockito.eq(tags))).thenReturn(List.of(TAG));
@@ -123,37 +124,5 @@ public class UserThreadServiceImplTest {
     @Test(expected = IllegalArgumentException.class)
     public void testMarkCorrectInvalid() {
         userThreadService.markCorrect(THREAD, new UserAnswer(ID, USER, 2L, BODY, CREATED_AT, List.of()));
-    }
-
-    @Test
-    public void testFindByUserP() {
-        Mockito.when(userThreadDaoMock.findByUserIdPaginated(ID, 1, 10))
-                .thenReturn(new Pagination<>(List.of(THREAD), 1, 10, 1));
-        Pagination<UserThread> userThreads = userThreadService
-                .findByUserPaginated(new User(USER.getId(), USER.getEmail()), 1, 10);
-
-        Assert.assertEquals(1, userThreads.getContent().size());
-        Assert.assertEquals(THREAD, userThreads.getContent().getFirst());
-    }
-
-    @Test
-    public void testFindByTagsP() {
-        Mockito.when(userThreadDaoMock.findByTagsIdsPaginated(List.of(ID), 1, 10))
-                .thenReturn(new Pagination<>(List.of(THREAD), 1, 10, 1));
-        Pagination<UserThread> userThreads = userThreadService.findByTagsPaginated(TAGS, 1, 10);
-
-        Assert.assertEquals(1, userThreads.getContent().size());
-        Assert.assertEquals(THREAD, userThreads.getContent().getFirst());
-    }
-
-    @Test
-    public void testGetP() {
-        Mockito.when(userThreadDaoMock.getPaginated(1, 10))
-                .thenReturn(new Pagination<>(List.of(THREAD), 1, 10, 1));
-
-        Pagination<UserThread> userThreads = userThreadService.getPaginated(1, 10);
-
-        Assert.assertEquals(1, userThreads.getContent().size());
-        Assert.assertEquals(THREAD, userThreads.getContent().getFirst());
     }
 }

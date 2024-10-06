@@ -47,7 +47,7 @@ public class UserAnswer extends UserContentWithAttachments {
      */
     public UserAnswer(final long id, final UserWithoutRoles user, final long threadId, final String body,
             final Timestamp createdAt, final List<Long> attachments) {
-        this(id, user, threadId, body, createdAt, attachments, 0, false, 0, false);
+        this(id, user, threadId, body, createdAt, attachments, 1, false, 0, false);
     }
 
     /**

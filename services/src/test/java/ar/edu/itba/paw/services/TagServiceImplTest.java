@@ -35,11 +35,10 @@ public class TagServiceImplTest {
     private TagJdbcDao tagDaoMock;
 
     @Test
-    public void testGetAllP() {
-        Mockito.when(tagDaoMock.getAllPaginated(1, 10))
-                .thenReturn(new Pagination<>(List.of(TAG1, TAG2, TAG3), 1, 10, 3));
-        Pagination<Tag> pTags = tagService.getAllPaginated(1, 10);
-        List<Tag> tags = pTags.getContent();
+    public void testGetAll() {
+        Mockito.when(tagDaoMock.getAll())
+                .thenReturn(List.of(TAG1, TAG2, TAG3));
+        List<Tag> tags = tagService.getAll();
 
         Assert.assertNotNull(tags);
         Assert.assertEquals(3, tags.size());
@@ -49,11 +48,11 @@ public class TagServiceImplTest {
     }
 
     @Test
-    public void testGetAllEmptyP() {
-        Mockito.when(tagDaoMock.getAllPaginated(1, 10)).thenReturn(new Pagination<>(List.of(), 1, 10, 0));
-        Pagination<Tag> tags = tagService.getAllPaginated(1, 10);
+    public void testGetAllEmpty() {
+        Mockito.when(tagDaoMock.getAll()).thenReturn(List.of());
+        List<Tag> tags = tagService.getAll();
 
-        Assert.assertTrue(tags.getContent().isEmpty());
+        Assert.assertTrue(tags.isEmpty());
     }
 
     @Test
@@ -90,5 +89,25 @@ public class TagServiceImplTest {
         Optional<Tag> tag = tagService.findByName(TAG_NAME1);
 
         Assert.assertTrue(tag.isEmpty());
+    }
+
+    @Test
+    public void getTags(){
+        Mockito.when(tagDaoMock.getTags(Mockito.eq(List.of(TAG1.getTag(),TAG2.getTag(),TAG3.getTag())))).thenReturn(List.of(TAG1, TAG2, TAG3));
+        List<Tag> tags = tagService.getTags(List.of(TAG1.getTag(),TAG2.getTag(),TAG3.getTag()));
+
+        Assert.assertNotNull(tags);
+        Assert.assertEquals(3, tags.size());
+        Assert.assertTrue(tags.contains(TAG1));
+        Assert.assertTrue(tags.contains(TAG2));
+        Assert.assertTrue(tags.contains(TAG3));
+    }
+
+    @Test
+    public void getTagsEmpty(){
+        Mockito.when(tagDaoMock.getTags(List.of())).thenReturn(List.of());
+        List<Tag> tags = tagService.getTags(List.of());
+
+        Assert.assertTrue(tags.isEmpty());
     }
 }
