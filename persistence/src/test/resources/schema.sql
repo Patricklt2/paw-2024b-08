@@ -77,16 +77,6 @@ CREATE TABLE IF NOT EXISTS tags
     tag VARCHAR(255) UNIQUE NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS tag_hierarchy
-(
-    tag_id      BIGINT,
-    category_id BIGINT,
-
-    PRIMARY KEY (tag_id, category_id),
-    FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE RESTRICT,
-    FOREIGN KEY (category_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE RESTRICT
-);
-
 CREATE TABLE IF NOT EXISTS thread_tags
 (
     thread_id BIGINT,
