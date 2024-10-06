@@ -4,7 +4,8 @@ import java.util.Optional;
 
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
 
 public interface UserService {
@@ -24,34 +25,39 @@ public interface UserService {
      * Verify an user by the user ID in the service
      *
      * @param id The ID of the user to verify.
+     * @throws NotFoundException If the user doesn't exist.
      */
     void verifyUser(long id);
 
     /**
-     * Make an admin by the user ID in the Service
+     * Make an admin by the user ID in the service
      *
      * @param id The ID of the user to make admin.
+     * @throws NotFoundException If the user doesn't exist.
      */
     void makeAdmin(long id);
 
     /**
-     * Set a user's role by its ID in the Service
+     * Set a user's role by its ID in the service
      *
      * @param id The ID of the user to be blocked.
+     * @throws NotFoundException If the user doesn't exist.
      */
     void blockUser(long id);
 
     /**
-     * Remove an admin by the user ID in the Service
+     * Remove an admin by the user ID in the service
      *
      * @param id The ID of the user whose admin will be stripped.
+     * @throws NotFoundException If the user doesn't exist.
      */
     void removeAdmin(long id);
 
     /**
-     * Remove a user's role by its ID in the Service
+     * Remove a user's role by its ID in the service
      *
      * @param id The ID of the user to unblock.
+     * @throws NotFoundException If the user doesn't exist.
      */
     void unblockUser(long id);
 
@@ -116,11 +122,12 @@ public interface UserService {
     void removeUserPicture(User user);
 
     /**
-     * Set a user's profile picture in the Service
+     * Set a user's profile picture in the service
      *
      * @param user  User to set the profile picture for.
      * @param image The image that will be used as the profile picture.
-     * @throws InvalidEntryException If the imageId does not exist in the DB
+     * @throws InvalidAttachmentTypeException If the image isn't supported.
+     * @throws IllegalArgumentException       If the image isn't found (unusual).
      */
     void setUserPicture(User user, byte[] image);
 }

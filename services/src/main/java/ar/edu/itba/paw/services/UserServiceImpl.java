@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
 import ar.edu.itba.paw.persistence.UserDao;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -87,6 +89,7 @@ public class UserServiceImpl implements UserService {
      *
      * @param id   The ID of the user to set the role for.
      * @param role The role to be assigned to the user.
+     * @throws NotFoundException If the user doesn't exist.
      */
     @Transactional
     private void setUserRole(long id, Roles role) {
@@ -95,8 +98,8 @@ public class UserServiceImpl implements UserService {
             userDao.setUserRole(id, role);
             LOGGER.info("Set role {} to user {}", role, id);
         } catch (InvalidEntryException e) {
-            LOGGER.error("Invalid user role", e);
-            throw new IllegalArgumentException("Invalid user role");
+            LOGGER.error("User not found", e);
+            throw new NotFoundException("User", e);
         }
     }
 
@@ -105,6 +108,7 @@ public class UserServiceImpl implements UserService {
      *
      * @param id   The ID of the user to set the role for.
      * @param role The role to be assigned to the user.
+     * @throws NotFoundException If the user doesn't exist.
      */
     @Transactional
     public void removeUserRole(long id, Roles role) {
@@ -113,8 +117,8 @@ public class UserServiceImpl implements UserService {
             userDao.removeUserRole(id, role);
             LOGGER.info("Removed role {} from user {}", role, id);
         } catch (InvalidEntryException e) {
-            LOGGER.error("Invalid user role", e);
-            throw new IllegalArgumentException("Invalid user role");
+            LOGGER.error("User not found", e);
+            throw new NotFoundException("User", e);
         }
     }
 
