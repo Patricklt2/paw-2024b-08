@@ -111,7 +111,7 @@ public class UserAnswerServiceImplTest {
 
         Assert.assertNotNull(userAnswer);
         Assert.assertEquals(answer2, userAnswer);
-        Assert.assertEquals(userAnswer.getLevel(), 1);
+        Assert.assertEquals(1, userAnswer.getLevel());
     }
 
     @Test
