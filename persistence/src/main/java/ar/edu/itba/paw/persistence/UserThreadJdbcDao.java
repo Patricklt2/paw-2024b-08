@@ -225,7 +225,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                     LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
                 WHERE th.thread_id IS NULL
                 GROUP BY t.id,
-                    u.email,
+                    u.id,
                     tc.thread_id,
                     th.thread_id
                 %s
