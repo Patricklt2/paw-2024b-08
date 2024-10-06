@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.Pagination;
@@ -14,7 +13,6 @@ import org.springframework.web.servlet.ModelAndView;
 
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -49,16 +47,7 @@ public class LandingController {
 
         Optional<User> user = us.getCurrentUser();
 
-        boolean hasUserRole = false;
-
-        if (user.isPresent()) {
-            List<Roles> roles = user.get().getRoles();
-            if (roles.contains(Roles.USER)) {
-                hasUserRole = true;
-            }
-        }
-
-        mav.addObject("hasUserRole", hasUserRole);
+        mav.addObject("hasUserRole", user.isPresent() && user.get().isUser());
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);
 
