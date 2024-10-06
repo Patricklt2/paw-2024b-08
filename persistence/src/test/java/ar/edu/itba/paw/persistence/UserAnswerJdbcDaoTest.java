@@ -180,6 +180,16 @@ public class UserAnswerJdbcDaoTest {
     }
 
     @Test
+    public void testGetAnswerReportByIdThatHasRepliesAndWontMakeMeCryTooMuch() {
+        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.CHAOS;
+
+        final Optional<UserAnswerReport> maybeReport = answerDao.getAnswerReportById(report.getId());
+
+        Assert.assertTrue(maybeReport.isPresent());
+        Assert.assertEquals(report, maybeReport.get());
+    }
+
+    @Test
     public void testGetAnswerReports() {
         final UserAnswerReport report1 = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
         final UserAnswerReport report2 = JdbcTestUtils.Preexisting.Reports.Answers.PENDING_REAL;
