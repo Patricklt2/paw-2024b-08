@@ -2,7 +2,6 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
-import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.persistence.UserAnswerJdbcDao;
 
 import org.junit.Assert;
@@ -19,6 +18,8 @@ import java.sql.Timestamp;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
 @RunWith(MockitoJUnitRunner.class)
 public class UserAnswerServiceImplTest {
@@ -88,13 +89,15 @@ public class UserAnswerServiceImplTest {
         Assert.assertEquals(answer, userAnswer);
     }
 
-    @Test(expected = UserAlreadyRepliedException.class)
-    public void testCreateDuplicated() {
+    @Test(expected = NotFoundException.class)
+    public void testCreateInvalidUser() {
         Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(new Image(ID, BYTES));
         Mockito.when(userAnswerDaoMock.create(Mockito.eq(USER),
                 Mockito.eq(THREAD),
                 Mockito.eq(BODY),
                 Mockito.eq(ATTACHMENT))).thenThrow(InvalidEntryException.class);
+        Mockito.doNothing().when(emailServiceMock).sendReplyNotification(Mockito.eq(THREAD),
+                Mockito.any(UserAnswer.class), Mockito.any(Locale.class));
 
         userAnswerService.create(USER, THREAD, BODY, BYTES_LIST);
     }
@@ -106,6 +109,9 @@ public class UserAnswerServiceImplTest {
                 Mockito.eq(answer),
                 Mockito.eq(BODY2),
                 Mockito.eq(ATTACHMENT))).thenReturn(answer2);
+        Mockito.when(userThreadServiceMock.findById(Mockito.eq(ID))).thenReturn(Optional.of(THREAD));
+        Mockito.doNothing().when(emailServiceMock).sendReplyNotification(Mockito.eq(THREAD),
+                Mockito.any(UserAnswer.class), Mockito.any(Locale.class));
 
         UserAnswer userAnswer = userAnswerService.create(USER, answer, BODY2, BYTES_LIST);
         userAnswer.setAttachments(List.of(1L));
