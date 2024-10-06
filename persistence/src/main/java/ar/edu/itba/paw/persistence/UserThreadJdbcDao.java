@@ -267,7 +267,6 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public Optional<UserThread> findById(long id) {
-
         return jdbcTemplate
                 .query("""
                         SELECT t.*,
@@ -288,10 +287,9 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
                         WHERE t.id = ?
                         GROUP BY t.id,
-                            u.email,
+                            u.id,
                             tc.thread_id,
-                            th.thread_id,
-                            u.image_id;
+                            th.thread_id;
                         """, ROW_MAPPER, id)
                 .stream()
                 .findFirst();
@@ -366,10 +364,9 @@ public class UserThreadJdbcDao implements UserThreadDao {
                     LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
                 WHERE t.user_id = ? AND th.thread_id IS NULL
                 GROUP BY t.id,
-                    u.email,
+                    u.id,
                     tc.thread_id,
-                    th.thread_id,
-                    u.image_id
+                    th.thread_id
                 %s
                 LIMIT ? OFFSET ?;
                 """, order);
@@ -611,9 +608,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         WHERE to_tsquery('english', ?) @@ to_tsvector('english', t.title || ' ' || t.body) AND th.thread_id IS NULL
                         GROUP BY tc.thread_id,
                             t.id,
-                            u.email,
-                            th.thread_id,
-                            u.image_id
+                            u.id,
+                            th.thread_id
                         ORDER BY rank DESC
                         LIMIT 10;
                         """,
