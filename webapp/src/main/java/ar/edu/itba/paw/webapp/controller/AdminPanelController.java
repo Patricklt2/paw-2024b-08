@@ -58,23 +58,25 @@ public class AdminPanelController {
     }
 
     @RequestMapping(path = "/users/block", method = RequestMethod.POST)
-    public ModelAndView adminPanelUsersBlock(@RequestParam(defaultValue = "1") Integer page, @RequestParam("id") Integer id) {
+    public ModelAndView adminPanelUsersBlock(@RequestParam(defaultValue = "1") Integer page,
+            @RequestParam("id") Integer id) {
         userService.blockUser(id);
         return new ModelAndView("redirect:/success");
     }
 
     @RequestMapping(path = "/users/makeAdmin", method = RequestMethod.POST)
-    public ModelAndView adminPanelUsersMakeAdmin(@RequestParam(defaultValue = "1") Integer page, @RequestParam("id") Integer id) {
+    public ModelAndView adminPanelUsersMakeAdmin(@RequestParam(defaultValue = "1") Integer page,
+            @RequestParam("id") Integer id) {
         userService.makeAdmin(id);
         return new ModelAndView("redirect:/success");
     }
 
     @RequestMapping(path = "/users/removeAdmin", method = RequestMethod.POST)
-    public ModelAndView adminPanelUsersRemoveAdmin(@RequestParam(defaultValue = "1") Integer page, @RequestParam("id") Integer id) {
+    public ModelAndView adminPanelUsersRemoveAdmin(@RequestParam(defaultValue = "1") Integer page,
+            @RequestParam("id") Integer id) {
         userService.removeAdmin(id);
         return new ModelAndView("redirect:/success");
     }
-
 
     @RequestMapping(path = "/blockedUsers", method = RequestMethod.GET)
     public ModelAndView adminPanelBlockedUsers(@RequestParam(defaultValue = "1") Integer page) {
@@ -133,8 +135,8 @@ public class AdminPanelController {
 
     @RequestMapping(path = "/reports/threads/accept", method = RequestMethod.POST)
     public ModelAndView adminPanelThreadReportsAccept(@RequestParam("id") Integer id,
-                                                      @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
-                                                      @RequestParam(defaultValue = "1") Integer ap) {
+            @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+            @RequestParam(defaultValue = "1") Integer ap) {
 
         Optional<UserThreadReport> report = userThreadService.getThreadReportById(id);
         if (report.isPresent()) {
@@ -178,8 +180,8 @@ public class AdminPanelController {
 
     @RequestMapping(path = "/reports/answers/acceptAndBlock", method = RequestMethod.POST)
     public ModelAndView adminPanelAnswersReportsAcceptAndBlock(@RequestParam("id") Integer id,
-                                                              @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
-                                                              @RequestParam(defaultValue = "1") Integer ap) {
+            @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+            @RequestParam(defaultValue = "1") Integer ap) {
 
         Optional<UserAnswerReport> report = userAnswerService.getAnswerReportById(id);
         if (report.isPresent()) {
