@@ -31,7 +31,7 @@ public class FilterThreadByTagController {
     @RequestMapping(path = "/tags", method = RequestMethod.GET)
     public ModelAndView tagFilterView(@RequestParam(name = "t", required = false) List<String> query,
             @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(name = "order", required = false) String order) {
+            @RequestParam(defaultValue = "newest") String order) {
         ModelAndView mav = new ModelAndView("tagsearch");
 
         if (page <= 0) {
