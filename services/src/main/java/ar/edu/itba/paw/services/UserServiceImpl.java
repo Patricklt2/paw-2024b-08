@@ -84,7 +84,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    @Deprecated
     public void setUserRole(long id, Roles role) {
         try {
             LOGGER.debug("Setting role {} to user {}", role, id);
@@ -135,7 +134,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    @Deprecated
     public void removeUserRole(long id, Roles role) {
         try {
             LOGGER.debug("Removing role {} from user {}", role, id);

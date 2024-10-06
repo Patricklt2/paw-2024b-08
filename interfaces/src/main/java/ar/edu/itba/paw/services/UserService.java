@@ -24,19 +24,21 @@ public interface UserService {
     /**
      * Set a user's role by its ID in the Service
      *
+     * @deprecated Will be turned into a private method in the future.
      * @param id   The ID of the user to set the role for.
      * @param role The role to be assigned to the user.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     void setUserRole(long id, Roles role);
 
     /**
      * Remove a user's role by its ID in the Service
      *
+     * @deprecated Will be turned into a private method in the future.
      * @param id   The ID of the user to set the role for.
      * @param role The role to be assigned to the user.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     void removeUserRole(long id, Roles role);
 
     /**
