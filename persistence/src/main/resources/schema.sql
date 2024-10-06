@@ -240,8 +240,6 @@ CREATE INDEX IF NOT EXISTS idx_answer_replies_reply_id ON answer_replies (reply_
 
 CREATE INDEX IF NOT EXISTS idx_answers_user_id ON answers (user_id);
 
-CREATE INDEX IF NOT EXISTS idx_answers_created_at ON answers (created_at);
-
 CREATE INDEX IF NOT EXISTS idx_answer_reports_answer_id ON answer_reports (answer_id);
 
 ANALYZE users;
