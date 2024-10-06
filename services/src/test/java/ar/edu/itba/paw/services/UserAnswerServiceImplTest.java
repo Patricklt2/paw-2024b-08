@@ -46,7 +46,8 @@ public class UserAnswerServiceImplTest {
     private final static UserThread THREAD = new UserThread(ID, USER, TITLE, BODY, CREATED_AT, CORRECT);
 
     private final static UserAnswer answer = new UserAnswer(ID, USER, ID, BODY, CREATED_AT, List.of());
-    private final static UserAnswer answer2 = new UserAnswer(ID2, USER, ID, BODY2, CREATED_AT, List.of(), 1, false, 1, false);
+    private final static UserAnswer answer2 = new UserAnswer(ID2, USER, ID, BODY2, CREATED_AT, List.of(), 1, false, 1,
+            false);
 
     @InjectMocks
     private UserAnswerServiceImpl userAnswerService;
@@ -99,7 +100,7 @@ public class UserAnswerServiceImplTest {
     }
 
     @Test
-    public void testCreateReply(){
+    public void testCreateReply() {
         Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(new Image(ID, BYTES));
         Mockito.when(userAnswerDaoMock.create(Mockito.eq(USER),
                 Mockito.eq(answer),
