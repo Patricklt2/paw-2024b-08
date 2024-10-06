@@ -1,10 +1,8 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.TagExistsException;
-import ar.edu.itba.paw.models.exceptions.TagHierarchyException;
 import ar.edu.itba.paw.persistence.TagDao;
 
 import org.slf4j.Logger;
@@ -73,7 +71,7 @@ public class TagServiceImpl implements TagService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Tag> getTags(List<String> tags){
+    public List<Tag> getTags(List<String> tags) {
         LOGGER.debug("Retrieving tags {} tags", tags);
         List<Tag> tagList = tagDao.getTags(tags);
 
