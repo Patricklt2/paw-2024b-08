@@ -73,7 +73,7 @@ public class EmailServiceImpl implements EmailService {
             final Locale locale) {
         this.sendTemplate(
                 user.getEmail(),
-                messageSource.getMessage("email.response.subject", null, locale),
+                messageSource.getMessage("email.verify.subject", null, locale),
                 Map.of(
                         "url", getVerificationUrl(validation),
                         "username", user.getUsername()),
