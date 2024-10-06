@@ -284,11 +284,6 @@ form.answer-search .sayt__suggestion {
     font-size: 16px;
 }
 
-.element.style {
-    margin-left: 20%;
-    margin-bottom: 1rem;
-}
-
 .sorting-button-text {
     display: flex;
     align-items: center;
@@ -303,6 +298,11 @@ form.answer-search .sayt__suggestion {
 .sort-button-position {
     position: relative;
     padding-right: 30px;
+}
+
+.element.style {
+    margin-left: 20%;
+    margin-bottom: 1rem;
 }
 
 .sort-dropdown {

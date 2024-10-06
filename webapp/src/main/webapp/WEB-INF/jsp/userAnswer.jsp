@@ -1,0 +1,104 @@
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+
+<!DOCTYPE html>
+<html lang="<spring:message code='misc.language.code' />">
+<head>
+    <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
+    <link href="${pageContext.request.contextPath}/css/userthread.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <title><c:out value="${thread.title}"/></title>
+    <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
+</head>
+<body>
+<jsp:include page="components/navbar.jsp">
+    <jsp:param name="current" value="thread"/>
+</jsp:include>
+
+<main>
+
+    <jsp:include page="components/answer.jsp" >
+        <jsp:param name="id" value="${originalAnswer.id}" />
+        <jsp:param name="votesCount" value="${String.valueOf(originalAnswer.votesCount)}" />
+        <jsp:param name="body" value="${originalAnswer.body}" />
+        <jsp:param name="username" value="${originalAnswer.user.username}" />
+        <jsp:param name="threadId" value="${thread.id}" />
+        <jsp:param name="threadOwner" value="${thread.user.id}"/>
+        <jsp:param name="isCorrect" value="${thread.id == thread.correct}"/>
+        <jsp:param name="upvotedAnswers" value="${upvotedAnswers}" />
+        <jsp:param name="userData" value="${user_data}" />
+        <jsp:param name="userDataId" value="${user_data.id}" />
+        <jsp:param name="thread" value="${thread}" />
+    </jsp:include>
+
+    <div class="button-position">
+        <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">
+            <spring:message code="page.thread.reply" />
+        </a>
+    </div>
+
+    <c:forEach var="answer" items="${answerAnswers}">
+        <c:set var="answerAttachments" value="${answer.attachments}" scope="request" />
+        <jsp:include page="components/answer.jsp" >
+            <jsp:param name="id" value="${answer.id}" />
+            <jsp:param name="votesCount" value="${String.valueOf(answer.votesCount)}" />
+            <jsp:param name="body" value="${answer.body}" />
+            <jsp:param name="username" value="${answer.user.username}" />
+            <jsp:param name="threadId" value="${thread.id}" />
+            <jsp:param name="threadOwner" value="${thread.user.id}"/>
+            <jsp:param name="isCorrect" value="${thread.id == thread.correct}"/>
+            <jsp:param name="upvotedAnswers" value="${upvotedAnswers}" />
+            <jsp:param name="userData" value="${user_data}" />
+            <jsp:param name="userDataId" value="${user_data.id}" />
+            <jsp:param name="thread" value="${thread}" />
+        </jsp:include>
+    </c:forEach>
+
+    <div id="reportModal" class="modal" style="display:none">
+        <div class="modal-content">
+            <span class="close" onclick="closeReportModal()">&times;</span>
+            <jsp:include page="components/reportForm.jsp">
+                <jsp:param name="postPath" value="${param.postPath}"/>
+            </jsp:include>
+        </div>
+    </div>
+
+    <div id="answerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <jsp:include page="components/postAnswerForm.jsp">
+                <jsp:param name="postPath" value="thread/${thread.id}/answer/${originalAnswer.id}/postAnswer"/>
+            </jsp:include>
+        </div>
+    </div>
+
+</main>
+</body>
+<script>
+
+    function openModal() {
+        document.getElementById("answerModal").style.display = "block";
+    }
+
+    function closeModal() {
+        document.getElementById("answerModal").style.display = "none";
+    }
+
+    function openReportModal(postPath) {
+        const reportModal = document.getElementById('reportModal');
+
+        const form = reportModal.querySelector('form');
+        form.action = postPath;
+
+        reportModal.style.display = 'block';
+    }
+
+    function closeReportModal() {
+        const reportModal = document.getElementById('reportModal');
+
+        reportModal.style.display = 'none';
+    }
+</script>
+</html>

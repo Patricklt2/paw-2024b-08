@@ -1,0 +1,70 @@
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/components/answer.css">
+
+<article class="answer">
+    <div class="answer-content">
+        <div class="${param.userData != null ? "meta-info" : "meta-info-padded"}">
+                        <span>
+                           <!--spring:message code="page.thread.votecount" arguments="${param.votesCount}" htmlEscape="true"-->
+                        </span>
+            <br />
+            <a href="${pageContext.request.contextPath}/user/${param.username}">
+                <spring:message code="page.thread.answerer" arguments="${param.username}" htmlEscape="true" />
+            </a>
+        </div>
+        <p>
+            <c:out value="${param.body}" />
+        </p>
+    </div>
+    <div class="answer-meta">
+        <c:choose>
+            <c:when test='${param.upvotedAnswers.contains(param.id)}'>
+                <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${param.threadId}/remove-upvote/${param.id}'/>">
+                    <input type="hidden"/>
+                    <button class="icon-button">
+                        <i class="fas fa-thumbs-up"></i>
+                    </button>
+                </form>
+            </c:when>
+            <c:otherwise>
+                <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${param.threadId}/upvote/${param.id}'/>">
+                    <input type="hidden"/>
+                    <button class="icon-button">
+                        <i class="far fa-thumbs-up"></i>
+                    </button>
+                </form>
+            </c:otherwise>
+        </c:choose>
+        <c:choose>
+            <c:when test="${param.isCorrect}">
+                <img class="correct-answer" height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
+            </c:when>
+            <c:when test="${param.userData != null && param.threadOwner == param.userDataId}">
+                <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${param.threadId}/selectAnswer' />">
+                    <input type="hidden" value="<c:out value='${param.id}' />" name="selectedAnswer"/>
+                    <button class="answer-button">
+                        <spring:message code="page.thread.correct" />
+                    </button>
+                </form>
+            </c:when>
+        </c:choose>
+        <div class="right-right-side">
+            <div class="answer-options">
+                <button class="options-button" aria-label="Options">
+                    &#x22EE;
+                </button>
+                <div class="options-menu">
+                    <button class="report-answer-button" onclick="openReportModal('${pageContext.request.contextPath}/thread/${param.threadId}/answer/${param.id}/reportAnswer')">Reportar respuesta</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="attachments">
+        <c:forEach var="id" items="${requestScope.answerAttachments}">
+            <img src="<c:out value='${pageContext.request.contextPath}/api/images/${id}' />" alt="attachment" class="attachment" />
+        </c:forEach>
+    </div>
+</article>
