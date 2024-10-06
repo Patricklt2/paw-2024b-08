@@ -11,6 +11,7 @@ import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.form.AnswerForm;
 
 import ar.edu.itba.paw.webapp.form.ReportForm;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -167,7 +168,8 @@ public class UserThreadController {
 
         if (user.isPresent()) {
             upvotedAnswers = userAnswerService.getUpvotedAnswersIds(user.get(), thread);
-            ownsThread = user.get().getUsername().equals(thread.getOwner()) || user.get().isAdmin() || user.get().isRootAdmin();
+            ownsThread = user.get().getUsername().equals(thread.getOwner()) || user.get().isAdmin()
+                    || user.get().isRootAdmin();
         } else {
             upvotedAnswers = Collections.emptyList();
             ownsThread = false;
@@ -218,24 +220,15 @@ public class UserThreadController {
         return new ModelAndView("redirect:/success");
     }
 
-    // TODO: not sure if this is the best way to do this, but this prevents getting
-    // a 405 error
+    // GET prevents throwing a 405 error after login (method = {} didn't work)
     @RequestMapping(path = "/thread/{threadId}/upvote/{answerId}", method = RequestMethod.GET)
     public ModelAndView threadViewUpvote(@PathVariable long threadId, @PathVariable long answerId) {
-        return new ModelAndView("redirect:/success");
-    }
-
-    @RequestMapping(path = "/thread/{threadId}/remove-upvote/{answerId}", method = RequestMethod.GET)
-    public ModelAndView threadViewRemoveUpvote(@PathVariable long threadId, @PathVariable long answerId) {
-        return new ModelAndView("redirect:/success");
+        return threadViewUpvotePost(threadId, answerId);
     }
 
     @RequestMapping(path = "/thread/{threadId}/upvote/{answerId}", method = RequestMethod.POST)
     public ModelAndView threadViewUpvotePost(@PathVariable long threadId,
-            @PathVariable("answerId") long upvotedAnswer,
-            @ModelAttribute("postAnswer") AnswerForm answerForm,
-            BindingResult errors) {
-
+            @PathVariable("answerId") long upvotedAnswer) {
         if (upvotedAnswer == -1) {
             return new ModelAndView("redirect:/success");
         }
@@ -256,10 +249,7 @@ public class UserThreadController {
 
     @RequestMapping(path = "/thread/{threadId}/remove-upvote/{answerId}", method = RequestMethod.POST)
     public ModelAndView threadViewRemoveUpvotePost(@PathVariable long threadId,
-            @PathVariable("answerId") long upvotedAnswer,
-            @ModelAttribute("postAnswer") AnswerForm answerForm,
-            BindingResult errors) {
-
+            @PathVariable("answerId") long upvotedAnswer) {
         if (upvotedAnswer == -1) {
             return new ModelAndView("redirect:/success");
         }

@@ -191,24 +191,7 @@ CREATE TABLE IF NOT EXISTS answer_replies
     FOREIGN KEY (reply_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
--- TODO delete after deployment -------------------------------
--- ALTER TABLE answers
---    DROP CONSTRAINT IF EXISTS answers_user_id_thread_id_key;
-
--- ESTO CORRANLO UNA SOLA VEZ PARA MODIFICAR SUS TABLAS LOCALMENTE, DESPUES COMENTENLO
-
---ALTER TABLE users
---    ADD COLUMN IF NOT EXISTS image_id BIGINT NULL;
-
---ALTER TABLE users
---    ADD CONSTRAINT fk_image_id
---        FOREIGN KEY (image_id) REFERENCES images (id)
---            ON DELETE SET NULL
---            ON UPDATE RESTRICT;
-
 CREATE INDEX IF NOT EXISTS idx_thread_reports_report_status ON thread_reports (report_status);
-
-CREATE INDEX IF NOT EXISTS idx_users_id_email ON users (id, email);
 
 CREATE INDEX IF NOT EXISTS idx_threads_user_created_at ON threads (user_id, created_at);
 
@@ -220,7 +203,7 @@ CREATE INDEX IF NOT EXISTS idx_answers_thread_id ON answers (thread_id);
 
 CREATE INDEX IF NOT EXISTS idx_thread_tags_thread_id ON thread_tags (thread_id);
 
-CREATE INDEX IF NOT EXISTS idx_tags_id_tag ON tags (id, tag);
+CREATE INDEX IF NOT EXISTS idx_thread_tags_tag_id ON thread_tags (tag_id);
 
 CREATE INDEX IF NOT EXISTS idx_thread_attachments_thread_id ON thread_attachments (thread_id);
 
@@ -240,8 +223,6 @@ CREATE INDEX IF NOT EXISTS idx_answer_replies_reply_id ON answer_replies (reply_
 
 CREATE INDEX IF NOT EXISTS idx_answers_user_id ON answers (user_id);
 
-CREATE INDEX IF NOT EXISTS idx_answers_created_at ON answers (created_at);
-
 CREATE INDEX IF NOT EXISTS idx_answer_reports_answer_id ON answer_reports (answer_id);
 
 ANALYZE users;
@@ -258,3 +239,4 @@ ANALYZE answer_reports;
 ANALYZE thread_reports;
 ANALYZE thread_closed;
 ANALYZE thread_attachments;
+ANALYZE thread_tags;
