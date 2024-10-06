@@ -156,47 +156,6 @@ public class UserThreadJdbcDao implements UserThreadDao {
         return ut;
     }
 
-    @Override
-    @Deprecated(forRemoval = true)
-    public Pagination<UserThread> getPaginated(final int pageNum, final int pageSize) {
-        final List<UserThread> uts = jdbcTemplate
-                .query("""
-                        SELECT t.*,
-                            u.email,
-                            u.image_id,
-                            (tc.thread_id IS NOT NULL) AS is_closed,
-                            (th.thread_id IS NOT NULL) AS is_hidden,
-                            COUNT(DISTINCT a.id) AS answer_count,
-                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
-                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
-                        FROM threads t
-                            JOIN users u ON t.user_id = u.id
-                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
-                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                            LEFT JOIN answers a ON t.id = a.thread_id
-                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
-                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
-                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
-                        WHERE th.thread_id IS NULL
-                        GROUP BY t.id,
-                            u.email,
-                            tc.thread_id,
-                            th.thread_id,
-                            u.image_id
-                        ORDER BY t.created_at DESC
-                        LIMIT ? OFFSET ?;
-                        """,
-                        ROW_MAPPER, pageSize, (pageNum - 1) * pageSize)
-                .stream().toList();
-
-        final long total = Objects
-                .requireNonNull(jdbcTemplate.queryForObject(
-                        "SELECT COUNT(*) FROM threads t WHERE t.id NOT IN (SELECT thread_id FROM thread_hidden)",
-                        Long.class));
-
-        return new Pagination<>(uts, pageNum, pageSize, total);
-    }
-
     /**
      * Retrieves a page of the most recent threads in the DB
      *
@@ -295,45 +254,6 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 .findFirst();
     }
 
-    @Override
-    @Deprecated(forRemoval = true)
-    public Pagination<UserThread> findByUserIdPaginated(final long id, final int pageNum, final int pageSize) {
-        final List<UserThread> uts = jdbcTemplate
-                .query("""
-                        SELECT t.*,
-                            u.email,
-                            u.image_id,
-                            (tc.thread_id IS NOT NULL) AS is_closed,
-                            (th.thread_id IS NOT NULL) AS is_hidden,
-                            COUNT(DISTINCT a.id) AS answer_count,
-                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
-                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
-                        FROM threads t
-                            JOIN users u ON t.user_id = u.id
-                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
-                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                            LEFT JOIN answers a ON t.id = a.thread_id
-                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
-                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
-                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
-                        WHERE t.user_id = ? AND th.thread_id IS NULL
-                        GROUP BY t.id,
-                            u.email,
-                            tc.thread_id,
-                            th.thread_id,
-                            u.image_id
-                        LIMIT ? OFFSET ?;
-                        """,
-                        ROW_MAPPER, id, pageSize, (pageNum - 1) * pageSize)
-                .stream().toList();
-
-        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM threads t WHERE t.user_id = ? AND t.id NOT IN (SELECT thread_id FROM thread_hidden)",
-                Long.class, id));
-
-        return new Pagination<>(uts, pageNum, pageSize, total);
-    }
-
     /**
      * Retrieve the threads by the user's id in the DB
      *
@@ -405,70 +325,6 @@ public class UserThreadJdbcDao implements UserThreadDao {
     public Pagination<UserThread> findByUserIdPaginatedAnswerCountDesc(final long id, final int pageNum,
             final int pageSize) {
         return findByUserIdPaginatedSorted(id, pageNum, pageSize, Orders.AnswerCountDesc);
-    }
-
-    @Override
-    @Deprecated(forRemoval = true)
-    public Pagination<UserThread> findByTagsIdsPaginated(final List<Long> tags, final int pageNum, final int pageSize) {
-        if (tags.isEmpty()) {
-            throw new IllegalArgumentException("Empty tags list");
-        }
-
-        // PAIN
-        final String tags_rows = String.join(",",
-                new ArrayList<>(Collections.nCopies(tags.size(), "(CAST(? AS BIGINT))")));
-
-        final String sql = String
-                .format("""
-                        SELECT t.*,
-                            u.email,
-                            u.image_id,
-                            (tc.thread_id IS NOT NULL) AS is_closed,
-                            (th.thread_id IS NOT NULL) AS is_hidden,
-                            COUNT(DISTINCT a.id) AS answer_count,
-                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
-                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
-                        FROM threads t
-                            JOIN users u ON t.user_id = u.id
-                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
-                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                            LEFT JOIN answers a ON t.id = a.thread_id
-                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
-                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
-                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
-                        GROUP BY t.id,
-                            u.id,
-                            tc.thread_id,
-                            th.thread_id,
-                            u.image_id
-                        HAVING th.thread_id IS NULL AND ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s]
-                        ORDER BY t.created_at DESC
-                        LIMIT ? OFFSET ?;
-                        """, tags_rows);
-
-        List<Long> args = new ArrayList<>(tags);
-        args.add(Integer.valueOf(pageSize).longValue());
-        args.add(Integer.valueOf((pageNum - 1) * pageSize).longValue());
-
-        final List<UserThread> uts = jdbcTemplate.query(sql, ROW_MAPPER, args.toArray())
-                .stream()
-                .toList();
-
-        final String countSql = String
-                .format("""
-                        SELECT COUNT(*)
-                        FROM threads t
-                            JOIN thread_tags tt ON t.id = tt.thread_id
-                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                        WHERE tt.tag_id IN (
-                                SELECT tag_id
-                                FROM (VALUES %s) AS v(tag_id)
-                            ) AND th.thread_id IS NULL;
-                        """, tags_rows);
-
-        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(countSql, Long.class, tags.toArray()));
-
-        return new Pagination<>(uts, pageNum, pageSize, total);
     }
 
     /**
@@ -641,64 +497,6 @@ public class UserThreadJdbcDao implements UserThreadDao {
         Timestamp createdAt = new Timestamp(System.currentTimeMillis());
 
         return new UserThreadReport(id, user, reportedThread, reportReason, createdAt, ReportStatus.OPEN);
-    }
-
-    @Override
-    @Deprecated(forRemoval = true)
-    public Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize) {
-        List<UserThreadReport> reports = jdbcTemplate.query("SELECT tr.id, " +
-                "u.id, " +
-                "u.email, " +
-                "u.image_id," +
-                "t.id, " +
-                "ru.id, " +
-                "ru.email, " +
-                "t.title, " +
-                "t.body, " +
-                "t.created_at, " +
-                "t.correct, " +
-                "tr.report_reason, " +
-                "tr.created_at, " +
-                "rs.status, " +
-                "(tc.thread_id IS NOT NULL) AS is_closed, " +
-                "(th.thread_id IS NOT NULL) AS is_hidden, " +
-                "COUNT(DISTINCT a.id) AS answer_count, " +
-                "ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags, " +
-                "ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments " +
-                "FROM thread_reports tr " +
-                "JOIN report_status rs ON tr.report_status = rs.id " +
-                "JOIN users u ON tr.user_id = u.id " +
-                "JOIN threads t ON tr.thread_id = t.id " +
-                "JOIN users ru ON t.user_id = ru.id " +
-                "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
-                "LEFT JOIN thread_hidden th ON t.id = th.thread_id " +
-                "LEFT JOIN answers a ON t.id = a.thread_id " +
-                "LEFT JOIN thread_tags tt ON t.id = tt.thread_id " +
-                "LEFT JOIN tags t2 ON tt.tag_id = t2.id " +
-                "LEFT JOIN thread_attachments ta ON t.id = ta.thread_id " +
-                "GROUP BY tr.id," +
-                "u.id, " +
-                "tc.thread_id, " +
-                "rs.id, " +
-                "a.id, " +
-                "ru.id, " +
-                "ta.thread_id, " +
-                "ta.image_id, " +
-                "t.id, " +
-                "tt.thread_id, " +
-                "tt.tag_id, " +
-                "t2.id, " +
-                "th.thread_id, " +
-                "u.image_id " +
-                "ORDER BY t.created_at DESC " +
-                "LIMIT ? OFFSET ? ",
-                REPORT_ROW_MAPPER,
-                pageSize, (pageNum - 1) * pageSize).stream().toList();
-
-        final long total = Objects
-                .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM thread_reports", Long.class));
-
-        return new Pagination<>(reports, pageNum, pageSize, total);
     }
 
     /**

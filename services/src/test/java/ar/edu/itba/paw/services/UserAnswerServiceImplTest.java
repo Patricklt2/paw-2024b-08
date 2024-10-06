@@ -96,8 +96,6 @@ public class UserAnswerServiceImplTest {
                 Mockito.eq(THREAD),
                 Mockito.eq(BODY),
                 Mockito.eq(ATTACHMENT))).thenThrow(InvalidEntryException.class);
-        Mockito.doNothing().when(emailServiceMock).sendReplyNotification(Mockito.eq(THREAD),
-                Mockito.any(UserAnswer.class), Mockito.any(Locale.class));
 
         userAnswerService.create(USER, THREAD, BODY, BYTES_LIST);
     }
