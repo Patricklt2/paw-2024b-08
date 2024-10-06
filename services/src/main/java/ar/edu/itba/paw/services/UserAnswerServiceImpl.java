@@ -103,14 +103,6 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int pageNum,
-            final int pageSize) {
-        LOGGER.debug("Searching for answers of thread {}", thread);
-        return userAnswerDao.findByThreadIdPaginated(thread.getId(), pageNum, pageSize);
-    }
-
-    @Override
     @Transactional
     public void upVote(final UserWithoutRoles user, final UserAnswer answer) {
         try {
@@ -146,14 +138,6 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswer> getUpvotedAnswersPaginated(final UserWithoutRoles user, UserThread thread,
-            final int pageNum, final int pageSize) {
-        LOGGER.debug("Getting upvoted answers of user {} in thread {}", user, thread);
-        return userAnswerDao.getUpvotedAnswersPaginated(user.getId(), thread.getId(), pageNum, pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<Long> getUpvotedAnswersIds(final UserWithoutRoles user, final UserThread thread) {
         LOGGER.debug("Getting upvoted answers ids of user {} in thread {}", user, thread);
         return userAnswerDao.getUpvotedAnswersIds(user.getId(), thread.getId());
@@ -167,13 +151,6 @@ public class UserAnswerServiceImpl implements UserAnswerService {
         UserAnswerReport r = userAnswerDao.reportUserAnswer(user, reportedAnswer, reportReason);
         LOGGER.info("Reported answer {}", r.getId());
         return r;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getAnswerReports(final long pageNum, final long pageSize) {
-        LOGGER.debug("Searching for all answer reports.");
-        return userAnswerDao.getAnswerReports(pageNum, pageSize);
     }
 
     @Override

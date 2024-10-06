@@ -26,36 +26,6 @@ public interface TagService {
     Optional<Tag> findByName(String name);
 
     /**
-     * Get the tags that are bound to a parent Tag ( Could be a category ) in the
-     * Service.
-     *
-     * @param parentTag The tag for which all direct children will be retrieved.
-     * @return The list of tags.
-     */
-    @Deprecated(forRemoval = true)
-    List<Tag> getChildTagsByParentTag(Tag parentTag);
-
-    /**
-     * Get the top level tags (Could be a category) in the Service.
-     *
-     * @return The list of tags.
-     */
-    @Deprecated(forRemoval = true)
-    List<Tag> getTopLevelTags();
-
-    /**
-     * Retrieve all tags in the Service
-     * 
-     * @deprecated Use {@link #getAll()} instead.
-     * @param pageNum  Page number required.
-     * @param pageSize Maximum page size.
-     * @return A list of all tags paginated.
-     * @throws IllegalArgumentException If pageSize or pageNum < 1.
-     */
-    @Deprecated(forRemoval = true)
-    Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize);
-
-    /**
      * Retrieve all tags in the service
      *
      * @return A list of all tags.
@@ -77,26 +47,6 @@ public interface TagService {
      * @param id The id of the tag to be deleted.
      */
     void deleteTagById(final long id);
-
-    /**
-     * Set a tag hierarchy in the Service.
-     *
-     * @param childTag    Tag that will be assigned a parent.
-     * @param categoryTag Category Tag that will be the parent of the child tag.
-     * @throws TagHierarchyException If either of the tags don't exist or the
-     *                               hierarchy already exists.
-     */
-    @Deprecated(forRemoval = true)
-    void setTagHierarchy(Tag childTag, Tag categoryTag);
-
-    /**
-     * Remove a tag hierarchy in the Service.
-     *
-     * @param childTag    Tag whose parent will be removed.
-     * @param categoryTag Parent category tag that will be removed from the child.
-     */
-    @Deprecated(forRemoval = true)
-    void removeTagHierarchy(Tag childTag, Tag categoryTag);
 
     /**
      * Retrieve a list of existing tags by a list of tags in the Service

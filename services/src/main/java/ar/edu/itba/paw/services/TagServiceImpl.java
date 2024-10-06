@@ -45,37 +45,9 @@ public class TagServiceImpl implements TagService {
     @Override
     @Cacheable("tags")
     @Transactional(readOnly = true)
-    public List<Tag> getChildTagsByParentTag(Tag parentTag) {
-        LOGGER.debug("Retrieving child tags of tag with id {}", parentTag.getId());
-        List<Tag> list = tagDao.getChildTagsByParentId(parentTag.getId());
-        LOGGER.debug("Retrieved child tags {}", list);
-        return list;
-    }
-
-    @Override
-    @Cacheable("tags")
-    @Transactional(readOnly = true)
-    public Pagination<Tag> getAllPaginated(final int pageNum, final int pageSize) {
-        LOGGER.debug("Retrieving tags with page number {} and page size {}", pageNum, pageSize);
-        return tagDao.getAllPaginated(pageNum, pageSize);
-    }
-
-    @Override
-    @Cacheable("tags")
-    @Transactional(readOnly = true)
     public List<Tag> getAll() {
         LOGGER.debug("Retrieving all tags");
         return tagDao.getAll();
-    }
-
-    @Override
-    @Cacheable("tags")
-    @Transactional(readOnly = true)
-    public List<Tag> getTopLevelTags() {
-        LOGGER.debug("Retrieving top level tags");
-        List<Tag> list = tagDao.getTopLevelTags();
-        LOGGER.debug("Retrieved top level tags {}", list);
-        return list;
     }
 
     @Override
@@ -97,26 +69,6 @@ public class TagServiceImpl implements TagService {
     public void deleteTagById(final long id) {
         tagDao.deleteTagById(id);
         LOGGER.info("Deleted tag with id {}", id);
-    }
-
-    @Override
-    @Transactional
-    public void setTagHierarchy(Tag childTag, Tag categoryTag) {
-        try {
-            LOGGER.debug("Creating new hierarchy {} > {}", categoryTag, childTag);
-            tagDao.setTagHierarchy(childTag, categoryTag);
-            LOGGER.info("Created new hierarchy {} > {}", categoryTag, childTag);
-        } catch (InvalidEntryException e) {
-            LOGGER.warn("Tag hierarchy exists or either of the tags are non existent.", e);
-            throw new TagHierarchyException(e);
-        }
-    }
-
-    @Override
-    @Transactional
-    public void removeTagHierarchy(Tag childTag, Tag categoryTag) {
-        tagDao.removeTagHierarchy(childTag, categoryTag);
-        LOGGER.info("Deleted tag hierarchy {} > {}", categoryTag, childTag);
     }
 
     @Override
