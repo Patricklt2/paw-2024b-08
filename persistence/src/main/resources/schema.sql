@@ -244,15 +244,17 @@ CREATE INDEX IF NOT EXISTS idx_answers_created_at ON answers (created_at);
 
 CREATE INDEX IF NOT EXISTS idx_answer_reports_answer_id ON answer_reports (answer_id);
 
-ANALYZE answer_reports;
 ANALYZE users;
 ANALYZE answers;
+ANALYZE threads;
+ANALYZE tags;
+ANALYZE images;
 ANALYZE answer_attachments;
 ANALYZE answer_upvotes;
 ANALYZE answer_hidden;
 ANALYZE answer_replies;
 ANALYZE thread_hidden;
-ANALYZE threads;
+ANALYZE answer_reports;
 ANALYZE thread_reports;
 ANALYZE thread_closed;
 ANALYZE thread_attachments;

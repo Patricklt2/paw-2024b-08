@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import org.springframework.dao.DataIntegrityViolationException;
