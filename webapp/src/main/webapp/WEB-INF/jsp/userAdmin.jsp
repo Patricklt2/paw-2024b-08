@@ -7,6 +7,7 @@
 <head>
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/userAdmin.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
     <title><spring:message code="page.profile.tab.title" /></title>
     <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
 </head>
@@ -41,13 +42,15 @@
                     <c:choose>
                         <c:when test="${user != null}">
                             <span class="user-name">${user.username}</span>
+                            <c:if test="${isBlocked}">
+                            <span class="blocked-status">Blocked</span>
+                            </c:if>
                             <c:if test="${isAdmin}">
-                                <span class="admin-label">Admin</span>
+                                <span class="admin-label">Admin <span class="material-symbols-outlined">shield_person</span></span>
                             </c:if>
 
                             <div class="user-status">
                                 <c:if test="${isBlocked}">
-                                    <span class="blocked-status">Blocked</span>
                                     <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${user.id}" method="post" style="display: inline;">
                                         <button type="submit" class="unblock-button">Unblock</button>
                                     </form>
@@ -57,24 +60,26 @@
                                         <button type="submit" class="block-button">Block</button>
                                     </form>
                                 </c:if>
-                            </div>
 
-                            <c:choose>
-                                <c:when test="${isCurrentUserRootAdmin}">
+                                <div class="admin-buttons">
                                     <c:choose>
-                                        <c:when test="${isAdmin && !isRootAdmin}">
-                                            <form action="${pageContext.request.contextPath}/admin/users/removeAdmin?id=${user.id}" method="post" style="display: inline;">
-                                                <button type="submit">Remove Admin</button>
-                                            </form>
+                                        <c:when test="${isCurrentUserRootAdmin}">
+                                            <c:choose>
+                                                <c:when test="${isAdmin && !isRootAdmin}">
+                                                    <form action="${pageContext.request.contextPath}/admin/users/removeAdmin?id=${user.id}" method="post" style="display: inline;">
+                                                        <button type="submit" class="remove-admin-button">Remove Admin</button>
+                                                    </form>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <form action="${pageContext.request.contextPath}/admin/users/makeAdmin?id=${user.id}" method="post" style="display: inline;">
+                                                        <button type="submit" class="make-admin-button">Make Admin</button>
+                                                    </form>
+                                                </c:otherwise>
+                                            </c:choose>
                                         </c:when>
-                                        <c:otherwise>
-                                            <form action="${pageContext.request.contextPath}/admin/users/makeAdmin?id=${user.id}" method="post" style="display: inline;">
-                                                <button type="submit">Make Admin</button>
-                                            </form>
-                                        </c:otherwise>
                                     </c:choose>
-                                </c:when>
-                            </c:choose>
+                                </div>
+                            </div>
                         </c:when>
                     </c:choose>
                 </div>
@@ -126,7 +131,7 @@
                                     <div class="answer-report" id="${thread_report.id}">
                                         <div class="ar-body">
                                             <p><strong class="reports-titles"><spring:message code="page.admin.reports.threads.title"/>:</strong> <c:out value="${thread_report.reportedThread.title}"/></p>
-                                            <p><strong class="reports-titles"><spring:message code="page.admin.reports.threads.body"/>:</strong> <c:out value="${thread_report.reportedThread.body}"/></p>
+                                            <p><strong class="reports-titles"><spring:message code="page.admin.reports.threads.author"/>:</strong> <c:out value="${thread_report.reportedThread.owner}"/></p>
                                             <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${thread_report.reportReason}"/></p>
 
                                             <div class="ar-footer">
@@ -158,6 +163,7 @@
                                 <c:forEach var="answer_report" items="${answer_reports}">
                                     <div class="answer-report" id="${answer_report.id}">
                                         <div class="ar-body">
+                                            <p><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.user.username}"/></p>
                                             <p><strong class="reports-titles"><spring:message code="page.admin.reports.answers.body"/>:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></p>
                                             <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${answer_report.reportReason}"/></p>
 
