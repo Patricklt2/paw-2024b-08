@@ -233,3 +233,26 @@ CREATE INDEX IF NOT EXISTS idx_answer_attachments_answer_id ON answer_attachment
 CREATE INDEX IF NOT EXISTS idx_answer_upvotes_answer_id ON answer_upvotes (answer_id);
 
 CREATE INDEX IF NOT EXISTS idx_answer_hidden_answer_id ON answer_hidden (answer_id);
+
+CREATE INDEX IF NOT EXISTS idx_answer_replies_parent_id ON answer_replies (parent_id);
+
+CREATE INDEX IF NOT EXISTS idx_answer_replies_reply_id ON answer_replies (reply_id);
+
+CREATE INDEX IF NOT EXISTS idx_answers_user_id ON answers (user_id);
+
+CREATE INDEX IF NOT EXISTS idx_answers_created_at ON answers (created_at);
+
+CREATE INDEX IF NOT EXISTS idx_answer_reports_answer_id ON answer_reports (answer_id);
+
+ANALYZE answer_reports;
+ANALYZE users;
+ANALYZE answers;
+ANALYZE answer_attachments;
+ANALYZE answer_upvotes;
+ANALYZE answer_hidden;
+ANALYZE answer_replies;
+ANALYZE thread_hidden;
+ANALYZE threads;
+ANALYZE thread_reports;
+ANALYZE thread_closed;
+ANALYZE thread_attachments;
