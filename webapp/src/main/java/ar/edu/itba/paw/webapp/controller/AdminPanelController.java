@@ -155,7 +155,7 @@ public class AdminPanelController {
 
         Optional<UserThreadReport> report = userThreadService.getThreadReportById(id);
         if (report.isPresent()) {
-            UserThread thread = report.get().getReportedThread();
+            // UserThread thread = report.get().getReportedThread();
             userThreadService.setReportStatus(report.get(), ReportStatus.REJECTED);
         }
 
