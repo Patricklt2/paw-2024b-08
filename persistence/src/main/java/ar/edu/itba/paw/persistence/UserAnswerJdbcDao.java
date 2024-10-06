@@ -50,7 +50,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 rs.getLong("vote_count"),
                 rs.getBoolean("is_hidden"),
                 rs.getLong("level"),
-                rs.getBoolean("has_replies"));
+                rs.getLong("reply_count") > 0);
     };
 
     private static final RowMapper<UserAnswerReport> REPORT_ROW_MAPPER = (rs, rownum) -> {
@@ -75,7 +75,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         rs.getLong("vote_count"),
                         rs.getBoolean("is_hidden"),
                         rs.getLong("level"),
-                        rs.getBoolean("has_replies")),
+                        rs.getLong("reply_count") > 0),
                 rs.getString("ar_report_reason"),
                 rs.getTimestamp("ar_created_at"),
                 ReportStatus.valueOf(rs.getString("rs_status")));
@@ -171,13 +171,14 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
                             ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments,
                             COALESCE(ar.level, 0) as level,
-                            (SELECT COUNT(*) FROM answer_replies WHERE parent_id = a.id) > 0 AS has_replies
+                            COALESCE(COUNT(my_childs.reply_id), 0) AS reply_count
                         FROM answers a
                             JOIN users u ON a.user_id = u.id
                             LEFT JOIN answer_upvotes au ON au.answer_id = a.id
                             LEFT JOIN answer_attachments aa ON aa.answer_id = a.id
                             LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
                             LEFT JOIN answer_replies ar ON ar.reply_id = a.id
+                            LEFT JOIN answer_replies my_childs ON my_childs.parent_id = a.id
                         WHERE a.id = ?
                         GROUP BY a.id,
                             u.email,
@@ -201,13 +202,14 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
                             ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments,
                             COALESCE(ar.level, 0) as level,
-                            (SELECT COUNT(*) FROM answer_replies WHERE parent_id = a.id) > 0 AS has_replies
+                            COALESCE(COUNT(my_childs.reply_id), 0) AS reply_count
                         FROM answers a
                               JOIN users u ON a.user_id = u.id
                               LEFT JOIN answer_upvotes au ON au.answer_id = a.id
                               LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
                               LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
                               LEFT JOIN answer_replies ar ON ar.reply_id = a.id
+                              LEFT JOIN answer_replies my_childs ON my_childs.parent_id = a.id
                         WHERE a.thread_id = ? AND ar.parent_id IS NULL AND ah.answer_id IS NULL
                         GROUP BY a.id,
                               a.created_at,
@@ -250,13 +252,14 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                                 WHERE aa.image_id IS NOT NULL
                             ) AS attachments,
                             COALESCE(ar.level, 0) as level,
-                            (SELECT COUNT(*) FROM answer_replies WHERE parent_id = a.id) > 0 AS has_replies
+                            COALESCE(COUNT(my_childs.reply_id), 0) AS reply_count
                         FROM answers a
                             JOIN users u ON a.user_id = u.id
                             LEFT JOIN answer_upvotes au ON au.answer_id = a.id
                             LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
                             LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
                             LEFT JOIN answer_replies ar ON ar.reply_id = a.id
+                            LEFT JOIN answer_replies my_childs ON my_childs.parent_id = a.id
                         WHERE a.thread_id = ?
                             AND ar.parent_id IS NULL
                         GROUP BY a.id,
@@ -295,19 +298,23 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             u.image_id,
                             (ah.answer_id IS NOT NULL) AS is_hidden,
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
-                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments
+                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments,
+                            COALESCE(ar.level, 0) as level,
+                            COALESCE(COUNT(my_childs.reply_id), 0) AS reply_count
                         FROM answers a
                             JOIN users u ON a.user_id = u.id
                             LEFT JOIN answer_upvotes au ON au.answer_id = a.id
                             LEFT JOIN answer_attachments aa ON aa.answer_id = a.id
                             LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
                             LEFT JOIN answer_replies ar ON ar.reply_id = a.id
+                            LEFT JOIN answer_replies my_childs ON my_childs.parent_id = a.id
                         WHERE ar.parent_id = ? AND ah.answer_id IS NULL
                         GROUP BY a.id,
                             a.created_at,
                             u.email,
                             ah.answer_id,
-                            u.image_id
+                            u.image_id,
+                            ar.level
                         ORDER BY a.created_at DESC
                         LIMIT ? OFFSET ?;
                         """, ROW_MAPPER, answerId, pageSize, (pageNum - 1) * pageSize);
@@ -389,13 +396,14 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             COALESCE(COUNT(au.user_id), 0) AS vote_count,
                             ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments,
                             COALESCE(ar.level, 0) as level,
-                            (SELECT COUNT(*) FROM answer_replies WHERE parent_id = a.id) > 0 AS has_replies
+                            COALESCE(COUNT(my_childs.reply_id), 0) AS reply_count
                         FROM answer_upvotes au
                             JOIN answers a ON au.answer_id = a.id
                             JOIN users u ON a.user_id = u.id
                             LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
                             LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
                             LEFT JOIN answer_replies ar ON ar.reply_id = a.id
+                            LEFT JOIN answer_replies my_childs ON my_childs.parent_id = a.id
                         WHERE au.user_id = ?
                             AND a.thread_id = ?
                         GROUP BY a.id,
@@ -476,7 +484,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                                 WHERE aa.image_id IS NOT NULL
                             ) AS attachments,
                             COALESCE(ra.level, 0) as level,
-                            (SELECT COUNT(*) FROM answer_replies WHERE parent_id = ar.answer_id) > 0 AS has_replies
+                            COALESCE(COUNT(my_childs.reply_id), 0) AS reply_count
                         FROM answer_reports ar
                             JOIN report_status rs ON ar.report_status = rs.id
                             JOIN users u ON ar.user_id = u.id
@@ -486,6 +494,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             LEFT JOIN answer_upvotes au ON a.id = au.answer_id
                             LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
                             LEFT JOIN answer_replies ra ON ra.reply_id = a.id
+                            LEFT JOIN answer_replies my_childs ON my_childs.parent_id = a.id
                         GROUP BY ar.id,
                             rs.id,
                             u.id,
@@ -542,7 +551,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                                 WHERE aa.image_id IS NOT NULL
                             ) AS attachments,
                             COALESCE(ra.level, 0) as level,
-                            (SELECT COUNT(*) FROM answer_replies WHERE parent_id = ar.answer_id) > 0 AS has_replies
+                            COALESCE(COUNT(my_childs.reply_id), 0) AS reply_count
                         FROM answer_reports ar
                             JOIN report_status rs ON ar.report_status = rs.id
                             JOIN users u ON ar.user_id = u.id
@@ -552,6 +561,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             LEFT JOIN answer_upvotes au ON a.id = au.answer_id
                             LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
                             LEFT JOIN answer_replies ra ON ra.reply_id = a.id
+                            LEFT JOIN answer_replies my_childs ON my_childs.parent_id = a.id
                         %s
                         GROUP BY ar.id,
                             rs.id,
@@ -631,7 +641,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                                 WHERE aa.image_id IS NOT NULL
                             ) AS attachments,
                             COALESCE(ra.level, 0) as level,
-                            (SELECT COUNT(*) FROM answer_replies WHERE parent_id = ar.answer_id) > 0 AS has_replies
+                            COALESCE(COUNT(my_childs.reply_id), 0) AS reply_count
                         FROM answer_reports ar
                             JOIN report_status rs ON ar.report_status = rs.id
                             JOIN users u ON ar.user_id = u.id
@@ -641,6 +651,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             LEFT JOIN answer_upvotes au ON a.id = au.answer_id
                             LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
                             LEFT JOIN answer_replies ra ON ra.reply_id = a.id
+                            LEFT JOIN answer_replies my_childs ON my_childs.parent_id = a.id
                         WHERE ar.id = ?
                         GROUP BY ar.id,
                             rs.id,
@@ -651,10 +662,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             aa.image_id,
                             ah.answer_id,
                             au.answer_id,
-                            u.image_id,
-                            ra.level
-                        ORDER BY vote_count DESC,
-                            a.created_at DESC;
+                            u.id,
+                            ra.level;
                         """,
                         REPORT_ROW_MAPPER, id)
                 .getFirst());
@@ -685,7 +694,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                                 WHERE aa.image_id IS NOT NULL
                             ) AS attachments,
                             COALESCE(ra.level, 0) as level,
-                            (SELECT COUNT(*) FROM answer_replies WHERE parent_id = ar.answer_id) > 0 AS has_replies
+                            COALESCE(COUNT(my_childs.reply_id), 0) AS reply_count
                         FROM answer_reports ar
                             JOIN report_status rs ON ar.report_status = rs.id
                             JOIN users u ON ar.user_id = u.id
@@ -695,6 +704,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             LEFT JOIN answer_upvotes au ON a.id = au.answer_id
                             LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
                             LEFT JOIN answer_replies ra ON ra.reply_id = a.id
+                            LEFT JOIN answer_replies my_childs ON my_childs.parent_id = a.id
                         WHERE ru.id = ?
                         GROUP BY ar.id,
                             rs.id,
