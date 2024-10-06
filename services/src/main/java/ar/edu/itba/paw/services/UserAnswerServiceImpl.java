@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyVotedException;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.UserAnswerDao;
@@ -56,9 +56,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             emailService.sendReplyNotification(thread, ua, LocaleContextHolder.getLocale());
         } catch (InvalidEntryException e) {
             // TODO: If an Image isn't found in the DB, it throws the same error
-            LOGGER.warn("User already replied this thread", e);
-            // TODO: This is no longer true, an user can reply multiple times to a thread
-            throw new UserAlreadyRepliedException("User already replied this thread", e);
+            LOGGER.warn("User or thread not found", e);
+            throw new NotFoundException("User or Thread", e);
         }
 
         LOGGER.info("Created answer with id {}", ua.getId());
@@ -88,9 +87,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
                     thread -> emailService.sendReplyNotification(thread, ua, LocaleContextHolder.getLocale()));
         } catch (InvalidEntryException e) {
             // TODO: If an Image isn't found in the DB, it throws the same error
-            LOGGER.warn("User already replied this thread", e);
-            // TODO: This is no longer true, an user can reply multiple times to a thread
-            throw new UserAlreadyRepliedException("User already replied this thread", e);
+            LOGGER.warn("User or answer not found", e);
+            throw new NotFoundException("User or Answer", e);
         }
 
         LOGGER.info("Created answer with id {}", ua.getId());

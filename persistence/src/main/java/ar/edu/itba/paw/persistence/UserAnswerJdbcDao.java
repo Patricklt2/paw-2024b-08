@@ -102,7 +102,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
             id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
                     .longValue();
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Answer with that UserId already exists", e);
+            throw new InvalidEntryException("User or thread not found", e);
         } catch (NullPointerException e) {
             throw new IllegalStateException("Unexpected error creating answer (KeyHolder is null)", e);
         }
@@ -133,7 +133,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                     .longValue();
 
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Answer with that UserId already exists", e);
+            throw new InvalidEntryException("User or answer not found", e);
         } catch (NullPointerException e) {
             throw new IllegalStateException("Unexpected error creating answer (KeyHolder is null)", e);
         }

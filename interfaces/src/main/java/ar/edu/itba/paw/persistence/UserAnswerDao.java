@@ -15,7 +15,7 @@ public interface UserAnswerDao {
      * @param answer      The answer body.
      * @param attachments The answer's attachments.
      * @return The newly created answer.
-     * @throws InvalidEntryException If the user already replied to the thread.
+     * @throws InvalidEntryException If the user or the thread doesn't exist.
      * @throws IllegalStateException If the generated key is not found.
      * @throws InvalidEntryException If an attachment doesn't exist.
      */
@@ -30,7 +30,7 @@ public interface UserAnswerDao {
      * @param body        The answer body.
      * @param attachments The answer's attachments.
      * @return The newly created answer.
-     * @throws InvalidEntryException If the user already replied to the thread.
+     * @throws InvalidEntryException If the user or the answer doesn't exist.
      * @throws InvalidEntryException If the answer to reply to is non-existent or
      *                               the reply itself does not exist.
      * @throws IllegalStateException If the generated key is not found.

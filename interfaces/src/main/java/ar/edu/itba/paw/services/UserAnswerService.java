@@ -2,7 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
-import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyVotedException;
 
 import java.util.List;
@@ -17,11 +17,10 @@ public interface UserAnswerService {
      * @param answer      The answer body.
      * @param attachments The answer's attachments.
      * @return The newly created answer.
-     * @throws IllegalArgumentException    If the answer is empty.
-     * @throws IllegalStateException       If a DB layer exception happens
-     *                                     ({@see UserAnswerDao})
-     * @throws UserAlreadyRepliedException If the user already replied to the
-     *                                     thread.
+     * @throws IllegalArgumentException If the answer is empty.
+     * @throws NotFoundException        If the user or thread is not found.
+     * @throws IllegalStateException    If a DB layer exception happens
+     *                                  ({@see UserAnswerDao})
      */
     UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer,
             final List<byte[]> attachments);
@@ -35,6 +34,7 @@ public interface UserAnswerService {
      * @param attachments The answer's attachments.
      * @return The newly created answer.
      * @throws IllegalArgumentException If the answer is empty.
+     * @throws NotFoundException        If the user or answer is not found.
      * @throws IllegalStateException    If a DB layer exception happens
      *                                  ({@see UserAnswerDao})
      */
