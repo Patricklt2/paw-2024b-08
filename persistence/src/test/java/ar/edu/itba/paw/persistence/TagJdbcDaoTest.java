@@ -5,8 +5,6 @@ import java.util.Optional;
 
 import javax.sql.DataSource;
 
-import ar.edu.itba.paw.models.Pagination;
-
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;

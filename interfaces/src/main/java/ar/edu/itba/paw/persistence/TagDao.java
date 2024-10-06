@@ -3,7 +3,6 @@ package ar.edu.itba.paw.persistence;
 import java.util.List;
 import java.util.Optional;
 
-import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 

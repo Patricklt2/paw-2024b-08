@@ -3,10 +3,8 @@ package ar.edu.itba.paw.services;
 import java.util.List;
 import java.util.Optional;
 
-import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.exceptions.TagExistsException;
-import ar.edu.itba.paw.models.exceptions.TagHierarchyException;
 
 public interface TagService {
     /**
@@ -51,7 +49,8 @@ public interface TagService {
     /**
      * Retrieve a list of existing tags by a list of tags in the Service
      *
-     * @param tags List of tags that will be retrieved from the Service if they exist
+     * @param tags List of tags that will be retrieved from the Service if they
+     *             exist
      * @return List of existing tags
      */
     List<Tag> getTags(List<String> tags);
