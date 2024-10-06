@@ -144,7 +144,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("Answer to be replied / Reply does not exist", e);
         }
-        
+
         Timestamp createdAt = new Timestamp(System.currentTimeMillis());
 
         try {
@@ -299,7 +299,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         FROM answers a
                             JOIN users u ON a.user_id = u.id
                             LEFT JOIN answer_upvotes au ON au.answer_id = a.id
-                            LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
+                            LEFT JOIN answer_attachments aa ON aa.answer_id = a.id
                             LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
                             LEFT JOIN answer_replies ar ON ar.reply_id = a.id
                         WHERE ar.parent_id = ? AND ah.answer_id IS NULL
@@ -431,7 +431,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     public UserAnswerReport reportUserAnswer(final UserWithoutRoles user, final UserAnswer reportedAnswer,
             final String reportReason) {
 
-        final long status_id = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT id FROM report_status WHERE status LIKE ?", long.class, ReportStatus.OPEN.toString()));
+        final long status_id = Objects.requireNonNull(jdbcTemplate.queryForObject(
+                "SELECT id FROM report_status WHERE status LIKE ?", long.class, ReportStatus.OPEN.toString()));
 
         Map<String, Object> data = Map.of("user_id", user.getId(), "answer_id", reportedAnswer.getId(), "reported_id",
                 reportedAnswer.getUser().getId(), "report_reason", reportReason, "report_status", status_id);
@@ -736,7 +737,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     @Override
     public void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status) {
-        final long status_id = Objects.requireNonNull(jdbcTemplate.queryForObject("SELECT id FROM report_status WHERE status LIKE ?", long.class, status.toString()));
+        final long status_id = Objects.requireNonNull(jdbcTemplate
+                .queryForObject("SELECT id FROM report_status WHERE status LIKE ?", long.class, status.toString()));
 
         jdbcTemplate.update("UPDATE answer_reports SET report_status = ? WHERE id = ?", status_id,
                 userAnswerReport.getId());
