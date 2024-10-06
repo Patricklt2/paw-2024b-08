@@ -486,12 +486,12 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testGetOpenThreadReportsPaginated() {
-        // Also testing timestamps sorting
-        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.REMAINS;
+        // Open doesn't include hidden threads
+        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.TESTING;
 
         final Pagination<UserThreadReport> reports = threadDao.getOpenThreadReportsPaginated(1, 10);
 
-        Assert.assertEquals(2, reports.getTotal());
+        Assert.assertEquals(1, reports.getTotal());
         Assert.assertEquals(report, reports.getContent().getFirst());
     }
 
