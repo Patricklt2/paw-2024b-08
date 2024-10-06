@@ -117,7 +117,6 @@ public class UserAnswerJdbcDaoTest {
     @Test
     public void testCreateNestedAnswerWithAttachments() {
         final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
         final String body = "Everyone here is wrong, the answer is 45";
         final UserAnswer parent = JdbcTestUtils.Preexisting.Answers.RIGHT;
         final List<Image> attachments = List.of(JdbcTestUtils.Preexisting.Images.USED,

@@ -384,7 +384,6 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testGetPaginatedAnswerCountDesc() {
-        final UserThread spam = JdbcTestUtils.Preexisting.Threads.SPAM;
         final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
