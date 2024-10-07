@@ -6,19 +6,45 @@
 <article class="answer">
     <div class="answer-content">
         <div class="${param.userData != null ? "meta-info" : "meta-info-padded"}">
-                        <span>
-                           <spring:message code="page.thread.votecount" arguments="${requestScope.votesCount}" htmlEscape="true"/>
-                        </span>
-            <br />
+            <div id="date-container-<c:out value='${param.id}' />" data-date="<c:out value='${param.createdAt}' />"></div>
             <a href="${pageContext.request.contextPath}/user/${param.username}">
                 <spring:message code="page.thread.answerer" arguments="${param.username}" htmlEscape="true" />
             </a>
+            <br/>
+            <span>
+                <spring:message code="page.thread.votecount" arguments="${requestScope.votesCount}" htmlEscape="true"/>
+            </span>
         </div>
         <p>
             <c:out value="${param.body}" />
         </p>
     </div>
     <div class="answer-meta">
+        <div class="answer-right-side">
+            <div class="answer-options">
+                <button class="options-button" aria-label="Options">
+                    &#x22EE;
+                </button>
+                <div class="options-menu">
+                    <button class="report-answer-button" onclick="openReportModal('${pageContext.request.contextPath}/thread/${param.threadId}/answer/${param.id}/reportAnswer')">Reportar respuesta</button>
+                </div>
+            </div>
+        </div>
+
+        <c:choose>
+            <c:when test="${param.isCorrect}">
+                <img class="correct-answer" height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
+            </c:when>
+            <c:when test="${param.userData != null && param.threadOwner == param.userDataId}">
+                <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${param.threadId}/selectAnswer' />">
+                    <input type="hidden" value="<c:out value='${param.id}' />" name="selectedAnswer"/>
+                    <button class="answer-button">
+                        <spring:message code="page.thread.correct" />
+                    </button>
+                </form>
+            </c:when>
+        </c:choose>
+        <div class="answer-bottom-right">
         <c:choose>
             <c:when test='${param.isUpvoted}'>
                 <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${param.threadId}/remove-upvote/${param.id}'/>">
@@ -38,29 +64,6 @@
             </c:otherwise>
         </c:choose>
         <c:choose>
-            <c:when test="${param.isCorrect}">
-                <img class="correct-answer" height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
-            </c:when>
-            <c:when test="${param.userData != null && param.threadOwner == param.userDataId}">
-                <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${param.threadId}/selectAnswer' />">
-                    <input type="hidden" value="<c:out value='${param.id}' />" name="selectedAnswer"/>
-                    <button class="answer-button">
-                        <spring:message code="page.thread.correct" />
-                    </button>
-                </form>
-            </c:when>
-        </c:choose>
-        <div class="right-right-side">
-            <div class="answer-options">
-                <button class="options-button" aria-label="Options">
-                    &#x22EE;
-                </button>
-                <div class="options-menu">
-                    <button class="report-answer-button" onclick="openReportModal('${pageContext.request.contextPath}/thread/${param.threadId}/answer/${param.id}/reportAnswer')">Reportar respuesta</button>
-                </div>
-            </div>
-        </div>
-        <c:choose>
             <c:when test="${param.answerRedirectionButton}">
                 <div class="comment-section">
                     <a href="${pageContext.request.contextPath}/thread/${param.threadId}/answer/${param.id}">
@@ -70,10 +73,27 @@
             </c:when>
         </c:choose>
     </div>
-
+    </div>
     <div class="attachments">
         <c:forEach var="id" items="${requestScope.answerAttachments}">
             <img src="<c:out value='${pageContext.request.contextPath}/api/images/${id}' />" alt="attachment" class="attachment" />
         </c:forEach>
     </div>
 </article>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const dateContainer = document.querySelectorAll("#date-container-<c:out value='${param.id}' />");
+
+        dateContainer.forEach(e => {
+            const dateStr = e.getAttribute("data-date");
+            const date = new Date(dateStr);
+
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            const formattedDate = date.toLocaleDateString('en-US', options);
+
+            e.innerHTML = formattedDate;
+        });
+    });
+</script>
+

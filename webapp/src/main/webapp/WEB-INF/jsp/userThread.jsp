@@ -103,6 +103,7 @@
                 <jsp:param name="userDataId" value="${user_data.id}" />
                 <jsp:param name="thread" value="${thread}" />
                 <jsp:param name="answerRedirectionButton" value="${true}"/>
+                <jsp:param name="createdAt" value="${answer.createdAt}"/>
             </jsp:include>
         </c:forEach>
 

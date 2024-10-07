@@ -7,8 +7,10 @@
 <head>
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/userthread.css" rel="stylesheet"/>
+    <link href="${pageContext.request.contextPath}/css/userAnswer.css" rel="stylesheet"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/css/components/thread.css" rel="stylesheet"/>
     <title><c:out value="${thread.title}"/></title>
     <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
 </head>
@@ -19,10 +21,10 @@
 
 <main>
 
-    <button type="button" onclick="history.back()">Go Back</button>
+    <button class="go-back-button" type="button" onclick="history.back()"><i class="material-icons">arrow_back</i> Go Back</button>
 
     <div class="original-answer">
-        <c:set var="answerAttachments" value="${answer.attachments}" scope="request" />
+        <c:set var="answerAttachments" value="${originalAnswer.attachments}" scope="request" />
         <c:set var="votesCount" value="${originalAnswer.votesCount}" scope="request" />
         <jsp:include page="components/answer.jsp" >
             <jsp:param name="id" value="${originalAnswer.id}" />
@@ -36,6 +38,7 @@
             <jsp:param name="userDataId" value="${user_data.id}" />
             <jsp:param name="thread" value="${thread}" />
             <jsp:param name="answerRedirectionButton" value="${false}"/>
+            <jsp:param name="createdAt" value="${originalAnswer.createdAt}"/>
         </jsp:include>
     </div>
 
@@ -55,6 +58,7 @@
                 <jsp:param name="userDataId" value="${user_data.id}" />
                 <jsp:param name="thread" value="${thread}" />
                 <jsp:param name="answerRedirectionButton" value="${false}"/>
+                <jsp:param name="createdAt" value="${answer.createdAt}"/>
             </jsp:include>
         </c:forEach>
     </div>
@@ -117,3 +121,4 @@
     }
 </script>
 </html>
+
