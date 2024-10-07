@@ -119,6 +119,17 @@ public class UserAnswerServiceImplTest {
         Assert.assertEquals(1, userAnswer.getLevel());
     }
 
+    @Test(expected = NotFoundException.class)
+    public void testCreateReplyInvalidUser() {
+        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(new Image(ID, BYTES));
+        Mockito.when(userAnswerDaoMock.create(Mockito.eq(USER),
+                Mockito.eq(answer),
+                Mockito.eq(BODY),
+                Mockito.eq(ATTACHMENT))).thenThrow(InvalidEntryException.class);
+
+        userAnswerService.create(USER, answer, BODY, BYTES_LIST);
+    }
+
     @Test
     public void testFindById() {
         Mockito.when(userAnswerDaoMock.findById(ID)).thenReturn(
