@@ -124,6 +124,24 @@ main {
     cursor: pointer;
 }
 
+.not-my-profile-picture {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #015689;
+    overflow: hidden;
+}
+
+.not-my-profile-picture .initial {
+    font-size: 100px;
+    color: white;
+    transition: filter 0.3s ease;
+}
+
 
 .profile-picture .initial {
     font-size: 100px;

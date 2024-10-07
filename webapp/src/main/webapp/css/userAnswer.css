@@ -34,3 +34,20 @@
     margin-left: 3%;
 }
 
+.add-answer-button-answer-view{
+    background-color: #015689;
+    color: white;
+    border-radius: 50px;
+    text-decoration: none;
+    float: right;
+    font-size: 18px;
+    font-weight: bold;
+    width: 180px;
+    height: 40px;
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
+    transition: box-shadow 0.3s ease;
+    text-align: center;
+    align-content: center;
+    margin-left: 20.2%;
+}
+

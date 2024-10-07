@@ -6,11 +6,11 @@
 <html lang="<spring:message code='misc.language.code' />">
 <head>
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
+    <link href="${pageContext.request.contextPath}/css/components/thread.css" rel="stylesheet"/>
     <link href="${pageContext.request.contextPath}/css/userthread.css" rel="stylesheet"/>
     <link href="${pageContext.request.contextPath}/css/userAnswer.css" rel="stylesheet"/>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/css/components/thread.css" rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
     <title><c:out value="${thread.title}"/></title>
     <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
 </head>
@@ -68,7 +68,7 @@
     </div>
 
     <div class="button-position">
-        <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">
+        <a href="javascript:void(0);" class="add-answer-button-answer-view" onclick="openModal()">
             <spring:message code="page.thread.reply" />
         </a>
     </div>
