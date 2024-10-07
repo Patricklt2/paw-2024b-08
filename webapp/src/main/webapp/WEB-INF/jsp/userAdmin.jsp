@@ -35,7 +35,7 @@
         <div class="content-area">
             <form action="${pageContext.request.contextPath}/admin/users?userQuery={userQuery}" method="get">
                 <spring:message code='page.admin.user.search.placeholder' var='placeholder'/>
-                <input class="user-search-tab" type="text" name="userQuery" placeholder="${placeholder}" required />
+                <input class="user-search-tab" type="text" name="userQuery" placeholder="${placeholder}" />
                 <button type="submit" class="search-user-button"><spring:message code="page.admin.search"/></button>
             </form>
             <div id="blocked-users-list" class="content-block">
