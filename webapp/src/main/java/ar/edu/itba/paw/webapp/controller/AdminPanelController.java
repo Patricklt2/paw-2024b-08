@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.List;
 import java.util.Optional;
 
 @Controller
@@ -42,17 +43,10 @@ public class AdminPanelController {
         ModelAndView mav = new ModelAndView("userAdmin");
         mav.addObject("current_view", "users");
         if (!userQuery.isEmpty()) {
-            Optional<User> user = userService.findByUsername(userQuery);
-            if (user.isPresent()) {
-                mav.addObject("user", user.get());
-                mav.addObject("isAdmin", user.get().isAdmin());
-                mav.addObject("isRootAdmin", user.get().isRootAdmin());
-                mav.addObject("isBlocked", user.get().isBlocked());
-                Optional<User> currentUser = userService.getCurrentUser();
-                currentUser.ifPresent(value -> mav.addObject("isCurrentUserRootAdmin", value.isRootAdmin()));
-            } else {
-                mav.addObject("user", null);
-            }
+            List<User> userMatches = userService.searchUsersByText(userQuery);
+            mav.addObject("userMatches", userMatches);
+            Optional<User> currentUser = userService.getCurrentUser();
+            currentUser.ifPresent(value -> mav.addObject("isCurrentUserRootAdmin", value.isRootAdmin()));
         }
         return mav;
     }

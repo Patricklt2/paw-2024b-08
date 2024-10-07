@@ -87,38 +87,24 @@
 <jsp:include page="components/footer.jsp"/>
 </body>
 <script>
-    function getRandomColor() {
-        const colors = [
-            '#AA47BD',
-            '#7D57C1',
-            '#7B1FA4',
-            '#79929E',
-            '#455A65',
-            '#EC417A',
-            '#C1175C',
-            '#5D6AC0',
-            '#0388D2',
-            '#0098A9',
-            '#00897B',
-            '#004D40',
-            '#68A039',
-            '#34691E',
-            '#8C6E63',
-            '#5D4138',
-            '#EF6C00',
-            '#F6511E',
-            '#BD360B'
-        ];
+    function getColorByInitial(initial) {
+        const colorsByInitial = {
+            A: '#AA47BD', B: '#7D57C1', C: '#7B1FA4', D: '#79929E',
+            E: '#455A65', F: '#EC417A', G: '#C1175C', H: '#5D6AC0',
+            I: '#0388D2', J: '#0098A9', K: '#00897B', L: '#004D40',
+            M: '#68A039', N: '#34691E', O: '#8C6E63', P: '#5D4138',
+            Q: '#EF6C00', R: '#F6511E', S: '#BD360B', T: '#5D6AC0',
+            U: '#0388D2', V: '#0098A9', W: '#AA47BD', X: '#7D57C1',
+            Y: '#7B1FA4', Z: '#79929E'
+        };
 
-        const randomIndex = Math.floor(Math.random() * colors.length);
-        return colors[randomIndex];
+        return colorsByInitial[initial.toUpperCase()] || '#455A65';
     }
-
 
     window.onload = function() {
         const profilePicture = document.getElementById('profile-picture');
-        profilePicture.style.backgroundColor = getRandomColor();
+        const usernameInitial = document.querySelector('.initial').innerText.trim().charAt(0);
+        profilePicture.style.backgroundColor = getColorByInitial(usernameInitial);
     }
 </script>
-
 </html>

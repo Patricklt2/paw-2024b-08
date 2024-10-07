@@ -48,48 +48,6 @@ public interface UserThreadService {
     List<UserThread> searchByText(final String queryText, final boolean requireAllTerms);
 
     /**
-     * Retrieves the threads that have all the specified tags in the service
-     *
-     * @deprecated Use the new sorted methods instead (for example,
-     *             {@link #findByTagsPaginatedCreatedAtDesc(List, int, int)}).
-     * @param tags     The tags to search for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated threads that have the specified tags.
-     * @throws IllegalArgumentException If the tags list is empty.
-     * @throws IllegalArgumentException If the page or pageSize are less than 1.
-     */
-    @Deprecated(forRemoval = true)
-    Pagination<UserThread> findByTagsPaginated(final List<Tag> tags, final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve the threads by the user's id in the service
-     *
-     * @deprecated Use the new sorted methods instead (for example,
-     *             {@link #findByUserPaginatedCreatedAtDesc(User, int, int)}).
-     * @param user     The user's threads to search for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated threads that the user has created.
-     * @throws IllegalArgumentException If the page or pageSize are less than 1.
-     */
-    @Deprecated(forRemoval = true)
-    Pagination<UserThread> findByUserPaginated(final User user, final int pageNum, final int pageSize);
-
-    /**
-     * Retrieves a page of the most recent threads in the Service
-     *
-     * @deprecated Use the new sorted methods instead (for example,
-     *             {@link #getPaginatedCreatedAtDesc(int, int)}).
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated threads in the specified page.
-     * @throws IllegalArgumentException If the page or pageSize are less than 1.
-     */
-    @Deprecated(forRemoval = true)
-    Pagination<UserThread> getPaginated(final int pageNum, final int pageSize);
-
-    /**
      * Deletes a thread in the service.
      *
      * @param threadId ID of the thread to be deleted.
@@ -145,18 +103,6 @@ public interface UserThreadService {
      */
     UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread,
             final String reportReason);
-
-    /**
-     * Get all the threads' reports in the service.
-     * 
-     * @deprecated Use the new filtered methods instead (for example,
-     *             {@link #getOpenThreadReportsPaginated(int, int)}).
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
-     * @return A list of paginated threads' reports.
-     */
-    @Deprecated(forRemoval = true)
-    Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize);
 
     /**
      * Get a thread report by its id in the service.

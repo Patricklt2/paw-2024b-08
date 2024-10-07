@@ -72,6 +72,7 @@
             <jsp:param name="username" value="${thread.user.username}" />
             <jsp:param name="isClosed" value="${thread.isClosed}" />
             <jsp:param name="answerCount" value="${thread.answerCount}" />
+            <jsp:param name="hidden" value="${thread.isHidden}" />
             <jsp:param name="showBody" value="true"/>
             <jsp:param name="linked" value="false" />
             <jsp:param name="answered" value="${thread.correct != null}" />
@@ -79,14 +80,32 @@
         </jsp:include>
         </div>
 
-        <form id="answer-search" class="answer-search" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}' />" method="get">
-            <div class="sort-button-position">
-                <select name="order" class="sorting-button" id="sortButton" onchange="this.form.submit()">
-                    <option value="newest" ${(empty param.order || param.order == 'newest') ? 'selected': ''}>Newest</option>
-                    <option value="oldest" ${param.order == 'oldest' ? 'selected': ''}>Oldest</option>
-                </select>
+        <div class="button-and-sort-container">
+            <div class="button-position">
+            <c:if test="${!user_replied and !isThreadClosed}">
+                <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">
+                    <spring:message code="page.thread.reply" />
+                </a>
+
+                <div id="answerModal" class="modal">
+                    <div class="modal-content">
+                        <span class="close" onclick="closeModal()">&times;</span>
+                        <jsp:include page="components/postAnswerForm.jsp">
+                            <jsp:param name="postPath" value="thread/${thread.id}/postAnswer"/>
+                        </jsp:include>
+                    </div>
+                </div>
+            </c:if>
             </div>
-        </form>
+            <form id="answer-search" class="answer-search" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}' />" method="get">
+                <div class="sort-button-container">
+                    <select name="order" class="sorting-button" id="sortButton" onchange="this.form.submit()">
+                        <option value="newest" ${(empty param.order || param.order == 'newest') ? 'selected': ''}>Newest</option>
+                        <option value="oldest" ${param.order == 'oldest' ? 'selected': ''}>Oldest</option>
+                    </select>
+                </div>
+            </form>
+        </div>
 
         <c:forEach var="answer" items="${answers}">
             <c:set var="answerAttachments" value="${answer.attachments}" scope="request" />
@@ -112,23 +131,6 @@
             <jsp:param name="totalPages" value="${pagination.totalPages}" />
             <jsp:param name="searchParam" value="page" />
         </jsp:include>
-
-        <c:if test="${!user_replied and !isThreadClosed}">
-            <div class="button-position">
-                <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">
-                    <spring:message code="page.thread.reply" />
-                </a>
-            </div>
-
-            <div id="answerModal" class="modal">
-                <div class="modal-content">
-                    <span class="close" onclick="closeModal()">&times;</span>
-                    <jsp:include page="components/postAnswerForm.jsp">
-                        <jsp:param name="postPath" value="thread/${thread.id}/postAnswer"/>
-                    </jsp:include>
-                </div>
-            </div>
-        </c:if>
 
         <div id="reportModal" class="modal" style="display:none">
             <div class="modal-content">

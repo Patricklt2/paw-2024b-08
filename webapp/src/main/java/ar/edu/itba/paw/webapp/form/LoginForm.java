@@ -6,16 +6,15 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
 public class LoginForm {
-
     @NotNull
     @NotEmpty
     @Email(regexp = "^[a-zA-Z0-9_!#$%&’*+/=?`{|}~^.-]+@itba\\.edu\\.ar$")
-    @Size(max = 255)
+    @Size(max = 256, message = "{javax.validation.constraints.Size.max}")
     private String email;
 
     @NotNull
     @NotEmpty
-    @Size(max = 255, min = 8)
+    @Size(max = 256, min = 8)
     private String password;
 
     public String getEmail() {

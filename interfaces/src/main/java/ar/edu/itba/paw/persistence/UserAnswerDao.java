@@ -48,19 +48,6 @@ public interface UserAnswerDao {
     Optional<UserAnswer> findById(final long id);
 
     /**
-     * Get the answers to a thread by the thread's id in the DB
-     *
-     * @deprecated Use the new sorted methods instead (for example,
-     *             {@link #findByThreadIdPaginatedCreatedAtDesc(long, int, int)}).
-     * @param threadId The thread to search answers from.
-     * @param pageNum  Page number required.
-     * @param pageSize Maximum page size.
-     * @return The Paginated thread if found.
-     */
-    @Deprecated(forRemoval = true)
-    Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize);
-
-    /**
      * Provides an upvote to a user answer by both userId and AnswerId in the DB.
      *
      * @param userId   ID of the user that upvote the answer.
@@ -96,21 +83,6 @@ public interface UserAnswerDao {
     boolean hasVoted(final long answerId, final long userId);
 
     /**
-     * Get the upvoted answers by a user in the DB.
-     *
-     * @deprecated Bugged method, use {@link #getUpvotedAnswersIds(long, long)}
-     *             instead.
-     * @param userId   ID of the user to check for.
-     * @param threadId ID of the thread to check for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
-     * @return A list of paginated upvoted answers.
-     */
-    @Deprecated(forRemoval = true)
-    Pagination<UserAnswer> getUpvotedAnswersPaginated(final long userId, final long threadId, final int pageNum,
-            final int pageSize);
-
-    /**
      * Get the upvoted answers' ids by a user in the DB.
      *
      * @param userId   ID of the user to check for.
@@ -129,18 +101,6 @@ public interface UserAnswerDao {
      */
     UserAnswerReport reportUserAnswer(final UserWithoutRoles user, final UserAnswer reportedAnswer,
             final String reportReason);
-
-    /**
-     * Retrieves a page of answer reports in the DB.
-     *
-     * @deprecated Use the new filtered methods instead (for example,
-     *             {@link #getOpenAnswerReportsPaginated(int, int)}).
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
-     * @return A list of paginated answer reports.
-     */
-    @Deprecated(forRemoval = true)
-    Pagination<UserAnswerReport> getAnswerReports(final long pageNum, final long pageSize);
 
     /**
      * Retrieves an answer report by its id in the DB.

@@ -71,30 +71,6 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    @Deprecated(forRemoval = true)
-    public Pagination<UserThread> findByTagsPaginated(final List<Tag> tags, final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for threads with tags {}", tags);
-        return userThreadDao.findByTagsIdsPaginated(tags.stream().map(Tag::getId).toList(), pageNum, pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    @Deprecated(forRemoval = true)
-    public Pagination<UserThread> findByUserPaginated(final User user, final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for threads by user {}", user);
-        return userThreadDao.findByUserIdPaginated(user.getId(), pageNum, pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    @Deprecated(forRemoval = true)
-    public Pagination<UserThread> getPaginated(final int pageNum, final int pageSize) {
-        LOGGER.debug("Getting all threads paginated");
-        return userThreadDao.getPaginated(pageNum, pageSize);
-    }
-
-    @Override
     @Transactional
     public void markCorrect(UserThread thread, UserAnswer answer) {
         if (!Objects.equals(thread.getId(), answer.getThreadId())) {
@@ -174,14 +150,6 @@ public class UserThreadServiceImpl implements UserThreadService {
             final int pageSize) {
         LOGGER.debug("Searching for all thread reports for user {}.", userId);
         return userThreadDao.getThreadReportsToUserIdPaginated(userId, pageNum, pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    @Deprecated(forRemoval = true)
-    public Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for all thread reports.");
-        return userThreadDao.getThreadReportsPaginated(pageNum, pageSize);
     }
 
     @Override

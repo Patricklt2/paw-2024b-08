@@ -55,9 +55,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
             emailService.sendReplyNotification(thread, ua, LocaleContextHolder.getLocale());
         } catch (InvalidEntryException e) {
-            // TODO: If an Image isn't found in the DB, it throws the same error
-            LOGGER.warn("User or thread not found", e);
-            throw new NotFoundException("User or Thread", e);
+            LOGGER.warn("User or thread or image not found", e);
+            throw new NotFoundException("User or Thread or Image", e);
         }
 
         LOGGER.info("Created answer with id {}", ua.getId());
@@ -86,9 +85,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             threadService.findById(ua.getThreadId()).ifPresent(
                     thread -> emailService.sendReplyNotification(thread, ua, LocaleContextHolder.getLocale()));
         } catch (InvalidEntryException e) {
-            // TODO: If an Image isn't found in the DB, it throws the same error
-            LOGGER.warn("User or answer not found", e);
-            throw new NotFoundException("User or Answer", e);
+            LOGGER.warn("User or answer or image not found", e);
+            throw new NotFoundException("User or Answer or Image", e);
         }
 
         LOGGER.info("Created answer with id {}", ua.getId());
@@ -100,14 +98,6 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     public Optional<UserAnswer> findById(final long id) {
         LOGGER.debug("Searching for answer with id {}", id);
         return userAnswerDao.findById(id);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int pageNum,
-            final int pageSize) {
-        LOGGER.debug("Searching for answers of thread {}", thread);
-        return userAnswerDao.findByThreadIdPaginated(thread.getId(), pageNum, pageSize);
     }
 
     @Override
@@ -146,14 +136,6 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswer> getUpvotedAnswersPaginated(final UserWithoutRoles user, UserThread thread,
-            final int pageNum, final int pageSize) {
-        LOGGER.debug("Getting upvoted answers of user {} in thread {}", user, thread);
-        return userAnswerDao.getUpvotedAnswersPaginated(user.getId(), thread.getId(), pageNum, pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<Long> getUpvotedAnswersIds(final UserWithoutRoles user, final UserThread thread) {
         LOGGER.debug("Getting upvoted answers ids of user {} in thread {}", user, thread);
         return userAnswerDao.getUpvotedAnswersIds(user.getId(), thread.getId());
@@ -167,13 +149,6 @@ public class UserAnswerServiceImpl implements UserAnswerService {
         UserAnswerReport r = userAnswerDao.reportUserAnswer(user, reportedAnswer, reportReason);
         LOGGER.info("Reported answer {}", r.getId());
         return r;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getAnswerReports(final long pageNum, final long pageSize) {
-        LOGGER.debug("Searching for all answer reports.");
-        return userAnswerDao.getAnswerReports(pageNum, pageSize);
     }
 
     @Override

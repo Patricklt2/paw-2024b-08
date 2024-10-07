@@ -3,6 +3,18 @@
     height: 100vh;
 }
 
+.admin-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.admin-label .material-symbols-outlined {
+    font-size: 24px;
+}
+
 .profile-title {
     padding-left: 20px;
 }
@@ -103,10 +115,20 @@
 .user-status {
     display: flex;
     align-items: center;
+    gap: 5px;
+}
+
+.admin-buttons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
 }
 
 .blocked-status {
     margin-right: 10px;
+    font-weight: bold;
+    font-size: 16px;
+    color: #c51515;
 }
 
 .user-name {
@@ -123,11 +145,39 @@
     border: none;
     border-radius: 5px;
     cursor: pointer;
-    margin-right: 20px
+    margin-right: 10px
 }
 
 .block-button:hover {
     background-color: #a11212;
+}
+
+.remove-admin-button {
+    padding: 5px 15px;
+    background-color: #c77900;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 10px
+}
+
+.remove-admin-button:hover {
+    background-color: #9f6101;
+}
+
+.make-admin-button {
+    padding: 5px 15px;
+    background-color: #0169d9;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 10px
+}
+
+.make-admin-button:hover {
+    background-color: #024c9b;
 }
 
 .user-search-tab {
@@ -169,7 +219,7 @@
     border: none;
     border-radius: 5px;
     cursor: pointer;
-    margin-right: 20px
+    margin-right: 10px
 }
 
 .unblock-button:hover {
@@ -212,7 +262,7 @@
     border: none;
     border-radius: 5px;
     cursor: pointer;
-    margin-right: 20px
+    margin-right: 10px
 }
 
 .accept-block-button:hover{

@@ -190,47 +190,6 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .stream().findFirst();
     }
 
-    @Override
-    @Deprecated(forRemoval = true)
-    public Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int pageNum, final int pageSize) {
-        List<UserAnswer> answers = jdbcTemplate
-                .query("""
-                        SELECT a.*,
-                            u.email,
-                            u.image_id,
-                            (ah.answer_id IS NOT NULL) AS is_hidden,
-                            COALESCE(COUNT(au.user_id), 0) AS vote_count,
-                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments,
-                            COALESCE(ar.level, 0) as level,
-                            COALESCE(COUNT(my_childs.reply_id), 0) AS reply_count
-                        FROM answers a
-                              JOIN users u ON a.user_id = u.id
-                              LEFT JOIN answer_upvotes au ON au.answer_id = a.id
-                              LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
-                              LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
-                              LEFT JOIN answer_replies ar ON ar.reply_id = a.id
-                              LEFT JOIN answer_replies my_childs ON my_childs.parent_id = a.id
-                        WHERE a.thread_id = ? AND ar.parent_id IS NULL AND ah.answer_id IS NULL
-                        GROUP BY a.id,
-                              a.created_at,
-                              u.email,
-                              ah.answer_id,
-                              u.image_id,
-                              ar.level
-                        ORDER BY vote_count DESC,
-                              a.created_at DESC
-                        LIMIT ? OFFSET ?;
-                        """,
-                        ROW_MAPPER, threadId, pageSize, (pageNum - 1) * pageSize);
-
-        long total = Objects
-                .requireNonNull(jdbcTemplate.queryForObject(
-                        "SELECT count(*) FROM answers a LEFT JOIN answer_replies ar ON ar.reply_id = a.id LEFT JOIN answer_hidden ah ON a.id = ah.answer_id WHERE a.thread_id = ? AND ar.parent_id IS NULL AND ah.answer_id IS NULL",
-                        Long.class, threadId));
-
-        return new Pagination<>(answers, pageNum, pageSize, total);
-    }
-
     /**
      * Get the answers to a thread by the thread's id in the DB
      *
@@ -315,7 +274,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             ah.answer_id,
                             u.image_id,
                             ar.level
-                        ORDER BY a.created_at DESC
+                        ORDER BY a.created_at
                         LIMIT ? OFFSET ?;
                         """, ROW_MAPPER, answerId, pageSize, (pageNum - 1) * pageSize);
 
@@ -385,46 +344,6 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     }
 
     @Override
-    public Pagination<UserAnswer> getUpvotedAnswersPaginated(final long userId, final long threadId, final int pageNum,
-            final int pageSize) {
-        List<UserAnswer> answers = jdbcTemplate
-                .query("""
-                        SELECT a.*,
-                            u.email,
-                            u.image_id,
-                            (ah.answer_id IS NOT NULL) AS is_hidden,
-                            COALESCE(COUNT(au.user_id), 0) AS vote_count,
-                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (WHERE aa.image_id IS NOT NULL) AS attachments,
-                            COALESCE(ar.level, 0) as level,
-                            COALESCE(COUNT(my_childs.reply_id), 0) AS reply_count
-                        FROM answer_upvotes au
-                            JOIN answers a ON au.answer_id = a.id
-                            JOIN users u ON a.user_id = u.id
-                            LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
-                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
-                            LEFT JOIN answer_replies ar ON ar.reply_id = a.id
-                            LEFT JOIN answer_replies my_childs ON my_childs.parent_id = a.id
-                        WHERE au.user_id = ?
-                            AND a.thread_id = ?
-                        GROUP BY a.id,
-                            a.created_at,
-                            u.email,
-                            u.image_id,
-                            ah.answer_id,
-                            ar.level
-                        ORDER BY a.created_at DESC
-                        LIMIT ? OFFSET ?;
-                        """,
-                        ROW_MAPPER, userId, threadId, pageSize, (pageNum - 1) * pageSize);
-
-        long total = Objects
-                .requireNonNull(jdbcTemplate.queryForObject("SELECT count(*) FROM answers WHERE thread_id = ?",
-                        Long.class, threadId));
-
-        return new Pagination<>(answers, pageNum, pageSize, total);
-    }
-
-    @Override
     public List<Long> getUpvotedAnswersIds(final long userId, final long threadId) {
         return jdbcTemplate.queryForList("""
                 SELECT a.id
@@ -457,66 +376,6 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         Timestamp createdAt = new Timestamp(System.currentTimeMillis());
 
         return new UserAnswerReport(id, user, reportedAnswer, reportReason, createdAt, ReportStatus.OPEN);
-    }
-
-    @Override
-    @Deprecated(forRemoval = true)
-    public Pagination<UserAnswerReport> getAnswerReports(final long pageNum, final long pageSize) {
-        List<UserAnswerReport> reports = jdbcTemplate
-                .query("""
-                        SELECT ar.id AS ar_id,
-                            ar.report_reason AS ar_report_reason,
-                            ar.created_at AS ar_created_at,
-                            rs.status AS rs_status,
-                            u.id AS u_id,
-                            u.email AS u_email,
-                            u.image_id AS u_image_id,
-                            a.id AS a_id,
-                            a.thread_id AS a_thread_id,
-                            a.body AS a_body,
-                            a.created_at AS a_created_at,
-                            ru.id AS ru_id,
-                            ru.email AS ru_email,
-                            ru.image_id AS ru_image_id,
-                            (ah.answer_id IS NOT NULL) AS is_hidden,
-                            COALESCE(COUNT(au.user_id), 0) AS vote_count,
-                            ARRAY_AGG(DISTINCT aa.image_id) FILTER (
-                                WHERE aa.image_id IS NOT NULL
-                            ) AS attachments,
-                            COALESCE(ra.level, 0) as level,
-                            COALESCE(COUNT(my_childs.reply_id), 0) AS reply_count
-                        FROM answer_reports ar
-                            JOIN report_status rs ON ar.report_status = rs.id
-                            JOIN users u ON ar.user_id = u.id
-                            JOIN answers a ON ar.answer_id = a.id
-                            JOIN users ru ON a.user_id = ru.id
-                            LEFT JOIN answer_attachments aa ON a.id = aa.answer_id
-                            LEFT JOIN answer_upvotes au ON a.id = au.answer_id
-                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
-                            LEFT JOIN answer_replies ra ON ra.reply_id = a.id
-                            LEFT JOIN answer_replies my_childs ON my_childs.parent_id = a.id
-                        GROUP BY ar.id,
-                            rs.id,
-                            u.id,
-                            a.id,
-                            ru.id,
-                            aa.answer_id,
-                            aa.image_id,
-                            ah.answer_id,
-                            au.answer_id,
-                            u.image_id,
-                            ra.level
-                        ORDER BY a.created_at DESC
-                        LIMIT ? OFFSET ?;
-                        """,
-                        REPORT_ROW_MAPPER,
-                        pageSize, (pageNum - 1) * pageSize)
-                .stream().toList();
-
-        final long total = Objects
-                .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM answer_reports", Long.class));
-
-        return new Pagination<>(reports, pageNum, pageSize, total);
     }
 
     /**

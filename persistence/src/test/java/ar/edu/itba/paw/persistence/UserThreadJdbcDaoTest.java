@@ -2,7 +2,6 @@ package ar.edu.itba.paw.persistence;
 
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 import javax.sql.DataSource;
@@ -165,101 +164,6 @@ public class UserThreadJdbcDaoTest {
 
         Assert.assertTrue(maybeThread.isPresent());
         Assert.assertEquals(full, maybeThread.get());
-    }
-
-    @Test
-    public void testGetPaginated() {
-        Pagination<UserThread> pagThreads = threadDao.getPaginated(1, 10);
-
-        Assert.assertEquals(3, pagThreads.getContent().size());
-        Assert.assertEquals(JdbcTestUtils.Preexisting.Threads.FULL, pagThreads.getContent().getFirst());
-    }
-
-    @Test
-    public void testGetPaginatedSmoll() {
-        Pagination<UserThread> pagThreads = threadDao.getPaginated(1, 1);
-
-        System.out.println(pagThreads.getContent());
-        Assert.assertEquals(1, pagThreads.getContent().size());
-        Assert.assertEquals(JdbcTestUtils.Preexisting.Threads.FULL, pagThreads.getContent().getFirst());
-    }
-
-    @Test
-    public void testFindByUserIdPUser() {
-        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
-        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
-
-        Pagination<UserThread> pThreads = threadDao.findByUserIdPaginated(user.getId(), 1, 10);
-        List<UserThread> threads = pThreads.getContent();
-
-        Assert.assertEquals(3, threads.size());
-        Assert.assertTrue(
-                threads.stream().anyMatch(t -> Objects.equals(t.getId(), simple.getId())));
-        Assert.assertTrue(
-                threads.stream().anyMatch(t -> Objects.equals(t.getId(), noCorrect.getId())));
-        Assert.assertTrue(
-                threads.stream().anyMatch(t -> Objects.equals(t.getId(), full.getId())));
-
-        Optional<UserThread> maybeFull = threads.stream()
-                .filter(t -> Objects.equals(t.getId(), full.getId())).findFirst();
-
-        Assert.assertArrayEquals(full.getTags().stream().map(Tag::getId).toArray(),
-                maybeFull.get().getTags().stream().map(Tag::getId).toArray());
-        Assert.assertArrayEquals(full.getAttachments().toArray(),
-                maybeFull.get().getAttachments().toArray());
-    }
-
-    @Test
-    public void testFindByUserIdPBotti() {
-        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.BOTTI;
-
-        Pagination<UserThread> pThread = threadDao.findByUserIdPaginated(user.getId(), 1, 10);
-        List<UserThread> threads = pThread.getContent();
-        Assert.assertEquals(0, threads.size());
-    }
-
-    @Test
-    @Ignore("HSQLDB isn't compatible with the array operators from Postgres (https://www.postgresql.org/docs/9.1/functions-array.html)")
-    public void testFindByTagsIdsP() {
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
-
-        Pagination<UserThread> pThread = threadDao.findByTagsIdsPaginated(List.of(tag.getId()), 1, 10);
-        List<UserThread> threads = pThread.getContent();
-
-        Assert.assertEquals(2, threads.size());
-        Assert.assertTrue(
-                threads.stream().anyMatch(t -> Objects.equals(t.getId(), noCorrect.getId())));
-        Assert.assertTrue(
-                threads.stream().anyMatch(t -> Objects.equals(t.getId(), full.getId())));
-    }
-
-    @Test
-    @Ignore("HSQLDB isn't compatible with the array operators from Postgres (https://www.postgresql.org/docs/9.1/functions-array.html)")
-    public void testFindBy2TagsIdsP() {
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-        final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
-
-        Pagination<UserThread> pThreads = threadDao.findByTagsIdsPaginated(List.of(tag.getId(), tag2.getId()), 1, 10);
-        List<UserThread> threads = pThreads.getContent();
-
-        Assert.assertEquals(2, threads.size());
-        Assert.assertTrue(threads.stream().findFirst().isPresent());
-        Assert.assertTrue(threads.contains(full));
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void testFindByNoTagsIdsP() {
-        threadDao.findByTagsIdsPaginated(List.of(), 1, 10);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void testFindByTagIdsWrongPageNum() {
-        threadDao.findByTagsIdsPaginated(List.of(), 0, 10);
     }
 
     @Test

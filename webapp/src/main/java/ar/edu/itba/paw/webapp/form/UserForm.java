@@ -6,12 +6,12 @@ import javax.validation.constraints.Size;
 
 public class UserForm {
     @NotBlank
-    @Size(min = 8)
+    @Size(max = 256, min = 8)
     @Pattern(regexp = "[a-zA-Z]+@itba\\.edu\\.ar")
     private String email;
 
     @NotBlank
-    @Size(min = 8)
+    @Size(max = 256, min = 8)
     private String password;
 
     public String getEmail() {

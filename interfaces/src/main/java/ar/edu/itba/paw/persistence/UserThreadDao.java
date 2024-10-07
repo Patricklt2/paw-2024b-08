@@ -44,46 +44,6 @@ public interface UserThreadDao {
     List<UserThread> searchByText(final String queryText, final boolean requireAllTerms);
 
     /**
-     * Retrieves the threads that have all the specified tags in the DB
-     *
-     * @deprecated Use the new sorted methods instead (for example,
-     *             {@link #findByTagsIdsPaginatedCreatedAtDesc(List<Long>, int,
-     *             int)}).
-     * @param tags     The tags' ids to search for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated threads that have the specified tags.
-     * @throws IllegalArgumentException If the tags list is empty.
-     */
-    @Deprecated(forRemoval = true)
-    Pagination<UserThread> findByTagsIdsPaginated(final List<Long> tags, final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve the threads by the user's id in the DB
-     *
-     * @deprecated Use the new sorted methods instead (for example,
-     *             {@link #findByUserIdPaginatedCreatedAtDesc(long, int, int)}).
-     * @param id       The user's id to search for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated threads that the user has created.
-     */
-    @Deprecated(forRemoval = true)
-    Pagination<UserThread> findByUserIdPaginated(final long id, final int pageNum, final int pageSize);
-
-    /**
-     * Retrieves a page of the most recent threads in the DB
-     *
-     * @deprecated Use the new sorted methods instead (for example,
-     *             {@link #getPaginatedCreatedAtDesc(int, int)}).
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated threads in the specified page.
-     */
-    @Deprecated(forRemoval = true)
-    Pagination<UserThread> getPaginated(final int pageNum, final int pageSize);
-
-    /**
      * Marks the answer as correct in the DB
      *
      * @param thread The thread that the answer belongs to.
@@ -140,18 +100,6 @@ public interface UserThreadDao {
      */
     UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread,
             final String reportReason);
-
-    /**
-     * Retrieves a page of thread reports in the DB.
-     *
-     * @deprecated Use the new filtered methods instead (for example,
-     *             {@link #getOpenThreadReportsPaginated(int, int)}).
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
-     * @return A list of paginated thread reports.
-     */
-    @Deprecated(forRemoval = true)
-    Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize);
 
     /**
      * Retrieves a thread report by its id in the DB.

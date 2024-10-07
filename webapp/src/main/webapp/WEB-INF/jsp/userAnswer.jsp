@@ -17,7 +17,7 @@
 <body>
 <jsp:include page="components/navbar.jsp">
     <jsp:param name="current" value="thread"/>
-</jsp:include>all
+</jsp:include>
 
 <main>
 

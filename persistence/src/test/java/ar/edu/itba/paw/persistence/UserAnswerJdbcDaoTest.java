@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 import javax.sql.DataSource;
@@ -153,22 +152,6 @@ public class UserAnswerJdbcDaoTest {
     }
 
     @Test
-    public void testFindByThreadIdPaginated() {
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
-        final UserAnswer answer1 = JdbcTestUtils.Preexisting.Answers.RIGHT;
-        final UserAnswer answer2 = JdbcTestUtils.Preexisting.Answers.WRONG;
-
-        final int pageSize = 10;
-        final int pageNum = 1;
-
-        final Pagination<UserAnswer> answers = answerDao.findByThreadIdPaginated(thread.getId(), pageNum, pageSize);
-
-        Assert.assertEquals(2, answers.getContent().size());
-        Assert.assertTrue(answers.getContent().contains(answer1));
-        Assert.assertTrue(answers.getContent().contains(answer2));
-    }
-
-    @Test
     public void testGetAnswerReportById() {
         final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
 
@@ -186,28 +169,6 @@ public class UserAnswerJdbcDaoTest {
 
         Assert.assertTrue(maybeReport.isPresent());
         Assert.assertEquals(report, maybeReport.get());
-    }
-
-    @Test
-    public void testGetAnswerReports() {
-        final UserAnswerReport report1 = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
-        final UserAnswerReport report2 = JdbcTestUtils.Preexisting.Reports.Answers.PENDING_REAL;
-        final UserAnswerReport report3 = JdbcTestUtils.Preexisting.Reports.Answers.CHAOS;
-
-        final Pagination<UserAnswerReport> reports = answerDao.getAnswerReports(1, 10);
-
-        Assert.assertEquals(3, reports.getTotal());
-
-        final Optional<UserAnswerReport> maybeReport1 = reports.getContent().stream()
-                .filter(e -> Objects.equals(e.getId(), report1.getId())).findFirst();
-        final Optional<UserAnswerReport> maybeReport2 = reports.getContent().stream()
-                .filter(e -> Objects.equals(e.getId(), report2.getId())).findFirst();
-        final Optional<UserAnswerReport> maybeReport3 = reports.getContent().stream()
-                .filter(e -> Objects.equals(e.getId(), report3.getId())).findFirst();
-
-        Assert.assertEquals(report1, maybeReport1.get());
-        Assert.assertEquals(report2, maybeReport2.get());
-        Assert.assertEquals(report3, maybeReport3.get());
     }
 
     @Test
