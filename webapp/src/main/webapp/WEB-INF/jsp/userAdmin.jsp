@@ -144,6 +144,18 @@
                                                         <button type="submit" class="accept-block-button"><spring:message code="page.admin.reports.accept.block"/></button>
                                                     </form>
 
+                                                    <div id="closePopup" class="modal">
+                                                        <div class="modal-content">
+                                                            <span class="close" onclick="closeClosePopup()">&times;</span>
+                                                            <h2 style="margin:0px"><spring:message code="page.thread.close" /></h2>
+                                                            <p><spring:message code="page.thread.close.confirm"></spring:message></p>
+                                                            <form class="close-content" method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/close'/>">
+                                                                <button class="close-delete-modal-button" type="submit"><spring:message code="page.thread.close"/></button>
+                                                            </form>
+                                                            <button class="close-delete-modal-button" onclick="closeClosePopup()"><spring:message code="page.thread.cancel"/></button>
+                                                        </div>
+                                                    </div>
+
                                                     <form action="${pageContext.request.contextPath}/admin/reports/threads/reject?id=${thread_report.id}" method="POST" style="display: inline;">
                                                         <button type="submit" class="block-button"><spring:message code="page.admin.reports.reject"/></button>
                                                     </form>

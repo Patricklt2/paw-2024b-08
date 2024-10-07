@@ -118,6 +118,7 @@
                 <jsp:param name="threadOwner" value="${thread.user.id}"/>
                 <jsp:param name="isCorrect" value="${answer.id == thread.correct}"/>
                 <jsp:param name="isUpvoted" value="${upvotedAnswers.contains(answer.id)}" />
+                <jsp:param name="level" value="${answer.level}"/>
                 <jsp:param name="userData" value="${user_data}" />
                 <jsp:param name="userDataId" value="${user_data.id}" />
                 <jsp:param name="thread" value="${thread}" />
