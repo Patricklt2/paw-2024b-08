@@ -42,7 +42,7 @@
                 <div>
                     <c:forEach var="userMatch" items="${userMatches}">
                         <div class="blocked-users-table">
-                            <span class="user-name">${userMatch.username}</span>
+                            <a class="user-name" href="${pageContext.request.contextPath}/user/${userMatch.username}"><c:out value="${userMatch.username}"/></a>
                             <c:if test="${userMatch.isBlocked}">
                                 <span class="blocked-status"><spring:message code="page.admin.blocked"/></span>
                             </c:if>
@@ -96,9 +96,11 @@
                     <div class="blocked-users-table-busec">
                         <c:forEach var="user" items="${blocked_users}">
                             <div class="blocked-user-row-busec">
-                <span class="user-name">
-                    <c:out value="${user.username}"/>
-                </span>
+                                <a class="user-name" href="${pageContext.request.contextPath}/user/${user.username}">
+                                    <span>
+                                        <c:out value="${user.username}"/>
+                                    </span>
+                                </a>
                                 <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${user.id}" method="POST" style="display: inline;">
                                     <button type="submit" class="unblock-button">
                                         <spring:message code="page.admin.blockedUsers.unblock"/>
@@ -131,8 +133,8 @@
                                     <c:forEach var="thread_report" items="${thread_reports}">
                                         <div class="answer-report" id="${thread_report.id}">
                                             <div class="ar-body">
-                                                <p><strong class="reports-titles"><spring:message code="page.admin.reports.threads.title"/>:</strong> <c:out value="${thread_report.reportedThread.title}"/></p>
-                                                <p><strong class="reports-titles"><spring:message code="page.admin.reports.threads.author"/>:</strong> <c:out value="${thread_report.reportedThread.owner}"/></p>
+                                                <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${thread_report.reportedThread.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.threads.title"/>:</strong> <c:out value="${thread_report.reportedThread.title}"/></a></p>
+                                                <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${thread_report.reportedThread.owner}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.threads.author"/>:</strong> <c:out value="${thread_report.reportedThread.owner}"/></a></p>
                                                 <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${thread_report.reportReason}"/></p>
 
                                                 <div class="ar-footer">
@@ -164,8 +166,8 @@
                                     <c:forEach var="answer_report" items="${answer_reports}">
                                         <div class="answer-report" id="${answer_report.id}">
                                             <div class="ar-body">
-                                                <p><strong class="reports-titles"><spring:message code="page.admin.reports.answers.body"/>:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></p>
-                                                <p><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.user.username}"/></p>
+                                                <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${answer_report.reportedAnswer.threadId}/answer/${answer_report.reportedAnswer.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.body"/>:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></a></p>
+                                                <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${answer_report.reportedAnswer.user.username}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.user.username}"/></a></p>
                                                 <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${answer_report.reportReason}"/></p>
 
                                                 <div class="ar-footer">

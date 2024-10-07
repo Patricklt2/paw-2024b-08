@@ -186,20 +186,21 @@ form.tag-search .sayt__suggestion {
 .sorting-button {
     display: flex;
     align-items: center;
-    background-color: #015689;
-    color: white;
+    background-color: #b9ebff;;
+    color: #2846a4;
     padding: 8px 10px;
-    border-radius: 4px;
     cursor: pointer;
     font-size: 16px;
-    border: 2px solid #015689;
+    border: 2px solid #2846a4;
     transition: background-color 0.3s ease, color 0.3s ease;
     width: 165px;
+    border-radius: 10px;
+    font-weight: bold;
 }
 
 .sorting-button:hover {
-    background-color: #f6f6f6;
-    color: #015689;
+    background-color: #2846a4;
+    color: white;
 }
 
 .dropdown-arrow {
