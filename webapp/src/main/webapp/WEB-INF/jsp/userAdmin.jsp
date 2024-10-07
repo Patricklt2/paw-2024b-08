@@ -163,8 +163,8 @@
                                     <c:forEach var="answer_report" items="${answer_reports}">
                                         <div class="answer-report" id="${answer_report.id}">
                                             <div class="ar-body">
-                                                <p><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.user.username}"/></p>
                                                 <p><strong class="reports-titles"><spring:message code="page.admin.reports.answers.body"/>:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></p>
+                                                <p><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.user.username}"/></p>
                                                 <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${answer_report.reportReason}"/></p>
 
                                                 <div class="ar-footer">
