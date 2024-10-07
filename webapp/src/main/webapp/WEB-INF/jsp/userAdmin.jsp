@@ -38,24 +38,24 @@
                 <button type="submit" class="search-user-button">Search</button>
             </form>
             <div id="blocked-users-list" class="content-block">
-                <div class="blocked-users-table">
-                    <c:choose>
-                        <c:when test="${userMatch != null}">
+                <div>
+                    <c:forEach var="userMatch" items="${userMatches}">
+                        <div class="blocked-users-table">
                             <span class="user-name">${userMatch.username}</span>
-                            <c:if test="${isMatchBlocked}">
+                            <c:if test="${userMatch.isBlocked}">
                                 <span class="blocked-status">Blocked</span>
                             </c:if>
-                            <c:if test="${isMatchAdmin}">
+                            <c:if test="${userMatch.isAdmin}">
                                 <span class="admin-label">Admin <span class="material-symbols-outlined">shield_person</span></span>
                             </c:if>
 
                             <div class="user-status">
-                                <c:if test="${isMatchBlocked}">
+                                <c:if test="${userMatch.isBlocked}">
                                     <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${userMatch.id}" method="post" style="display: inline;">
                                         <button type="submit" class="unblock-button">Unblock</button>
                                     </form>
                                 </c:if>
-                                <c:if test="${!isBlocked}">
+                                <c:if test="${!userMatch.isBlocked}">
                                     <form action="${pageContext.request.contextPath}/admin/users/block?id=${userMatch.id}" method="post" style="display: inline;">
                                         <button type="submit" class="block-button">Block</button>
                                     </form>
@@ -65,7 +65,7 @@
                                     <c:choose>
                                         <c:when test="${isCurrentUserRootAdmin}">
                                             <c:choose>
-                                                <c:when test="${isMatchAdmin && !isMatchRootAdmin}">
+                                                <c:when test="${userMatch.isAdmin && !userMatch.isRootAdmin}">
                                                     <form action="${pageContext.request.contextPath}/admin/users/removeAdmin?id=${userMatch.id}" method="post" style="display: inline;">
                                                         <button type="submit" class="remove-admin-button">Remove Admin</button>
                                                     </form>
@@ -80,8 +80,8 @@
                                     </c:choose>
                                 </div>
                             </div>
-                        </c:when>
-                    </c:choose>
+                        </div>
+                    </c:forEach>
                 </div>
             </div>
             </c:when>

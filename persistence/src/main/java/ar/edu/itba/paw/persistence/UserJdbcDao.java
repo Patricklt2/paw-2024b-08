@@ -97,8 +97,8 @@ public class UserJdbcDao implements UserDao {
 
     @Override
     public List<User> searchUsersByText(final String query) {
-        String processedQueryStr = query.toLowerCase().toLowerCase().trim()
-                .replaceAll("[^a-zA-Z\\s]", "").replaceAll("\\s+", ":* | ") + ":*";
+        String processedQueryStr = query.toLowerCase().trim()
+                .replaceAll("[^a-zA-Z0-9.\\s]", "").replaceAll("\\s+", ":* | ") + ":*";
 
         return jdbcTemplate.query("""
                 SELECT u.id,
@@ -114,9 +114,9 @@ public class UserJdbcDao implements UserDao {
                     LEFT JOIN roles r ON ur.role_id = r.id
                 WHERE to_tsquery('english', ?) @@ to_tsvector('english', u.email)
                 GROUP BY u.id
-                ORDER BY rank DESC, u.email DESC
+                ORDER BY rank DESC, u.email
                 LIMIT 15;
-                """, ROW_MAPPER, processedQueryStr);
+                """, ROW_MAPPER, processedQueryStr, processedQueryStr);
     }
 
     @Override
