@@ -17,11 +17,13 @@
 <body>
 <jsp:include page="components/navbar.jsp">
     <jsp:param name="current" value="thread"/>
-</jsp:include>
+</jsp:include>all
 
 <main>
 
-    <button class="go-back-button" type="button" onclick="history.back()"><i class="material-icons">arrow_back</i> Go Back</button>
+    <form method="get" action="${pageContext.request.contextPath}/thread/${thread.id}">
+        <button class="go-back-button" type="submit"><i class="material-icons">arrow_back</i><spring:message code="page.goBack"/></button>
+    </form>
 
     <div class="original-answer">
         <c:set var="answerAttachments" value="${originalAnswer.attachments}" scope="request" />
@@ -44,22 +46,24 @@
 
     <div class="answer-list">
         <c:forEach var="answer" items="${answerAnswers}">
-            <c:set var="votesCount" value="${answer.votesCount}" scope="request" />
-            <c:set var="answerAttachments" value="${answer.attachments}" scope="request" />
-            <jsp:include page="components/answer.jsp" >
-                <jsp:param name="id" value="${answer.id}" />
-                <jsp:param name="body" value="${answer.body}" />
-                <jsp:param name="username" value="${answer.user.username}" />
-                <jsp:param name="threadId" value="${thread.id}" />
-                <jsp:param name="threadOwner" value="${thread.user.id}"/>
-                <jsp:param name="isCorrect" value="${answer.id == thread.correct}"/>
-                <jsp:param name="isUpvoted" value="${upvotedAnswers.contains(answer.id)}" />
-                <jsp:param name="userData" value="${user_data}" />
-                <jsp:param name="userDataId" value="${user_data.id}" />
-                <jsp:param name="thread" value="${thread}" />
-                <jsp:param name="answerRedirectionButton" value="${false}"/>
-                <jsp:param name="createdAt" value="${answer.createdAt}"/>
-            </jsp:include>
+            <div class="nested-answer">
+                <c:set var="votesCount" value="${answer.votesCount}" scope="request" />
+                <c:set var="answerAttachments" value="${answer.attachments}" scope="request" />
+                <jsp:include page="components/answer.jsp" >
+                    <jsp:param name="id" value="${answer.id}" />
+                    <jsp:param name="body" value="${answer.body}" />
+                    <jsp:param name="username" value="${answer.user.username}" />
+                    <jsp:param name="threadId" value="${thread.id}" />
+                    <jsp:param name="threadOwner" value="${thread.user.id}"/>
+                    <jsp:param name="isCorrect" value="${answer.id == thread.correct}"/>
+                    <jsp:param name="isUpvoted" value="${upvotedAnswers.contains(answer.id)}" />
+                    <jsp:param name="userData" value="${user_data}" />
+                    <jsp:param name="userDataId" value="${user_data.id}" />
+                    <jsp:param name="thread" value="${thread}" />
+                    <jsp:param name="answerRedirectionButton" value="${false}"/>
+                    <jsp:param name="createdAt" value="${answer.createdAt}"/>
+                </jsp:include>
+            </div>
         </c:forEach>
     </div>
 

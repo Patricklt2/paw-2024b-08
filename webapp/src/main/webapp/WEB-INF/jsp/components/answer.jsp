@@ -26,7 +26,7 @@
                     &#x22EE;
                 </button>
                 <div class="options-menu">
-                    <button class="report-answer-button" onclick="openReportModal('${pageContext.request.contextPath}/thread/${param.threadId}/answer/${param.id}/reportAnswer')">Reportar respuesta</button>
+                    <button class="report-answer-button" onclick="openReportModal('${pageContext.request.contextPath}/thread/${param.threadId}/answer/${param.id}/reportAnswer')"> <spring:message code="page.answer.report"/></button>
                 </div>
             </div>
         </div>

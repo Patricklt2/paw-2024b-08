@@ -24,3 +24,13 @@
 .go-back-button i {
     margin-right: 8px;
 }
+
+.original-answer {
+    margin-bottom: 1rem;
+    width: 101%;
+}
+
+.nested-answer {
+    margin-left: 3%;
+}
+
