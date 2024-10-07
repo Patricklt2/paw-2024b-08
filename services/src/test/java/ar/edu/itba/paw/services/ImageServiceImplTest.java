@@ -33,6 +33,7 @@ public class ImageServiceImplTest {
     @Test
     public void testCreate() {
         Mockito.when(imageDaoMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
+
         Image img = imageService.create(BYTES);
 
         Assert.assertNotNull(img);
