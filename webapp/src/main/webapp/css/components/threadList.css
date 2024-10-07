@@ -161,11 +161,12 @@ form.answer-search .sayt__suggestion {
     cursor: pointer;
     font-size: 16px;
     transition: background-color 0.3s ease, color 0.3s ease;
-    width: 160px;
+    width: 190px;
     background-color: #b9ebff;
     color: #2846a4;
     border: 2px solid #2846a4;
     font-weight: bold;
+    margin-left: 40px;
 }
 
 .sorting-button:hover {

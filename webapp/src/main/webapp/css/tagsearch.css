@@ -196,6 +196,7 @@ form.tag-search .sayt__suggestion {
     width: 165px;
     border-radius: 10px;
     font-weight: bold;
+    margin-left: 12%;
 }
 
 .sorting-button:hover {
