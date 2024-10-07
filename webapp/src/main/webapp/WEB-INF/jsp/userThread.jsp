@@ -72,6 +72,7 @@
             <jsp:param name="username" value="${thread.user.username}" />
             <jsp:param name="isClosed" value="${thread.isClosed}" />
             <jsp:param name="answerCount" value="${thread.answerCount}" />
+            <jsp:param name="hidden" value="${thread.isHidden}" />
             <jsp:param name="showBody" value="true"/>
             <jsp:param name="linked" value="false" />
             <jsp:param name="answered" value="${thread.correct != null}" />
