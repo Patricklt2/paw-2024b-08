@@ -30,12 +30,11 @@
                 </div>
             </div>
         </div>
-
         <c:choose>
             <c:when test="${param.isCorrect}">
                 <img class="correct-answer" height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
             </c:when>
-            <c:when test="${param.userData != null && param.threadOwner == param.userDataId}">
+            <c:when test="${param.userData != null && param.threadOwner == param.userDataId && param.level == 0}">
                 <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${param.threadId}/selectAnswer' />">
                     <input type="hidden" value="<c:out value='${param.id}' />" name="selectedAnswer"/>
                     <button class="answer-button">

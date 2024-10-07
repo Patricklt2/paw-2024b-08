@@ -141,6 +141,8 @@ public class UserAnswerController {
 
         userAnswerService.create(user, answer.get(), answerForm.getBody(), answerForm.getAttachmentsBytes());
 
+        answerForm.setBody("");
+
         return new ModelAndView("redirect:/success");
     }
 }

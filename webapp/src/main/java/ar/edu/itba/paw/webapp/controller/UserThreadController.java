@@ -21,10 +21,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Supplier;
 
 @Controller
@@ -213,7 +210,8 @@ public class UserThreadController {
         Optional<UserThread> thread = userThreadService.findById(threadId);
         Optional<UserAnswer> answer = userAnswerService.findById(selectedAnswer);
 
-        if (answer.isPresent() && thread.isPresent()) {
+        if (answer.isPresent() && thread.isPresent() && Objects.equals(answer.get().getThreadId(), thread.get().getId())
+        && answer.get().getLevel() == 0) {
             userThreadService.markCorrect(thread.get(), answer.get());
         }
 
