@@ -91,7 +91,7 @@ public class UserThreadController {
         return new ModelAndView("redirect:/success");
     }
 
-    @RequestMapping(path = "/thread/{threadId}/reportThread", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId:\\d+}/reportThread", method = RequestMethod.POST)
     public ModelAndView reportThread(@PathVariable Long threadId,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "desc") String order,
@@ -113,7 +113,7 @@ public class UserThreadController {
         return new ModelAndView("redirect:/success");
     }
 
-    @RequestMapping(path = "/thread/{threadId}/answer/{answerId}/reportAnswer", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId:\\d+}/answer/{answerId:\\d+}/reportAnswer", method = RequestMethod.POST)
     public ModelAndView reportAnswer(@PathVariable Long threadId, @PathVariable Long answerId,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "desc") String order,
@@ -135,7 +135,7 @@ public class UserThreadController {
         return new ModelAndView("redirect:/success");
     }
 
-    @RequestMapping(path = "/thread/{threadId}", method = RequestMethod.GET)
+    @RequestMapping(path = "/thread/{threadId:\\d+}", method = RequestMethod.GET)
     public ModelAndView threadView(@PathVariable long threadId,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "newest") String order,
@@ -189,19 +189,19 @@ public class UserThreadController {
         return mav;
     }
 
-    @RequestMapping(path = "/thread/{threadId}/close", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId:\\d+}/close", method = RequestMethod.POST)
     public ModelAndView threadClose(@PathVariable long threadId) {
         userThreadService.closeThreadById(threadId);
         return new ModelAndView("redirect:/success");
     }
 
-    @RequestMapping(path = "/thread/{threadId}/delete", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId:\\d+}/delete", method = RequestMethod.POST)
     public ModelAndView threadDelete(@PathVariable long threadId) {
         userThreadService.deleteByThreadId(threadId);
         return new ModelAndView("redirect:/?deleted");
     }
 
-    @RequestMapping(path = "/thread/{threadId}/selectAnswer", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId:\\d+}/selectAnswer", method = RequestMethod.POST)
     public ModelAndView threadViewPost(@PathVariable long threadId,
             @RequestParam("selectedAnswer") long selectedAnswer,
             @ModelAttribute("postAnswer") AnswerForm answerForm,
@@ -211,7 +211,7 @@ public class UserThreadController {
         Optional<UserAnswer> answer = userAnswerService.findById(selectedAnswer);
 
         if (answer.isPresent() && thread.isPresent() && Objects.equals(answer.get().getThreadId(), thread.get().getId())
-        && answer.get().getLevel() == 0) {
+                && answer.get().getLevel() == 0) {
             userThreadService.markCorrect(thread.get(), answer.get());
         }
 
@@ -219,12 +219,12 @@ public class UserThreadController {
     }
 
     // GET prevents throwing a 405 error after login (method = {} didn't work)
-    @RequestMapping(path = "/thread/{threadId}/upvote/{answerId}", method = RequestMethod.GET)
+    @RequestMapping(path = "/thread/{threadId:\\d+}/upvote/{answerId:\\d+}", method = RequestMethod.GET)
     public ModelAndView threadViewUpvote(@PathVariable long threadId, @PathVariable long answerId) {
         return threadViewUpvotePost(threadId, answerId);
     }
 
-    @RequestMapping(path = "/thread/{threadId}/upvote/{answerId}", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId:\\d+}/upvote/{answerId:\\d+}", method = RequestMethod.POST)
     public ModelAndView threadViewUpvotePost(@PathVariable long threadId,
             @PathVariable("answerId") long upvotedAnswer) {
         if (upvotedAnswer == -1) {
@@ -245,7 +245,7 @@ public class UserThreadController {
         return new ModelAndView("redirect:/success");
     }
 
-    @RequestMapping(path = "/thread/{threadId}/remove-upvote/{answerId}", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId:\\d+}/remove-upvote/{answerId:\\d+}", method = RequestMethod.POST)
     public ModelAndView threadViewRemoveUpvotePost(@PathVariable long threadId,
             @PathVariable("answerId") long upvotedAnswer) {
         if (upvotedAnswer == -1) {

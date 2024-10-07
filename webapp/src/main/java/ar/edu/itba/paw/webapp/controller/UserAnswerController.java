@@ -37,7 +37,7 @@ public class UserAnswerController {
         this.userService = userService;
     }
 
-    @RequestMapping(path = "/thread/{threadId}/answer/{answerId}", method = RequestMethod.GET)
+    @RequestMapping(path = "/thread/{threadId:\\d+}/answer/{answerId:\\d+}", method = RequestMethod.GET)
     public ModelAndView answerDetail(@PathVariable Long answerId,
             @PathVariable Long threadId,
             @RequestParam(defaultValue = "1") Integer page,
@@ -91,7 +91,7 @@ public class UserAnswerController {
         return mav;
     }
 
-    @RequestMapping(path = "/thread/{threadId}/answer/{answerId}/postAnswer", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId:\\d+}/answer/{answerId:\\d+}/postAnswer", method = RequestMethod.POST)
     public ModelAndView answerDetailAnswer(@PathVariable Long answerId,
             @PathVariable Long threadId,
             @ModelAttribute("reportForm") ReportForm reportForm,
