@@ -100,8 +100,8 @@
             <form id="answer-search" class="answer-search" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}' />" method="get">
                 <div class="sort-button-container">
                     <select name="order" class="sorting-button" id="sortButton" onchange="this.form.submit()">
-                        <option value="newest" ${(empty param.order || param.order == 'newest') ? 'selected': ''}>Newest</option>
-                        <option value="oldest" ${param.order == 'oldest' ? 'selected': ''}>Oldest</option>
+                        <option value="newest" ${(empty param.order || param.order == 'newest') ? 'selected': ''}><spring:message code="filter.newest" /></option>
+                        <option value="oldest" ${param.order == 'oldest' ? 'selected': ''}><spring:message code="filter.oldest" /></option>
                     </select>
                 </div>
             </form>
