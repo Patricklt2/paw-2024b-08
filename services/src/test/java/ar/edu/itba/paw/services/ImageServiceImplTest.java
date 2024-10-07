@@ -33,6 +33,7 @@ public class ImageServiceImplTest {
     @Test
     public void testCreate() {
         Mockito.when(imageDaoMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
+
         Image img = imageService.create(BYTES);
 
         Assert.assertNotNull(img);
@@ -52,6 +53,7 @@ public class ImageServiceImplTest {
     @Test
     public void testFindById() {
         Mockito.when(imageDaoMock.findById(Mockito.eq(ID))).thenReturn(Optional.of(IMG));
+
         Optional<Image> img = imageService.findById(ID);
 
         Assert.assertTrue(img.isPresent());
@@ -66,6 +68,7 @@ public class ImageServiceImplTest {
     @Test(expected = NotFoundException.class)
     public void testDeleteNotFound() {
         Mockito.doThrow(InvalidEntryException.class).when(imageDaoMock).delete(ID);
+
         imageService.delete(ID);
     }
 }

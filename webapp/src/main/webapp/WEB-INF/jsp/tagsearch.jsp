@@ -46,10 +46,10 @@
                 </div>
                 <div class="sort-button-position">
                     <select name="order" class="sorting-button" id="sortButton" onchange="this.form.submit()">
-                        <option value="newest" ${(empty param.order || param.order == 'newest') ? 'selected': ''}>Newest</option>
-                        <option value="oldest" ${param.order == 'oldest' ? 'selected': ''}>Oldest</option>
-                        <option value="most_answers" ${param.order == 'most_answers' ? 'selected': ''}>Most Answers</option>
-                        <option value="least_answers" ${param.order == 'least_answers' ? 'selected': ''}>Least Answers</option>
+                        <option value="newest" ${(empty param.order || param.order == 'newest') ? 'selected': ''}><spring:message code="filter.newest" /></option>
+                        <option value="oldest" ${param.order == 'oldest' ? 'selected': ''}><spring:message code="filter.oldest" /></option>
+                        <option value="most_answers" ${param.order == 'most_answers' ? 'selected': ''}><spring:message code="filter.answers.most" /></option>
+                        <option value="least_answers" ${param.order == 'least_answers' ? 'selected': ''}><spring:message code="filter.answers.least" /></option>
                     </select>
                 </div>
             </form>

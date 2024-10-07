@@ -5,7 +5,7 @@ import javax.validation.constraints.Size;
 
 public class ReportForm {
     @NotBlank
-    @Size(max = 255)
+    @Size(max = 256, message = "{javax.validation.constraints.Size.max}")
     private String reportBody;
 
     public String getReportBody() {

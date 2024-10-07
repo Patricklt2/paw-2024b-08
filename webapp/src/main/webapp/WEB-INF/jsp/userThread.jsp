@@ -72,6 +72,7 @@
             <jsp:param name="username" value="${thread.user.username}" />
             <jsp:param name="isClosed" value="${thread.isClosed}" />
             <jsp:param name="answerCount" value="${thread.answerCount}" />
+            <jsp:param name="hidden" value="${thread.isHidden}" />
             <jsp:param name="showBody" value="true"/>
             <jsp:param name="linked" value="false" />
             <jsp:param name="answered" value="${thread.correct != null}" />
@@ -90,7 +91,7 @@
                     <div class="modal-content">
                         <span class="close" onclick="closeModal()">&times;</span>
                         <jsp:include page="components/postAnswerForm.jsp">
-                            <jsp:param name="threadId" value="${thread.id}"/>
+                            <jsp:param name="postPath" value="thread/${thread.id}/postAnswer"/>
                         </jsp:include>
                     </div>
                 </div>
@@ -99,79 +100,30 @@
             <form id="answer-search" class="answer-search" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}' />" method="get">
                 <div class="sort-button-container">
                     <select name="order" class="sorting-button" id="sortButton" onchange="this.form.submit()">
-                        <option value="newest" ${(empty param.order || param.order == 'newest') ? 'selected': ''}>Newest</option>
-                        <option value="oldest" ${param.order == 'oldest' ? 'selected': ''}>Oldest</option>
+                        <option value="newest" ${(empty param.order || param.order == 'newest') ? 'selected': ''}><spring:message code="filter.newest" /></option>
+                        <option value="oldest" ${param.order == 'oldest' ? 'selected': ''}><spring:message code="filter.oldest" /></option>
                     </select>
                 </div>
             </form>
         </div>
 
         <c:forEach var="answer" items="${answers}">
-            <article class="answer">
-                <div class="answer-content">
-                    <div class="${user_data != null ? "meta-info" : "meta-info-padded"}">
-                        <span>
-                            <spring:message code="page.thread.votecount" arguments="${answer.votesCount}" htmlEscape="true" />
-                        </span>
-                        <br />
-                        <a href="${pageContext.request.contextPath}/user/${answer.user.username}">
-                            <spring:message code="page.thread.answerer" arguments="${answer.user.username}" htmlEscape="true" />
-                        </a>
-                    </div>
-                    <p>
-                        <c:out value="${answer.body}" />
-                    </p>
-                </div>
-                <div class="answer-meta">
-                    <c:choose>
-                        <c:when test='${upvotedAnswers.contains(answer.id)}'>
-                            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/remove-upvote/${answer.id}'/>">
-                                <input type="hidden"/>
-                                <button class="icon-button">
-                                    <i class="fas fa-thumbs-up"></i>
-                                </button>
-                            </form>
-                        </c:when>
-                        <c:otherwise>
-                            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/upvote/${answer.id}'/>">
-                                <input type="hidden"/>
-                                <button class="icon-button">
-                                    <i class="far fa-thumbs-up"></i>
-                                </button>
-                            </form>
-                        </c:otherwise>
-                    </c:choose>
-                    <c:choose>
-                        <c:when test="${thread.correct == answer.id}">
-                            <img class="correct-answer" height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
-                        </c:when>
-                        <c:when test="${user_data != null && thread.user.id == user_data.id}">
-                            <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/selectAnswer' />">
-                                <input type="hidden" value="<c:out value='${answer.id}' />" name="selectedAnswer"/>
-                                <button class="answer-button">
-                                    <spring:message code="page.thread.correct" />
-                                </button>
-                            </form>
-                        </c:when>
-                    </c:choose>
-                    <div class="right-right-side">
-                        <div class="answer-options">
-                            <button class="options-button" aria-label="Options">
-                                &#x22EE;
-                            </button>
-                            <div class="options-menu">
-                                <button class="report-answer-button" onclick="openReportModal('${pageContext.request.contextPath}/thread/${thread.id}/answer/${answer.id}/reportAnswer')">Reportar respuesta</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="attachments">
-                    <c:forEach var="id" items="${answer.attachments}">
-                        <img src="<c:out value='${pageContext.request.contextPath}/api/images/${id}' />" alt="attachment" class="attachment" />
-                    </c:forEach>
-                </div>
-            </article>
+            <c:set var="answerAttachments" value="${answer.attachments}" scope="request" />
+            <c:set var="votesCount" value="${answer.votesCount}" scope="request" />
+            <jsp:include page="components/answer.jsp" >
+                <jsp:param name="id" value="${answer.id}" />
+                <jsp:param name="body" value="${answer.body}" />
+                <jsp:param name="username" value="${answer.user.username}" />
+                <jsp:param name="threadId" value="${thread.id}" />
+                <jsp:param name="threadOwner" value="${thread.user.id}"/>
+                <jsp:param name="isCorrect" value="${answer.id == thread.correct}"/>
+                <jsp:param name="isUpvoted" value="${upvotedAnswers.contains(answer.id)}" />
+                <jsp:param name="userData" value="${user_data}" />
+                <jsp:param name="userDataId" value="${user_data.id}" />
+                <jsp:param name="thread" value="${thread}" />
+                <jsp:param name="answerRedirectionButton" value="${true}"/>
+                <jsp:param name="createdAt" value="${answer.createdAt}"/>
+            </jsp:include>
         </c:forEach>
 
         <jsp:include page="components/paging.jsp" >

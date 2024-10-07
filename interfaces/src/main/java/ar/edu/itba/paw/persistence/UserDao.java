@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
+import java.util.List;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.Pagination;
@@ -84,4 +85,11 @@ public interface UserDao {
      * @throws InvalidEntryException If the imageId does not exist in the DB
      */
     void setUserPicture(long userId, long imageId);
+
+    /**
+     * Returns a list of partial matches on users by email in the DB
+     * @param query The user or users to search for
+     * @return A list of the found users
+     */
+    public List<User> searchUsersByText(final String query);
 }

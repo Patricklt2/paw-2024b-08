@@ -10,6 +10,8 @@
     <jsp:param name="username" value="ITBA" />
     <jsp:param name="answerCount" value="3" />
     <jsp:param name="createdAt" value="300000000" />
+    <!-- Optional if showBody is false -->
+    <jsp:param name="hidden" value="true" />
 
     <jsp:param name="showBody" value="false" />
     <jsp:param name="linked" value="true" />
@@ -59,12 +61,21 @@
         <c:choose>
             <c:when test="${param.showBody}">
                 <p class="question-content">
-                    <c:out value="${param.body}" />
+                    <c:choose>
+                        <c:when test="${!param.hidden}">
+                            <c:out value="${param.body}" />
+                        </c:when>
+                        <c:otherwise>
+                            <spring:message code="components.thread.hidden" />
+                        </c:otherwise>
+                    </c:choose>
                 </p>
                 <div class="attachments">
-                    <c:forEach var="id" items="${requestScope.thread_attachments}">
-                        <img src="<c:out value='${pageContext.request.contextPath}/api/images/${id}' />" alt="attachment" class="attachment" />
-                    </c:forEach>
+                    <c:if test="${!param.hidden}">
+                        <c:forEach var="id" items="${requestScope.thread_attachments}">
+                            <img src="<c:out value='${pageContext.request.contextPath}/api/images/${id}' />" alt="attachment" class="attachment" />
+                        </c:forEach>
+                    </c:if>
                 </div>
             </c:when>
             <c:otherwise>
@@ -91,7 +102,7 @@
                             &#x22EE;
                         </button>
                         <div class="options-menu">
-                            <button class="report-thread-button" onclick="openReportModal('${pageContext.request.contextPath}/thread/${param.id}/reportThread')">Reportar Thread</button>
+                            <button class="report-thread-button" onclick="openReportModal('${pageContext.request.contextPath}/thread/${param.id}/reportThread')"> <spring:message code="page.thread.report"/></button>
                         </div>
                     </div>
                 </div>

@@ -115,6 +115,14 @@ CREATE INDEX IF NOT EXISTS threads_idx_spanish
     ON threads
         USING GIN (to_tsvector('spanish', title || ' ' || body));
 
+CREATE INDEX IF NOT EXISTS users_idx_english
+    ON users
+        USING GIN (to_tsvector('english', email));
+
+CREATE INDEX IF NOT EXISTS users_idx_spanish
+    ON users
+        USING GIN (to_tsvector('spanish', email));
+
 CREATE TABLE IF NOT EXISTS thread_closed
 (
     thread_id BIGINT PRIMARY KEY,

@@ -55,9 +55,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
             emailService.sendReplyNotification(thread, ua, LocaleContextHolder.getLocale());
         } catch (InvalidEntryException e) {
-            // TODO: If an Image isn't found in the DB, it throws the same error
-            LOGGER.warn("User or thread not found", e);
-            throw new NotFoundException("User or Thread", e);
+            LOGGER.warn("User or thread or image not found", e);
+            throw new NotFoundException("User or Thread or Image", e);
         }
 
         LOGGER.info("Created answer with id {}", ua.getId());
@@ -86,9 +85,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             threadService.findById(ua.getThreadId()).ifPresent(
                     thread -> emailService.sendReplyNotification(thread, ua, LocaleContextHolder.getLocale()));
         } catch (InvalidEntryException e) {
-            // TODO: If an Image isn't found in the DB, it throws the same error
-            LOGGER.warn("User or answer not found", e);
-            throw new NotFoundException("User or Answer", e);
+            LOGGER.warn("User or answer or image not found", e);
+            throw new NotFoundException("User or Answer or Image", e);
         }
 
         LOGGER.info("Created answer with id {}", ua.getId());

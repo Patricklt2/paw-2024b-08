@@ -428,7 +428,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public List<UserThread> searchByText(final String queryText, final boolean requireAllTerms) {
-        String processedQueryStr = queryText.toLowerCase().toLowerCase().trim()
+        String processedQueryStr = queryText.toLowerCase().trim()
                 .replaceAll("[^a-zA-Z0-9\\s]", "");
 
         if (!requireAllTerms) {

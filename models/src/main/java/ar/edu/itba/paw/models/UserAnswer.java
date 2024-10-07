@@ -60,7 +60,7 @@ public class UserAnswer extends UserContentWithAttachments {
     /**
      * @return The votes count of the answer.
      */
-    public long getVotesCount() {
+    public Long getVotesCount() {
         return votesCount;
     }
 
