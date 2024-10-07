@@ -47,6 +47,7 @@
     box-sizing: border-box;
     margin-top: auto;
     align-items: flex-start;
+    flex-wrap: wrap;
 }
 
 .right-info {
