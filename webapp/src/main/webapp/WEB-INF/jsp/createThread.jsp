@@ -57,11 +57,11 @@
 </body>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         const tags = document.querySelectorAll('.tag');
 
-        tags.forEach(function(tag) {
-            tag.addEventListener('click', function() {
+        tags.forEach(function (tag) {
+            tag.addEventListener('click', function () {
                 if (tag.classList.contains('clicked')) {
                     tag.classList.remove('clicked');
                 } else {

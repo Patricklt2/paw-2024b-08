@@ -23,6 +23,7 @@
     </p>
     <%-- Automatically closes the dialog --%>
     <form method="dialog">
-        <button>&times;</button>
+        <button class="close-toast" style="color: <c:out value='${param.color != null ? param.color : "black"}' />;" onclick="document.getElementById('toast').close();">&times;</button>
     </form>
 </dialog>
+
