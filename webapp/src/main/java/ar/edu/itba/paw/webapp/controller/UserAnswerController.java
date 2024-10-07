@@ -31,20 +31,21 @@ public class UserAnswerController {
     private final int PAGE_SIZE = 20;
 
     @Autowired
-    public UserAnswerController(UserAnswerService userAnswerService, UserThreadService userThreadService, UserService userService) {
+    public UserAnswerController(UserAnswerService userAnswerService, UserThreadService userThreadService,
+            UserService userService) {
         this.userAnswerService = userAnswerService;
         this.userThreadService = userThreadService;
         this.userService = userService;
     }
 
-    @RequestMapping(path = "thread/{threadId}/answer/{answerId}", method = RequestMethod.GET)
+    @RequestMapping(path = "/thread/{threadId}/answer/{answerId}", method = RequestMethod.GET)
     public ModelAndView answerDetail(@PathVariable Long answerId,
-                                     @PathVariable Long threadId,
-                                     @RequestParam(defaultValue = "1") Integer page,
-                                     @ModelAttribute("reportForm") ReportForm reportForm,
-                                     BindingResult reportErrors,
-                                     @Valid @ModelAttribute("postAnswer") AnswerForm answerForm,
-                                     BindingResult answerErrors) {
+            @PathVariable Long threadId,
+            @RequestParam(defaultValue = "1") Integer page,
+            @ModelAttribute("reportForm") ReportForm reportForm,
+            BindingResult reportErrors,
+            @Valid @ModelAttribute("postAnswer") AnswerForm answerForm,
+            BindingResult answerErrors) {
         if (page <= 0) {
             page = 1;
         }
@@ -56,7 +57,8 @@ public class UserAnswerController {
             return new ModelAndView("redirect:/thread/{threadId}");
         }
 
-        Pagination<UserAnswer> answerAnswers = userAnswerService.findByAnswerPaginated(originalAnswer.get(), page, PAGE_SIZE);
+        Pagination<UserAnswer> answerAnswers = userAnswerService.findByAnswerPaginated(originalAnswer.get(), page,
+                PAGE_SIZE);
 
         long tid = originalAnswer.get().getThreadId();
 
@@ -96,11 +98,11 @@ public class UserAnswerController {
 
     @RequestMapping(path = "/thread/{threadId}/answer/{answerId}/postAnswer", method = RequestMethod.POST)
     public ModelAndView answerDetailAnswer(@PathVariable Long answerId,
-                                           @PathVariable Long threadId,
-                                           @ModelAttribute("reportForm") ReportForm reportForm,
-                                           BindingResult reportErrors,
-                                           @Valid @ModelAttribute("postAnswer") AnswerForm answerForm,
-                                           BindingResult answerErrors, HttpServletRequest request) {
+            @PathVariable Long threadId,
+            @ModelAttribute("reportForm") ReportForm reportForm,
+            BindingResult reportErrors,
+            @Valid @ModelAttribute("postAnswer") AnswerForm answerForm,
+            BindingResult answerErrors, HttpServletRequest request) {
         if (answerErrors.hasErrors()) {
             ModelAndView mav = answerDetail(answerId, threadId, 1, reportForm, reportErrors, answerForm, answerErrors);
             mav.addObject("showModal", true);
