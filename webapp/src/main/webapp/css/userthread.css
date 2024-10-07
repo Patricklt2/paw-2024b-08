@@ -75,7 +75,7 @@ footer {
     margin-left: 20%;
     display: grid;
     grid-template-columns: 70% 30%;
-    padding: 10px;
+    padding: 10px 10px 0;
     align-items: center;
     gap: 10px;
     margin-bottom: 10px;
@@ -282,11 +282,6 @@ form.answer-search .sayt__suggestion {
     font-size: 16px;
 }
 
-.element.style {
-    margin-left: 20%;
-    margin-bottom: 1rem;
-}
-
 .sorting-button-text {
     display: flex;
     align-items: center;
@@ -297,6 +292,11 @@ form.answer-search .sayt__suggestion {
 .sorting-button i {
     font-size: 22px;
     padding-right: 6px;
+}
+
+.element.style {
+    margin-left: 20%;
+    margin-bottom: 1rem;
 }
 
 .sort-dropdown {
