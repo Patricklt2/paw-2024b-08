@@ -4,10 +4,10 @@
 
 ## Integrantes
 
- - [Santiago Nartallo Galvagno](https://github.com/SantiNG101)
- - [Patrick Torlaschi](https://github.com/Patricklt2)
+ - [Santiago Joaquín Nartallo Galvagno](https://github.com/SantiNG101)
+ - [Patrick Luca Torlaschi](https://github.com/Patricklt2)
  - [Timoteo Smart](https://github.com/tm-sm)
- - [Tomás Raiti](https://github.com/Secreto31126)
+ - [Tomás Ignacio Raiti](https://github.com/Secreto31126)
 
 ## Usuarios disponibles en producción para pruebas
 
