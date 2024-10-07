@@ -20,6 +20,8 @@ import java.util.List;
 
 import javax.validation.Valid;
 
+import ar.edu.itba.paw.models.UserThread;
+
 @Controller
 public class CreateThreadController {
     private final TagService tagService;
@@ -68,8 +70,9 @@ public class CreateThreadController {
             return new ModelAndView("redirect:/login");
         }
 
-        userThreadService.create(user, form.getTitle(), form.getBody(), form.getTags(), form.getAttachmentsBytes());
+        final UserThread t = userThreadService.create(user, form.getTitle(), form.getBody(), form.getTags(),
+                form.getAttachmentsBytes());
 
-        return new ModelAndView("redirect:/");
+        return new ModelAndView("redirect:/thread/" + t.getId());
     }
 }
