@@ -9,12 +9,11 @@ import java.lang.annotation.Retention;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 import java.lang.annotation.Target;
 
-@Target({TYPE, ANNOTATION_TYPE})
+@Target({ TYPE, ANNOTATION_TYPE })
 @Retention(RUNTIME)
 @Constraint(validatedBy = FieldMatchValidator.class)
-public @interface FieldMatch
-{
-    String message() default "Fields must match.";
+public @interface FieldMatch {
+    String message() default "{forms.constraints.custom.FieldMatch}";
 
     Class<?>[] groups() default {};
 
@@ -24,11 +23,10 @@ public @interface FieldMatch
 
     String second();
 
-    @Target({TYPE, ANNOTATION_TYPE})
+    @Target({ TYPE, ANNOTATION_TYPE })
     @Retention(RUNTIME)
     @Documented
-    @interface List
-    {
+    @interface List {
         FieldMatch[] value();
     }
 }

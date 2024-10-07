@@ -15,7 +15,7 @@ import ar.edu.itba.paw.webapp.form.constraints.UploadedFiles;
 
 public class AnswerForm {
     @NotBlank
-    @Size(max = 255)
+    @Size(max = 256, message = "{javax.validation.constraints.Size.max}")
     private String body;
 
     @UploadedFiles

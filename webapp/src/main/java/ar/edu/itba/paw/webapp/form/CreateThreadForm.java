@@ -17,12 +17,12 @@ import java.util.Objects;
 public class CreateThreadForm {
     @NotEmpty
     @NotNull
-    @Size(max = 255)
+    @Size(max = 256, message = "{javax.validation.constraints.Size.max}")
     private String title;
 
     @NotEmpty
     @NotNull
-    @Size(max = 1023)
+    @Size(max = 1024, message = "{javax.validation.constraints.Size.max}")
     private String body;
 
     @NotEmpty

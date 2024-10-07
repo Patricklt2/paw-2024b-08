@@ -11,7 +11,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = UploadedFilesValidator.class)
 public @interface UploadedFiles {
-    String message() default "Invalid image file format";
+    String message() default "{forms.constraints.custom.UploadedFiles}";
 
     Class<?>[] groups() default {};
 

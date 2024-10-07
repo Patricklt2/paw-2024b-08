@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.constraints.FieldMatch;
+import ar.edu.itba.paw.webapp.form.constraints.UniqueEmail;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotEmpty;
@@ -11,18 +12,19 @@ import javax.validation.constraints.Size;
 public class RegisterForm {
     @NotNull
     @NotEmpty
-    @Email(regexp = "^[a-zA-Z0-9_!#$%&’*+/=?`{|}~^.-]+@itba\\.edu\\.ar$")
-    @Size(max = 255)
+    @Email(regexp = "^[a-zA-Z0-9_!#$%&’*+/=?`{|}~^.-]+@itba\\.edu\\.ar$", message = "{forms.register.email.Email}")
+    @Size(max = 256, min = 8)
+    @UniqueEmail
     private String email;
 
     @NotNull
     @NotEmpty
-    @Size(max = 255, min = 8)
+    @Size(max = 256, min = 8)
     private String password;
 
     @NotNull
     @NotEmpty
-    @Size(max = 255, min = 8)
+    @Size(max = 256, min = 8)
     private String passwordConfirmation;
 
     public String getEmail() {
