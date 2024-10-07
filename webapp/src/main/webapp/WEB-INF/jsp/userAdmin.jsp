@@ -34,8 +34,9 @@
 
         <div class="content-area">
             <form action="${pageContext.request.contextPath}/admin/users?userQuery={userQuery}" method="get">
-                <input class="user-search-tab" type="text" name="userQuery" placeholder="Search for a user" required />
-                <button type="submit" class="search-user-button">Search</button>
+                <spring:message code='page.admin.user.search.placeholder' var='placeholder'/>
+                <input class="user-search-tab" type="text" name="userQuery" placeholder="${placeholder}" required />
+                <button type="submit" class="search-user-button"><spring:message code="page.admin.search"/></button>
             </form>
             <div id="blocked-users-list" class="content-block">
                 <div>
@@ -43,21 +44,21 @@
                         <div class="blocked-users-table">
                             <span class="user-name">${userMatch.username}</span>
                             <c:if test="${userMatch.isBlocked}">
-                                <span class="blocked-status">Blocked</span>
+                                <span class="blocked-status"><spring:message code="page.admin.blocked"/></span>
                             </c:if>
                             <c:if test="${userMatch.isAdmin}">
-                                <span class="admin-label">Admin <span class="material-symbols-outlined">shield_person</span></span>
+                                <span class="admin-label"><spring:message code="page.admin.admin"/> <span class="material-symbols-outlined">shield_person</span></span>
                             </c:if>
 
                             <div class="user-status">
                                 <c:if test="${userMatch.isBlocked}">
                                     <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${userMatch.id}" method="post" style="display: inline;">
-                                        <button type="submit" class="unblock-button">Unblock</button>
+                                        <button type="submit" class="unblock-button"><spring:message code="page.admin.user.unblock"/></button>
                                     </form>
                                 </c:if>
                                 <c:if test="${!userMatch.isBlocked}">
                                     <form action="${pageContext.request.contextPath}/admin/users/block?id=${userMatch.id}" method="post" style="display: inline;">
-                                        <button type="submit" class="block-button">Block</button>
+                                        <button type="submit" class="block-button"><spring:message code="page.admin.user.block"/></button>
                                     </form>
                                 </c:if>
 
@@ -67,12 +68,12 @@
                                             <c:choose>
                                                 <c:when test="${userMatch.isAdmin && !userMatch.isRootAdmin}">
                                                     <form action="${pageContext.request.contextPath}/admin/users/removeAdmin?id=${userMatch.id}" method="post" style="display: inline;">
-                                                        <button type="submit" class="remove-admin-button">Remove Admin</button>
+                                                        <button type="submit" class="remove-admin-button"><spring:message code="page.admin.admin.remove"/></button>
                                                     </form>
                                                 </c:when>
                                                 <c:otherwise>
                                                     <form action="${pageContext.request.contextPath}/admin/users/makeAdmin?id=${userMatch.id}" method="post" style="display: inline;">
-                                                        <button type="submit" class="make-admin-button">Make Admin</button>
+                                                        <button type="submit" class="make-admin-button"><spring:message code="page.admin.admin.make"/></button>
                                                     </form>
                                                 </c:otherwise>
                                             </c:choose>
@@ -118,7 +119,7 @@
                 <c:when test="${current_view == 'threads' || current_view == 'answers'}">
                 <div class="content-area">
                     <div id="reports-list" class="content-block" style="display: block;">
-                        <h3 class="admin-section-titles">Reports</h3>
+                        <h3 class="admin-section-titles"><spring:message code="page.admin.reports"/></h3>
                         <div class="report-buttons">
                             <button onclick="location.href='${pageContext.request.contextPath}/admin/reports/threads';"><a><spring:message code="page.admin.reports.threads"/></a></button>
                             <button onclick="location.href='${pageContext.request.contextPath}/admin/reports/answers';"><a><spring:message code="page.admin.reports.answers"/></a></button>
@@ -126,7 +127,7 @@
                         <c:choose>
                             <c:when test="${current_view.equals('threads')}">
                                 <div id="reported-threads-list">
-                                    <h4>Reported Threads</h4>
+                                    <h4><spring:message code="page.admin.reported.threads"/></h4>
                                     <c:forEach var="thread_report" items="${thread_reports}">
                                         <div class="answer-report" id="${thread_report.id}">
                                             <div class="ar-body">
@@ -159,7 +160,7 @@
                             </c:when>
                             <c:when test="${current_view.equals('answers')}">
                                 <div id="reported-answers-list" style="display: block;">
-                                    <h4>Reported Answers</h4>
+                                    <h4><spring:message code="page.admin.reported.answers"/></h4>
                                     <c:forEach var="answer_report" items="${answer_reports}">
                                         <div class="answer-report" id="${answer_report.id}">
                                             <div class="ar-body">

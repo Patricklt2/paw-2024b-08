@@ -29,7 +29,8 @@
 
         <form action="${pageContext.request.contextPath}/search" method="get" id="searchForm">
             <div class="search-container">
-                <input type="text" name="query" id="searchQuery" placeholder="Search..." class="search-input" />
+                <spring:message code='components.navbar.search.placeholder' var='placeholder'/>
+                <input type="text" name="query" id="searchQuery" placeholder="${placeholder}" class="search-input" />
                 <span class="search-icon" onclick="document.getElementById('searchForm').submit()">
                     <i class="material-icons">search</i>
                 </span>
