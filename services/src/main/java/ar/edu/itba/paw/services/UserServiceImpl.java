@@ -86,7 +86,7 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
-     * Set a user's role by its ID in the Service
+     * Set a user's role by its ID in the service
      *
      * @param id   The ID of the user to set the role for.
      * @param role The role to be assigned to the user.
@@ -104,14 +104,13 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
-     * Remove a user's role by its ID in the Service
+     * Remove a user's role by its ID in the service
      *
      * @param id   The ID of the user to set the role for.
      * @param role The role to be assigned to the user.
      * @throws NotFoundException If the user doesn't exist.
      */
-    @Transactional
-    public void removeUserRole(long id, Roles role) {
+    private void removeUserRole(long id, Roles role) {
         try {
             LOGGER.debug("Removing role {} from user {}", role, id);
             userDao.removeUserRole(id, role);
