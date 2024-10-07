@@ -117,4 +117,18 @@ public class TagJdbcDaoTest {
         Assert.assertEquals(JdbcTestUtils.countRowsInTable(jdbcTemplate, "tags"), tags.size());
         Assert.assertFalse(tags.contains(tag3));
     }
+
+    @Test
+    public void testGetTagsNull() {
+        List<Tag> tags = tagDao.getTags(null);
+
+        Assert.assertEquals(0, tags.size());
+    }
+
+    @Test
+    public void testGetTagsEmpty() {
+        List<Tag> tags = tagDao.getTags(List.of());
+
+        Assert.assertEquals(0, tags.size());
+    }
 }
