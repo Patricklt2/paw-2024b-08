@@ -30,7 +30,6 @@
                 </div>
             </div>
         </div>
-        ${param.level}
         <c:choose>
             <c:when test="${param.isCorrect}">
                 <img class="correct-answer" height="32px" width="32px" src="${pageContext.request.contextPath}/resources/tick.png"/>
