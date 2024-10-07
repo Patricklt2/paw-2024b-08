@@ -295,3 +295,19 @@
     text-decoration: none;
     color: black;
 }
+
+.modal-content {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    padding: 20px;
+    background-color: #fefefe;
+    border: 1px solid #888;
+    width: 40%;
+    border-radius: 10px;
+    transform: translate(-50%, -50%);
+}
+
+.modal-content::backdrop {
+    background-color: #5F6368;
+}

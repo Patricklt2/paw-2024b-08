@@ -139,28 +139,28 @@
 
                                                 <div class="ar-footer">
                                                     <form action="${pageContext.request.contextPath}/admin/reports/threads/accept?id=${thread_report.id}" method="POST" style="display: inline;">
-                                                        <button type="submit" class="unblock-button"><spring:message code="page.admin.reports.accept"/></button>
+                                                        <spring:message code="page.admin.accept.confirm" var="acceptConfirm"/>
+                                                        <input type="hidden" name="itemId" value="1" />
+                                                        <button type="button" onclick="openConfirmationModal(this.form, '${acceptConfirm}')"
+                                                                class="unblock-button"><spring:message
+                                                                code="page.admin.reports.accept"/></button>
                                                     </form>
 
                                                     <form action="${pageContext.request.contextPath}/admin/reports/threads/acceptAndBlock?id=${thread_report.id}" method="POST" style="display: inline;">
-                                                        <button type="submit" class="accept-block-button"><spring:message code="page.admin.reports.accept.block"/></button>
+                                                        <spring:message code="page.admin.accept.block.confirm" var="acceptAndBlockConfirm"/>
+                                                        <input type="hidden" name="itemId" value="1" />
+                                                        <button type="button" onclick="openConfirmationModal(this.form, '${acceptAndBlockConfirm}')"
+                                                                class="accept-block-button"><spring:message code="page.admin.reports.accept.block"/></button>
                                                     </form>
-
-                                                    <div id="closePopup" class="modal">
-                                                        <div class="modal-content">
-                                                            <span class="close" onclick="closeClosePopup()">&times;</span>
-                                                            <h2 style="margin:0px"><spring:message code="page.thread.close" /></h2>
-                                                            <p><spring:message code="page.thread.close.confirm"></spring:message></p>
-                                                            <form class="close-content" method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}/close'/>">
-                                                                <button class="close-delete-modal-button" type="submit"><spring:message code="page.thread.close"/></button>
-                                                            </form>
-                                                            <button class="close-delete-modal-button" onclick="closeClosePopup()"><spring:message code="page.thread.cancel"/></button>
-                                                        </div>
-                                                    </div>
 
                                                     <form action="${pageContext.request.contextPath}/admin/reports/threads/reject?id=${thread_report.id}" method="POST" style="display: inline;">
-                                                        <button type="submit" class="block-button"><spring:message code="page.admin.reports.reject"/></button>
+                                                        <spring:message code="page.admin.reject.confirm" var="rejectConfirm"/>
+                                                        <input type="hidden" name="itemId" value="1" />
+                                                        <button type="button" onclick="openConfirmationModal(this.form, '${rejectConfirm}')"
+                                                                class="block-button"><spring:message
+                                                                code="page.admin.reports.reject"/></button>
                                                     </form>
+
                                                 </div>
                                             </div>
                                         </div>
@@ -184,16 +184,26 @@
 
                                                 <div class="ar-footer">
                                                     <form action="${pageContext.request.contextPath}/admin/reports/answers/accept?id=${answer_report.id}" method="POST" style="display: inline;">
-                                                        <button type="submit"  class="unblock-button"><spring:message code="page.admin.reports.accept"/></button>
+                                                        <spring:message code="page.admin.accept.confirm" var="acceptConfirm"/>
+                                                        <input type="hidden" name="itemId" value="1" />
+                                                        <button type="button" onclick="openConfirmationModal(this.form, '${acceptConfirm}')"
+                                                                class="unblock-button"><spring:message code="page.admin.reports.accept"/></button>
                                                     </form>
 
                                                     <form action="${pageContext.request.contextPath}/admin/reports/answers/acceptAndBlock?id=${answer_report.id}" method="POST" style="display: inline;">
-                                                        <button type="submit" class="accept-block-button"><spring:message code="page.admin.reports.accept.block"/></button>
+                                                        <spring:message code="page.admin.accept.block.confirm" var="acceptAndBlockConfirm"/>
+                                                        <input type="hidden" name="itemId" value="1" />
+                                                        <button type="button" onclick="openConfirmationModal(this.form, '${acceptAndBlockConfirm}')"
+                                                                class="accept-block-button"><spring:message code="page.admin.reports.accept.block"/></button>
                                                     </form>
 
                                                     <form action="${pageContext.request.contextPath}/admin/reports/answers/reject?id=${answer_report.id}" method="POST" style="display: inline;">
-                                                        <button type="submit" class="block-button" ><spring:message code="page.admin.reports.reject"/></button>
+                                                        <spring:message code="page.admin.reject.confirm" var="rejectConfirm"/>
+                                                        <input type="hidden" name="itemId" value="1" />
+                                                        <button type="button" onclick="openConfirmationModal(this.form, '${rejectConfirm}')"
+                                                                class="block-button" ><spring:message code="page.admin.reports.reject"/></button>
                                                     </form>
+
                                                 </div>
                                             </div>
                                         </div>
@@ -212,10 +222,52 @@
                 </div>
             </div>
 
-
 </main>
+
+<dialog id="confirmationModal" class="modal-content" style="display:none;">
+    <span class="close" onclick="closeClosePopup()">&times;</span>
+    <h2 style="margin:0px"><spring:message code="page.admin.dialog.title" /></h2>
+    <p id="modal-message"></p>
+    <button id="confirmButton"><spring:message code="page.admin.dialog.confirm" /></button>
+    <button id="cancelButton"><spring:message code="page.admin.dialog.cancel" /></button>
+</dialog>
 
 <jsp:include page="components/footer.jsp"/>
 
 </body>
+<script>
+    var modal = document.getElementById("confirmationModal");
+    var confirmButton = document.getElementById("confirmButton");
+    var cancelButton = document.getElementById("cancelButton");
+    var closeSpan = document.getElementsByClassName("close")[0];
+    var currentForm = null;
+
+    function openConfirmationModal(form, message) {
+        currentForm = form;
+        document.getElementById("modal-message").textContent = message;
+        modal.style.display = "block";
+    }
+
+    confirmButton.onclick = function() {
+        if (currentForm) {
+            currentForm.submit();
+        }
+        modal.style.display = "none";
+    };
+
+    cancelButton.onclick = function() {
+        modal.style.display = "none";
+    };
+
+    closeSpan.onclick = function() {
+        modal.style.display = "none";
+    };
+
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    };
+</script>
+
 </html>
