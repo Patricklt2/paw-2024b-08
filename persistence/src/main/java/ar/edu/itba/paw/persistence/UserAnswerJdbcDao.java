@@ -220,7 +220,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             LEFT JOIN answer_replies ar ON ar.reply_id = a.id
                             LEFT JOIN answer_replies my_childs ON my_childs.parent_id = a.id
                         WHERE a.thread_id = ?
-                            AND ar.parent_id IS NULL
+                            AND ar.parent_id IS NULL AND ah.answer_id IS NULL
                         GROUP BY a.id,
                             a.created_at,
                             u.email,
