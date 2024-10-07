@@ -42,3 +42,163 @@
         radial-gradient(var(--R) calc(100% + var(--s)/2) 50%, var(--_c)) calc(100% - var(--s)/2) var(--_m),
         radial-gradient(var(--R) calc(var(--s)/-2) 50%, var(--_c)) calc(var(--s)/2) var(--_m);
 }
+
+
+form.thread-filter .sayt {
+    margin-left: 1.5rem;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    width: 150%;
+    position: relative;
+    padding: 10px;
+    background: white;
+    border: 1px solid #23538a;
+    display: inline-block;
+    border-radius: 3px;
+}
+
+form.thread-filter .sayt__input {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    outline: 0;
+    padding: 0;
+    position: relative;
+    width: 100%;
+    z-index: 10;
+}
+
+form.answer-search .sayt__suggestion {
+    color: #23538a;
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    z-index: 5;
+}
+
+form.answer-search .sayt__input,
+form.answer-search .sayt__suggestion {
+    font-family: "SF Mono Light", monospace;
+    font-size: 16px;
+}
+
+.sorting-button-text {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-weight: bold;
+}
+
+.sorting-button i {
+    font-size: 22px;
+    padding-right: 6px;
+}
+
+.element.style {
+    margin-left: 20%;
+    margin-bottom: 1rem;
+}
+
+.sort-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 1000;
+    visibility: hidden;
+}
+
+.show-dropdown {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    width: 164px;
+}
+
+
+.sort-dropdown ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    width:144px;
+}
+
+.sort-dropdown li {
+    padding: 10px;
+    border-bottom: 1px solid #ccc;
+    width: 144px;
+    transition: background-color 0.3s ease;
+}
+
+.sort-dropdown li:last-child {
+    border-bottom: none;
+}
+
+.sort-dropdown li a {
+    text-decoration: none;
+    color: #015689;
+    font-weight: bold;
+    display: block;
+    font-size: 14px;
+}
+
+.sort-dropdown li:hover {
+    background-color: #d2d2d2;
+}
+
+.sorting-button {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    width: 160px;
+    background-color: #b9ebff;
+    color: #2846a4;
+    border: 2px solid #2846a4;
+    font-weight: bold;
+}
+
+.sorting-button:hover {
+    background-color: #2846a4;
+    color: white;
+}
+
+.dropdown-arrow {
+    transition: transform 0.2s ease;
+}
+
+.sorting-button.open .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.dropdown-width{
+    width:164px;
+}
+
+.button-and-sort-container {
+    display: flex;
+    justify-content: space-between; /* Espacio entre los elementos */
+    align-items: center; /* Alinea verticalmente en el centro */
+    margin-bottom: 15px; /* Espaciado inferior */
+    width: 60%;
+    margin-left: 20%;
+}
+
+.button-position {
+    margin-right: auto; /* Permite que el botón se mantenga a la izquierda */
+}
+
+.sort-button-container {
+    display: flex; /* Asegúrate de que el contenedor del botón de ordenación esté en flex */
+    align-items: center; /* Alinea verticalmente */
+}
