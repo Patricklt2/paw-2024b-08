@@ -224,6 +224,7 @@
 
 </main>
 
+<div id="overlay" class="overlay" style="display: none;"></div>
 <dialog id="confirmationModal" class="modal-content" style="display:none;">
     <span class="close" onclick="closeClosePopup()">&times;</span>
     <h2 style="margin:0px"><spring:message code="page.admin.dialog.title" /></h2>
@@ -241,10 +242,12 @@
     var cancelButton = document.getElementById("cancelButton");
     var closeSpan = document.getElementsByClassName("close")[0];
     var currentForm = null;
+    var overlay = document.getElementById("overlay");
 
     function openConfirmationModal(form, message) {
         currentForm = form;
         document.getElementById("modal-message").textContent = message;
+        document.getElementById("overlay").style.display = "block";
         modal.style.display = "block";
     }
 
@@ -268,6 +271,40 @@
             modal.style.display = "none";
         }
     };
+
+    function closeClosePopup() {
+        document.getElementById("overlay").style.display = "none";
+        modal.style.display = "none";
+    }
+
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            closeClosePopup();
+        }
+    };
+
+    confirmButton.onclick = function() {
+        if (currentForm) {
+            currentForm.submit();
+        }
+        closeClosePopup();
+    };
+
+    cancelButton.onclick = function() {
+        closeClosePopup();
+    };
+
+    closeSpan.onclick = function() {
+        closeClosePopup();
+    };
+
+    overlay.onclick = function(event) {
+        if (event.target === overlay) {
+            closeClosePopup();
+        }
+    };
+
+
 </script>
 
 </html>

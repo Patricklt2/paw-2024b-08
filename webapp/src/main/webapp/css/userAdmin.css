@@ -311,3 +311,80 @@
 .modal-content::backdrop {
     background-color: #5F6368;
 }
+
+#confirmationModal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    padding: 20px;
+    background-color: #fefefe;
+    border: 1px solid #888;
+    width: 40%;
+    border-radius: 10px;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    z-index: 1001;
+}
+
+#confirmationModal .close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: #333;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+#confirmationModal h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #333;
+}
+
+#confirmationModal p {
+    margin: 10px 0;
+    color: #555;
+}
+
+#confirmationModal button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 10px;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+#confirmButton {
+    background-color: #28a745;
+    color: white;
+}
+
+#confirmButton:hover {
+    background-color: #218838;
+}
+
+#cancelButton {
+    background-color: #c51515;
+    color: white;
+}
+
+#cancelButton:hover {
+    background-color: #a11212;
+}
+
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: none;
+    z-index: 999;
+}
+
+
