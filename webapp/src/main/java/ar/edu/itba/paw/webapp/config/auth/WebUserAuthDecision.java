@@ -26,6 +26,27 @@ public class WebUserAuthDecision {
     }
 
     /**
+     * Checks if the user is a validated and non-blocked user
+     * 
+     * @implNote
+     *           1. The user must be logged in<br>
+     *           2. The user must have the user role<br>
+     *           3. The user must not have the blocked role<br>
+     *
+     * @param auth The authentication object
+     * @return The decision
+     */
+    public AuthorizationDecision isValidated(Authentication auth) {
+        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
+            return new AuthorizationDecision(false);
+        }
+
+        User user = details.getUser();
+
+        return new AuthorizationDecision(user.isUser() && !user.isBlocked());
+    }
+
+    /**
      * Checks if the username is the same as the logged user's username
      * 
      * @implNote
@@ -44,7 +65,8 @@ public class WebUserAuthDecision {
 
         User user = details.getUser();
 
-        return new AuthorizationDecision(Objects.equals(username, user.getUsername()) && user.isUser());
+        return new AuthorizationDecision(
+                Objects.equals(username, user.getUsername()) && user.isUser() && !user.isBlocked());
     };
 
     /**
@@ -62,7 +84,7 @@ public class WebUserAuthDecision {
         User user = details.getUser();
         UserThread thread = ts.findById(threadId).orElseThrow(() -> new NotFoundException("Thread", null));
 
-        return new AuthorizationDecision(Objects.equals(thread.getUser(), user) && user.isUser());
+        return new AuthorizationDecision(Objects.equals(thread.getUser(), user) && user.isUser() && !user.isBlocked());
     };
 
     /**
@@ -85,7 +107,7 @@ public class WebUserAuthDecision {
         User user = details.getUser();
         UserThread thread = ts.findById(threadId).orElseThrow(() -> new NotFoundException("Thread", null));
 
-        return new AuthorizationDecision(!as.hasReplied(thread, user) && user.isUser());
+        return new AuthorizationDecision(!as.hasReplied(thread, user) && user.isUser() && !user.isBlocked());
     };
 
     /**
@@ -108,7 +130,7 @@ public class WebUserAuthDecision {
         User user = details.getUser();
         UserAnswer answer = as.findById(answerId).orElseThrow(() -> new NotFoundException("Answer", null));
 
-        return new AuthorizationDecision(!as.hasVoted(answer, user) && user.isUser());
+        return new AuthorizationDecision(!as.hasVoted(answer, user) && user.isUser() && !user.isBlocked());
     }
 
     /**
@@ -131,6 +153,6 @@ public class WebUserAuthDecision {
         User user = details.getUser();
         UserAnswer answer = as.findById(answerId).orElseThrow(() -> new NotFoundException("Answer", null));
 
-        return new AuthorizationDecision(as.hasVoted(answer, user) && user.isUser());
+        return new AuthorizationDecision(as.hasVoted(answer, user) && user.isUser() && !user.isBlocked());
     }
 }
