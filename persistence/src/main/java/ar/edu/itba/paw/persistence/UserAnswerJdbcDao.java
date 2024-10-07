@@ -139,7 +139,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         }
 
         try {
-            Map<String, Object> data2 = Map.of("parent_id", answer.getId(), "reply_id", id, "level", answer.getLevel());
+            Map<String, Object> data2 = Map.of("parent_id", answer.getId(), "reply_id", id, "level", answer.getLevel()+1);
             answerReplyJdbcInsert.execute(data2);
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("Answer to be replied / Reply does not exist", e);
