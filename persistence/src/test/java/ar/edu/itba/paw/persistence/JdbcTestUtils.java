@@ -83,7 +83,7 @@ public class JdbcTestUtils {
                     null, false, 0, false);
 
             public static final UserThread NO_CORRECT = new UserThread(2, HUMAN, "1 answer", "Body", EPOCH_GMT_M3,
-                    null, false, 1, false);
+                    null, false, 0, false);
 
             public static final UserThread FULL = new UserThread(3, HUMAN, "2 answers and 1 correct",
                     "Body with images and tags", new Timestamp(EPOCH_GMT_M3.getTime() + 1000),

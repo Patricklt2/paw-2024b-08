@@ -171,7 +171,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                     u.image_id,
                     (tc.thread_id IS NOT NULL) AS is_closed,
                     (th.thread_id IS NOT NULL) AS is_hidden,
-                    COUNT(DISTINCT a.id) AS answer_count,
+                    COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count,
                     ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
                     ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
                 FROM threads t
@@ -179,6 +179,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                     LEFT JOIN thread_closed tc ON t.id = tc.thread_id
                     LEFT JOIN thread_hidden th ON t.id = th.thread_id
                     LEFT JOIN answers a ON t.id = a.thread_id
+                    LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
                     LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                     LEFT JOIN tags t2 ON tt.tag_id = t2.id
                     LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
@@ -233,7 +234,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             u.image_id,
                             (tc.thread_id IS NOT NULL) AS is_closed,
                             (th.thread_id IS NOT NULL) AS is_hidden,
-                            COUNT(DISTINCT a.id) AS answer_count,
+                            COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count,
                             ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
                             ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
                         FROM threads t
@@ -241,6 +242,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             LEFT JOIN thread_closed tc ON t.id = tc.thread_id
                             LEFT JOIN thread_hidden th ON t.id = th.thread_id
                             LEFT JOIN answers a ON t.id = a.thread_id
+                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
                             LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN tags t2 ON tt.tag_id = t2.id
                             LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
@@ -271,7 +273,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                     u.image_id,
                     (tc.thread_id IS NOT NULL) AS is_closed,
                     (th.thread_id IS NOT NULL) AS is_hidden,
-                    COUNT(DISTINCT a.id) AS answer_count,
+                    COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count,
                     ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
                     ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
                 FROM threads t
@@ -279,6 +281,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                     LEFT JOIN thread_closed tc ON t.id = tc.thread_id
                     LEFT JOIN thread_hidden th ON t.id = th.thread_id
                     LEFT JOIN answers a ON t.id = a.thread_id
+                    LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
                     LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                     LEFT JOIN tags t2 ON tt.tag_id = t2.id
                     LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
@@ -354,7 +357,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             u.image_id,
                             (tc.thread_id IS NOT NULL) AS is_closed,
                             (th.thread_id IS NOT NULL) AS is_hidden,
-                            COUNT(DISTINCT a.id) AS answer_count,
+                            COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count,
                             ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
                             ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
                         FROM threads t
@@ -362,6 +365,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             LEFT JOIN thread_closed tc ON t.id = tc.thread_id
                             LEFT JOIN thread_hidden th ON t.id = th.thread_id
                             LEFT JOIN answers a ON t.id = a.thread_id
+                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
                             LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN tags t2 ON tt.tag_id = t2.id
                             LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
@@ -446,7 +450,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             u.image_id,
                             (tc.thread_id IS NOT NULL) AS is_closed,
                             (th.thread_id IS NOT NULL) AS is_hidden,
-                            COUNT(DISTINCT a.id) AS answer_count,
+                            COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count,
                             ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
                             ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments,
                             ts_rank_cd(
@@ -458,6 +462,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             LEFT JOIN thread_closed tc ON t.id = tc.thread_id
                             LEFT JOIN thread_hidden th ON t.id = th.thread_id
                             LEFT JOIN answers a ON t.id = a.thread_id
+                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id 
                             LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN tags t2 ON tt.tag_id = t2.id
                             LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
@@ -528,7 +533,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             ru.image_id AS ru_image_id,
                             (tc.thread_id IS NOT NULL) AS is_closed,
                             (th.thread_id IS NOT NULL) AS is_hidden,
-                            COUNT(DISTINCT a.id) AS answer_count,
+                            COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count,
                             ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
                             ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
                         FROM thread_reports tr
@@ -539,6 +544,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                             LEFT JOIN thread_closed tc ON t.id = tc.thread_id
                             LEFT JOIN thread_hidden th ON t.id = th.thread_id
                             LEFT JOIN answers a ON t.id = a.thread_id
+                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
                             LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                             LEFT JOIN tags t2 ON tt.tag_id = t2.id
                             LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
@@ -618,7 +624,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "rs.status AS rs_status, " +
                 "(tc.thread_id IS NOT NULL) AS is_closed, " +
                 "(th.thread_id IS NOT NULL) AS is_hidden, " +
-                "COUNT(DISTINCT a.id) AS answer_count, " +
+                "COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count, " +
                 "ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags, " +
                 "ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments " +
                 "FROM thread_reports tr " +
@@ -629,6 +635,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
                 "LEFT JOIN thread_hidden th ON t.id = th.thread_id " +
                 "LEFT JOIN answers a ON t.id = a.thread_id " +
+                "LEFT JOIN answer_hidden ah ON a.id = ah.answer_id " +
                 "LEFT JOIN thread_tags tt ON t.id = tt.thread_id " +
                 "LEFT JOIN tags t2 ON tt.tag_id = t2.id " +
                 "LEFT JOIN thread_attachments ta ON t.id = ta.thread_id " +
@@ -670,7 +677,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "rs.status AS rs_status, " +
                 "(tc.thread_id IS NOT NULL) AS is_closed, " +
                 "(th.thread_id IS NOT NULL) AS is_hidden, " +
-                "COUNT(DISTINCT a.id) AS answer_count, " +
+                "COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count, " +
                 "ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags, " +
                 "ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments " +
                 "FROM thread_reports tr " +
@@ -681,6 +688,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
                 "LEFT JOIN thread_hidden th ON t.id = th.thread_id " +
                 "LEFT JOIN answers a ON t.id = a.thread_id " +
+                "LEFT JOIN answer_hidden ah ON a.id = ah.answer_id " +
                 "LEFT JOIN thread_tags tt ON t.id = tt.thread_id " +
                 "LEFT JOIN tags t2 ON tt.tag_id = t2.id " +
                 "LEFT JOIN thread_attachments ta ON t.id = ta.thread_id " +
@@ -770,7 +778,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                                 u.image_id,
                                 (tc.thread_id IS NOT NULL) AS is_closed,
                                 (th.thread_id IS NOT NULL) AS is_hidden,
-                                COUNT(DISTINCT a.id) AS answer_count,
+                                COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count,
                                 ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
                                 ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
                             FROM threads t
@@ -778,6 +786,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                                 LEFT JOIN thread_closed tc ON t.id = tc.thread_id
                                 LEFT JOIN thread_hidden th ON t.id = th.thread_id
                                 LEFT JOIN answers a ON t.id = a.thread_id
+                                LEFT JOIN answer_hidden ah ON a.id = ah.answer_id 
                                 LEFT JOIN thread_tags tt ON t.id = tt.thread_id
                                 LEFT JOIN tags t2 ON tt.tag_id = t2.id
                                 LEFT JOIN thread_attachments ta ON t.id = ta.thread_id

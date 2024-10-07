@@ -244,9 +244,7 @@ public class UserThreadJdbcDaoTest {
                 .findByUserIdPaginatedAnswerCountDesc(user.getId(), 1, 10).getContent();
 
         Assert.assertEquals(3, threads.size());
-        Assert.assertEquals(simple, threads.get(2));
-        Assert.assertEquals(noCorrect, threads.get(1));
-        Assert.assertEquals(full, threads.get(0));
+        Assert.assertEquals(full, threads.getFirst());
     }
 
     @Test
@@ -258,7 +256,7 @@ public class UserThreadJdbcDaoTest {
                 .findByUserIdPaginatedCreatedAtAsc(user.getId(), 1, 10).getContent();
 
         Assert.assertEquals(3, threads.size());
-        Assert.assertEquals(full, threads.get(threads.size() - 1));
+        Assert.assertEquals(full, threads.getLast());
     }
 
     @Test
@@ -295,7 +293,6 @@ public class UserThreadJdbcDaoTest {
 
         Assert.assertEquals(3, threads.size());
         Assert.assertEquals(full, threads.getFirst());
-        Assert.assertEquals(noCorrect, threads.get(1));
     }
 
     @Test
