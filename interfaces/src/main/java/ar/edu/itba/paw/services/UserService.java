@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.services;
 
+import java.util.List;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.Pagination;
@@ -113,6 +114,13 @@ public interface UserService {
      * @return A User if found in the Service.
      */
     Optional<User> findByUsername(String user);
+
+    /**
+     * Returns a list of partial matches on users by email in the Service
+     * @param query The user or users to search for
+     * @return A list of the found users
+     */
+    List<User> searchUsersByText(String query);
 
     /**
      * Remove a user's profile picture from the Service.

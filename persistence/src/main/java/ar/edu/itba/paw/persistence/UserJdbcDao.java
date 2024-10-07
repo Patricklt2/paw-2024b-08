@@ -96,6 +96,30 @@ public class UserJdbcDao implements UserDao {
     }
 
     @Override
+    public List<User> searchUsersByText(final String query) {
+        String processedQueryStr = query.toLowerCase().toLowerCase().trim()
+                .replaceAll("[^a-zA-Z\\s]", "").replaceAll("\\s+", ":* | ") + ":*";
+
+        return jdbcTemplate.query("""
+                SELECT u.id,
+                       u.email,
+                       u.image_id,
+                       ARRAY_AGG(r.role) FILTER (WHERE r.role IS NOT NULL) AS roles,
+                       ts_rank_cd(
+                            to_tsvector('english', u.email),
+                            to_tsquery('english', ?)
+                       ) AS rank
+                FROM users u
+                    LEFT JOIN user_roles ur ON u.id = ur.user_id
+                    LEFT JOIN roles r ON ur.role_id = r.id
+                WHERE to_tsquery('english', ?) @@ to_tsvector('english', u.email)
+                GROUP BY u.id
+                ORDER BY rank DESC, u.email DESC
+                LIMIT 15;
+                """, ROW_MAPPER, processedQueryStr);
+    }
+
+    @Override
     public Pagination<User> getAllUsersPaginated(final long pageNum, final long pageSize) {
         List<User> users = jdbcTemplate.query("""
                 SELECT u.id,
@@ -106,6 +130,7 @@ public class UserJdbcDao implements UserDao {
                     LEFT JOIN user_roles ur ON u.id = ur.user_id
                     LEFT JOIN roles r ON ur.role_id = r.id
                 GROUP BY u.id
+                ORDER BY u.email
                 LIMIT ? OFFSET ?;
                 """, ROW_MAPPER, pageSize, (pageNum - 1) * pageSize).stream().toList();
 

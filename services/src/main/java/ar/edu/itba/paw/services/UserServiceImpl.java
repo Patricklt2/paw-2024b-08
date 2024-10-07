@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.services;
 
+import java.util.List;
 import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
@@ -91,7 +92,6 @@ public class UserServiceImpl implements UserService {
      * @param role The role to be assigned to the user.
      * @throws NotFoundException If the user doesn't exist.
      */
-    @Transactional
     private void setUserRole(long id, Roles role) {
         try {
             LOGGER.debug("Setting role {} to user {}", role, id);
@@ -157,6 +157,14 @@ public class UserServiceImpl implements UserService {
         final String email = String.format("%s@itba.edu.ar", user);
 
         return userDao.findByEmail(email);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<User> searchUsersByText(String query) {
+        LOGGER.debug("Searching for users query:{}", query);
+
+        return userDao.searchUsersByText(query);
     }
 
     @Override
