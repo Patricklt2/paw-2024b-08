@@ -27,6 +27,7 @@ public class CreateThreadForm {
 
     @NotEmpty
     @NotNull
+    @Size(max = 10, message = "{javax.validation.constraints.Size.max}")
     private List<String> tags = new ArrayList<>();
 
     @UploadedFiles
