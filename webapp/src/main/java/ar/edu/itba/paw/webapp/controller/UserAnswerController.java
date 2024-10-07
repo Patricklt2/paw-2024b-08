@@ -4,7 +4,6 @@ import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
@@ -76,14 +75,10 @@ public class UserAnswerController {
 
         List<Long> upvotedAnswers;
 
-        boolean ownsThread;
-
         if (user.isPresent()) {
             upvotedAnswers = userAnswerService.getUpvotedAnswersIds(user.get(), thread.get());
-            ownsThread = user.get().getUsername().equals(thread.get().getOwner()) || user.get().isAdmin() || user.get().isRootAdmin();
         } else {
             upvotedAnswers = Collections.emptyList();
-            ownsThread = false;
         }
 
         mav.addObject("thread", thread.get());

@@ -236,8 +236,6 @@ public class UserThreadJdbcDaoTest {
     @Test
     public void testFindByUserIdPaginatedAnswerCountDesc() {
         final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
-        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
@@ -286,7 +284,6 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testGetPaginatedAnswerCountDesc() {
-        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao.getPaginatedAnswerCountDesc(1, 10).getContent();

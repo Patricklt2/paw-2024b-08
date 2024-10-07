@@ -80,7 +80,7 @@ public class AuthController {
     @RequestMapping(path = "/register", method = RequestMethod.POST)
     public ModelAndView registerUserPost(@Valid @ModelAttribute("register") RegisterForm form, BindingResult errors) {
         if (errors.hasErrors() || !form.getPassword().equals(form.getPasswordConfirmation())) {
-            return registerUser(form, errors); // TODO agregar mensaje de error
+            return registerUser(form, errors);
         }
 
         String pswd = form.getPassword();
