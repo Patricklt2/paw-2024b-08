@@ -102,7 +102,7 @@
                             &#x22EE;
                         </button>
                         <div class="options-menu">
-                            <button class="report-thread-button" onclick="openReportModal('${pageContext.request.contextPath}/thread/${param.id}/reportThread')">Reportar Thread</button>
+                            <button class="report-thread-button" onclick="openReportModal('${pageContext.request.contextPath}/thread/${param.id}/reportThread')"> <spring:message code="page.thread.report"/></button>
                         </div>
                     </div>
                 </div>
