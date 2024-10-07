@@ -1,11 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.services.UserAnswerService;
-import ar.edu.itba.paw.services.UserService;
-import ar.edu.itba.paw.services.UserThreadService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.*;
@@ -17,17 +11,6 @@ import java.nio.file.AccessDeniedException;
 
 @ControllerAdvice
 public class ErrorController {
-    private final UserThreadService uTS;
-    private final UserAnswerService uAS;
-
-    private static Logger log = LoggerFactory.getLogger(ErrorController.class);
-
-    @Autowired
-    public ErrorController(UserThreadService userThreadService, UserAnswerService userAnswerService, UserService userService) {
-        this.uTS = userThreadService;
-        this.uAS = userAnswerService;
-    }
-/*
     @ExceptionHandler(NoHandlerFoundException.class)
     public ModelAndView handle404Exception() {
         ModelAndView mav = new ModelAndView("404");
@@ -59,5 +42,4 @@ public class ErrorController {
         ModelAndView mav = new ModelAndView("500");
         return mav;
     }
-    */
 }
