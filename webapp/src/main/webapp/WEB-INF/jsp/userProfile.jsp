@@ -37,7 +37,7 @@
                 />
                 <form:errors path="attachments" element="p" cssStyle="color:red"/>
             </c:if>
-            <div class="${isCurrentUsersProfile ? 'profile-picture' : 'not-my-profile-picture'}" id="profile-picture" onclick="document.querySelector('input#pfp')?.click()">
+            <div class="profile-picture ${isCurrentUsersProfile ? 'can-edit' : ''}" id="profile-picture" onclick="document.querySelector('input#pfp')?.click()">
                 <c:choose>
                     <c:when test="${user.profilePicture != null}">
                         <img

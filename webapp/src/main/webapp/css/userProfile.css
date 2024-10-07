@@ -110,7 +110,6 @@ main {
     padding-left: 40px;
 }
 
-
 .profile-picture {
     position: relative;
     width: 180px;
@@ -121,27 +120,11 @@ main {
     align-items: center;
     background-color: #015689;
     overflow: hidden;
+}
+
+.profile-picture.can-edit {
     cursor: pointer;
 }
-
-.not-my-profile-picture {
-    position: relative;
-    width: 180px;
-    height: 180px;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: #015689;
-    overflow: hidden;
-}
-
-.not-my-profile-picture .initial {
-    font-size: 100px;
-    color: white;
-    transition: filter 0.3s ease;
-}
-
 
 .profile-picture .initial {
     font-size: 100px;
@@ -149,7 +132,7 @@ main {
     transition: filter 0.3s ease;
 }
 
-.profile-picture .edit-overlay {
+.profile-picture.can-edit .edit-overlay {
     position: absolute;
     top: 0;
     left: 0;
@@ -165,24 +148,22 @@ main {
     z-index: 2;
 }
 
-.profile-picture .edit-overlay i {
+.profile-picture.can-edit .edit-overlay i {
     font-size: 36px;
     color: white;
     margin-bottom: 5px;
 }
 
-
-.profile-picture .edit-overlay span {
+.profile-picture.can-edit .edit-overlay span {
     font-size: 18px;
     color: white;
 }
 
-
-.profile-picture:hover .initial {
+.profile-picture.can-edit:hover .initial {
     filter: blur(4px);
 }
 
-.profile-picture:hover .edit-overlay {
+.profile-picture.can-edit:hover .edit-overlay {
     opacity: 1;
 }
 
