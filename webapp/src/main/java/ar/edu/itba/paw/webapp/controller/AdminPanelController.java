@@ -166,7 +166,7 @@ public class AdminPanelController {
         final int ap = getSanitizedPage(page);
         mav.addObject("current_view", "answers");
         mav.addObject("ap", getSanitizedPage(ap));
-        Pagination<UserAnswerReport> pagination = userAnswerService.getAllAnswerReportsPaginated(ap, PAGE_SIZE);
+        Pagination<UserAnswerReport> pagination = userAnswerService.getOpenAnswerReportsPaginated(ap, PAGE_SIZE);
         mav.addObject("answer_reports", pagination.getContent());
         mav.addObject("pagination", pagination);
         return mav;
