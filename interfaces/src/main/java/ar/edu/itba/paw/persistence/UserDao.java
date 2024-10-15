@@ -1,8 +1,8 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
-import java.util.Optional;
 
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
@@ -17,7 +17,7 @@ public interface UserDao {
      * @return The newly created user.
      * @throws InvalidEntryException If the email is already in use.
      */
-    User create(String email, String password);
+    User create(final String email, final String password);
 
     /**
      * Retrieve a user by its ID in the DB
@@ -25,23 +25,7 @@ public interface UserDao {
      * @param id The ID to search for.
      * @return A User if found in the DB.
      */
-    Optional<User> findById(long id);
-
-    /**
-     * Set a user's role by its ID in the DB
-     *
-     * @param id   The ID of the user to set the role for.
-     * @param role The role to be assigned to the user.
-     */
-    void setUserRole(long id, Roles role);
-
-    /**
-     * Remove a user's role by its ID in the DB
-     *
-     * @param id   The ID of the user to set the role for.
-     * @param role The role to be assigned to the user.
-     */
-    void removeUserRole(long id, Roles role);
+    User find(final long id);
 
     /**
      * Retrieve a user by its email in the DB
@@ -49,15 +33,7 @@ public interface UserDao {
      * @param email The email to search for.
      * @return A User if found in the DB.
      */
-    Optional<User> findByEmail(String email);
-
-    /**
-     * Get the user's hashed password.
-     *
-     * @param id The user's id.
-     * @return The user's hashed password if found.
-     */
-    Optional<String> getPasswordHash(long id);
+    User findByEmail(final String email);
 
     /**
      * Get all the users in the DB.
@@ -80,14 +56,31 @@ public interface UserDao {
     /**
      * Set a user's profile picture in the DB
      *
-     * @param userId ID of user to set the profile picture for.
-     * @param imageId ID of the image that will be used as the profile picture.
-     * @throws InvalidEntryException If the imageId does not exist in the DB
+     * @param user    The user to set the profile picture for.
+     * @param imageId The image that will be used as the profile picture.
+     * @throws InvalidEntryException If the image does not exist in the DB
      */
-    void setUserPicture(long userId, long imageId);
+    void setUserPicture(final User user, final Image image);
+
+    /**
+     * Set a user's role in the DB
+     *
+     * @param user The user to set the role for.
+     * @param role The role to be assigned to the user.
+     */
+    void setUserRole(final User user, final Roles role);
+
+    /**
+     * Remove a user's role in the DB
+     *
+     * @param user The user to set the role for.
+     * @param role The role to be assigned to the user.
+     */
+    void removeUserRole(final User user, final Roles role);
 
     /**
      * Returns a list of partial matches on users by email in the DB
+     * 
      * @param query The user or users to search for
      * @return A list of the found users
      */
