@@ -3,21 +3,34 @@ package ar.edu.itba.paw.models;
 import java.sql.Timestamp;
 import java.util.Objects;
 
-public class Report extends Identified<Long> {
-    final UserWithoutRoles user;
-    final String reportReason;
-    final Timestamp reportDate;
-    final ReportStatus reportStatus;
+import javax.persistence.Column;
+import javax.persistence.FetchType;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.MappedSuperclass;
 
-    public Report(final long reportId, final UserWithoutRoles user, final String reportReason, final Timestamp reportDate, final ReportStatus reportStatus) {
-        super(reportId);
-        this.user = user;
-        this.reportReason = reportReason;
-        this.reportDate = reportDate;
-        this.reportStatus = reportStatus;
+@MappedSuperclass
+public abstract class Report implements Identified<Long> {
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "user_id", insertable = false, updatable = false)
+    private User user;
+
+    @Column(name = "report_reason", nullable = false)
+    private String reportReason;
+
+    @Column(name = "created_at", nullable = false)
+    private Timestamp reportDate;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "report_status", insertable = false, updatable = false)
+    private ReportStatus reportStatus;
+
+    @SuppressWarnings("unused")
+    Report() {
+        // Happy Hibernate noises
     }
 
-    public UserWithoutRoles getUser() {
+    public User getUser() {
         return user;
     }
 
@@ -49,7 +62,8 @@ public class Report extends Identified<Long> {
         if (!(super.equals(o) && o instanceof Report other))
             return false;
 
-        return Objects.equals(user, other.getUser())
+        return Objects.equals(this.getId(), other.getId())
+                && Objects.equals(user, other.getUser())
                 && Objects.equals(reportReason, other.getReportReason())
                 && Objects.equals(reportDate, other.getReportDate())
                 && Objects.equals(reportStatus, other.getReportStatus());
@@ -57,6 +71,6 @@ public class Report extends Identified<Long> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(user, reportDate, reportStatus, reportReason ,getId());
+        return Objects.hash(user, reportDate, reportStatus, reportReason, getId());
     }
 }

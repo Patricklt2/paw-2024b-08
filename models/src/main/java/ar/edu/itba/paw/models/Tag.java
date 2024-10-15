@@ -2,19 +2,35 @@ package ar.edu.itba.paw.models;
 
 import java.util.Objects;
 
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
 /**
  * Represents a tag.
  */
-public class Tag extends Identified<Long> {
-    private final String tag;
+@Entity
+@Table(name = "tags")
+public class Tag implements Identified<Long> {
+    @Id
+    @Column
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "tags_id_seq")
+    private long id;
 
-    /**
-     * @param id  The identifier of the tag.
-     * @param tag The tag name.
-     */
-    public Tag(final long id, final String tag) {
-        super(id);
-        this.tag = tag;
+    @Column(unique = true, columnDefinition = "VARCHAR(255)")
+    private String tag;
+
+    @SuppressWarnings("unused")
+    Tag() {
+        // Happy Hibernate noises
+    }
+
+    @Override
+    public Long getId() {
+        return id;
     }
 
     /**
@@ -29,15 +45,16 @@ public class Tag extends Identified<Long> {
         if (this == obj)
             return true;
 
-        if (!(super.equals(obj) && obj instanceof Tag other))
+        if (!(obj instanceof Tag other))
             return false;
 
-        return Objects.equals(tag, other.getTag());
+        return Objects.equals(id, other.getId()) &&
+                Objects.equals(tag, other.getTag());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), tag);
+        return Objects.hash(id, tag);
     }
 
     @Override

@@ -1,19 +1,36 @@
 package ar.edu.itba.paw.models;
 
-import java.sql.Timestamp;
 import java.util.Objects;
 
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+
+@Entity
+@Table(name = "thread_reports")
 public class UserThreadReport extends Report {
+    @Id
+    @Column
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "thread_reports_id_seq")
+    private long id;
 
-    final UserThread reportedThread;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "thread_id")
+    private UserThread reportedThread;
 
-    public UserThreadReport(final long reportId,
-                            final UserWithoutRoles user,
-                            final UserThread reportedThread,
-                            final String reportReason,
-                            final Timestamp reportDate, final ReportStatus reportStatus) {
-        super(reportId, user, reportReason, reportDate, reportStatus);
-        this.reportedThread = reportedThread;
+    @SuppressWarnings("unused")
+    UserThreadReport() {
+        // Happy Hibernate noises
+    }
+
+    @Override
+    public Long getId() {
+        return id;
     }
 
     public UserThread getReportedThread() {
@@ -39,11 +56,12 @@ public class UserThreadReport extends Report {
         if (!(super.equals(o) && o instanceof UserThreadReport other))
             return false;
 
-        return Objects.equals(reportedThread, other.getReportedThread());
+        return Objects.equals(id, other.getId()) &&
+                Objects.equals(reportedThread, other.getReportedThread());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(reportedThread, getId(), getUser(), getReportDate(), getReportStatus(), getReportReason());
+        return Objects.hash(reportedThread, id, getUser(), getReportDate(), getReportStatus(), getReportReason());
     }
 }

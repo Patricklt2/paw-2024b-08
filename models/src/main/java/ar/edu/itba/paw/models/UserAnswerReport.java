@@ -1,18 +1,36 @@
 package ar.edu.itba.paw.models;
 
-import java.sql.Timestamp;
 import java.util.Objects;
 
-public class UserAnswerReport extends Report {
-    final UserAnswer reportedAnswer;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
 
-    public UserAnswerReport(final long reportId,
-                            final UserWithoutRoles user,
-                            final UserAnswer reportedAnswer,
-                            final String reportReason,
-                            final Timestamp reportDate, final ReportStatus reportStatus) {
-        super(reportId, user, reportReason, reportDate, reportStatus);
-        this.reportedAnswer = reportedAnswer;
+@Entity
+@Table(name = "answer_reports")
+public class UserAnswerReport extends Report {
+    @Id
+    @Column
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "answer_reports_id_seq")
+    private long id;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "answer_id")
+    private UserAnswer reportedAnswer;
+
+    @SuppressWarnings("unused")
+    UserAnswerReport() {
+        // Happy Hibernate noises
+    }
+
+    @Override
+    public Long getId() {
+        return id;
     }
 
     public UserAnswer getReportedAnswer() {
@@ -43,6 +61,6 @@ public class UserAnswerReport extends Report {
 
     @Override
     public int hashCode() {
-        return Objects.hash(reportedAnswer, getId(), getUser(), getReportDate(), getReportStatus(), getReportReason());
+        return Objects.hash(reportedAnswer, id, getUser(), getReportDate(), getReportStatus(), getReportReason());
     }
 }

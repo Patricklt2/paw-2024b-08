@@ -3,61 +3,82 @@ package ar.edu.itba.paw.models;
 import java.util.List;
 import java.util.Objects;
 
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+
 /**
  * Represents a user.
  */
-public class User extends UserWithoutRoles {
+@Entity
+@Table(name = "users")
+public class User implements Identified<Long> {
+    @Id
+    @Column
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "users_id_seq")
+    private long id;
+
+    @Column(unique = true, columnDefinition = "VARCHAR(255)")
+    private String email;
+
+    @Column(name = "image_id")
+    @ManyToOne(optional = true)
+    private long profilePicture;
+
+    @ManyToMany
+    @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
     private List<Roles> roles;
 
-    /**
-     * @param id    The identifier of the user.
-     * @param email The email of the user.
-     */
-    public User(final long id, final String email) {
-        super(id, email);
+    @SuppressWarnings("unused")
+    User() {
+        // Happy Hibernate noises
+    }
+
+    @Override
+    public Long getId() {
+        return id;
     }
 
     /**
-     * @param id    The identifier of the user.
-     * @param email The email of the user.
-     * @param roles The user's roles.
+     * @return The email of the user.
      */
-    public User(final long id, final String email, final List<Roles> roles) {
-        super(id, email);
-        this.roles = roles;
-    }
-
-    public User(final long id, final String email, final List<Roles> roles, final Long profilePicture) {
-        super(id, email, profilePicture);
-        this.roles = roles;
+    public String getEmail() {
+        return email;
     }
 
     /**
-     * @param roles The user's roles.
-     * @throws IllegalStateException    If the roles are already set.
-     * @throws IllegalArgumentException If the roles are null.
+     * @return The profile picture of the user.
      */
-    public void setRoles(final List<Roles> roles) {
-        if (this.roles != null) {
-            throw new IllegalStateException("Roles is already set");
+    public Long getProfilePicture() {
+        return profilePicture;
+    }
+
+    /**
+     * Get the username from the email (everything before the {@code @}).
+     *
+     * @return The username of the user.
+     */
+    public String getUsername() {
+        final int at = email.indexOf('@');
+
+        if (at < 1) {
+            return email;
         }
 
-        if (roles == null) {
-            throw new IllegalArgumentException("Roles cannot be null");
-        }
-
-        this.roles = roles;
+        return email.substring(0, at);
     }
 
     /**
      * @return The user's roles.
-     * @throws IllegalStateException If the roles are not set.
      */
     public List<Roles> getRoles() {
-        if (roles == null) {
-            throw new IllegalStateException("Roles not set");
-        }
-
         return roles;
     }
 
@@ -98,15 +119,18 @@ public class User extends UserWithoutRoles {
         if (this == obj)
             return true;
 
-        if (!(super.equals(obj) && obj instanceof User other))
+        if (!(obj instanceof User other))
             return false;
 
-        return Objects.equals(roles, other.getRoles());
+        return Objects.equals(id, other.getId()) &&
+                Objects.equals(email, other.getEmail()) &&
+                Objects.equals(profilePicture, other.getProfilePicture()) &&
+                Objects.equals(roles, other.getRoles());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getEmail(), roles);
+        return Objects.hash(id, email, profilePicture, roles);
     }
 
     @Override

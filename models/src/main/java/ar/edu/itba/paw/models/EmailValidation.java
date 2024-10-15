@@ -3,22 +3,50 @@ package ar.edu.itba.paw.models;
 import java.sql.Timestamp;
 import java.util.Objects;
 
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.OneToOne;
+import javax.persistence.Table;
+
 /**
  * Represents the email validation scheme
  */
-public class EmailValidation extends Identified<Long> {
-    private final String token;
-    private final Timestamp createdAt;
+@Entity
+@Table(name = "email_validation")
+public class EmailValidation {
+    @Id
+    @Column(name = "user_id")
+    private long userId;
+
+    @OneToOne(optional = false)
+    @JoinColumn(name = "user_id", insertable = false, updatable = false)
+    private User user;
+
+    @Column(unique = true, nullable = false)
+    private String token;
+
+    @Column(name = "created_at", nullable = false)
+    private Timestamp createdAt;
+
+    @SuppressWarnings("unused")
+    EmailValidation() {
+        // Happy Hibernate noises
+    }
 
     /**
-     * @param id        The identifier of the user to validate.
-     * @param token     The token that will be used to validate the user.
-     * @param createdAt The creation timestamp of the validation token.
+     * @return The identifier of the user to validate.
      */
-    public EmailValidation(long id, String token, Timestamp createdAt) {
-        super(id);
-        this.token = token;
-        this.createdAt = createdAt;
+    public long getUserId() {
+        return userId;
+    }
+
+    /**
+     * @return The user to validate.
+     */
+    public User getUser() {
+        return user;
     }
 
     /**
@@ -40,20 +68,21 @@ public class EmailValidation extends Identified<Long> {
         if (this == o)
             return true;
 
-        if (!(super.equals(o) && o instanceof EmailValidation other))
+        if (!(o instanceof EmailValidation other))
             return false;
 
-        return Objects.equals(token, other.getToken()) &&
+        return Objects.equals(userId, other.getUserId()) &&
+                Objects.equals(token, other.getToken()) &&
                 Objects.equals(createdAt, other.getCreatedAt());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.getId(), token, createdAt);
+        return Objects.hash(userId, token, createdAt);
     }
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, token=%s]", getClass().getSimpleName(), getId(), getToken());
+        return String.format("%s[userId=%d, token=%s]", getClass().getSimpleName(), getUserId(), getToken());
     }
 }

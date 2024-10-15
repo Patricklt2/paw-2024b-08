@@ -3,19 +3,35 @@ package ar.edu.itba.paw.models;
 import java.util.Arrays;
 import java.util.Objects;
 
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
 /**
  * Represents an image.
  */
-public class Image extends Identified<Long> {
-    private final byte[] content;
+@Entity
+@Table(name = "images")
+public class Image implements Identified<Long> {
+    @Id
+    @Column
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "images_id_seq")
+    private long id;
 
-    /**
-     * @param id    The identifier of the image.
-     * @param image The image content.
-     */
-    public Image(final long id, final byte[] image) {
-        super(id);
-        this.content = image;
+    @Column
+    private byte[] content;
+
+    @SuppressWarnings("unused")
+    Image() {
+        // Happy Hibernate noises
+    }
+
+    @Override
+    public Long getId() {
+        return id;
     }
 
     /**
@@ -34,15 +50,16 @@ public class Image extends Identified<Long> {
         if (this == obj)
             return true;
 
-        if (!(super.equals(obj) && obj instanceof Image other))
+        if (!(obj instanceof Image other))
             return false;
 
-        return Arrays.equals(content, other.getContent());
+        return Objects.equals(id, other.getId()) &&
+                Arrays.equals(content, other.getContent());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId());
+        return Objects.hash(id);
     }
 
     @Override

@@ -3,37 +3,40 @@ package ar.edu.itba.paw.models;
 import java.sql.Timestamp;
 import java.util.Objects;
 
+import javax.persistence.Column;
+import javax.persistence.FetchType;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.MappedSuperclass;
+
 /**
  * Represents a user created content with a {@code userId}, {@code body} and
- * {@code createdAt} timestamp.
+ * {@code createdAt} timestamp, with support for {@code isHidden}.
  */
-public abstract class UserContent extends Identified<Long> {
-    private final UserWithoutRoles user;
-    private final String body;
-    private final Timestamp createdAt;
-    private final boolean isHidden;
+@MappedSuperclass
+public abstract class UserContent implements Identified<Long>, WithAttachments {
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "user_id", insertable = false, updatable = false)
+    private User user;
 
-    /**
-     * @param id        The identifier of the user created content.
-     * @param user      The user that created the content.
-     * @param body      The body of the content.
-     * @param createdAt The creation date of the content.
-     * @param isHidden  Whether the content should be shown or not.
-     */
-    public UserContent(final long id, final UserWithoutRoles user, final String body, final Timestamp createdAt,
-            final boolean isHidden) {
-        super(id);
+    @Column(nullable = false)
+    private String body;
 
-        this.user = user;
-        this.body = body;
-        this.createdAt = createdAt;
-        this.isHidden = isHidden;
+    @Column(name = "created_at", nullable = false)
+    private Timestamp createdAt;
+
+    @Column(name = "is_hidden", nullable = false)
+    private boolean isHidden;
+
+    @SuppressWarnings("unused")
+    UserContent() {
+        // Happy Hibernate noises
     }
 
     /**
      * @return The identifier of the user that created the content.
      */
-    public UserWithoutRoles getUser() {
+    public User getUser() {
         return user;
     }
 
@@ -63,10 +66,12 @@ public abstract class UserContent extends Identified<Long> {
         if (this == obj)
             return true;
 
-        if (!(super.equals(obj) && obj instanceof UserContent other))
+        if (!(obj instanceof UserContent other))
             return false;
 
-        return Objects.equals(user, other.getUser()) &&
+        return Objects.equals(this.getId(), other.getId()) &&
+                Objects.equals(this.getAttachments(), other.getAttachments()) &&
+                Objects.equals(user, other.getUser()) &&
                 Objects.equals(body, other.getBody()) &&
                 Objects.equals(createdAt, other.getCreatedAt()) &&
                 Objects.equals(isHidden, other.getIsHidden());
@@ -74,7 +79,7 @@ public abstract class UserContent extends Identified<Long> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), user, body, createdAt, isHidden);
+        return Objects.hash(getId(), getAttachments(), user, body, createdAt, isHidden);
     }
 
     @Override

@@ -1,73 +1,59 @@
 package ar.edu.itba.paw.models;
 
-import java.sql.Timestamp;
 import java.util.List;
 import java.util.Objects;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
+import javax.persistence.OneToOne;
+import javax.persistence.Table;
 
 /**
  * Represents a thread.
  */
-public class UserThread extends UserContentWithAttachments {
-    private final String title;
-    private final Long correct;
-    private final long answerCount;
-    private final boolean isClosed;
+@Entity
+@Table(name = "threads_view")
+public class UserThread extends UserContent {
+    @Id
+    @Column
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "threads_id_seq")
+    private long id;
 
-    private List<Tag> tags = null;
+    @Column(columnDefinition = "VARCHAR(255)", nullable = false)
+    private String title;
 
-    /**
-     * @param id          The identifier of the thread.
-     * @param user        The user that created the thread.
-     * @param title       The title of the thread.
-     * @param body        The body of the thread.
-     * @param createdAt   The creation date of the thread.
-     * @param correct     The identifier of the correct answer to the thread, or
-     *                    null if there is no correct answer.
-     * @param isClosed    The status of the thread.
-     * @param answerCount The amount of answers in the thread.
-     * @param isHidden    Whether the content should be shown or not.
-     */
-    public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
-            final Timestamp createdAt, final Long correct, final boolean isClosed, final long answerCount,
-            final boolean isHidden) {
-        super(id, user, body, createdAt, isHidden);
+    @ManyToMany
+    @JoinTable(name = "thread_attachments", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "image_id"))
+    private List<Long> attachments;
 
-        this.isClosed = isClosed;
-        this.title = title;
-        this.correct = correct;
-        this.answerCount = answerCount;
+    @OneToOne
+    @JoinColumn
+    private UserAnswer correct;
+
+    @Column(name = "answer_count")
+    private long answerCount;
+
+    @Column(name = "is_closed")
+    private boolean isClosed;
+
+    @ManyToMany
+    @JoinTable(name = "thread_tags", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
+    private List<Tag> tags;
+
+    @SuppressWarnings("unused")
+    UserThread() {
+        // Happy Hibernate noises
     }
 
-    /**
-     * @param id          The identifier of the thread.
-     * @param user        The user that created the thread.
-     * @param title       The title of the thread.
-     * @param body        The body of the thread.
-     * @param createdAt   The creation date of the thread.
-     * @param correct     The identifier of the correct answer to the thread, or
-     *                    null if there is no correct answer (0 defaults to null).
-     * @param isClosed    The status of the thread.
-     * @param answerCount The amount of answers in the thread.
-     * @param tags        The tags of the thread.
-     * @param attachments The attachments of the thread.
-     * @param isHidden    Whether the content should be shown or not.
-     */
-    public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
-            final Timestamp createdAt, final Long correct, final boolean isClosed, final long answerCount,
-            final List<Tag> tags, final List<Long> attachments, final boolean isHidden) {
-        super(id, user, body, createdAt, isHidden);
-
-        this.isClosed = isClosed;
-        this.title = title;
-        this.correct = correct != 0 ? correct : null;
-        this.answerCount = answerCount;
-        this.tags = tags;
-        this.setAttachments(attachments);
-    }
-
-    public UserThread(final long id, final UserWithoutRoles user, final String title, final String body,
-            final Timestamp createdAt, final Long correct) {
-        this(id, user, title, body, createdAt, correct, false, 0, false);
+    @Override
+    public Long getId() {
+        return id;
     }
 
     /**
@@ -75,6 +61,11 @@ public class UserThread extends UserContentWithAttachments {
      */
     public String getTitle() {
         return title;
+    }
+
+    @Override
+    public List<Long> getAttachments() {
+        return attachments;
     }
 
     /**
@@ -92,10 +83,10 @@ public class UserThread extends UserContentWithAttachments {
     }
 
     /**
-     * @return The identifier of the correct answer to the thread, or null if there
+     * @return The correct answer to the thread, or null if there
      *         is no correct answer.
      */
-    public Long getCorrect() {
+    public UserAnswer getCorrect() {
         return correct;
     }
 
@@ -107,31 +98,9 @@ public class UserThread extends UserContentWithAttachments {
     }
 
     /**
-     * @param tags The tags of the thread.
-     * @throws IllegalStateException    If the tags are already set.
-     * @throws IllegalArgumentException If the tags are null.
-     */
-    public void setTags(final List<Tag> tags) {
-        if (this.tags != null) {
-            throw new IllegalStateException("Tags is already set");
-        }
-
-        if (tags == null) {
-            throw new IllegalArgumentException("Tags cannot be null");
-        }
-
-        this.tags = tags;
-    }
-
-    /**
      * @return The tags of the thread.
-     * @throws IllegalStateException If the tags are not set.
      */
     public List<Tag> getTags() {
-        if (tags == null) {
-            throw new IllegalStateException("Tags not set");
-        }
-
         return tags;
     }
 
@@ -143,14 +112,15 @@ public class UserThread extends UserContentWithAttachments {
         if (!(super.equals(obj) && obj instanceof UserThread other))
             return false;
 
-        return Objects.equals(title, other.getTitle()) &&
+        return Objects.equals(id, other.getId()) &&
+                Objects.equals(title, other.getTitle()) &&
                 Objects.equals(correct, other.getCorrect()) &&
                 Objects.equals(tags, other.getTags());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getUser(), getBody(), getCreatedAt(), title, correct, tags, getIsHidden());
+        return Objects.hash(getUser(), getBody(), getCreatedAt(), getIsHidden(), id, title, correct, tags);
     }
 
     @Override
