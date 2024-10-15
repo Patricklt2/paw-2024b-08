@@ -17,22 +17,32 @@ import javax.persistence.Table;
 @Table(name = "email_validation")
 public class EmailValidation {
     @Id
-    @Column(name = "user_id")
+    @Column(name = "user_id", insertable = false, updatable = false)
     private long userId;
 
     @OneToOne(optional = false)
-    @JoinColumn(name = "user_id", insertable = false, updatable = false)
+    @JoinColumn(name = "user_id")
     private User user;
 
     @Column(unique = true, nullable = false)
     private String token;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private Timestamp createdAt;
 
     @SuppressWarnings("unused")
     EmailValidation() {
         // Happy Hibernate noises
+    }
+
+    /**
+     * @param userId    The identifier of the user to validate.
+     * @param token     The token that will be used to validate the user.
+     * @param createdAt The creation timestamp of the validation token.
+     */
+    public EmailValidation(User user, String token) {
+        this.user = user;
+        this.token = token;
     }
 
     /**

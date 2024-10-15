@@ -28,6 +28,13 @@ public class Tag implements Identified<Long> {
         // Happy Hibernate noises
     }
 
+    /**
+     * @param tag The tag name.
+     */
+    public Tag(final String tag) {
+        this.tag = tag;
+    }
+
     @Override
     public Long getId() {
         return id;

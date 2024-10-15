@@ -28,7 +28,10 @@ public class User implements Identified<Long> {
     @Column(unique = true, columnDefinition = "VARCHAR(255)")
     private String email;
 
-    @Column(name = "image_id")
+    @Column(nullable = false, columnDefinition = "VARCHAR(255)")
+    private String password;
+
+    @Column(name = "image_id", insertable = false)
     @ManyToOne(optional = true)
     private long profilePicture;
 
@@ -41,6 +44,15 @@ public class User implements Identified<Long> {
         // Happy Hibernate noises
     }
 
+    /**
+     * @param email    The email of the user.
+     * @param password The password of the user.
+     */
+    public User(final String email, final String password) {
+        this.email = email;
+        this.password = password;
+    }
+
     @Override
     public Long getId() {
         return id;
@@ -51,6 +63,15 @@ public class User implements Identified<Long> {
      */
     public String getEmail() {
         return email;
+    }
+
+    /**
+     * @apiNote Since it doesn't start with {@code get}, JSP can't access this
+     *          method :]
+     * @return The password of the user.
+     */
+    public String password() {
+        return password;
     }
 
     /**

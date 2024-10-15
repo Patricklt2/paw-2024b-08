@@ -29,6 +29,13 @@ public class Image implements Identified<Long> {
         // Happy Hibernate noises
     }
 
+    /**
+     * @param content The image content.
+     */
+    public Image(final byte[] content) {
+        this.content = content;
+    }
+
     @Override
     public Long getId() {
         return id;

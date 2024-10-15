@@ -28,6 +28,16 @@ public class UserAnswerReport extends Report {
         // Happy Hibernate noises
     }
 
+    /**
+     * @param user           The user that created the report.
+     * @param reportedAnswer The answer that was reported.
+     * @param reportReason   The reason for the report.
+     */
+    public UserAnswerReport(final User user, final UserAnswer reportedAnswer, final String reportReason) {
+        super(user, reportReason);
+        this.reportedAnswer = reportedAnswer;
+    }
+
     @Override
     public Long getId() {
         return id;

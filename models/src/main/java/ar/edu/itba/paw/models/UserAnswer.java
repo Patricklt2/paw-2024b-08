@@ -38,7 +38,7 @@ public class UserAnswer extends UserContent {
     @Column(insertable = false, updatable = false)
     private long level;
 
-    @Column(name = "votes_count")
+    @Column(name = "votes_count", insertable = false, updatable = false)
     private long votesCount;
 
     @OneToMany(fetch = FetchType.LAZY)
@@ -48,6 +48,18 @@ public class UserAnswer extends UserContent {
     @SuppressWarnings("unused")
     UserAnswer() {
         // Happy Hibernate noises
+    }
+
+    /**
+     * @param user        The user that created the answer.
+     * @param thread      The thread that the answer belongs to.
+     * @param body        The body of the answer.
+     * @param attachments The attachments of the answer.
+     */
+    public UserAnswer(final User user, final UserThread thread, final String body, final List<Long> attachments) {
+        super(user, body);
+        this.thread = thread;
+        this.attachments = attachments;
     }
 
     @Override

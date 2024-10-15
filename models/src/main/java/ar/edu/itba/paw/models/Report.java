@@ -12,22 +12,32 @@ import javax.persistence.MappedSuperclass;
 @MappedSuperclass
 public abstract class Report implements Identified<Long> {
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
-    @JoinColumn(name = "user_id", insertable = false, updatable = false)
+    @JoinColumn(name = "user_id")
     private User user;
 
     @Column(name = "report_reason", nullable = false)
     private String reportReason;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private Timestamp reportDate;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "report_status", insertable = false, updatable = false)
-    private ReportStatus reportStatus;
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "report_status")
+    @SuppressWarnings("FieldMayBeFinal")
+    private ReportStatus reportStatus = ReportStatus.OPEN;
 
     @SuppressWarnings("unused")
     Report() {
         // Happy Hibernate noises
+    }
+
+    /**
+     * @param user         The user that created the report.
+     * @param reportReason The reason for the report.
+     */
+    public Report(final User user, final String reportReason) {
+        this.user = user;
+        this.reportReason = reportReason;
     }
 
     public User getUser() {

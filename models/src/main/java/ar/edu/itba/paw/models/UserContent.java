@@ -16,21 +16,30 @@ import javax.persistence.MappedSuperclass;
 @MappedSuperclass
 public abstract class UserContent implements Identified<Long>, WithAttachments {
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
-    @JoinColumn(name = "user_id", insertable = false, updatable = false)
+    @JoinColumn(name = "user_id")
     private User user;
 
     @Column(nullable = false)
     private String body;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private Timestamp createdAt;
 
-    @Column(name = "is_hidden", nullable = false)
+    @Column(name = "is_hidden", nullable = false, insertable = false, updatable = false)
     private boolean isHidden;
 
     @SuppressWarnings("unused")
     UserContent() {
         // Happy Hibernate noises
+    }
+
+    /**
+     * @param user The user that created the content.
+     * @param body The body of the content.
+     */
+    public UserContent(User user, String body) {
+        this.user = user;
+        this.body = body;
     }
 
     /**

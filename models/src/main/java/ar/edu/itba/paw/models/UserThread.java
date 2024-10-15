@@ -33,13 +33,13 @@ public class UserThread extends UserContent {
     private List<Long> attachments;
 
     @OneToOne
-    @JoinColumn
+    @JoinColumn(insertable = false)
     private UserAnswer correct;
 
-    @Column(name = "answer_count")
+    @Column(name = "answer_count", insertable = false, updatable = false)
     private long answerCount;
 
-    @Column(name = "is_closed")
+    @Column(name = "is_closed", insertable = false, updatable = false)
     private boolean isClosed;
 
     @ManyToMany
@@ -49,6 +49,21 @@ public class UserThread extends UserContent {
     @SuppressWarnings("unused")
     UserThread() {
         // Happy Hibernate noises
+    }
+
+    /**
+     * @param user        The user that created the thread.
+     * @param title       The title of the thread.
+     * @param body        The body of the thread.
+     * @param attachments The attachments of the thread.
+     * @param tags        The tags of the thread.
+     */
+    public UserThread(final User user, final String title, final String body, final List<Long> attachments,
+            final List<Tag> tags) {
+        super(user, body);
+        this.title = title;
+        this.attachments = attachments;
+        this.tags = tags;
     }
 
     @Override

@@ -28,6 +28,16 @@ public class UserThreadReport extends Report {
         // Happy Hibernate noises
     }
 
+    /**
+     * @param user           The user that created the report.
+     * @param reportedThread The thread that was reported.
+     * @param reportReason   The reason for the report.
+     */
+    public UserThreadReport(final User user, final UserThread reportedThread, final String reportReason) {
+        super(user, reportReason);
+        this.reportedThread = reportedThread;
+    }
+
     @Override
     public Long getId() {
         return id;
