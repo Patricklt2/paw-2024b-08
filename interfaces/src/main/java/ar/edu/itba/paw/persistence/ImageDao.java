@@ -1,7 +1,5 @@
 package ar.edu.itba.paw.persistence;
 
-import java.util.Optional;
-
 import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
@@ -20,13 +18,13 @@ public interface ImageDao {
      * @param id The image's id to search for.
      * @return The image if found.
      */
-    Optional<Image> findById(final long id);
+    Image find(final long id);
 
     /**
-     * Delete the image by id in the DB
+     * Delete the image in the DB
      *
-     * @param id The image's id to search for.
+     * @param image The image to search for.
      * @throws InvalidEntryException If the image does not exist or is still in use.
      */
-    void delete(final long id);
+    void delete(final Image image);
 }

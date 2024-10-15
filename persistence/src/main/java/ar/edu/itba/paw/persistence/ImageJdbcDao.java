@@ -1,7 +1,5 @@
 package ar.edu.itba.paw.persistence;
 
-import java.util.Optional;
-
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
@@ -24,13 +22,12 @@ public class ImageJdbcDao implements ImageDao {
     }
 
     @Override
-    public Optional<Image> findById(final long id) {
-        return Optional.ofNullable(em.find(Image.class, id));
+    public Image find(final long id) {
+        return em.find(Image.class, id);
     }
 
     @Override
-    public void delete(final long id) {
-        final Image image = em.find(Image.class, id);
+    public void delete(final Image image) {
         try {
             em.remove(image);
         } catch (final DataIntegrityViolationException e) {
