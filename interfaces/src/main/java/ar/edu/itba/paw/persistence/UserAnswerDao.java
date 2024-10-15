@@ -19,8 +19,7 @@ public interface UserAnswerDao {
      * @throws IllegalStateException If the generated key is not found.
      * @throws InvalidEntryException If an attachment doesn't exist.
      */
-    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer,
-            final List<Image> attachments);
+    UserAnswer create(final User user, final UserThread thread, final String answer, final List<Image> attachments);
 
     /**
      * Adds a new answer to another answer in the DB
@@ -36,8 +35,7 @@ public interface UserAnswerDao {
      * @throws IllegalStateException If the generated key is not found.
      * @throws InvalidEntryException If an attachment doesn't exist.
      */
-    UserAnswer create(final UserWithoutRoles user, final UserAnswer answer, final String body,
-            final List<Image> attachments);
+    UserAnswer create(final User user, final UserAnswer answer, final String body, final List<Image> attachments);
 
     /**
      * Get the UserAnswer by id in the DB
@@ -99,8 +97,7 @@ public interface UserAnswerDao {
      * @param reportReason   The reason for the report.
      * @return The newly created report.
      */
-    UserAnswerReport reportUserAnswer(final UserWithoutRoles user, final UserAnswer reportedAnswer,
-            final String reportReason);
+    UserAnswerReport reportUserAnswer(final User user, final UserAnswer reportedAnswer, final String reportReason);
 
     /**
      * Retrieves an answer report by its id in the DB.

@@ -26,7 +26,7 @@ public interface UserThreadService {
      *                                        exist in the DB (most probably User).
      * @return The newly created thread.
      */
-    UserThread create(final UserWithoutRoles user, final String title, final String body, final List<String> tags,
+    UserThread create(final User user, final String title, final String body, final List<String> tags,
             final List<byte[]> attachments);
 
     /**
@@ -101,8 +101,7 @@ public interface UserThreadService {
      * @param reportReason   The reason for the report.
      * @return The newly created report.
      */
-    UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread,
-            final String reportReason);
+    UserThreadReport reportUserThread(final User user, final UserThread reportedThread, final String reportReason);
 
     /**
      * Get a thread report by its id in the service.

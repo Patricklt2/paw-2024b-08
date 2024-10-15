@@ -5,7 +5,7 @@ import java.util.Locale;
 import ar.edu.itba.paw.models.EmailValidation;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.models.UserWithoutRoles;
+import ar.edu.itba.paw.models.User;
 
 public interface EmailService {
     /**
@@ -15,7 +15,7 @@ public interface EmailService {
      * @param validation the validation data
      * @param locale     the locale to use for the email
      */
-    void sendEmailValidation(final UserWithoutRoles user, final EmailValidation validation, final Locale locale);
+    void sendEmailValidation(final User user, final EmailValidation validation, final Locale locale);
 
     /**
      * Sends an email to the owner of the thread when a new answer is posted

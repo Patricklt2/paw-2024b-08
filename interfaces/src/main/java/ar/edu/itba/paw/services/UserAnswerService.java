@@ -22,8 +22,7 @@ public interface UserAnswerService {
      * @throws IllegalStateException    If a DB layer exception happens
      *                                  ({@see UserAnswerDao})
      */
-    UserAnswer create(final UserWithoutRoles user, final UserThread thread, final String answer,
-            final List<byte[]> attachments);
+    UserAnswer create(final User user, final UserThread thread, final String answer, final List<byte[]> attachments);
 
     /**
      * Adds a new answer to another answer in the service
@@ -38,8 +37,7 @@ public interface UserAnswerService {
      * @throws IllegalStateException    If a DB layer exception happens
      *                                  ({@see UserAnswerDao})
      */
-    UserAnswer create(final UserWithoutRoles user, final UserAnswer answer, final String body,
-            final List<byte[]> attachments);
+    UserAnswer create(final User user, final UserAnswer answer, final String body, final List<byte[]> attachments);
 
     /**
      * Get the UserAnswer by id in the service
@@ -56,7 +54,7 @@ public interface UserAnswerService {
      * @param answer Answer that will be upvoted.
      * @throws UserAlreadyVotedException If user has already voted the answer.
      */
-    void upVote(final UserWithoutRoles user, final UserAnswer answer);
+    void upVote(final User user, final UserAnswer answer);
 
     /**
      * Removes a vote from a user answer in the service.
@@ -64,7 +62,7 @@ public interface UserAnswerService {
      * @param user   User that wants to remove their vote.
      * @param answer Answer that will have the vote removed.
      */
-    void removeVote(final UserWithoutRoles user, final UserAnswer answer);
+    void removeVote(final User user, final UserAnswer answer);
 
     /**
      * Get the existence of a user's answer to a thread exists in the Service.
@@ -73,7 +71,7 @@ public interface UserAnswerService {
      * @param user   The user to check for.
      * @return True if the user has replied to the thread. False if the user hasn't.
      */
-    boolean hasReplied(final UserThread thread, final UserWithoutRoles user);
+    boolean hasReplied(final UserThread thread, final User user);
 
     /**
      * Get the existence of a user's vote to an answer in the Service.
@@ -82,7 +80,7 @@ public interface UserAnswerService {
      * @param user   The user to check for.
      * @return True if the user has voted. False if the user hasn't.
      */
-    boolean hasVoted(final UserAnswer answer, final UserWithoutRoles user);
+    boolean hasVoted(final UserAnswer answer, final User user);
 
     /**
      * Get a list of all upvoted answers' ids by a user in a specific thread.
@@ -91,7 +89,7 @@ public interface UserAnswerService {
      * @param thread The thread to check.
      * @return A list of all the upvoted answers' ids in the given thread.
      */
-    List<Long> getUpvotedAnswersIds(final UserWithoutRoles user, final UserThread thread);
+    List<Long> getUpvotedAnswersIds(final User user, final UserThread thread);
 
     /**
      * Adds a new report to the answer in the service.
@@ -101,8 +99,7 @@ public interface UserAnswerService {
      * @param reportReason   The reason for the report.
      * @return The newly created report.
      */
-    UserAnswerReport reportUserAnswer(final UserWithoutRoles user, final UserAnswer reportedAnswer,
-            final String reportReason);
+    UserAnswerReport reportUserAnswer(final User user, final UserAnswer reportedAnswer, final String reportReason);
 
     /**
      * Get an answer report by id in the service.

@@ -22,7 +22,7 @@ public interface UserThreadDao {
      * @throws InvalidEntryException If an attchment doesn't exist.
      * @implNote The attachments and tags are expected to be already stored.
      */
-    UserThread create(final UserWithoutRoles user, final String title, final String body, final List<Tag> tags,
+    UserThread create(final User user, final String title, final String body, final List<Tag> tags,
             final List<Image> attachments);
 
     /**
@@ -98,8 +98,7 @@ public interface UserThreadDao {
      * @param reportReason   The reason for the report.
      * @return The newly created report.
      */
-    UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread,
-            final String reportReason);
+    UserThreadReport reportUserThread(final User user, final UserThread reportedThread, final String reportReason);
 
     /**
      * Retrieves a thread report by its id in the DB.
