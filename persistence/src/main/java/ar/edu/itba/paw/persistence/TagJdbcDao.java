@@ -3,62 +3,54 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
-import javax.sql.DataSource;
+import javax.persistence.EntityExistsException;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
 import java.util.*;
 
 @Repository
 public class TagJdbcDao implements TagDao {
-    private final JdbcTemplate jdbcTemplate;
-    private final SimpleJdbcInsert jdbcInsert;
+    @PersistenceContext
+    private EntityManager em;
 
-    private static final RowMapper<Tag> ROW_MAPPER = (rs, rowNum) -> new Tag(
-            rs.getLong("id"),
-            rs.getString("tag"));
+    @Override
+    public Tag create(String tag) {
+        final Tag newTag = new Tag(tag);
 
-    public TagJdbcDao(final DataSource ds) {
-        jdbcTemplate = new JdbcTemplate(ds);
-        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("tags").usingGeneratedKeyColumns("id");
+        try {
+            em.persist(newTag);
+        } catch (EntityExistsException e) {
+            throw new InvalidEntryException("Tag already exists.", e);
+        }
+
+        return newTag;
+    }
+
+    @Override
+    public Tag find(final long id) {
+        return em.find(Tag.class, id);
+    }
+
+    @Override
+    public Tag findByName(final String name) {
+        return em.createQuery("FROM Tag WHERE tag = :name", Tag.class)
+                .setParameter("name", name).getSingleResult();
     }
 
     @Override
     public List<Tag> getAll() {
-        return jdbcTemplate.query("SELECT * FROM tags", ROW_MAPPER);
+        return em.createQuery("FROM Tag", Tag.class).getResultList();
     }
 
     @Override
-    public void deleteTagById(final long id) {
-        jdbcTemplate.update("DELETE FROM tags WHERE id = ?", id);
-    }
-
-    @Override
-    public Tag create(String tag) {
-        Map<String, Object> data = Map.of("tag", tag);
-
-        long id;
-
+    public void delete(final Tag tag) {
         try {
-            id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
-                    .longValue();
+            em.remove(tag);
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Tag with that tag already exists", e);
+            throw new InvalidEntryException("Tag is still in use", e);
         }
-
-        return new Tag(id, tag);
-    }
-
-    @Override
-    public Optional<Tag> findById(final long id) {
-        return jdbcTemplate.query("SELECT id, tag FROM tags WHERE id = ?", ROW_MAPPER, id).stream().findFirst();
-    }
-
-    @Override
-    public Optional<Tag> findByName(final String name) {
-        return jdbcTemplate.query("SELECT id, tag FROM tags WHERE tag = ?", ROW_MAPPER, name).stream().findFirst();
     }
 
     @Override
@@ -67,9 +59,8 @@ public class TagJdbcDao implements TagDao {
             return List.of();
         }
 
-        String placeholders = String.join(",", Collections.nCopies(tags.size(), "?"));
-        String sql = String.format("SELECT DISTINCT * FROM tags WHERE tag IN ( %s )", placeholders);
-
-        return jdbcTemplate.query(sql, ROW_MAPPER, tags.toArray());
+        return em.createQuery("FROM Tag WHERE tag IN (:tags)", Tag.class)
+                .setParameter("tags", tags)
+                .getResultList();
     }
 }
