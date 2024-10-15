@@ -13,6 +13,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 /**
@@ -40,8 +41,9 @@ public class UserAnswer extends UserContent {
     @Column(name = "votes_count")
     private long votesCount;
 
-    @Column(name = "replies_count")
-    private long repliesCount;
+    @OneToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "answer_replies", joinColumns = @JoinColumn(name = "parent_id"), inverseJoinColumns = @JoinColumn(name = "reply_id"))
+    private List<UserAnswer> replies;
 
     @SuppressWarnings("unused")
     UserAnswer() {
@@ -80,10 +82,10 @@ public class UserAnswer extends UserContent {
     }
 
     /**
-     * @return The amount of immediate replies to the answer.
+     * @return The immediate replies to the answer.
      */
-    public long getRepliesCount() {
-        return repliesCount;
+    public List<UserAnswer> getReplies() {
+        return replies;
     }
 
     @Override
@@ -97,13 +99,13 @@ public class UserAnswer extends UserContent {
         return Objects.equals(thread, other.getThread()) &&
                 Objects.equals(votesCount, other.getVotesCount()) &&
                 Objects.equals(level, other.getLevel()) &&
-                Objects.equals(repliesCount, other.getRepliesCount());
+                Objects.equals(replies, other.getReplies());
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(getUser(), getBody(), getCreatedAt(), getIsHidden(), id, thread, attachments, votesCount,
-                level, repliesCount);
+                level, replies);
     }
 
     @Override
@@ -111,6 +113,6 @@ public class UserAnswer extends UserContent {
         return String.format(
                 "%s[id=%d, user=%s, thread=%d, attachments=%s, body_hash=%s, votesCount=%s, hidden=%b, level=%d, hasReplies=%b]",
                 getClass().getSimpleName(), getId(), getUser(), getThread(), getAttachments(), getBody().hashCode(),
-                getVotesCount(), getIsHidden(), getLevel(), getRepliesCount());
+                getVotesCount(), getIsHidden(), getLevel(), getReplies());
     }
 }
