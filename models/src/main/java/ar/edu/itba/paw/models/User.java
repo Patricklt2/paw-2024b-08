@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.models;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Objects;
 
 import javax.persistence.Column;
@@ -33,11 +36,11 @@ public class User implements Identified<Long> {
 
     @Column(name = "image_id", insertable = false)
     @ManyToOne(optional = true)
-    private long profilePicture;
+    private Long profilePicture;
 
     @ManyToMany
     @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
-    private List<Roles> roles;
+    private Set<Roles> roles;
 
     @SuppressWarnings("unused")
     User() {
@@ -47,10 +50,20 @@ public class User implements Identified<Long> {
     /**
      * @param email    The email of the user.
      * @param password The password of the user.
+     * @param roles    The roles of the user.
      */
-    public User(final String email, final String password) {
+    public User(final String email, final String password, final List<Roles> roles) {
         this.email = email;
         this.password = password;
+        this.roles = new HashSet<>(roles);
+    }
+
+    /**
+     * @param email    The email of the user.
+     * @param password The password of the user.
+     */
+    public User(final String email, final String password) {
+        this(email, password, List.of());
     }
 
     @Override
@@ -82,6 +95,15 @@ public class User implements Identified<Long> {
     }
 
     /**
+     * @param profilePicture The new profile picture of the user.
+     * @return This user.
+     */
+    public User setProfilePicture(final Image profilePicture) {
+        this.profilePicture = profilePicture.getId();
+        return this;
+    }
+
+    /**
      * Get the username from the email (everything before the {@code @}).
      *
      * @return The username of the user.
@@ -100,7 +122,25 @@ public class User implements Identified<Long> {
      * @return The user's roles.
      */
     public List<Roles> getRoles() {
-        return roles;
+        return new ArrayList<>(roles);
+    }
+
+    /**
+     * @param role The role to add to the user.
+     * @return This user.
+     */
+    public User addRole(final Roles role) {
+        roles.add(role);
+        return this;
+    }
+
+    /**
+     * @param role The role to remove from the user.
+     * @return This user.
+     */
+    public User removeRole(final Roles role) {
+        roles.remove(role);
+        return this;
     }
 
     public boolean isUser() {
