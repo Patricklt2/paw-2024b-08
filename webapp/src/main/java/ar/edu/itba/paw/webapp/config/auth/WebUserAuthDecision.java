@@ -82,7 +82,11 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
-        UserThread thread = ts.findById(threadId).orElseThrow(() -> new NotFoundException("Thread", null));
+        UserThread thread = ts.findById(threadId);
+
+        if (Objects.isNull(thread)) {
+            throw new NotFoundException("Thread", null);
+        }
 
         return new AuthorizationDecision(Objects.equals(thread.getUser(), user) && user.isUser() && !user.isBlocked());
     };
@@ -105,7 +109,11 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
-        UserThread thread = ts.findById(threadId).orElseThrow(() -> new NotFoundException("Thread", null));
+        UserThread thread = ts.findById(threadId);
+
+        if (Objects.isNull(thread)) {
+            throw new NotFoundException("Thread", null);
+        }
 
         return new AuthorizationDecision(!as.hasReplied(thread, user) && user.isUser() && !user.isBlocked());
     };
@@ -128,7 +136,11 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
-        UserAnswer answer = as.findById(answerId).orElseThrow(() -> new NotFoundException("Answer", null));
+        UserAnswer answer = as.findById(answerId);
+
+        if (Objects.isNull(answer)) {
+            throw new NotFoundException("Answer", null);
+        }
 
         return new AuthorizationDecision(!as.hasVoted(answer, user) && user.isUser() && !user.isBlocked());
     }
@@ -151,7 +163,11 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
-        UserAnswer answer = as.findById(answerId).orElseThrow(() -> new NotFoundException("Answer", null));
+        UserAnswer answer = as.findById(answerId);
+
+        if (Objects.isNull(answer)) {
+            throw new NotFoundException("Answer", null);
+        }
 
         return new AuthorizationDecision(as.hasVoted(answer, user) && user.isUser() && !user.isBlocked());
     }

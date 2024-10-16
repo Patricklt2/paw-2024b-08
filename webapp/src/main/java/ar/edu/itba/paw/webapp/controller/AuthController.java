@@ -1,7 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import java.util.Optional;
-
 import ar.edu.itba.paw.models.EmailValidation;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.services.EmailValidationService;
@@ -44,7 +42,7 @@ public class AuthController {
 
     @RequestMapping(path = "/register", method = RequestMethod.GET)
     public ModelAndView registerUser(@ModelAttribute("register") RegisterForm form, BindingResult errors) {
-        if (us.getCurrentUser().isPresent()) {
+        if (us.getCurrentUser() != null) {
             return new ModelAndView("redirect:/");
         }
 
@@ -53,20 +51,20 @@ public class AuthController {
 
     @RequestMapping(path = "/verify/{token}", method = RequestMethod.GET)
     public ModelAndView verifyUser(@PathVariable String token) {
-        Optional<EmailValidation> val = es.findByToken(token);
+        EmailValidation val = es.findByToken(token);
 
-        if (val.isPresent()) {
-            us.verifyUser(val.get().getId());
+        if (val != null) {
+            us.verifyUser(val.getUser());
 
-            Optional<User> user = us.getCurrentUser();
+            User user = us.getCurrentUser();
 
-            if (user.isEmpty()) {
+            if (user == null) {
                 return new ModelAndView("redirect:/login");
             }
 
             SecurityContextHolder.getContext().setAuthentication(null);
 
-            WebUserDetails details = wuds.loadUserByUsername(user.get().getEmail());
+            WebUserDetails details = wuds.loadUserByUsername(user.getEmail());
             UsernamePasswordAuthenticationToken session_token = new UsernamePasswordAuthenticationToken(details, null,
                     details.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(session_token);
@@ -97,7 +95,7 @@ public class AuthController {
 
     @RequestMapping(path = "/login", method = RequestMethod.GET)
     public ModelAndView loginUser(@ModelAttribute("login") LoginForm form, BindingResult errors) {
-        if (us.getCurrentUser().isPresent()) {
+        if (us.getCurrentUser() != null) {
             return new ModelAndView("redirect:/");
         }
 

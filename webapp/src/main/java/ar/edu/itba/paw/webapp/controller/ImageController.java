@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.ImageService;
 
@@ -22,6 +23,12 @@ public class ImageController {
 
     @RequestMapping(path = "/api/images/{id:\\d+}", produces = MediaType.IMAGE_JPEG_VALUE)
     public @ResponseBody byte[] get(@PathVariable long id) {
-        return is.findById(id).orElseThrow(() -> new NotFoundException("Image", null)).getContent();
+        final Image image = is.findById(id);
+
+        if (image == null) {
+            throw new NotFoundException("Image", null);
+        }
+
+        return image.getContent();
     }
 }

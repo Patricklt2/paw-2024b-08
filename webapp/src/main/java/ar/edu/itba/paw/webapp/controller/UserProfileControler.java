@@ -14,8 +14,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.util.Optional;
-
 import javax.validation.Valid;
 
 import ar.edu.itba.paw.models.Pagination;
@@ -35,13 +33,13 @@ public class UserProfileControler {
 
     @RequestMapping(path = "/user", method = RequestMethod.GET)
     public ModelAndView getCurrentUserProfile() {
-        Optional<User> user = uS.getCurrentUser();
+        User user = uS.getCurrentUser();
 
-        if (user.isEmpty()) {
+        if (user == null) {
             return new ModelAndView("redirect:/login");
         }
 
-        final String username = user.get().getUsername();
+        final String username = user.getUsername();
         return new ModelAndView("redirect:/user/" + username);
     }
 
@@ -49,18 +47,18 @@ public class UserProfileControler {
     public ModelAndView getUserProfile(@PathVariable String username,
             @ModelAttribute("pfp_form") ProfilePictureForm form,
             BindingResult errors) {
-        User user = uS.findByUsername(username).orElse(null);
+        User user = uS.findByUsername(username);
 
         if (user == null) {
             return new ModelAndView("404");
         }
 
-        Optional<User> currentUser = uS.getCurrentUser();
+        User currentUser = uS.getCurrentUser();
 
         boolean isCurrentUsersProfile = false;
 
-        if (currentUser.isPresent()) {
-            isCurrentUsersProfile = currentUser.get().equals(user);
+        if (currentUser != null) {
+            isCurrentUsersProfile = currentUser.equals(user);
         }
 
         ModelAndView mav = new ModelAndView("userProfile");
@@ -77,20 +75,20 @@ public class UserProfileControler {
             return getUserProfile(username, form, errors);
         }
 
-        Optional<User> user = uS.getCurrentUser();
+        User user = uS.getCurrentUser();
 
-        if (user.isEmpty()) {
+        if (user == null) {
             return new ModelAndView("redirect:/login");
         }
 
-        uS.setUserPicture(user.get(), form.getAttachmentsBytes().getFirst());
+        uS.setUserPicture(user, form.getAttachmentsBytes().getFirst());
 
         return new ModelAndView("redirect:/success");
     }
 
     @RequestMapping(path = "/user/{username}/threads", method = RequestMethod.GET)
     public ModelAndView getUserThreads(@PathVariable String username, @RequestParam(defaultValue = "1") Integer page) {
-        User user = uS.findByUsername(username).orElse(null);
+        User user = uS.findByUsername(username);
 
         if (user == null) {
             return new ModelAndView("404");

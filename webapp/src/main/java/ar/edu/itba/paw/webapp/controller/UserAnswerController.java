@@ -19,7 +19,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 @Controller
 public class UserAnswerController {
@@ -51,38 +50,38 @@ public class UserAnswerController {
 
         ModelAndView mav = new ModelAndView("userAnswer");
 
-        Optional<UserAnswer> originalAnswer = userAnswerService.findById(answerId);
-        if (originalAnswer.isEmpty()) {
+        UserAnswer originalAnswer = userAnswerService.findById(answerId);
+        if (originalAnswer == null) {
             return new ModelAndView("redirect:/thread/{threadId}");
         }
 
-        Pagination<UserAnswer> answerAnswers = userAnswerService.findByAnswerPaginated(originalAnswer.get(), page,
+        Pagination<UserAnswer> answerAnswers = userAnswerService.findByAnswerPaginated(originalAnswer, page,
                 PAGE_SIZE);
 
-        long tid = originalAnswer.get().getThreadId();
+        long tid = originalAnswer.getThread().getId();
 
         if (tid != threadId) {
             return new ModelAndView("redirect:/thread/{threadId}");
         }
 
-        Optional<UserThread> thread = userThreadService.findById(tid);
+        UserThread thread = userThreadService.findById(tid);
 
-        if (thread.isEmpty()) {
+        if (thread == null) {
             return new ModelAndView("redirect:/thread/{threadId}");
         }
 
-        Optional<User> user = userService.getCurrentUser();
+        User user = userService.getCurrentUser();
 
         List<Long> upvotedAnswers;
 
-        if (user.isPresent()) {
-            upvotedAnswers = userAnswerService.getUpvotedAnswersIds(user.get(), thread.get());
+        if (user != null) {
+            upvotedAnswers = userAnswerService.getUpvotedAnswersIds(user, thread);
         } else {
             upvotedAnswers = Collections.emptyList();
         }
 
-        mav.addObject("thread", thread.get());
-        mav.addObject("originalAnswer", originalAnswer.get());
+        mav.addObject("thread", thread);
+        mav.addObject("originalAnswer", originalAnswer);
         mav.addObject("answerAnswers", answerAnswers.getContent());
         mav.addObject("errors", answerErrors);
         mav.addObject("upvotedAnswers", upvotedAnswers);
@@ -104,26 +103,26 @@ public class UserAnswerController {
             return mav;
         }
 
-        User user = userService.getCurrentUser().orElse(null);
+        User user = userService.getCurrentUser();
         if (user == null) {
             ModelAndView mav = new ModelAndView("redirect:/login");
             mav.addObject("error", "You must be logged in to post an answer.");
             return mav;
         }
 
-        Optional<UserAnswer> answer = userAnswerService.findById(answerId);
+        UserAnswer answer = userAnswerService.findById(answerId);
 
-        if (answer.isEmpty() || answer.get().getLevel() != 0) {
+        if (answer == null || answer.getLevel() != 0) {
             return new ModelAndView("redirect:/");
         }
 
-        long tid = answer.get().getThreadId();
+        long tid = answer.getThread().getId();
 
         if (tid != threadId) {
             return new ModelAndView("redirect:/");
         }
 
-        UserThread thread = userThreadService.findById(tid).orElse(null);
+        UserThread thread = userThreadService.findById(tid);
         if (thread == null) {
             ModelAndView mav = new ModelAndView("redirect:/");
             mav.addObject("error", "Thread not found.");
@@ -136,7 +135,7 @@ public class UserAnswerController {
             return mav;
         }
 
-        userAnswerService.create(user, answer.get(), answerForm.getBody(), answerForm.getAttachmentsBytes());
+        userAnswerService.create(user, answer, answerForm.getBody(), answerForm.getAttachmentsBytes());
 
         answerForm.setBody("");
 

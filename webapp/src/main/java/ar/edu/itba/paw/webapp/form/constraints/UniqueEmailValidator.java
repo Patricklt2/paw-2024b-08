@@ -20,6 +20,6 @@ public class UniqueEmailValidator implements ConstraintValidator<UniqueEmail, Ob
 
     @Override
     public boolean isValid(Object o, ConstraintValidatorContext constraintValidatorContext) {
-        return us.findByEmail(o.toString()).isEmpty();
+        return us.findByEmail(o.toString()) == null;
     }
 }

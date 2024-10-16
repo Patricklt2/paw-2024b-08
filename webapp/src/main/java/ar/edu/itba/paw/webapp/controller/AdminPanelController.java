@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.Objects;
 
 @Controller
 @RequestMapping("/admin")
@@ -45,8 +46,9 @@ public class AdminPanelController {
         if (!userQuery.isEmpty()) {
             List<User> userMatches = userService.searchUsersByText(userQuery);
             mav.addObject("userMatches", userMatches);
-            Optional<User> currentUser = userService.getCurrentUser();
-            currentUser.ifPresent(value -> mav.addObject("isCurrentUserRootAdmin", value.isRootAdmin()));
+            User currentUser = userService.getCurrentUser();
+            if (Objects.nonNull(currentUser))
+                mav.addObject("isCurrentUserRootAdmin", currentUser.isRootAdmin());
         }
         return mav;
     }
@@ -54,21 +56,24 @@ public class AdminPanelController {
     @RequestMapping(path = "/users/block", method = RequestMethod.POST)
     public ModelAndView adminPanelUsersBlock(@RequestParam(defaultValue = "1") Integer page,
             @RequestParam("id") Integer id) {
-        userService.blockUser(id);
+        final User user = userService.findById(id);
+        userService.blockUser(user);
         return new ModelAndView("redirect:/success");
     }
 
     @RequestMapping(path = "/users/makeAdmin", method = RequestMethod.POST)
     public ModelAndView adminPanelUsersMakeAdmin(@RequestParam(defaultValue = "1") Integer page,
             @RequestParam("id") Integer id) {
-        userService.makeAdmin(id);
+        final User user = userService.findById(id);
+        userService.makeAdmin(user);
         return new ModelAndView("redirect:/success");
     }
 
     @RequestMapping(path = "/users/removeAdmin", method = RequestMethod.POST)
     public ModelAndView adminPanelUsersRemoveAdmin(@RequestParam(defaultValue = "1") Integer page,
             @RequestParam("id") Integer id) {
-        userService.removeAdmin(id);
+        final User user = userService.findById(id);
+        userService.removeAdmin(user);
         return new ModelAndView("redirect:/success");
     }
 
@@ -88,7 +93,8 @@ public class AdminPanelController {
     public ModelAndView adminPanelBlockedUsersUnblock(@RequestParam("id") Long id,
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
-        userService.unblockUser(id);
+        final User user = userService.findById(id);
+        userService.unblockUser(user);
         return new ModelAndView("redirect:/success");
     }
 
@@ -113,15 +119,12 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        Optional<UserThreadReport> report = userThreadService.getThreadReportById(id);
-        if (report.isPresent()) {
-            UserThread thread = report.get().getReportedThread();
-            userThreadService.hideThreadById(thread.getId());
-            Optional<User> owner = userService.findByUsername(thread.getOwner());
-            if (owner.isPresent()) {
-                userService.blockUser(owner.get().getId());
-                userThreadService.setReportStatus(report.get(), ReportStatus.APPROVED);
-            }
+        UserThreadReport report = userThreadService.getThreadReportById(id);
+        if (Objects.nonNull(report)) {
+            UserThread thread = report.getReportedThread();
+            userThreadService.hideThread(thread);
+            userService.blockUser(thread.getUser());
+            userThreadService.setReportStatus(report, ReportStatus.APPROVED);
         }
 
         return new ModelAndView("redirect:/success");
@@ -132,11 +135,11 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        Optional<UserThreadReport> report = userThreadService.getThreadReportById(id);
-        if (report.isPresent()) {
-            UserThread thread = report.get().getReportedThread();
-            userThreadService.hideThreadById(thread.getId());
-            userThreadService.setReportStatus(report.get(), ReportStatus.APPROVED);
+        UserThreadReport report = userThreadService.getThreadReportById(id);
+        if (Objects.nonNull(report)) {
+            UserThread thread = report.getReportedThread();
+            userThreadService.hideThread(thread);
+            userThreadService.setReportStatus(report, ReportStatus.APPROVED);
         }
 
         return new ModelAndView("redirect:/success");
@@ -147,10 +150,10 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        Optional<UserThreadReport> report = userThreadService.getThreadReportById(id);
-        if (report.isPresent()) {
-            // UserThread thread = report.get().getReportedThread();
-            userThreadService.setReportStatus(report.get(), ReportStatus.REJECTED);
+        UserThreadReport report = userThreadService.getThreadReportById(id);
+        if (Objects.nonNull(report)) {
+            // UserThread thread = report.getReportedThread();
+            userThreadService.setReportStatus(report, ReportStatus.REJECTED);
         }
 
         return new ModelAndView("redirect:/success");
@@ -177,12 +180,12 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        Optional<UserAnswerReport> report = userAnswerService.getAnswerReportById(id);
-        if (report.isPresent()) {
-            UserAnswer answer = report.get().getReportedAnswer();
-            userAnswerService.hideAnswerById(answer.getId());
-            userService.blockUser(answer.getUser().getId());
-            userAnswerService.setReportStatus(report.get(), ReportStatus.APPROVED);
+        UserAnswerReport report = userAnswerService.getAnswerReportById(id);
+        if (Objects.nonNull(report)) {
+            UserAnswer answer = report.getReportedAnswer();
+            userAnswerService.hideAnswer(answer);
+            userService.blockUser(answer.getUser());
+            userAnswerService.setReportStatus(report, ReportStatus.APPROVED);
         }
 
         return new ModelAndView("redirect:/success");
@@ -193,12 +196,12 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        Optional<UserAnswerReport> report = userAnswerService.getAnswerReportById(id);
+        UserAnswerReport report = userAnswerService.getAnswerReportById(id);
 
-        if (report.isPresent()) {
-            UserAnswer answer = report.get().getReportedAnswer();
-            userAnswerService.hideAnswerById(answer.getId());
-            userAnswerService.setReportStatus(report.get(), ReportStatus.APPROVED);
+        if (Objects.nonNull(report)) {
+            UserAnswer answer = report.getReportedAnswer();
+            userAnswerService.hideAnswer(answer);
+            userAnswerService.setReportStatus(report, ReportStatus.APPROVED);
         }
 
         return new ModelAndView("redirect:/success");
@@ -209,12 +212,12 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        Optional<UserAnswerReport> report = userAnswerService.getAnswerReportById(id);
+        UserAnswerReport report = userAnswerService.getAnswerReportById(id);
 
-        if (report.isPresent()) {
-            UserAnswer answer = report.get().getReportedAnswer();
-            userAnswerService.hideAnswerById(answer.getId());
-            userAnswerService.setReportStatus(report.get(), ReportStatus.REJECTED);
+        if (Objects.nonNull(report)) {
+            UserAnswer answer = report.getReportedAnswer();
+            userAnswerService.hideAnswer(answer);
+            userAnswerService.setReportStatus(report, ReportStatus.REJECTED);
         }
 
         return new ModelAndView("redirect:/success");

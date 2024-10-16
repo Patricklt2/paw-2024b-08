@@ -43,7 +43,7 @@ public class CreateThreadController {
 
     @RequestMapping(path = "/createThread", method = RequestMethod.GET)
     public ModelAndView openThread(@ModelAttribute("createThread") CreateThreadForm form, BindingResult errors) {
-        if (userService.getCurrentUser().isEmpty()) {
+        if (userService.getCurrentUser() == null) {
             return new ModelAndView("redirect:/login");
         }
 
@@ -65,7 +65,7 @@ public class CreateThreadController {
             form.setTags(Collections.emptyList());
         }
 
-        User user = userService.getCurrentUser().orElse(null);
+        User user = userService.getCurrentUser();
         if (user == null) {
             return new ModelAndView("redirect:/login");
         }

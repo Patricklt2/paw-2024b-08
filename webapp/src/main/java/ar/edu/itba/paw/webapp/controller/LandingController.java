@@ -14,7 +14,6 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Function;
 
 @Controller
@@ -45,9 +44,9 @@ public class LandingController {
 
         Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
 
-        Optional<User> user = us.getCurrentUser();
+        User user = us.getCurrentUser();
 
-        mav.addObject("hasUserRole", user.isPresent() && user.get().isUser());
+        mav.addObject("hasUserRole", user != null && user.isUser());
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);
 
@@ -65,9 +64,9 @@ public class LandingController {
             page = 1;
         }
 
-        Optional<User> user = us.getCurrentUser();
+        User user = us.getCurrentUser();
 
-        if (user.isEmpty()) {
+        if (user == null) {
             return new ModelAndView("redirect:/");
         }
 
