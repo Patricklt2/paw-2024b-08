@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 import javax.persistence.EntityManager;
+import javax.persistence.NoResultException;
 import javax.persistence.PersistenceContext;
 
 import ar.edu.itba.paw.models.Pagination;
@@ -31,21 +32,22 @@ public class UserJdbcDao implements UserDao {
             throw new InvalidEntryException("Email already in use", e);
         }
 
+        em.flush();
         return data;
     }
 
     @Override
-    public User find(long id) {
+    public User find(final long id) {
         return em.find(User.class, id);
     }
 
     @Override
-    public User findByEmail(String email) {
+    public User findByEmail(final String email) {
         try {
             return em.createQuery("FROM User WHERE email = :email", User.class)
                     .setParameter("email", email)
                     .getSingleResult();
-        } catch (Exception e) {
+        } catch (NoResultException e) {
             return null;
         }
     }
@@ -101,6 +103,7 @@ public class UserJdbcDao implements UserDao {
     public void setUserRole(final User user, final Roles role) {
         if (user.addRole(role)) {
             em.merge(user);
+            em.flush();
         }
     }
 
@@ -108,11 +111,13 @@ public class UserJdbcDao implements UserDao {
     public void removeUserRole(final User user, final Roles role) {
         if (user.removeRole(role)) {
             em.merge(user);
+            em.flush();
         }
     }
 
     @Override
     public void setUserPicture(final User user, final Image image) {
         em.merge(user.setProfilePicture(image));
+        em.flush();
     }
 }

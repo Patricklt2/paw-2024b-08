@@ -77,7 +77,8 @@ public class UserThreadController {
         }
 
         if (thread.getIsClosed()) {
-            ModelAndView mav = new ModelAndView("redirect:/success");
+            ModelAndView mav = threadView(threadId, page, order, reportForm, reportErrors, form, errors);
+            mav.addObject("showModal", true);
             mav.addObject("error", "This thread is already closed.");
             return mav;
         }

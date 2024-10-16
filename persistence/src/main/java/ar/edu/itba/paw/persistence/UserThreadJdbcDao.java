@@ -24,16 +24,18 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public UserThread create(User user, String title, String body, List<Tag> tags, List<Image> attachments) {
         final UserThread data = new UserThread(user, title, body, new HashSet<>(attachments), new HashSet<>(tags));
+        final UserThread.Persistable persistable = data.getPersistable();
 
         try {
-            em.persist(data);
+            em.persist(persistable);
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("User or thread not found", e);
         } catch (EntityExistsException e) {
             throw new InvalidEntryException("Thread already exists", e);
         }
 
-        return data;
+        em.flush();
+        return em.find(UserThread.class, persistable.afterPersist().getId());
     }
 
     /**
@@ -262,6 +264,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
             throw new InvalidEntryException("Report already exists", e);
         }
 
+        em.flush();
         return data;
     }
 
@@ -354,12 +357,13 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
-        em.merge(thread.setCorrect(answer));
+        em.merge(thread.setCorrect(answer).getPersistable());
+        em.flush();
     }
 
     @Override
     public void delete(final UserThread thread) {
-        em.remove(thread);
+        em.remove(thread.getPersistable());
     }
 
     @Override
@@ -374,7 +378,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
             throw new InvalidEntryException("Thread is already closed", e);
         }
 
-        em.refresh(thread);
+        em.flush();
     }
 
     @Override
@@ -402,7 +406,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
             throw new InvalidEntryException("Thread is already hidden", e);
         }
 
-        em.refresh(thread);
+        em.flush();
     }
 
     @Override
@@ -421,6 +425,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public void setReportStatus(UserThreadReport report, ReportStatus status) {
         em.merge(report.setReportStatus(status));
+        em.flush();
     }
 
     @Override

@@ -84,7 +84,7 @@ public class WebUserAuthDecision {
         User user = details.getUser();
         UserThread thread = ts.findById(threadId);
 
-        if (Objects.isNull(thread)) {
+        if (thread == null) {
             throw new NotFoundException("Thread", null);
         }
 
@@ -111,7 +111,7 @@ public class WebUserAuthDecision {
         User user = details.getUser();
         UserThread thread = ts.findById(threadId);
 
-        if (Objects.isNull(thread)) {
+        if (thread == null) {
             throw new NotFoundException("Thread", null);
         }
 
@@ -138,7 +138,7 @@ public class WebUserAuthDecision {
         User user = details.getUser();
         UserAnswer answer = as.findById(answerId);
 
-        if (Objects.isNull(answer)) {
+        if (answer == null) {
             throw new NotFoundException("Answer", null);
         }
 
@@ -165,7 +165,7 @@ public class WebUserAuthDecision {
         User user = details.getUser();
         UserAnswer answer = as.findById(answerId);
 
-        if (Objects.isNull(answer)) {
+        if (answer == null) {
             throw new NotFoundException("Answer", null);
         }
 

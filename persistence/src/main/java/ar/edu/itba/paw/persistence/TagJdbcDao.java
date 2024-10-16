@@ -26,6 +26,7 @@ public class TagJdbcDao implements TagDao {
             throw new InvalidEntryException("Tag already exists.", e);
         }
 
+        em.flush();
         return newTag;
     }
 

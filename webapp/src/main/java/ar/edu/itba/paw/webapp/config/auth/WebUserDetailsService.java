@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.webapp.config.auth;
 
 import java.util.Collection;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +26,7 @@ public class WebUserDetailsService implements UserDetailsService {
             throws UsernameNotFoundException {
         User user = us.findByEmail(email);
 
-        if (Objects.isNull(user)) {
+        if (user == null) {
             throw new UsernameNotFoundException("User not found");
         }
 

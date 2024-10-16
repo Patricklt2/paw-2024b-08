@@ -29,15 +29,18 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
      * @return The persisted UserAnswer
      */
     private UserAnswer create(final UserAnswer answer) {
+        final UserAnswer.Persistable persistable = answer.getPersistable();
+
         try {
-            em.persist(answer);
+            em.persist(persistable);
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("User or thread not found", e);
         } catch (EntityExistsException e) {
             throw new InvalidEntryException("Answer already exists", e);
         }
 
-        return answer;
+        em.flush();
+        return em.find(UserAnswer.class, persistable.afterPersist().getId());
     }
 
     @Override
@@ -51,15 +54,13 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     public UserAnswer create(final User user, final UserAnswer parent, final String body,
             final List<Image> attachments) {
         final UserAnswer data = new UserAnswer(user, parent, body, new HashSet<>(attachments));
-        create(data);
+        final UserAnswer created = create(data);
 
-        parent.addReply(data);
-        try {
-            em.merge(parent);
-        } catch (Exception e) {
-        }
+        parent.addReply(created);
+        em.merge(parent.getPersistable());
+        em.flush();
 
-        return data;
+        return created;
     }
 
     @Override
@@ -156,14 +157,16 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public void upvote(final User user, final UserAnswer answer) {
         if (answer.addUpvote(user)) {
-            em.merge(answer);
+            em.merge(answer.getPersistable());
+            em.flush();
         }
     }
 
     @Override
     public void removeVote(final User user, final UserAnswer answer) {
         if (answer.removeUpvote(user)) {
-            em.merge(answer);
+            em.merge(answer.getPersistable());
+            em.flush();
         }
     }
 
@@ -212,8 +215,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 WHERE u = :user
                     AND a.thread = :thread
                 """, Long.class)
-                .setParameter("userId", user)
-                .setParameter("threadId", thread)
+                .setParameter("user", user)
+                .setParameter("thread", thread)
                 .getResultList();
     }
 
@@ -229,7 +232,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
             throw new InvalidEntryException("Answer already hidden", e);
         }
 
-        em.refresh(answer);
+        em.flush();
     }
 
     @Override
@@ -258,6 +261,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
             throw new InvalidEntryException("Report already exists", e);
         }
 
+        em.flush();
         return data;
     }
 
@@ -351,6 +355,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status) {
         em.merge(userAnswerReport.setReportStatus(status));
+        em.flush();
     }
 
     private enum Orders {

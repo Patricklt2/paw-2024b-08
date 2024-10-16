@@ -18,6 +18,7 @@ public class ImageJdbcDao implements ImageDao {
     public Image create(final byte[] content) {
         final Image image = new Image(content);
         em.persist(image);
+        em.flush();
         return image;
     }
 
