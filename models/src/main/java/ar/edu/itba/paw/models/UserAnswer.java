@@ -55,26 +55,23 @@ public class UserAnswer extends UserContent {
     }
 
     /**
-     * @param user        The user that created the answer.
-     * @param thread      The thread that the answer belongs to.
-     * @param body        The body of the answer.
-     * @param attachments The attachments of the answer.
+     * @param user   The user that created the answer.
+     * @param thread The thread that the answer belongs to.
+     * @param body   The body of the answer.
      */
-    public UserAnswer(final User user, final UserThread thread, final String body, final Set<Long> attachments) {
+    public UserAnswer(final User user, final UserThread thread, final String body) {
         super(user, body);
         this.thread = thread;
-        this.attachments = attachments;
         this.level = 0;
     }
 
     /**
-     * @param user        The user that created the answer.
-     * @param parent      The answer that the answer is a reply to.
-     * @param body        The body of the answer.
-     * @param attachments The attachments of the answer.
+     * @param user   The user that created the answer.
+     * @param parent The answer that the answer is a reply to.
+     * @param body   The body of the answer.
      */
-    public UserAnswer(final User user, final UserAnswer parent, final String body, final Set<Long> attachments) {
-        this(user, parent.getThread(), body, attachments);
+    public UserAnswer(final User user, final UserAnswer parent, final String body) {
+        this(user, parent.getThread(), body);
         this.level = parent.getLevel() + 1;
     }
 
@@ -93,6 +90,15 @@ public class UserAnswer extends UserContent {
     @Override
     public Set<Long> getAttachments() {
         return attachments;
+    }
+
+    /**
+     * @param attachments The attachments to set.
+     * @return This answer.
+     */
+    public UserAnswer setAttachments(final Set<Long> attachments) {
+        this.attachments = attachments;
+        return this;
     }
 
     /**
