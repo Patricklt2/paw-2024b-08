@@ -3,11 +3,14 @@ package ar.edu.itba.paw.models;
 import java.util.Arrays;
 import java.util.Objects;
 
+import javax.persistence.Basic;
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 /**
@@ -19,9 +22,11 @@ public class Image implements Identified<Long> {
     @Id
     @Column
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "images_id_seq")
+    @SequenceGenerator(sequenceName = "images_id_seq", name = "images_id_seq", allocationSize = 1)
     private long id;
 
     @Column
+    @Basic(fetch = FetchType.LAZY)
     private byte[] content;
 
     @SuppressWarnings("unused")

@@ -3,7 +3,6 @@ package ar.edu.itba.paw.persistence;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 import javax.persistence.EntityExistsException;
 import javax.persistence.EntityManager;
@@ -23,8 +22,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public UserThread create(User user, String title, String body, List<Tag> tags, List<Image> attachments) {
-        final Set<Long> attachmentIds = new HashSet<>(attachments.stream().map(Image::getId).toList());
-        final UserThread data = new UserThread(user, title, body, attachmentIds, new HashSet<>(tags));
+        final UserThread data = new UserThread(user, title, body, new HashSet<>(attachments), new HashSet<>(tags));
 
         try {
             em.persist(data);

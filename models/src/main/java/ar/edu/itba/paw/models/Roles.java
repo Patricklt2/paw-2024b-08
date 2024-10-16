@@ -5,18 +5,18 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.ManyToMany;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "report_status")
+@Table(name = "roles")
 public enum Roles {
     USER("USER"), ADMIN("ADMIN"), BLOCKED("BLOCKED"), ROOT_ADMIN("ROOT_ADMIN");
 
     @Id
     @Column(insertable = false, updatable = false)
-    @ManyToMany(mappedBy = "roles")
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "report_status_id_seq")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "roles_id_seq")
+    @SequenceGenerator(sequenceName = "roles_id_seq", name = "roles_id_seq", allocationSize = 1)
     @SuppressWarnings("unused")
     private long id;
 

@@ -2,6 +2,7 @@ package ar.edu.itba.paw.models;
 
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -14,6 +15,7 @@ import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 /**
@@ -25,6 +27,7 @@ public class UserAnswer extends UserContent {
     @Id
     @Column
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "answers_id_seq")
+    @SequenceGenerator(sequenceName = "answers_id_seq", name = "answers_id_seq", allocationSize = 1)
     private long id;
 
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
@@ -33,7 +36,7 @@ public class UserAnswer extends UserContent {
 
     @ManyToMany
     @JoinTable(name = "answer_attachments", joinColumns = @JoinColumn(name = "answer_id"), inverseJoinColumns = @JoinColumn(name = "image_id"))
-    private Set<Long> attachments;
+    private Set<Image> attachments;
 
     @Column
     private long level;
@@ -59,23 +62,26 @@ public class UserAnswer extends UserContent {
     }
 
     /**
-     * @param user   The user that created the answer.
-     * @param thread The thread that the answer belongs to.
-     * @param body   The body of the answer.
+     * @param user        The user that created the answer.
+     * @param thread      The thread that the answer belongs to.
+     * @param body        The body of the answer.
+     * @param attachments The attachments of the answer.
      */
-    public UserAnswer(final User user, final UserThread thread, final String body) {
+    public UserAnswer(final User user, final UserThread thread, final String body, final Set<Image> attachments) {
         super(user, body);
         this.thread = thread;
+        this.attachments = attachments;
         this.level = 0;
     }
 
     /**
-     * @param user   The user that created the answer.
-     * @param parent The answer that the answer is a reply to.
-     * @param body   The body of the answer.
+     * @param user        The user that created the answer.
+     * @param parent      The answer that the answer is a reply to.
+     * @param body        The body of the answer.
+     * @param attachments The attachments of the answer.
      */
-    public UserAnswer(final User user, final UserAnswer parent, final String body) {
-        this(user, parent.getThread(), body);
+    public UserAnswer(final User user, final UserAnswer parent, final String body, final Set<Image> attachments) {
+        this(user, parent.getThread(), body, attachments);
         this.level = parent.getLevel() + 1;
     }
 
@@ -93,16 +99,7 @@ public class UserAnswer extends UserContent {
 
     @Override
     public Set<Long> getAttachments() {
-        return attachments;
-    }
-
-    /**
-     * @param attachments The attachments to set.
-     * @return This answer.
-     */
-    public UserAnswer setAttachments(final Set<Long> attachments) {
-        this.attachments = attachments;
-        return this;
+        return attachments.stream().map(Image::getId).collect(Collectors.toSet());
     }
 
     /**

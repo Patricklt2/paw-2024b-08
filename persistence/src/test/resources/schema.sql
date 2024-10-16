@@ -1,12 +1,12 @@
 CREATE TABLE IF NOT EXISTS images
 (
-    id      SERIAL PRIMARY KEY,
+    id      BIGSERIAL PRIMARY KEY,
     content bytea NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS users
 (
-    id       SERIAL PRIMARY KEY,
+    id       BIGSERIAL PRIMARY KEY,
     email    VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255)        NOT NULL,
     image_id BIGINT NULL,
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS email_validation
 
 CREATE TABLE IF NOT EXISTS roles
 (
-    id   SERIAL PRIMARY KEY,
+    id   BIGSERIAL PRIMARY KEY,
     role VARCHAR(255) UNIQUE NOT NULL
 );
 
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS user_roles
 
 CREATE TABLE IF NOT EXISTS threads
 (
-    id         SERIAL PRIMARY KEY,
+    id         BIGSERIAL PRIMARY KEY,
     user_id    BIGINT       NOT NULL,
     title      VARCHAR(255) NOT NULL,
     body       TEXT         NOT NULL,
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS threads
 
 CREATE TABLE IF NOT EXISTS answers
 (
-    id         SERIAL PRIMARY KEY,
+    id         BIGSERIAL PRIMARY KEY,
     user_id    BIGINT NOT NULL,
     thread_id  BIGINT NOT NULL,
     body       TEXT   NOT NULL,
@@ -74,7 +74,7 @@ ALTER TABLE threads
 
 CREATE TABLE IF NOT EXISTS tags
 (
-    id  SERIAL PRIMARY KEY,
+    id  BIGSERIAL PRIMARY KEY,
     tag VARCHAR(255) UNIQUE NOT NULL
 );
 
@@ -135,13 +135,13 @@ CREATE TABLE IF NOT EXISTS answer_upvotes
 
 CREATE TABLE IF NOT EXISTS report_status
 (
-    id     SERIAL PRIMARY KEY,
+    id     BIGSERIAL PRIMARY KEY,
     status VARCHAR(16) UNIQUE
 );
 
 CREATE TABLE IF NOT EXISTS thread_reports
 (
-    id            SERIAL PRIMARY KEY,
+    id            BIGSERIAL PRIMARY KEY,
     user_id       BIGINT,
     thread_id     BIGINT,
     report_reason VARCHAR(255) NOT NULL,
@@ -155,7 +155,7 @@ CREATE TABLE IF NOT EXISTS thread_reports
 
 CREATE TABLE IF NOT EXISTS answer_reports
 (
-    id            SERIAL PRIMARY KEY,
+    id            BIGSERIAL PRIMARY KEY,
     user_id       BIGINT,
     answer_id     BIGINT,
     report_reason VARCHAR(255) NOT NULL,

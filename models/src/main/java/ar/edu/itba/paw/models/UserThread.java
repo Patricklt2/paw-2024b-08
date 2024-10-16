@@ -2,6 +2,7 @@ package ar.edu.itba.paw.models;
 
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -12,6 +13,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.OneToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 /**
@@ -23,6 +25,7 @@ public class UserThread extends UserContent {
     @Id
     @Column
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "threads_id_seq")
+    @SequenceGenerator(sequenceName = "threads_id_seq", name = "threads_id_seq", allocationSize = 1)
     private long id;
 
     @Column(columnDefinition = "VARCHAR(255)", nullable = false)
@@ -30,10 +33,10 @@ public class UserThread extends UserContent {
 
     @ManyToMany
     @JoinTable(name = "thread_attachments", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "image_id"))
-    private Set<Long> attachments;
+    private Set<Image> attachments;
 
     @OneToOne
-    @JoinColumn(insertable = false)
+    @JoinColumn(name = "correct", insertable = false)
     private UserAnswer correct;
 
     @Column(name = "answer_count", insertable = false, updatable = false)
@@ -58,7 +61,7 @@ public class UserThread extends UserContent {
      * @param attachments The attachments of the thread.
      * @param tags        The tags of the thread.
      */
-    public UserThread(final User user, final String title, final String body, final Set<Long> attachments,
+    public UserThread(final User user, final String title, final String body, final Set<Image> attachments,
             final Set<Tag> tags) {
         super(user, body);
         this.title = title;
@@ -80,7 +83,7 @@ public class UserThread extends UserContent {
 
     @Override
     public Set<Long> getAttachments() {
-        return attachments;
+        return attachments.stream().map(Image::getId).collect(Collectors.toSet());
     }
 
     /**

@@ -2,8 +2,9 @@ package ar.edu.itba.paw.models;
 
 import javax.persistence.Entity;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
+import javax.persistence.MapsId;
 import javax.persistence.OneToOne;
+import javax.persistence.PrimaryKeyJoinColumn;
 import javax.persistence.Table;
 
 /**
@@ -13,8 +14,12 @@ import javax.persistence.Table;
 @Table(name = "thread_closed")
 public class UserThreadClosed {
     @Id
+    @SuppressWarnings("unused")
+    private long id;
+
+    @MapsId
     @OneToOne
-    @JoinColumn(name = "thread_id")
+    @PrimaryKeyJoinColumn(name = "thread_id")
     private UserThread thread;
 
     @SuppressWarnings("unused")

@@ -9,6 +9,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 @Entity
@@ -17,6 +18,7 @@ public class UserThreadReport extends Report {
     @Id
     @Column
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "thread_reports_id_seq")
+    @SequenceGenerator(sequenceName = "thread_reports_id_seq", name = "thread_reports_id_seq", allocationSize = 1)
     private long id;
 
     @ManyToOne(optional = false)

@@ -2,8 +2,9 @@ package ar.edu.itba.paw.models;
 
 import javax.persistence.Entity;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
+import javax.persistence.MapsId;
 import javax.persistence.OneToOne;
+import javax.persistence.PrimaryKeyJoinColumn;
 import javax.persistence.Table;
 
 /**
@@ -13,8 +14,12 @@ import javax.persistence.Table;
 @Table(name = "answer_hidden")
 public class UserAnswerHidden {
     @Id
+    @SuppressWarnings("unused")
+    private long id;
+
+    @MapsId
     @OneToOne
-    @JoinColumn(name = "answer_id")
+    @PrimaryKeyJoinColumn(name = "answer_id")
     private UserAnswer answer;
 
     @SuppressWarnings("unused")

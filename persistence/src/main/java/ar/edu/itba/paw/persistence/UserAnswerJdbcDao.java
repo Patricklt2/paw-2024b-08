@@ -12,7 +12,6 @@ import javax.persistence.PersistenceContext;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 import javax.persistence.EntityExistsException;
 
@@ -28,10 +27,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
      * @param attachments The attachments of the UserAnswer
      * @return The persisted UserAnswer
      */
-    private UserAnswer create(final UserAnswer answer, final List<Image> attachments) {
-        final Set<Long> attachmentIds = new HashSet<>(attachments.stream().map(Image::getId).toList());
-        answer.setAttachments(attachmentIds);
-
+    private UserAnswer create(final UserAnswer answer) {
         try {
             em.persist(answer);
         } catch (DataIntegrityViolationException e) {
@@ -46,15 +42,15 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public UserAnswer create(final User user, final UserThread thread, final String body,
             final List<Image> attachments) {
-        final UserAnswer data = new UserAnswer(user, thread, body);
-        return create(data, attachments);
+        final UserAnswer data = new UserAnswer(user, thread, body, new HashSet<>(attachments));
+        return create(data);
     }
 
     @Override
     public UserAnswer create(final User user, final UserAnswer parent, final String body,
             final List<Image> attachments) {
-        final UserAnswer data = new UserAnswer(user, parent, body);
-        create(data, attachments);
+        final UserAnswer data = new UserAnswer(user, parent, body, new HashSet<>(attachments));
+        create(data);
 
         parent.addReply(data);
         try {

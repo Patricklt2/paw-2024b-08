@@ -13,6 +13,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 /**
@@ -24,6 +25,7 @@ public class User implements Identified<Long> {
     @Id
     @Column
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "users_id_seq")
+    @SequenceGenerator(sequenceName = "users_id_seq", name = "users_id_seq", allocationSize = 1)
     private long id;
 
     @Column(unique = true, columnDefinition = "VARCHAR(255)")
@@ -32,9 +34,9 @@ public class User implements Identified<Long> {
     @Column(nullable = false, columnDefinition = "VARCHAR(255)")
     private String password;
 
-    @Column(name = "image_id", insertable = false)
     @ManyToOne(optional = true)
-    private Long profilePicture;
+    @JoinColumn(name = "image_id", insertable = false)
+    private Image profilePicture;
 
     @ManyToMany
     @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
@@ -94,7 +96,7 @@ public class User implements Identified<Long> {
      * @return The profile picture of the user.
      */
     public Long getProfilePicture() {
-        return profilePicture;
+        return profilePicture != null ? profilePicture.getId() : null;
     }
 
     /**
@@ -102,7 +104,7 @@ public class User implements Identified<Long> {
      * @return This user.
      */
     public User setProfilePicture(final Image profilePicture) {
-        this.profilePicture = profilePicture.getId();
+        this.profilePicture = profilePicture;
         return this;
     }
 

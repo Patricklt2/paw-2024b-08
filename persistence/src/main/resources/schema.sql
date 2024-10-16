@@ -1,12 +1,12 @@
 CREATE TABLE IF NOT EXISTS images
 (
-    id      SERIAL PRIMARY KEY,
+    id      BIGSERIAL PRIMARY KEY,
     content bytea NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS users
 (
-    id       SERIAL PRIMARY KEY,
+    id       BIGSERIAL PRIMARY KEY,
     email    VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255)        NOT NULL,
     image_id BIGINT NULL,
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS email_validation
 
 CREATE TABLE IF NOT EXISTS roles
 (
-    id   SERIAL PRIMARY KEY,
+    id   BIGSERIAL PRIMARY KEY,
     role VARCHAR(255) UNIQUE NOT NULL
 );
 
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS user_roles
 
 CREATE TABLE IF NOT EXISTS threads
 (
-    id         SERIAL PRIMARY KEY,
+    id         BIGSERIAL PRIMARY KEY,
     user_id    BIGINT       NOT NULL,
     title      VARCHAR(255) NOT NULL,
     body       TEXT         NOT NULL,
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS threads
 
 CREATE TABLE IF NOT EXISTS answers
 (
-    id         SERIAL PRIMARY KEY,
+    id         BIGSERIAL PRIMARY KEY,
     user_id    BIGINT NOT NULL,
     thread_id  BIGINT NOT NULL,
     body       TEXT   NOT NULL,
@@ -74,7 +74,7 @@ COMMIT;
 
 CREATE TABLE IF NOT EXISTS tags
 (
-    id  SERIAL PRIMARY KEY,
+    id  BIGSERIAL PRIMARY KEY,
     tag VARCHAR(255) UNIQUE NOT NULL
 );
 
@@ -143,13 +143,13 @@ CREATE TABLE IF NOT EXISTS answer_upvotes
 
 CREATE TABLE IF NOT EXISTS report_status
 (
-    id     SERIAL PRIMARY KEY,
+    id     BIGSERIAL PRIMARY KEY,
     status VARCHAR(16) UNIQUE
 );
 
 CREATE TABLE IF NOT EXISTS thread_reports
 (
-    id            SERIAL PRIMARY KEY,
+    id            BIGSERIAL PRIMARY KEY,
     user_id       BIGINT,
     thread_id     BIGINT,
     report_reason VARCHAR(255) NOT NULL,
@@ -163,7 +163,7 @@ CREATE TABLE IF NOT EXISTS thread_reports
 
 CREATE TABLE IF NOT EXISTS answer_reports
 (
-    id            SERIAL PRIMARY KEY,
+    id            BIGSERIAL PRIMARY KEY,
     user_id       BIGINT,
     answer_id     BIGINT,
     report_reason VARCHAR(255) NOT NULL,
@@ -199,7 +199,7 @@ CREATE TABLE IF NOT EXISTS answer_replies
     FOREIGN KEY (reply_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
-CREATE VIEW IF NOT EXISTS threads_view AS
+CREATE OR REPLACE VIEW threads_view AS
 SELECT t.*,
     (tc.thread_id IS NOT NULL) AS is_closed,
     (th.thread_id IS NOT NULL) AS is_hidden,
@@ -209,19 +209,18 @@ FROM threads t
     LEFT JOIN thread_hidden th ON t.id = th.thread_id
     LEFT JOIN answers a ON t.id = a.thread_id
     LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
-WHERE t.id = ?
 GROUP BY t.id,
     tc.thread_id,
     th.thread_id;
 
-CREATE VIEW IF NOT EXISTS answers_view AS
+CREATE OR REPLACE VIEW answers_view AS
 SELECT a.*,
     ar.parent_id AS parent_id,
     (ah.answer_id IS NOT NULL) AS is_hidden,
     COALESCE(COUNT(au.user_id), 0) AS votes_count
 FROM answers a
     LEFT JOIN answer_upvotes au ON au.answer_id = a.id
-    LEFT JOIN answer_hidden ah ON ah.answer_id = a.id,
+    LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
     LEFT JOIN answer_replies ar ON ar.reply_id = a.id
 GROUP BY a.id,
     ah.answer_id,
