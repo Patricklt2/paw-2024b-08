@@ -12,6 +12,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
+import javax.persistence.ManyToOne;
 import javax.persistence.OneToOne;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
@@ -84,6 +85,10 @@ public class UserThread extends UserContent {
     @Override
     public Set<Long> getAttachments() {
         return attachments.stream().map(Image::getId).collect(Collectors.toSet());
+    }
+
+    private Set<Image> getImages() {
+        return attachments;
     }
 
     /**
@@ -164,5 +169,58 @@ public class UserThread extends UserContent {
                 "%s[id=%d, title=%s, body_hash=%s, user=%s, correctId=%d, closed=%b, tags=%s, attachments=%s, hidden=%b]",
                 getClass().getSimpleName(), getId(), getTitle(), getBody().hashCode(), getUser(), c, getIsClosed(),
                 getTags(), getAttachments(), getIsHidden());
+    }
+
+    @Entity
+    @Table(name = "threads")
+    @SuppressWarnings({ "FieldMayBeFinal", "unused" })
+    public class Persistable {
+        @Id
+        @Column
+        @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "threads_id_seq")
+        @SequenceGenerator(sequenceName = "threads_id_seq", name = "threads_id_seq", allocationSize = 1)
+        private long id = getId();
+
+        @ManyToOne(optional = false)
+        @JoinColumn(name = "user_id")
+        private User user = getUser();
+
+        @Column(columnDefinition = "VARCHAR(255)", nullable = false)
+        private String title = getTitle();
+
+        @Column(nullable = false)
+        private String body = getBody();
+
+        @ManyToMany
+        @JoinTable(name = "thread_tags", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
+        private Set<Tag> tags = getTags();
+
+        @ManyToMany
+        @JoinTable(name = "thread_attachments", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "image_id"))
+        private Set<Image> attachments = getImages();
+
+        Persistable() {
+            // Happy Hibernate noises
+        }
+
+        /**
+         * The method only changes the parent's ids to the persisted one.
+         *
+         * @return The details object.
+         */
+        public UserThread afterPersist() {
+            UserThread details = UserThread.this;
+            details.id = id;
+            return details;
+        }
+    }
+
+    /**
+     * Generate a persist() compatible object for UserAnswer
+     *
+     * @return the persistable object
+     */
+    public Persistable getPersistable() {
+        return new Persistable();
     }
 }

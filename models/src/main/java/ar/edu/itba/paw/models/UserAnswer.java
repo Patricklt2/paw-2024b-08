@@ -47,7 +47,8 @@ public class UserAnswer extends UserContent {
 
     @ManyToMany
     @JoinTable(name = "answer_upvotes", joinColumns = @JoinColumn(name = "answer_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
-    private Set<User> upvotes;
+    @SuppressWarnings("FieldMayBeFinal")
+    private Set<User> upvotes = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id", insertable = false, updatable = false)
@@ -101,6 +102,10 @@ public class UserAnswer extends UserContent {
     @Override
     public Set<Long> getAttachments() {
         return attachments.stream().map(Image::getId).collect(Collectors.toSet());
+    }
+
+    private Set<Image> getImages() {
+        return attachments;
     }
 
     /**
@@ -191,5 +196,66 @@ public class UserAnswer extends UserContent {
                 "%s[id=%d, user=%s, threadId=%d, attachments=%s, body_hash=%s, votesCount=%s, hidden=%b, level=%d, repliesCount=%d]",
                 getClass().getSimpleName(), getId(), getUser(), p, getAttachments(), getBody().hashCode(),
                 getVotesCount(), getIsHidden(), getLevel(), r);
+    }
+
+    @Entity
+    @Table(name = "answers")
+    @SuppressWarnings({ "FieldMayBeFinal", "unused" })
+    public class Persistable {
+        @Id
+        @Column
+        @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "answers_id_seq")
+        @SequenceGenerator(sequenceName = "answers_id_seq", name = "answers_id_seq", allocationSize = 1)
+        private long id = getId();
+
+        @ManyToOne(optional = false)
+        @JoinColumn(name = "user_id")
+        private User user = getUser();
+
+        @ManyToOne(optional = false)
+        @JoinColumn(name = "thread_id")
+        private UserThread thread = getThread();
+
+        @Column(nullable = false)
+        private String body = getBody();
+
+        @Column
+        private long level = getLevel();
+
+        @ManyToMany
+        @JoinTable(name = "answer_attachments", joinColumns = @JoinColumn(name = "answer_id"), inverseJoinColumns = @JoinColumn(name = "image_id"))
+        private Set<Image> attachments = getImages();
+
+        @ManyToMany
+        @JoinTable(name = "answer_upvotes", joinColumns = @JoinColumn(name = "answer_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
+        private Set<User> upvotes = getUpvotes();
+
+        @OneToMany(fetch = FetchType.LAZY)
+        @JoinTable(name = "answer_replies", joinColumns = @JoinColumn(name = "parent_id"), inverseJoinColumns = @JoinColumn(name = "reply_id"))
+        private Set<UserAnswer> replies = getReplies();
+
+        Persistable() {
+            // Happy Hibernate noises
+        }
+
+        /**
+         * The method only changes the parent's ids to the persisted one.
+         *
+         * @return The details object.
+         */
+        public UserAnswer afterPersist() {
+            UserAnswer details = UserAnswer.this;
+            details.id = id;
+            return details;
+        }
+    }
+
+    /**
+     * Generate a persist() compatible object for UserAnswer
+     *
+     * @return the persistable object
+     */
+    public Persistable getPersistable() {
+        return new Persistable();
     }
 }
