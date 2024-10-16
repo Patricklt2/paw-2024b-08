@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.models;
 
+import java.util.Objects;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
@@ -7,7 +9,7 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "report_status")
-public class ReportStatus {
+public class ReportStatus implements Identified<Long> {
     @Id
     @Column
     private long id;
@@ -30,8 +32,26 @@ public class ReportStatus {
         return status;
     }
 
-    public long getId() {
+    @Override
+    public Long getId() {
         return id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, status);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+
+        if (!(obj instanceof ReportStatus other))
+            return false;
+
+        return Objects.equals(id, other.getId()) &&
+                Objects.equals(status, other.status);
     }
 
     public enum Type {
