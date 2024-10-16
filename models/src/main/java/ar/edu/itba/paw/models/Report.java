@@ -56,6 +56,17 @@ public abstract class Report implements Identified<Long> {
         return reportStatus;
     }
 
+    /**
+     * Sets the reported status.
+     *
+     * @param status The status to set.
+     * @return {@code this} for method chaining.
+     */
+    public Report setReportStatus(final ReportStatus status) {
+        this.reportStatus = status;
+        return this;
+    }
+
     @Override
     public String toString() {
         return String.format("%s[id=%d, user=%s]",
