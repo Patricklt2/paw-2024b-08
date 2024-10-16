@@ -67,6 +67,17 @@ public class UserAnswer extends UserContent {
         this.level = 0;
     }
 
+    /**
+     * @param user        The user that created the answer.
+     * @param parent      The answer that the answer is a reply to.
+     * @param body        The body of the answer.
+     * @param attachments The attachments of the answer.
+     */
+    public UserAnswer(final User user, final UserAnswer parent, final String body, final Set<Long> attachments) {
+        this(user, parent.getThread(), body, attachments);
+        this.level = parent.getLevel() + 1;
+    }
+
     @Override
     public Long getId() {
         return id;
@@ -110,6 +121,15 @@ public class UserAnswer extends UserContent {
      */
     public Set<UserAnswer> getReplies() {
         return replies;
+    }
+
+    /**
+     * @param reply The reply to add.
+     * @return The answer itself.
+     */
+    public UserAnswer addReply(final UserAnswer reply) {
+        replies.add(reply);
+        return this;
     }
 
     @Override
