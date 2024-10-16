@@ -41,6 +41,10 @@ public class UserAnswer extends UserContent {
     @Column(name = "votes_count", insertable = false, updatable = false)
     private long votesCount;
 
+    @ManyToMany
+    @JoinTable(name = "answer_upvotes", joinColumns = @JoinColumn(name = "answer_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
+    private Set<User> upvotes;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id", insertable = false, updatable = false)
     private UserAnswer parent;
@@ -120,6 +124,29 @@ public class UserAnswer extends UserContent {
      */
     public Long getVotesCount() {
         return votesCount;
+    }
+
+    /**
+     * @return The users that upvoted the answer.
+     */
+    public Set<User> getUpvotes() {
+        return upvotes;
+    }
+
+    /**
+     * @param upvoter The user to add the upvote.
+     * @return If the upvote was added.
+     */
+    public boolean addUpvote(final User upvoter) {
+        return upvotes.add(upvoter);
+    }
+
+    /**
+     * @param upvoternt The user to remove the upvote.
+     * @return If the upvote was removed.
+     */
+    public boolean removeUpvote(final User upvoternt) {
+        return upvotes.remove(upvoternt);
     }
 
     /**

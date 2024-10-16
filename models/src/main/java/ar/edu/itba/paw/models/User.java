@@ -5,6 +5,7 @@ import java.util.Objects;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
@@ -38,6 +39,11 @@ public class User implements Identified<Long> {
     @ManyToMany
     @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Roles> roles;
+
+    @ManyToMany(mappedBy = "upvotes", fetch = FetchType.LAZY)
+    @SuppressWarnings("unused")
+    // Maybe later you might be useful
+    private Set<UserAnswer> upvoted;
 
     @SuppressWarnings("unused")
     User() {
