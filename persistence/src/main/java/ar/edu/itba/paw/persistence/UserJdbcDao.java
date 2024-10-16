@@ -95,12 +95,16 @@ public class UserJdbcDao implements UserDao {
 
     @Override
     public void setUserRole(final User user, final Roles role) {
-        em.merge(user.addRole(role));
+        if (user.addRole(role)) {
+            em.merge(user);
+        }
     }
 
     @Override
     public void removeUserRole(final User user, final Roles role) {
-        em.merge(user.removeRole(role));
+        if (user.removeRole(role)) {
+            em.merge(user);
+        }
     }
 
     @Override

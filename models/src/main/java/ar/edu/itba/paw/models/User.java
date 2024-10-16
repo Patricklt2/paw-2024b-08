@@ -124,20 +124,18 @@ public class User implements Identified<Long> {
 
     /**
      * @param role The role to add to the user.
-     * @return This user.
+     * @return If the role was added.
      */
-    public User addRole(final Roles role) {
-        roles.add(role);
-        return this;
+    public boolean addRole(final Roles role) {
+        return roles.add(role);
     }
 
     /**
      * @param role The role to remove from the user.
-     * @return This user.
+     * @return If the role was removed.
      */
-    public User removeRole(final Roles role) {
-        roles.remove(role);
-        return this;
+    public boolean removeRole(final Roles role) {
+        return roles.remove(role);
     }
 
     public boolean isUser() {
