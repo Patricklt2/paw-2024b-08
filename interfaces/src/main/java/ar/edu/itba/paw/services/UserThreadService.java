@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.services;
 
 import java.util.List;
-import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
@@ -35,7 +34,7 @@ public interface UserThreadService {
      * @param id The thread's id to search for.
      * @return The thread if found.
      */
-    Optional<UserThread> findById(final long id);
+    UserThread findById(final long id);
 
     /**
      * Search the threads by text in the service.
@@ -50,39 +49,40 @@ public interface UserThreadService {
     /**
      * Deletes a thread in the service.
      *
-     * @param threadId ID of the thread to be deleted.
+     * @param thread The thread to be deleted.
      */
-    void deleteByThreadId(final long threadId);
+    void deleteThread(final UserThread thread);
 
     /**
      * Closes a thread in the service.
      *
-     * @param threadId ID of the thread to be closed.
-     * @throws IllegalArgumentException If the thread is already closed.
+     * @param thread The thread to be closed.
+     * @throws TBD If the thread is already closed.
      */
-    void closeThreadById(final long threadId);
+    void closeThread(final UserThread thread);
 
     /**
      * Open a thread in the service.
      *
-     * @param threadId ID of the thread to be opened.
+     * @param thread The thread to be opened.
+     * @throws NotFoundException If the thread is already closed.
      */
-    void openThreadById(final long threadId);
+    void openThread(final UserThread thread);
 
     /**
      * Hide a thread in the service.
      *
-     * @param threadId ID of the thread to be hidden.
+     * @param thread The thread to be hidden.
      * @throws InvalidEntryException If the thread is already hidden.
      */
-    void hideThreadById(final long threadId);
+    void hideThread(final UserThread thread);
 
     /**
      * Unhides a thread in the service.
      *
-     * @param threadId ID of the thread to be unhidden.
+     * @param thread The thread to be unhidden.
      */
-    void unhideThreadById(final long threadId);
+    void unhideThread(final UserThread thread);
 
     /**
      * Marks the answer as correct in the service
@@ -109,17 +109,17 @@ public interface UserThreadService {
      * @param reportId The report's id to search for.
      * @return The report if found.
      */
-    Optional<UserThreadReport> getThreadReportById(final long reportId);
+    UserThreadReport getThreadReportById(final long reportId);
 
     /**
-     * Get all the thread with reports by a user in the service.
+     * Get all the user's thread with reports in the service.
      *
      * @param userId   The user's id to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of reports per page.
      * @return
      */
-    Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum,
+    Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
             final int pageSize);
 
     /**
@@ -308,5 +308,5 @@ public interface UserThreadService {
      *           visible, have less than 3 answers and no answer marked as correct.
      * @return A random thread, if no thread matches the criteria, an empty optional
      */
-    Optional<UserThread> getRandomThread();
+    UserThread getRandomThread();
 }

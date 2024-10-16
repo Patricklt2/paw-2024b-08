@@ -12,11 +12,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Base64.Encoder;
-import java.util.Optional;
 
 import org.springframework.context.i18n.LocaleContextHolder;
 
-import ar.edu.itba.paw.models.UserWithoutRoles;
+import ar.edu.itba.paw.models.User;
 
 @Service
 public class EmailValidationServiceImpl implements EmailValidationService {
@@ -32,11 +31,11 @@ public class EmailValidationServiceImpl implements EmailValidationService {
 
     @Override
     @Transactional
-    public EmailValidation create(final UserWithoutRoles user) {
+    public EmailValidation create(final User user) {
         try {
             final String token = generateSafeToken();
 
-            EmailValidation validation = evDao.create(user.getId(), token);
+            EmailValidation validation = evDao.create(user, token);
             LOGGER.debug("Email validation {}", validation);
 
             es.sendEmailValidation(user, validation, LocaleContextHolder.getLocale());
@@ -51,37 +50,37 @@ public class EmailValidationServiceImpl implements EmailValidationService {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<EmailValidation> findById(final long id) {
+    public EmailValidation findById(final long id) {
         LOGGER.debug("Searching for email validation with id {}", id);
-        return evDao.findById(id);
+        return evDao.find(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<EmailValidation> findByToken(final String token) {
+    public EmailValidation findByToken(final String token) {
         LOGGER.debug("Searching for email validation with token {}", token);
         return evDao.findByToken(token);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<String> getToken(final long id) {
+    public String getToken(final long id) {
         LOGGER.debug("Searching for token of email validation with id {}", id);
-        return evDao.getToken(id);
+        return evDao.find(id).getToken();
     }
 
     @Override
     @Transactional
-    public void deleteById(final long id) {
-        LOGGER.debug("Deleting email validation with id {}", id);
-        evDao.deleteById(id);
-        LOGGER.info("Deleted email validation with id {}", id);
+    public void delete(final EmailValidation validation) {
+        LOGGER.debug("Deleting email validation {}", validation);
+        evDao.delete(validation);
+        LOGGER.info("Deleted email validation for user id {}", validation.getUserId());
     }
 
     @Override
     @Transactional
     public void deleteByToken(final String token) {
-        evDao.deleteByToken(token);
+        evDao.delete(findByToken(token));
         LOGGER.info("Deleted email validation with token {}", token);
     }
 

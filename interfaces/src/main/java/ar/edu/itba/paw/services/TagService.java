@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.services;
 
 import java.util.List;
-import java.util.Optional;
 
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.exceptions.TagExistsException;
@@ -13,7 +12,7 @@ public interface TagService {
      * @param id The id to search for.
      * @return A Tag if found.
      */
-    Optional<Tag> findById(long id);
+    Tag findById(long id);
 
     /**
      * Retrieve a tag by its name in the service
@@ -21,7 +20,7 @@ public interface TagService {
      * @param name The name to search for.
      * @return A Tag if found.
      */
-    Optional<Tag> findByName(String name);
+    Tag findByName(String name);
 
     /**
      * Retrieve all tags in the service
@@ -40,11 +39,11 @@ public interface TagService {
     Tag create(String tag);
 
     /**
-     * Delete a tag by its id on the DB.
+     * Delete a tag on the DB.
      *
-     * @param id The id of the tag to be deleted.
+     * @param id The tag to be deleted.
      */
-    void deleteTagById(final long id);
+    void deleteTag(final Tag tag);
 
     /**
      * Retrieve a list of existing tags by a list of tags in the Service

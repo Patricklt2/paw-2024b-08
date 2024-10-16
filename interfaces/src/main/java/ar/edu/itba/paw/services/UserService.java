@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.services;
 
 import java.util.List;
-import java.util.Optional;
 
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.User;
@@ -25,42 +24,42 @@ public interface UserService {
     /**
      * Verify an user by the user ID in the service
      *
-     * @param id The ID of the user to verify.
+     * @param user The user to verify.
      * @throws NotFoundException If the user doesn't exist.
      */
-    void verifyUser(long id);
+    void verifyUser(User user);
 
     /**
      * Make an admin by the user ID in the service
      *
-     * @param id The ID of the user to make admin.
+     * @param user The user to make admin.
      * @throws NotFoundException If the user doesn't exist.
      */
-    void makeAdmin(long id);
+    void makeAdmin(User user);
 
     /**
      * Set a user's role by its ID in the service
      *
-     * @param id The ID of the user to be blocked.
+     * @param user The user to be blocked.
      * @throws NotFoundException If the user doesn't exist.
      */
-    void blockUser(long id);
+    void blockUser(User user);
 
     /**
      * Remove an admin by the user ID in the service
      *
-     * @param id The ID of the user whose admin will be stripped.
+     * @param user The user whose admin will be stripped.
      * @throws NotFoundException If the user doesn't exist.
      */
-    void removeAdmin(long id);
+    void removeAdmin(User user);
 
     /**
      * Remove a user's role by its ID in the service
      *
-     * @param id The ID of the user to unblock.
+     * @param user The user to unblock.
      * @throws NotFoundException If the user doesn't exist.
      */
-    void unblockUser(long id);
+    void unblockUser(User user);
 
     /**
      * Retrieve a user by its ID in the service
@@ -68,7 +67,7 @@ public interface UserService {
      * @param id The ID to search for.
      * @return A User if found in the service.
      */
-    Optional<User> findById(long id);
+    User findById(long id);
 
     /**
      * Retrieve a user by its email in the service
@@ -76,7 +75,7 @@ public interface UserService {
      * @param email The email to search for.
      * @return A User if found in the service.
      */
-    Optional<User> findByEmail(String email);
+    User findByEmail(String email);
 
     /**
      * Get the user's hashed password.
@@ -84,28 +83,28 @@ public interface UserService {
      * @param user The user.
      * @return The user's hashed password if found.
      */
-    Optional<String> getPasswordHash(User user);
+    String getPasswordHash(User user);
 
     /**
      * Get the logged in user.
      *
      * @return The user data if logged in.
      */
-    public Optional<User> getCurrentUser();
+    public User getCurrentUser();
 
     /**
      * Get all the users in the Service.
      *
      * @return A List of all the users in the Service.
      */
-    Pagination<User> getAllUsersPaginated(final long pageNum, final long pageSize);
+    Pagination<User> getAllUsersPaginated(final int pageNum, final int pageSize);
 
     /**
      * Get all the blocked users in the Service.
      *
      * @return A List of all the blocked users in the Service.
      */
-    Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize);
+    Pagination<User> getAllBlockedUsersPaginated(final int pageNum, final int pageSize);
 
     /**
      * Retrieve a user by its username in the Service
@@ -113,10 +112,11 @@ public interface UserService {
      * @param user The user to search for.
      * @return A User if found in the Service.
      */
-    Optional<User> findByUsername(String user);
+    User findByUsername(String user);
 
     /**
      * Returns a list of partial matches on users by email in the Service
+     * 
      * @param query The user or users to search for
      * @return A list of the found users
      */

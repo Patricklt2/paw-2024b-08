@@ -13,30 +13,26 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UserAnswerServiceImpl implements UserAnswerService {
     private final UserAnswerDao userAnswerDao;
 
-    private final UserThreadService threadService;
     private final ImageService imageService;
     private final EmailService emailService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(UserAnswerServiceImpl.class);
 
-    public UserAnswerServiceImpl(UserAnswerDao userAnswerDao, UserThreadService threadService,
-            ImageService imageService, EmailService emailService) {
+    public UserAnswerServiceImpl(UserAnswerDao userAnswerDao, ImageService imageService, EmailService emailService) {
         this.userAnswerDao = userAnswerDao;
 
-        this.threadService = threadService;
         this.imageService = imageService;
         this.emailService = emailService;
     }
 
     @Override
     @Transactional
-    public UserAnswer create(final UserWithoutRoles user, final UserThread thread,
+    public UserAnswer create(final User user, final UserThread thread,
             final String answer, final List<byte[]> attachments) {
         LOGGER.debug("Creating answer for user {} in thread {}", user, thread);
 
@@ -65,7 +61,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional
-    public UserAnswer create(final UserWithoutRoles user, final UserAnswer answer, final String answerBody,
+    public UserAnswer create(final User user, final UserAnswer answer, final String answerBody,
             final List<byte[]> attachments) {
         LOGGER.debug("Creating answer for user {} in answer {}", user, answer);
 
@@ -82,8 +78,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             LOGGER.debug("New answer {}", ua);
             this.upVote(user, ua);
 
-            threadService.findById(ua.getThreadId()).ifPresent(
-                    thread -> emailService.sendReplyNotification(thread, ua, LocaleContextHolder.getLocale()));
+            emailService.sendReplyNotification(ua.getThread(), ua, LocaleContextHolder.getLocale());
         } catch (InvalidEntryException e) {
             LOGGER.warn("User or answer or image not found", e);
             throw new NotFoundException("User or Answer or Image", e);
@@ -95,17 +90,17 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<UserAnswer> findById(final long id) {
+    public UserAnswer findById(final long id) {
         LOGGER.debug("Searching for answer with id {}", id);
-        return userAnswerDao.findById(id);
+        return userAnswerDao.find(id);
     }
 
     @Override
     @Transactional
-    public void upVote(final UserWithoutRoles user, final UserAnswer answer) {
+    public void upVote(final User user, final UserAnswer answer) {
         try {
             LOGGER.debug("User {} upvoting answer {}", user, answer);
-            userAnswerDao.upVote(user.getId(), answer.getId());
+            userAnswerDao.upvote(user, answer);
             LOGGER.info("User {} upvoted answer {}", user.getId(), answer.getId());
         } catch (InvalidEntryException e) {
             LOGGER.warn("User has already voted this answer", e);
@@ -115,35 +110,35 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional
-    public void removeVote(final UserWithoutRoles user, final UserAnswer answer) {
-        userAnswerDao.removeVote(user.getId(), answer.getId());
+    public void removeVote(final User user, final UserAnswer answer) {
+        userAnswerDao.removeVote(user, answer);
         LOGGER.info("User {} removed vote from answer {}", user.getId(), answer.getId());
     }
 
     @Override
     @Transactional(readOnly = true)
-    public boolean hasReplied(final UserThread thread, final UserWithoutRoles user) {
+    public boolean hasReplied(final UserThread thread, final User user) {
         LOGGER.debug("Checking if user {} has replied to thread {}", user, thread);
-        return userAnswerDao.hasReplied(thread.getId(), user.getId());
+        return userAnswerDao.hasReplied(user, thread);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public boolean hasVoted(final UserAnswer answer, final UserWithoutRoles user) {
+    public boolean hasVoted(final UserAnswer answer, final User user) {
         LOGGER.debug("Checking if user {} has voted answer {}", user, answer);
-        return userAnswerDao.hasVoted(answer.getId(), user.getId());
+        return userAnswerDao.hasVoted(user, answer);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Long> getUpvotedAnswersIds(final UserWithoutRoles user, final UserThread thread) {
+    public List<Long> getUpvotedAnswersIds(final User user, final UserThread thread) {
         LOGGER.debug("Getting upvoted answers ids of user {} in thread {}", user, thread);
-        return userAnswerDao.getUpvotedAnswersIds(user.getId(), thread.getId());
+        return userAnswerDao.getUpvotedAnswersIds(user, thread);
     }
 
     @Override
     @Transactional
-    public UserAnswerReport reportUserAnswer(final UserWithoutRoles user, final UserAnswer reportedAnswer,
+    public UserAnswerReport reportUserAnswer(final User user, final UserAnswer reportedAnswer,
             final String reportReason) {
         LOGGER.debug("Creating report by user {} to {}", user, reportedAnswer);
         UserAnswerReport r = userAnswerDao.reportUserAnswer(user, reportedAnswer, reportReason);
@@ -153,17 +148,17 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<UserAnswerReport> getAnswerReportById(final long id) {
+    public UserAnswerReport getAnswerReportById(final long id) {
         LOGGER.debug("Searching for answer report with id {}", id);
-        return userAnswerDao.getAnswerReportById(id);
+        return userAnswerDao.findAnswerReport(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getAnswerReportsToUserIdPaginated(final long userId, final int pageNum,
+    public Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
             final int pageSize) {
-        LOGGER.debug("Searching for all answer reports with user {}.", userId);
-        return userAnswerDao.getAnswerReportsToUserIdPaginated(userId, pageNum, pageSize);
+        LOGGER.debug("Searching for all answer reports with user {}.", user.getId());
+        return userAnswerDao.getAnswerReportsToUserPaginated(user, pageNum, pageSize);
     }
 
     @Override
@@ -181,10 +176,10 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional
-    public void hideAnswerById(final long answerId) {
+    public void hideAnswer(final UserAnswer answer) {
         try {
-            userAnswerDao.hideAnswerById(answerId);
-            LOGGER.info("Hid answer with id {}", answerId);
+            userAnswerDao.hideAnswer(answer);
+            LOGGER.info("Hid answer with id {}", answer.getId());
         } catch (InvalidEntryException e) {
             LOGGER.warn("Answer is already hidden", e);
             throw new IllegalArgumentException("Answer is already hidden.", e);
@@ -193,9 +188,9 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional
-    public void unhideAnswerById(final long answerId) {
-        userAnswerDao.unhideAnswerById(answerId);
-        LOGGER.info("Unhid answer with id {}", answerId);
+    public void unhideAnswer(final UserAnswer answer) {
+        userAnswerDao.unhideAnswer(answer);
+        LOGGER.info("Unhid answer with id {}", answer.getId());
     }
 
     @Override
@@ -203,7 +198,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     public Pagination<UserAnswer> findByThreadPaginatedCreatedAtAsc(final UserThread thread, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for answers of thread {} > order createdAt ASC", thread);
-        return userAnswerDao.findByThreadIdPaginatedCreatedAtAsc(thread.getId(), pageNum, pageSize);
+        return userAnswerDao.findByThreadPaginatedCreatedAtAsc(thread, pageNum, pageSize);
     }
 
     @Override
@@ -211,7 +206,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     public Pagination<UserAnswer> findByThreadPaginatedCreatedAtDesc(final UserThread thread, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for answers of thread {} > order createdAt DESC", thread);
-        return userAnswerDao.findByThreadIdPaginatedCreatedAtDesc(thread.getId(), pageNum, pageSize);
+        return userAnswerDao.findByThreadPaginatedCreatedAtDesc(thread, pageNum, pageSize);
     }
 
     @Override
@@ -219,7 +214,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     public Pagination<UserAnswer> findByThreadPaginatedVotesAsc(final UserThread thread, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for answers of thread {} > order votes ASC", thread);
-        return userAnswerDao.findByThreadIdPaginatedVotesAsc(thread.getId(), pageNum, pageSize);
+        return userAnswerDao.findByThreadPaginatedVotesAsc(thread, pageNum, pageSize);
     }
 
     @Override
@@ -227,7 +222,7 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     public Pagination<UserAnswer> findByThreadPaginatedVotesDesc(final UserThread thread, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for answers of thread {} > order votes DESC", thread);
-        return userAnswerDao.findByThreadIdPaginatedVotesDesc(thread.getId(), pageNum, pageSize);
+        return userAnswerDao.findByThreadPaginatedVotesDesc(thread, pageNum, pageSize);
     }
 
     @Override
@@ -235,33 +230,33 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     public Pagination<UserAnswer> findByAnswerPaginated(final UserAnswer answer, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for answers of answer {}", answer);
-        return userAnswerDao.findByAnswerIdPaginated(answer.getId(), pageNum, pageSize);
+        return userAnswerDao.findByAnswerPaginated(answer, pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final long pageNum, final long pageSize) {
+    public Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final int pageNum, final int pageSize) {
         LOGGER.debug("Searching for all open answer reports.");
         return userAnswerDao.getOpenAnswerReportsPaginated(pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final long pageNum, final long pageSize) {
+    public Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final int pageNum, final int pageSize) {
         LOGGER.debug("Searching for all approved answer reports.");
         return userAnswerDao.getApprovedAnswerReportsPaginated(pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final long pageNum, final long pageSize) {
+    public Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final int pageNum, final int pageSize) {
         LOGGER.debug("Searching for all rejected answer reports.");
         return userAnswerDao.getRejectedAnswerReportsPaginated(pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final long pageNum, final long pageSize) {
+    public Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int pageNum, final int pageSize) {
         LOGGER.debug("Searching for all answer reports.");
         return userAnswerDao.getAllAnswerReportsPaginated(pageNum, pageSize);
     }

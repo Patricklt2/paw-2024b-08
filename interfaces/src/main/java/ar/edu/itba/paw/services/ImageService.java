@@ -1,7 +1,5 @@
 package ar.edu.itba.paw.services;
 
-import java.util.Optional;
-
 import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
@@ -24,7 +22,7 @@ public interface ImageService {
      * @param id The image's id to search for.
      * @return The image if found.
      */
-    Optional<Image> findById(final long id);
+    Image findById(final long id);
 
     /**
      * Delete an image by id in the service

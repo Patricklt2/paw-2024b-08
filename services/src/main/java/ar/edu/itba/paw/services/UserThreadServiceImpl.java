@@ -2,7 +2,6 @@ package ar.edu.itba.paw.services;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
 
@@ -33,7 +32,7 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional
-    public UserThread create(final UserWithoutRoles user, final String title, final String body,
+    public UserThread create(final User user, final String title, final String body,
             final List<String> tags, final List<byte[]> attachments) {
         LOGGER.debug("Creating thread for user {}", user);
 
@@ -65,15 +64,15 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<UserThread> findById(long id) {
+    public UserThread findById(long id) {
         LOGGER.debug("Searching for thread with id {}", id);
-        return userThreadDao.findById(id);
+        return userThreadDao.find(id);
     }
 
     @Override
     @Transactional
     public void markCorrect(UserThread thread, UserAnswer answer) {
-        if (!Objects.equals(thread.getId(), answer.getThreadId())) {
+        if (!Objects.equals(thread, answer.getThread())) {
             LOGGER.warn("Answer doesn't belong to the thread");
             throw new IllegalArgumentException("Answer doesn't belong to the thread");
         }
@@ -91,17 +90,17 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional
-    public void deleteByThreadId(final long threadId) {
-        userThreadDao.deleteByThreadId(threadId);
-        LOGGER.info("Deleted thread with id {}", threadId);
+    public void deleteThread(final UserThread thread) {
+        userThreadDao.delete(thread);
+        LOGGER.info("Deleted thread with id {}", thread.getId());
     }
 
     @Override
     @Transactional
-    public void closeThreadById(final long threadId) {
+    public void closeThread(final UserThread thread) {
         try {
-            userThreadDao.closeThreadById(threadId);
-            LOGGER.info("Closed thread with id {}", threadId);
+            userThreadDao.close(thread);
+            LOGGER.info("Closed thread with id {}", thread.getId());
         } catch (InvalidEntryException e) {
             LOGGER.warn("Thread is already closed", e);
             throw new IllegalArgumentException("Thread is already closed.", e);
@@ -110,17 +109,17 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional
-    public void openThreadById(final long threadId) {
-        userThreadDao.openThreadById(threadId);
-        LOGGER.info("Opened thread with id {}", threadId);
+    public void openThread(final UserThread thread) {
+        userThreadDao.open(thread);
+        LOGGER.info("Opened thread with id {}", thread.getId());
     }
 
     @Override
     @Transactional
-    public void hideThreadById(final long threadId) {
+    public void hideThread(final UserThread thread) {
         try {
-            userThreadDao.hideThreadById(threadId);
-            LOGGER.info("Hid thread with id {}", threadId);
+            userThreadDao.hide(thread);
+            LOGGER.info("Hid thread with id {}", thread.getId());
         } catch (InvalidEntryException e) {
             LOGGER.warn("Thread is already hidden", e);
             throw new IllegalArgumentException("Thread is already hidden.", e);
@@ -129,14 +128,14 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional
-    public void unhideThreadById(final long threadId) {
-        userThreadDao.unhideThreadById(threadId);
-        LOGGER.info("Unhid thread with id {}", threadId);
+    public void unhideThread(final UserThread thread) {
+        userThreadDao.unhide(thread);
+        LOGGER.info("Unhid thread with id {}", thread.getId());
     }
 
     @Override
     @Transactional
-    public UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread,
+    public UserThreadReport reportUserThread(final User user, final UserThread reportedThread,
             final String reportReason) {
         LOGGER.debug("Creating report by user {} to {}", user, reportedThread);
         UserThreadReport r = userThreadDao.reportUserThread(user, reportedThread, reportReason);
@@ -146,17 +145,17 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum,
+    public Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
             final int pageSize) {
-        LOGGER.debug("Searching for all thread reports for user {}.", userId);
-        return userThreadDao.getThreadReportsToUserIdPaginated(userId, pageNum, pageSize);
+        LOGGER.debug("Searching for all thread reports for user {}.", user);
+        return userThreadDao.getThreadReportsToUserPaginated(user, pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<UserThreadReport> getThreadReportById(final long reportId) {
+    public UserThreadReport getThreadReportById(final long reportId) {
         LOGGER.debug("Searching for thread report with id {}", reportId);
-        return userThreadDao.getThreadReportById(reportId);
+        return userThreadDao.findThreadReport(reportId);
     }
 
     @Override
@@ -205,7 +204,7 @@ public class UserThreadServiceImpl implements UserThreadService {
     public Pagination<UserThread> findByUserPaginatedCreatedAtAsc(final User user, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for threads by user {} > order createdAt ASC", user);
-        return userThreadDao.findByUserIdPaginatedCreatedAtAsc(user.getId(), pageNum, pageSize);
+        return userThreadDao.findByUserPaginatedCreatedAtAsc(user, pageNum, pageSize);
     }
 
     @Override
@@ -213,7 +212,7 @@ public class UserThreadServiceImpl implements UserThreadService {
     public Pagination<UserThread> findByUserPaginatedCreatedAtDesc(final User user, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for threads by user {} > order createdAt DESC", user);
-        return userThreadDao.findByUserIdPaginatedCreatedAtDesc(user.getId(), pageNum, pageSize);
+        return userThreadDao.findByUserPaginatedCreatedAtDesc(user, pageNum, pageSize);
     }
 
     @Override
@@ -221,7 +220,7 @@ public class UserThreadServiceImpl implements UserThreadService {
     public Pagination<UserThread> findByUserPaginatedAnswerCountAsc(final User user, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for threads by user {} > order answerCount ASC", user);
-        return userThreadDao.findByUserIdPaginatedAnswerCountAsc(user.getId(), pageNum, pageSize);
+        return userThreadDao.findByUserPaginatedAnswerCountAsc(user, pageNum, pageSize);
     }
 
     @Override
@@ -229,7 +228,7 @@ public class UserThreadServiceImpl implements UserThreadService {
     public Pagination<UserThread> findByUserPaginatedAnswerCountDesc(final User user, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for threads by user {} > order answerCount DESC", user);
-        return userThreadDao.findByUserIdPaginatedAnswerCountDesc(user.getId(), pageNum, pageSize);
+        return userThreadDao.findByUserPaginatedAnswerCountDesc(user, pageNum, pageSize);
     }
 
     @Override
@@ -297,7 +296,7 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
-    public Optional<UserThread> getRandomThread() {
+    public UserThread getRandomThread() {
         LOGGER.debug("Searching for a random thread.");
         return userThreadDao.getRandomThread();
     }

@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.services;
 
 import java.util.List;
-import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
 
@@ -66,37 +65,37 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<User> findById(long id) {
+    public User findById(long id) {
         LOGGER.debug("Searching for user with id {}", id);
-        return userDao.findById(id);
+        return userDao.find(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<User> findByEmail(String email) {
+    public User findByEmail(String email) {
         LOGGER.debug("Searching for user with email {}", email);
         return userDao.findByEmail(email.toLowerCase());
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<String> getPasswordHash(User user) {
+    public String getPasswordHash(User user) {
         LOGGER.debug("Searching for password hash of user {}", user);
-        return userDao.getPasswordHash(user.getId());
+        return user.password();
     }
 
     /**
-     * Set a user's role by its ID in the service
+     * Set a user's role in the service
      *
-     * @param id   The ID of the user to set the role for.
+     * @param id   The user to set the role for.
      * @param role The role to be assigned to the user.
      * @throws NotFoundException If the user doesn't exist.
      */
-    private void setUserRole(long id, Roles role) {
+    private void setUserRole(final User user, final Roles role) {
         try {
-            LOGGER.debug("Setting role {} to user {}", role, id);
-            userDao.setUserRole(id, role);
-            LOGGER.info("Set role {} to user {}", role, id);
+            LOGGER.debug("Setting role {} to user {}", role, user);
+            userDao.setUserRole(user, role);
+            LOGGER.info("Set role {} to user {}", role, user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("User not found", e);
             throw new NotFoundException("User", e);
@@ -104,17 +103,17 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
-     * Remove a user's role by its ID in the service
+     * Remove a user's role in the service
      *
-     * @param id   The ID of the user to set the role for.
+     * @param user The user to remove the role from.
      * @param role The role to be assigned to the user.
      * @throws NotFoundException If the user doesn't exist.
      */
-    private void removeUserRole(long id, Roles role) {
+    private void removeUserRole(final User user, final Roles role) {
         try {
-            LOGGER.debug("Removing role {} from user {}", role, id);
-            userDao.removeUserRole(id, role);
-            LOGGER.info("Removed role {} from user {}", role, id);
+            LOGGER.debug("Removing role {} from user {}", role, user);
+            userDao.removeUserRole(user, role);
+            LOGGER.info("Removed role {} from user {}", role, user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("User not found", e);
             throw new NotFoundException("User", e);
@@ -122,7 +121,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Optional<User> getCurrentUser() {
+    public User getCurrentUser() {
         Authentication session = SecurityContextHolder.getContext().getAuthentication();
         LOGGER.debug("Session: {}", session);
 
@@ -132,26 +131,26 @@ public class UserServiceImpl implements UserService {
         }
 
         LOGGER.debug("Annonymous user");
-        return Optional.empty();
+        return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<User> getAllUsersPaginated(final long pageNum, final long pageSize) {
+    public Pagination<User> getAllUsersPaginated(final int pageNum, final int pageSize) {
         LOGGER.debug("Searching for users with page {} and page {}", pageNum, pageSize);
         return userDao.getAllUsersPaginated(pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize) {
+    public Pagination<User> getAllBlockedUsersPaginated(final int pageNum, final int pageSize) {
         LOGGER.debug("Searching for blocked users with page {} and page {}", pageNum, pageSize);
         return userDao.getAllBlockedUsersPaginated(pageNum, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<User> findByUsername(String user) {
+    public User findByUsername(String user) {
         LOGGER.debug("Searching for user with username {}", user);
         final String email = String.format("%s@itba.edu.ar", user);
 
@@ -186,7 +185,7 @@ public class UserServiceImpl implements UserService {
 
         try {
             LOGGER.debug("Setting profile picture {} to user {}", pfp, user);
-            userDao.setUserPicture(user.getId(), pfp.getId());
+            userDao.setUserPicture(user, pfp);
             LOGGER.info("Set profile picture {} to user {}", pfp.getId(), user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user profile picture", e);
@@ -196,12 +195,34 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void verifyUser(long id) {
+    public void verifyUser(final User user) {
+        LOGGER.debug("Verifying user {}", user);
+
+        final EmailValidation v = es.findById(user.getId());
+
+        if (!v.getUser().equals(user)) {
+            LOGGER.error("User and validation don't match");
+            throw new IllegalArgumentException("User and validation don't match");
+        }
+
         try {
-            LOGGER.debug("Verifying user {}", id);
-            this.setUserRole(id, Roles.USER);
-            es.deleteById(id);
-            LOGGER.info("Verified user {}", id);
+            this.setUserRole(user, Roles.USER);
+            es.delete(v);
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid user role", e);
+            throw new IllegalArgumentException("Invalid user role");
+        }
+
+        LOGGER.info("Verified user {}", user.getId());
+    }
+
+    @Override
+    @Transactional
+    public void blockUser(final User user) {
+        try {
+            LOGGER.debug("Blocking user {}", user);
+            this.setUserRole(user, Roles.BLOCKED);
+            LOGGER.info("Blocked user {}", user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
             throw new IllegalArgumentException("Invalid user role");
@@ -210,11 +231,11 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void blockUser(long id) {
+    public void makeAdmin(final User user) {
         try {
-            LOGGER.debug("Blocking user {}", id);
-            this.setUserRole(id, Roles.BLOCKED);
-            LOGGER.info("Blocked user {}", id);
+            LOGGER.debug("Making user {} an admin", user);
+            this.setUserRole(user, Roles.ADMIN);
+            LOGGER.info("Added user {} as admin", user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
             throw new IllegalArgumentException("Invalid user role");
@@ -223,11 +244,11 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void makeAdmin(long id) {
+    public void removeAdmin(final User user) {
         try {
-            LOGGER.debug("Making user {} an admin", id);
-            this.setUserRole(id, Roles.ADMIN);
-            LOGGER.info("Added user {} as admin", id);
+            LOGGER.debug("Removing user {} from admins", user);
+            this.removeUserRole(user, Roles.ADMIN);
+            LOGGER.info("Removed user {} as admin", user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
             throw new IllegalArgumentException("Invalid user role");
@@ -236,24 +257,11 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void removeAdmin(long id) {
+    public void unblockUser(final User user) {
         try {
-            LOGGER.debug("Removing user {} from admins", id);
-            this.removeUserRole(id, Roles.ADMIN);
-            LOGGER.info("Removed user {} as admin", id);
-        } catch (InvalidEntryException e) {
-            LOGGER.error("Invalid user role", e);
-            throw new IllegalArgumentException("Invalid user role");
-        }
-    }
-
-    @Override
-    @Transactional
-    public void unblockUser(long id) {
-        try {
-            LOGGER.debug("Unblocking user {}", id);
-            this.removeUserRole(id, Roles.BLOCKED);
-            LOGGER.info("Unblocked user {}", id);
+            LOGGER.debug("Unblocking user {}", user);
+            this.removeUserRole(user, Roles.BLOCKED);
+            LOGGER.info("Unblocked user {}", user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
             throw new IllegalArgumentException("Invalid user role");

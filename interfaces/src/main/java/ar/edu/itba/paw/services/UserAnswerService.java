@@ -1,12 +1,10 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyVotedException;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface UserAnswerService {
     /**
@@ -45,7 +43,7 @@ public interface UserAnswerService {
      * @param id The answer's id to search for.
      * @return The thread if found.
      */
-    Optional<UserAnswer> findById(final long id);
+    UserAnswer findById(final long id);
 
     /**
      * Upvote an answer in the service.
@@ -107,17 +105,17 @@ public interface UserAnswerService {
      * @param id The answer report's id to search for.
      * @return The answer report if found.
      */
-    Optional<UserAnswerReport> getAnswerReportById(final long id);
+    UserAnswerReport getAnswerReportById(final long id);
 
     /**
      * Get all the answers' reports to a user in the service.
      *
-     * @param userId   The user's id to search for.
+     * @param user     The user to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of reports per page.
      * @return A list of paginated answers' reports.
      */
-    Pagination<UserAnswerReport> getAnswerReportsToUserIdPaginated(final long userId, final int pageNum,
+    Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
             final int pageSize);
 
     /**
@@ -131,17 +129,18 @@ public interface UserAnswerService {
     /**
      * Hide an answer in the service.
      *
-     * @param answerId ID of the answer to be hidden.
-     * @throws InvalidEntryException If the thread is already hidden.
+     * @param answer The answer to be hidden.
+     * @throws TBD If the answer is already hidden.
      */
-    void hideAnswerById(final long answerId);
+    void hideAnswer(final UserAnswer answer);
 
     /**
      * Unhide an answer in the service.
      *
-     * @param answerId ID of the answer to be unhidden.
+     * @param answer The answer to be unhidden.
+     * @throws NotFoundException If the answer is already unhidden.
      */
-    void unhideAnswerById(final long answerId);
+    void unhideAnswer(final UserAnswer answer);
 
     /**
      * Get the answers to a thread by a thread in the Service, ordered by
@@ -208,7 +207,7 @@ public interface UserAnswerService {
      * @param pageSize The number of answers per page.
      * @return A list of paginated answer reports
      */
-    Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final long pageNum, final long pageSize);
+    Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final int pageNum, final int pageSize);
 
     /**
      * Retrieve all the approved answer reports in the Service.
@@ -217,7 +216,7 @@ public interface UserAnswerService {
      * @param pageSize The number of answers per page.
      * @return A list of paginated answer reports
      */
-    Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final long pageNum, final long pageSize);
+    Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final int pageNum, final int pageSize);
 
     /**
      * Retrieve all the rejected answer reports in the Service.
@@ -226,7 +225,7 @@ public interface UserAnswerService {
      * @param pageSize The number of answers per page.
      * @return A list of paginated answer reports
      */
-    Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final long pageNum, final long pageSize);
+    Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final int pageNum, final int pageSize);
 
     /**
      * Retrieve all the answer reports in the Service.
@@ -235,5 +234,5 @@ public interface UserAnswerService {
      * @param pageSize The number of answers per page.
      * @return A list of paginated answer reports
      */
-    Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final long pageNum, final long pageSize);
+    Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int pageNum, final int pageSize);
 }

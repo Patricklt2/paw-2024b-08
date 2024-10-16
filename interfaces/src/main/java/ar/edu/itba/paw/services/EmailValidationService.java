@@ -2,8 +2,6 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.EmailValidation;
 
-import java.util.Optional;
-
 import ar.edu.itba.paw.models.User;
 
 public interface EmailValidationService {
@@ -23,7 +21,7 @@ public interface EmailValidationService {
      * @param id The ID of the user to be validated.
      * @return An emailValidation if found in the Service.
      */
-    Optional<EmailValidation> findById(final long id);
+    EmailValidation findById(final long id);
 
     /**
      * Retrieve an Email Validation by its token in the Service.
@@ -31,7 +29,7 @@ public interface EmailValidationService {
      * @param token The ID of the user to be validated.
      * @return An emailValidation if found in the Service.
      */
-    Optional<EmailValidation> findByToken(final String token);
+    EmailValidation findByToken(final String token);
 
     /**
      * Retrieve an Email Validation Token by its ID in the Service.
@@ -39,14 +37,14 @@ public interface EmailValidationService {
      * @param id The ID of the user to be validated.
      * @return A User's Validation token if found in the Service.
      */
-    Optional<String> getToken(final long id);
+    String getToken(final long id);
 
     /**
      * Delete an Email Validation by its ID from the Service.
      *
-     * @param id The ID of the user that has already been validated.
+     * @param validation The email validation to be deleted.
      */
-    void deleteById(final long id);
+    void delete(final EmailValidation validation);
 
     /**
      * Delete an Email Validation by its token from the Service.

@@ -3,7 +3,6 @@ package ar.edu.itba.paw.services;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
@@ -50,16 +49,16 @@ public class ImageServiceImpl implements ImageService {
     @Override
     @Cacheable("images")
     @Transactional(readOnly = true)
-    public Optional<Image> findById(final long id) {
+    public Image findById(final long id) {
         LOGGER.debug("Retrieving image with id {}", id);
-        return imageDao.findById(id);
+        return imageDao.find(id);
     }
 
     @Override
     @Transactional
     public void delete(final long id) {
         try {
-            imageDao.delete(id);
+            imageDao.delete(findById(id));
             LOGGER.info("Deleted image with id {}", id);
         } catch (InvalidEntryException e) {
             LOGGER.warn("Image with id {} not found", id);

@@ -20,7 +20,7 @@ import org.thymeleaf.context.Context;
 import ar.edu.itba.paw.models.EmailValidation;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.models.UserWithoutRoles;
+import ar.edu.itba.paw.models.User;
 
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -69,7 +69,7 @@ public class EmailServiceImpl implements EmailService {
 
     @Async
     @Override
-    public void sendEmailValidation(final UserWithoutRoles user, final EmailValidation validation,
+    public void sendEmailValidation(final User user, final EmailValidation validation,
             final Locale locale) {
         this.sendTemplate(
                 user.getEmail(),

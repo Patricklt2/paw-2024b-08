@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class TagServiceImpl implements TagService {
@@ -27,15 +26,15 @@ public class TagServiceImpl implements TagService {
     @Override
     @Cacheable("tags")
     @Transactional(readOnly = true)
-    public Optional<Tag> findById(long id) {
+    public Tag findById(long id) {
         LOGGER.debug("Retrieving tag with id {}", id);
-        return tagDao.findById(id);
+        return tagDao.find(id);
     }
 
     @Override
     @Cacheable("tags")
     @Transactional(readOnly = true)
-    public Optional<Tag> findByName(String name) {
+    public Tag findByName(String name) {
         LOGGER.debug("Retrieving tag with name {}", name);
         return tagDao.findByName(name);
     }
@@ -64,18 +63,15 @@ public class TagServiceImpl implements TagService {
 
     @Override
     @Transactional
-    public void deleteTagById(final long id) {
-        tagDao.deleteTagById(id);
-        LOGGER.info("Deleted tag with id {}", id);
+    public void deleteTag(final Tag tag) {
+        tagDao.delete(tag);
+        LOGGER.info("Deleted tag with id {}", tag.getId());
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<Tag> getTags(List<String> tags) {
-        LOGGER.debug("Retrieving tags {} tags", tags);
-        List<Tag> tagList = tagDao.getTags(tags);
-
-        LOGGER.info("Retrieved tags {}", tagList);
-        return tagList;
+        LOGGER.debug("Retrieving tags {}", tags);
+        return tagDao.getTags(tags);
     }
 }
