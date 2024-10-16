@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
-import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
@@ -43,51 +42,50 @@ public interface UserAnswerDao {
      * @param id The answer's id to search for.
      * @return The thread if found.
      */
-    Optional<UserAnswer> findById(final long id);
+    UserAnswer find(final long id);
 
     /**
-     * Provides an upvote to a user answer by both userId and AnswerId in the DB.
+     * Provides an upvote to a user answer in the DB.
      *
-     * @param userId   ID of the user that upvote the answer.
-     * @param answerId ID of the answer that will be upvoted.
-     * @throws InvalidEntryException If user has already voted the answer.
+     * @param user   The user that upvote the answer.
+     * @param answer The answer that will be upvoted.
      */
-    void upVote(final long userId, final long answerId);
+    void upvote(final User user, final UserAnswer answer);
 
     /**
-     * Removes a vote from a user answer by both userId and AnswerId in the DB.
+     * Removes a vote from a user answer in the DB.
      *
-     * @param userId   ID of the user that wants to remove their vote.
-     * @param answerId ID of the answer that will have the vote removed.
+     * @param user   The user that wants to remove their vote.
+     * @param answer The answer that will have the vote removed.
      */
-    void removeVote(final long userId, final long answerId);
+    void removeVote(final User user, final UserAnswer answer);
 
     /**
      * Get the existence of a user's answer to a thread in the DB.
      *
-     * @param threadId ID of the thread to check.
-     * @param userId   ID of the user to check for.
+     * @param thread The thread to check.
+     * @param user   The user to check for.
      * @return True if the user has replied to the thread. False if the user hasn't.
      */
-    boolean hasReplied(final long threadId, final long userId);
+    boolean hasReplied(final User user, final UserThread thread);
 
     /**
      * Get the existence of a user's vote to an answer in the DB.
      *
-     * @param answerId ID of the answer to check.
-     * @param userId   ID of the user to check for.
+     * @param answer The answer to check.
+     * @param user   The user to check for.
      * @return True if the user has voted. False if the user hasn't.
      */
-    boolean hasVoted(final long answerId, final long userId);
+    boolean hasVoted(final User user, final UserAnswer answer);
 
     /**
      * Get the upvoted answers' ids by a user in the DB.
      *
-     * @param userId   ID of the user to check for.
-     * @param threadId ID of the thread to check for.
+     * @param user   The user to check for.
+     * @param thread The thread to check for.
      * @return A list of all the upvoted answers' ids in the given thread.
      */
-    List<Long> getUpvotedAnswersIds(final long userId, final long threadId);
+    List<Long> getUpvotedAnswersIds(final User user, final UserThread thread);
 
     /**
      * Reports an answer in the DB.
@@ -100,22 +98,22 @@ public interface UserAnswerDao {
     UserAnswerReport reportUserAnswer(final User user, final UserAnswer reportedAnswer, final String reportReason);
 
     /**
-     * Retrieves an answer report by its id in the DB.
+     * Get an answer report by its id in the DB.
      *
      * @param id The report's id to search for.
      * @return The report if found.
      */
-    Optional<UserAnswerReport> getAnswerReportById(final long id);
+    UserAnswerReport findAnswerReport(final long id);
 
     /**
-     * Retrieves the reports of a user's answers by its id in the DB.
+     * Get the reports to a user's answers in the DB.
      * 
-     * @param userId   The user's id to search for.
+     * @param user     The user to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of reports per page.
      * @return A list of paginated answers' reports.
      */
-    Pagination<UserAnswerReport> getAnswerReportsToUserIdPaginated(final long userId, final int pageNum,
+    Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
             final int pageSize);
 
     /**
@@ -129,73 +127,71 @@ public interface UserAnswerDao {
     /**
      * Hide an answer in the DB.
      *
-     * @param answerId ID of the answer to be hidden.
+     * @param answer The answer to be hidden.
      * @throws InvalidEntryException If the thread is already hidden.
      */
-    void hideAnswerById(final long answerId);
+    void hideAnswer(final UserAnswer answer);
 
     /**
      * Unhide an answer in the DB.
      *
-     * @param answerId ID of the answer to be unhidden.
+     * @param answer The answer to be unhidden.
      */
-    void unhideAnswerById(final long answerId);
+    void unhideAnswer(final UserAnswer answer);
 
     /**
-     * Get the answers to a thread by the thread's id in the DB, ordered by creation
-     * date ascending.
+     * Get the answers to a thread in the DB, ordered by creation date ascending.
      *
-     * @param threadId The thread to search answers from.
+     * @param thread   The thread to search answers from.
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
      * @return The Paginated thread if found.
      */
-    Pagination<UserAnswer> findByThreadIdPaginatedCreatedAtAsc(final long threadId, final int pageNum,
+    Pagination<UserAnswer> findByThreadPaginatedCreatedAtAsc(final UserThread thread, final int pageNum,
             final int pageSize);
 
     /**
-     * Get the answers to a thread by the thread's id in the DB, ordered by creation
-     * date descending.
+     * Get the answers to a thread in the DB, ordered by creation date descending.
      *
-     * @param threadId The thread to search answers from.
+     * @param thread   The thread to search answers from.
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
-     * @return The Paginated thread if found.
+     * @return The Paginated thread's answers if found.
      */
-    Pagination<UserAnswer> findByThreadIdPaginatedCreatedAtDesc(final long threadId, final int pageNum,
+    Pagination<UserAnswer> findByThreadPaginatedCreatedAtDesc(final UserThread thread, final int pageNum,
             final int pageSize);
 
     /**
-     * Get the answers to a thread by the thread's id in the DB, ordered by vote
-     * count ascending.
+     * Get the answers to a thread in the DB, ordered by vote count ascending.
      *
-     * @param threadId The thread to search answers from.
+     * @param thread   The thread to search answers from.
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
-     * @return The Paginated thread if found.
+     * @return The Paginated thread's answers if found.
      */
-    Pagination<UserAnswer> findByThreadIdPaginatedVotesAsc(final long threadId, final int pageNum, final int pageSize);
+    Pagination<UserAnswer> findByThreadPaginatedVotesAsc(final UserThread thread, final int pageNum,
+            final int pageSize);
 
     /**
-     * Get the answers to a thread by the thread's id in the DB, ordered by vote
-     * count descending.
+     * Get the answers to a thread in the DB, ordered by vote count descending.
      *
-     * @param threadId The thread to search answers from.
+     * @param thread   The thread to search answers from.
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
-     * @return The Paginated thread if found.
+     * @return The Paginated thread's answers if found.
      */
-    Pagination<UserAnswer> findByThreadIdPaginatedVotesDesc(final long threadId, final int pageNum, final int pageSize);
+    Pagination<UserAnswer> findByThreadPaginatedVotesDesc(final UserThread thread, final int pageNum,
+            final int pageSize);
 
     /**
-     * Get the answers to an answer by the answer's id in the DB
+     * Get the answers to an answer in the DB.
      *
-     * @param answerId ID of the answer for which all answers will be picked up
+     * @param answer   The answer for which all answers will be picked up
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
      * @return The Paginated answers to the answer if found.
      */
-    Pagination<UserAnswer> findByAnswerIdPaginated(final long answerId, final int pageNum, final int pageSize);
+    Pagination<UserAnswer> findByAnswerPaginated(final UserAnswer answer, final int pageNum, final int pageSize);
 
     /**
      * Retrieve all the open answer reports in the DB.
@@ -204,7 +200,7 @@ public interface UserAnswerDao {
      * @param pageSize The number of answers per page.
      * @return A list of paginated answer reports
      */
-    Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final long pageNum, final long pageSize);
+    Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final int pageNum, final int pageSize);
 
     /**
      * Retrieve all the approved answer reports in the DB.
@@ -213,7 +209,7 @@ public interface UserAnswerDao {
      * @param pageSize The number of answers per page.
      * @return A list of paginated answer reports
      */
-    Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final long pageNum, final long pageSize);
+    Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final int pageNum, final int pageSize);
 
     /**
      * Retrieve all the rejected answer reports in the DB.
@@ -222,7 +218,7 @@ public interface UserAnswerDao {
      * @param pageSize The number of answers per page.
      * @return A list of paginated answer reports
      */
-    Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final long pageNum, final long pageSize);
+    Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final int pageNum, final int pageSize);
 
     /**
      * Retrieve all the answer reports in the DB.
@@ -231,5 +227,5 @@ public interface UserAnswerDao {
      * @param pageSize The number of answers per page.
      * @return A list of paginated answer reports
      */
-    Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final long pageNum, final long pageSize);
+    Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int pageNum, final int pageSize);
 }
