@@ -7,17 +7,20 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "report_status")
-public enum ReportStatus {
-    OPEN(1, "OPEN"), APPROVED(2, "APPROVED"), REJECTED(3, "REJECTED");
-
+public class ReportStatus {
     @Id
     @Column
-    private final long id;
+    private long id;
 
     @Column(unique = true, columnDefinition = "VARCHAR(16)")
-    private final String status;
+    private String status;
 
-    ReportStatus(final long id, final String status) {
+    @SuppressWarnings("unused")
+    ReportStatus() {
+        // Happy Hibernate noises
+    }
+
+    private ReportStatus(final long id, final String status) {
         this.id = id;
         this.status = status;
     }
@@ -29,5 +32,24 @@ public enum ReportStatus {
 
     public long getId() {
         return id;
+    }
+
+    public enum Type {
+        OPEN(1, "OPEN"), APPROVED(2, "APPROVED"), REJECTED(3, "REJECTED");
+
+        private final ReportStatus status;
+
+        Type(final long id, final String status) {
+            this.status = new ReportStatus(id, status);
+        }
+
+        public ReportStatus get() {
+            return status;
+        }
+
+        @Override
+        public String toString() {
+            return status.toString();
+        }
     }
 }

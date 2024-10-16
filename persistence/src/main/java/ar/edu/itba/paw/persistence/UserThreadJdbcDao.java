@@ -6,6 +6,7 @@ import java.util.Objects;
 
 import javax.persistence.EntityExistsException;
 import javax.persistence.EntityManager;
+import javax.persistence.NoResultException;
 import javax.persistence.PersistenceContext;
 
 import ar.edu.itba.paw.models.*;
@@ -47,7 +48,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         final String query = String
                 .format("""
                         FROM UserThread
-                        WHERE NOT isHidden
+                        WHERE isHidden = FALSE
                         %s, createdAt DESC
                         """, order);
 
@@ -58,8 +59,9 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         final long total = (long) Objects
                 .requireNonNull(em.createQuery("""
+                        SELECT COUNT(*)
                         FROM UserThread
-                        WHERE NOT isHidden
+                        WHERE isHidden = FALSE
                         """, Long.class).getSingleResult());
 
         return new Pagination<>(threads, pageNum, pageSize, total);
@@ -104,7 +106,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         final String query = String.format("""
                 FROM UserThread
                 WHERE user = :user
-                    AND NOT isHidden
+                    AND isHidden = FALSE
                 %s, createdAt DESC
                 """, order);
 
@@ -118,7 +120,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 SELECT COUNT(*)
                 FROM UserThread
                 WHERE user = :user
-                    AND NOT isHidden
+                    AND isHidden = FALSE
                 """, Long.class)
                 .setParameter("user", user)
                 .getSingleResult());
@@ -169,7 +171,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         final String sql = String
                 .format("""
                         FROM UserThread
-                        WHERE NOT isHidden
+                        WHERE isHidden = FALSE
                             AND tags && ARRAY [:tags]
                         %s, t.created_at DESC
                         """, order);
@@ -183,7 +185,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         final long total = Objects.requireNonNull(em.createQuery("""
                 SELECT COUNT(*)
                 FROM UserThread
-                WHERE NOT isHidden
+                WHERE isHidden = FALSE
                     AND tags && ARRAY [:tags]
                 """, Long.class)
                 .setParameter("tags", tags)
@@ -236,7 +238,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         return em.createQuery("""
                 FROM UserThread
                 WHERE to_tsquery('english', :query) @@ to_tsvector('english', title || ' ' || body)
-                    AND NOT isHidden
+                    AND isHidden = FALSE
                 ORDER BY ts_rank_cd(
                     to_tsvector('english', title || ' ' || body),
                     to_tsquery('english', :query)
@@ -427,7 +429,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 .requireNonNull(em.createQuery("""
                         SELECT COUNT(*)
                         FROM UserThread
-                        WHERE NOT isHidden
+                        WHERE isHidden = FALSE
                             AND correct IS NULL
                             AND createdAt >= NOW() - INTERVAL '7 day'
                             AND answerCount <= 3
@@ -439,16 +441,20 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         final long offset = (long) (Math.random() * total);
 
-        return em.createQuery("""
-                FROM UserThread
-                WHERE NOT isHidden
-                    AND correct IS NULL
-                    AND createdAt >= NOW() - INTERVAL '7 day'
-                    AND answerCount <= 3
-                """, UserThread.class)
-                .setFirstResult((int) offset)
-                .setMaxResults(1)
-                .getSingleResult();
+        try {
+            return em.createQuery("""
+                    FROM UserThread
+                    WHERE isHidden = FALSE
+                        AND correct IS NULL
+                        AND createdAt >= NOW() - INTERVAL '7 day'
+                        AND answerCount <= 3
+                    """, UserThread.class)
+                    .setFirstResult((int) offset)
+                    .setMaxResults(1)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        }
     };
 
     private enum Orders {

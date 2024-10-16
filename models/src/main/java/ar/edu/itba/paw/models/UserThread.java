@@ -131,6 +131,10 @@ public class UserThread extends UserContent {
         return tags;
     }
 
+    /**
+     * @implNote To prevent infinite recursion, this method only compares the
+     *           id of the correct answer.
+     */
     @Override
     public boolean equals(final Object obj) {
         if (this == obj)
@@ -139,22 +143,26 @@ public class UserThread extends UserContent {
         if (!(super.equals(obj) && obj instanceof UserThread other))
             return false;
 
-        return Objects.equals(id, other.getId()) &&
-                Objects.equals(title, other.getTitle()) &&
-                Objects.equals(correct, other.getCorrect()) &&
+        final Long c = Objects.requireNonNullElse(correct, new UserAnswer()).getId();
+        final Long oc = Objects.requireNonNullElse(other.getCorrect(), new UserAnswer()).getId();
+
+        return Objects.equals(title, other.getTitle()) &&
+                Objects.equals(c, oc) &&
                 Objects.equals(tags, other.getTags());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getUser(), getBody(), getCreatedAt(), getIsHidden(), id, title, correct, tags);
+        final Long c = Objects.requireNonNullElse(getCorrect(), new UserAnswer()).getId();
+        return Objects.hash(getUser(), getBody(), getCreatedAt(), getIsHidden(), getId(), title, c, tags);
     }
 
     @Override
     public String toString() {
+        final Long c = Objects.requireNonNullElse(getCorrect(), new UserAnswer()).getId();
         return String.format(
-                "%s[id=%d, title=%s, body_hash=%s, user=%s, correct=%d, closed=%b, tags=%s, attachments=%s, hidden=%s]",
-                getClass().getSimpleName(), getId(), getTitle(), getBody().hashCode(), getUser(), getCorrect(),
-                getIsClosed(), getTags(), getAttachments(), getIsHidden());
+                "%s[id=%d, title=%s, body_hash=%s, user=%s, correctId=%d, closed=%b, tags=%s, attachments=%s, hidden=%b]",
+                getClass().getSimpleName(), getId(), getTitle(), getBody().hashCode(), getUser(), c, getIsClosed(),
+                getTags(), getAttachments(), getIsHidden());
     }
 }

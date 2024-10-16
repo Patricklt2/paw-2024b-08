@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityExistsException;
 import javax.persistence.EntityManager;
+import javax.persistence.NoResultException;
 import javax.persistence.PersistenceContext;
 import java.util.*;
 
@@ -35,8 +36,12 @@ public class TagJdbcDao implements TagDao {
 
     @Override
     public Tag findByName(final String name) {
-        return em.createQuery("FROM Tag WHERE tag = :name", Tag.class)
-                .setParameter("name", name).getSingleResult();
+        try {
+            return em.createQuery("FROM Tag WHERE tag = :name", Tag.class)
+                    .setParameter("name", name).getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        }
     }
 
     @Override

@@ -62,7 +62,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     protected void configure(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers("/admin/**").hasAuthority(Roles.ADMIN.toString())
+                        .requestMatchers("/admin/**").hasAuthority(Roles.Type.ADMIN.toString())
                         .requestMatchers("/createThread").access((a, c) -> ad.isValidated(a.get()))
                         .requestMatchers(HttpMethod.POST, "/thread/{id}/reportThread")
                         .access((a, c) -> ad.isValidated(a.get()))
@@ -90,9 +90,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .access((authentication, context) -> ad.ownsProfile(authentication.get(),
                                 context.getVariables().get("username")))
                         .requestMatchers("/logout").authenticated()
-                        .requestMatchers("/admin/**").hasAuthority(Roles.ADMIN.toString())
-                        .requestMatchers("/admin/users/makeAdmin").hasAuthority(Roles.ROOT_ADMIN.toString())
-                        .requestMatchers("/admin/users/removeAdmin").hasAuthority(Roles.ROOT_ADMIN.toString())
+                        .requestMatchers("/admin/**").hasAuthority(Roles.Type.ADMIN.toString())
+                        .requestMatchers("/admin/users/makeAdmin").hasAuthority(Roles.Type.ROOT_ADMIN.toString())
+                        .requestMatchers("/admin/users/removeAdmin").hasAuthority(Roles.Type.ROOT_ADMIN.toString())
                         .requestMatchers(HttpMethod.POST, "/api/**").permitAll()
                         .requestMatchers("/", "/tags", "/search", "/api/images/**", "/user/**").permitAll())
                 .formLogin(login -> login

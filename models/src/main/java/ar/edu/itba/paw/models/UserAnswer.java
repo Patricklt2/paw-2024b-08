@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models;
 
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -30,7 +31,7 @@ public class UserAnswer extends UserContent {
     @SequenceGenerator(sequenceName = "answers_id_seq", name = "answers_id_seq", allocationSize = 1)
     private long id;
 
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "thread_id")
     private UserThread thread;
 
@@ -172,21 +173,23 @@ public class UserAnswer extends UserContent {
 
         return Objects.equals(thread, other.getThread()) &&
                 Objects.equals(votesCount, other.getVotesCount()) &&
-                Objects.equals(level, other.getLevel()) &&
-                Objects.equals(replies, other.getReplies());
+                Objects.equals(level, other.getLevel());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getUser(), getBody(), getCreatedAt(), getIsHidden(), id, thread, attachments, votesCount,
-                level, replies);
+        return Objects.hash(getUser(), getBody(), getCreatedAt(), getIsHidden(), getId(), getAttachments(), thread,
+                votesCount, level);
     }
 
     @Override
     public String toString() {
+        final Long p = Objects.requireNonNullElse(getThread(), new UserThread()).getId();
+        final int r = Objects.requireNonNullElse(getReplies(), new HashSet<Objects>()).size();
+
         return String.format(
-                "%s[id=%d, user=%s, thread=%d, attachments=%s, body_hash=%s, votesCount=%s, hidden=%b, level=%d, hasReplies=%b]",
-                getClass().getSimpleName(), getId(), getUser(), getThread(), getAttachments(), getBody().hashCode(),
-                getVotesCount(), getIsHidden(), getLevel(), getReplies());
+                "%s[id=%d, user=%s, threadId=%d, attachments=%s, body_hash=%s, votesCount=%s, hidden=%b, level=%d, repliesCount=%d]",
+                getClass().getSimpleName(), getId(), getUser(), p, getAttachments(), getBody().hashCode(),
+                getVotesCount(), getIsHidden(), getLevel(), r);
     }
 }

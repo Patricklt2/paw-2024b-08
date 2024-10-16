@@ -4,14 +4,13 @@ import java.sql.Timestamp;
 import java.util.Objects;
 
 import javax.persistence.Column;
-import javax.persistence.FetchType;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.MappedSuperclass;
 
 @MappedSuperclass
 public abstract class Report implements Identified<Long> {
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "user_id")
     private User user;
 
@@ -21,10 +20,10 @@ public abstract class Report implements Identified<Long> {
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private Timestamp reportDate;
 
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "report_status")
     @SuppressWarnings("FieldMayBeFinal")
-    private ReportStatus reportStatus = ReportStatus.OPEN;
+    private ReportStatus reportStatus = ReportStatus.Type.OPEN.get();
 
     @SuppressWarnings("unused")
     Report() {

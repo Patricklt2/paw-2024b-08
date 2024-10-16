@@ -10,9 +10,7 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "roles")
-public enum Roles {
-    USER("USER"), ADMIN("ADMIN"), BLOCKED("BLOCKED"), ROOT_ADMIN("ROOT_ADMIN");
-
+public class Roles {
     @Id
     @Column(insertable = false, updatable = false)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "roles_id_seq")
@@ -21,14 +19,33 @@ public enum Roles {
     private long id;
 
     @Column(unique = true, columnDefinition = "VARCHAR(16)")
-    private final String role;
+    private String role;
 
-    Roles(String role) {
+    @SuppressWarnings("unused")
+    Roles() {
+        // Happy Hibernate noises
+    }
+
+    private Roles(String role) {
         this.role = role;
     }
 
     @Override
     public String toString() {
         return role;
+    }
+
+    public enum Type {
+        USER("USER"), ADMIN("ADMIN"), BLOCKED("BLOCKED"), ROOT_ADMIN("ROOT_ADMIN");
+
+        private final Roles rol;
+
+        Type(String role) {
+            this.rol = new Roles(role);
+        }
+
+        public Roles get() {
+            return rol;
+        }
     }
 }

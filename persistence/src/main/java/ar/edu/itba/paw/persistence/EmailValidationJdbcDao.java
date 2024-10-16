@@ -10,6 +10,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import javax.persistence.EntityExistsException;
+import javax.persistence.NoResultException;
 
 import ar.edu.itba.paw.models.User;
 
@@ -38,8 +39,12 @@ public class EmailValidationJdbcDao implements EmailValidationDao {
 
     @Override
     public EmailValidation findByToken(final String token) {
-        return em.createQuery("FROM EmailValidation WHERE token = :token", EmailValidation.class)
-                .setParameter("token", token).getSingleResult();
+        try {
+            return em.createQuery("FROM EmailValidation WHERE token = :token", EmailValidation.class)
+                    .setParameter("token", token).getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        }
     }
 
     @Override

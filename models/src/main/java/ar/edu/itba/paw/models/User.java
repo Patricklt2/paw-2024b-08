@@ -147,19 +147,19 @@ public class User implements Identified<Long> {
     }
 
     public boolean isUser() {
-        return roles.contains(Roles.USER);
+        return roles.contains(Roles.Type.USER.get());
     }
 
     public boolean isAdmin() {
-        return roles.contains(Roles.ADMIN);
+        return roles.contains(Roles.Type.ADMIN.get());
     }
 
     public boolean isBlocked() {
-        return roles.contains(Roles.BLOCKED);
+        return roles.contains(Roles.Type.BLOCKED.get());
     }
 
     public boolean isRootAdmin() {
-        return roles.contains(Roles.ROOT_ADMIN);
+        return roles.contains(Roles.Type.ROOT_ADMIN.get());
     }
 
     public boolean getIsUser() {
@@ -188,7 +188,7 @@ public class User implements Identified<Long> {
 
         return Objects.equals(id, other.getId()) &&
                 Objects.equals(email, other.getEmail()) &&
-                Objects.equals(profilePicture, other.getProfilePicture()) &&
+                Objects.equals(profilePicture.getId(), other.getProfilePicture()) &&
                 Objects.equals(roles, other.getRoles());
     }
 

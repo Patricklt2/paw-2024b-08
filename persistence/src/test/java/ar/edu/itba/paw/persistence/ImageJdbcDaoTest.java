@@ -76,7 +76,7 @@ public class ImageJdbcDaoTest {
     public void testDelete() {
         final Image image = JdbcTestUtils.Preexisting.Images.UNUSED;
 
-        imageDao.delete(image.getId());
+        imageDao.delete(image);
 
         Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "images",
                 String.format("id = %d", image.getId())));

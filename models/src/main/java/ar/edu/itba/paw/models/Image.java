@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.models;
 
-import java.util.Arrays;
 import java.util.Objects;
 
 import javax.persistence.Basic;
@@ -54,8 +53,7 @@ public class Image implements Identified<Long> {
     }
 
     /**
-     * @implNote Super slow equals method, checks both image contents are equal.
-     *           DON'T USE THIS IN PRODUCTION.
+     * @implNote For performance reasons, this method only compares the IDs.
      */
     @Override
     public boolean equals(Object obj) {
@@ -65,8 +63,7 @@ public class Image implements Identified<Long> {
         if (!(obj instanceof Image other))
             return false;
 
-        return Objects.equals(id, other.getId()) &&
-                Arrays.equals(content, other.getContent());
+        return Objects.equals(id, other.getId());
     }
 
     @Override

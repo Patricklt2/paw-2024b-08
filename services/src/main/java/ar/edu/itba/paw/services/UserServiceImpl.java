@@ -206,7 +206,7 @@ public class UserServiceImpl implements UserService {
         }
 
         try {
-            this.setUserRole(user, Roles.USER);
+            this.setUserRole(user, Roles.Type.USER.get());
             es.delete(v);
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
@@ -221,7 +221,7 @@ public class UserServiceImpl implements UserService {
     public void blockUser(final User user) {
         try {
             LOGGER.debug("Blocking user {}", user);
-            this.setUserRole(user, Roles.BLOCKED);
+            this.setUserRole(user, Roles.Type.BLOCKED.get());
             LOGGER.info("Blocked user {}", user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
@@ -234,7 +234,7 @@ public class UserServiceImpl implements UserService {
     public void makeAdmin(final User user) {
         try {
             LOGGER.debug("Making user {} an admin", user);
-            this.setUserRole(user, Roles.ADMIN);
+            this.setUserRole(user, Roles.Type.ADMIN.get());
             LOGGER.info("Added user {} as admin", user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
@@ -247,7 +247,7 @@ public class UserServiceImpl implements UserService {
     public void removeAdmin(final User user) {
         try {
             LOGGER.debug("Removing user {} from admins", user);
-            this.removeUserRole(user, Roles.ADMIN);
+            this.removeUserRole(user, Roles.Type.ADMIN.get());
             LOGGER.info("Removed user {} as admin", user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
@@ -260,7 +260,7 @@ public class UserServiceImpl implements UserService {
     public void unblockUser(final User user) {
         try {
             LOGGER.debug("Unblocking user {}", user);
-            this.removeUserRole(user, Roles.BLOCKED);
+            this.removeUserRole(user, Roles.Type.BLOCKED.get());
             LOGGER.info("Unblocked user {}", user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);

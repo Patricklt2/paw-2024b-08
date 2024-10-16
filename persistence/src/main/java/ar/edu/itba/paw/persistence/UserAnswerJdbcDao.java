@@ -7,6 +7,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
+import javax.persistence.NoResultException;
 import javax.persistence.PersistenceContext;
 
 import java.util.HashSet;
@@ -80,7 +81,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .format("""
                         FROM UserAnswer a
                         WHERE thread = :thread
-                            AND level = 0 AND NOT isHidden
+                            AND level = 0 AND isHidden = FALSE
                         %s,
                             createdAt DESC
                         """, order);
@@ -94,10 +95,12 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         final long total = (long) Objects
                 .requireNonNull(em.createQuery("""
                         SELECT COUNT(*)
-                        FROM UserAnswer a
+                        FROM UserAnswer
                         WHERE thread = :thread
-                            AND level = 0 AND NOT isHidden
-                        """, Long.class).getSingleResult());
+                            AND level = 0 AND isHidden = FALSE
+                        """, Long.class)
+                        .setParameter("thread", thread)
+                        .getSingleResult());
 
         return new Pagination<>(answers, pageNum, pageSize, total);
     }
@@ -108,7 +111,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         final List<UserAnswer> answers = em.createQuery("""
                 FROM UserAnswer a
                 WHERE parent = :answer
-                    AND NOT isHidden
+                    AND isHidden = FALSE
                 ORDER BY createdAt DESC
                 """, UserAnswer.class)
                 .setParameter("answer", answer)
@@ -120,7 +123,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .requireNonNull(em.createQuery("""
                         FROM UserAnswer a
                         WHERE parent = :answer
-                            AND NOT isHidden
+                            AND isHidden = FALSE
                         """, Long.class).getSingleResult());
 
         return new Pagination<>(answers, pageNum, pageSize, total);
@@ -166,30 +169,38 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     @Override
     public boolean hasReplied(final User user, final UserThread thread) {
-        return em.createQuery("""
-                SELECT COUNT(a)
-                FROM UserAnswer a
-                WHERE a.thread = :thread
-                    AND a.user = :user
-                    AND a.level = 0
-                """, Long.class)
-                .setParameter("thread", thread)
-                .setParameter("user", user)
-                .getSingleResult() > 0;
+        try {
+            return em.createQuery("""
+                    SELECT COUNT(a)
+                    FROM UserAnswer a
+                    WHERE a.thread = :thread
+                        AND a.user = :user
+                        AND a.level = 0
+                    """, Long.class)
+                    .setParameter("thread", thread)
+                    .setParameter("user", user)
+                    .getSingleResult() > 0;
+        } catch (NoResultException e) {
+            return false;
+        }
     }
 
     @Override
     public boolean hasVoted(final User user, final UserAnswer answer) {
-        return em.createQuery("""
-                SELECT COUNT(a)
-                FROM UserAnswer answer
-                JOIN a.upvotes user
-                WHERE answer = :answer
-                    AND user = :user
-                """, Long.class)
-                .setParameter("answer", answer)
-                .setParameter("user", user)
-                .getSingleResult() > 0;
+        try {
+            return em.createQuery("""
+                    SELECT COUNT(a)
+                    FROM UserAnswer answer
+                    JOIN a.upvotes user
+                    WHERE answer = :answer
+                        AND user = :user
+                    """, Long.class)
+                    .setParameter("answer", answer)
+                    .setParameter("user", user)
+                    .getSingleResult() > 0;
+        } catch (NoResultException e) {
+            return false;
+        }
     }
 
     @Override
