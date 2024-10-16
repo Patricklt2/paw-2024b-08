@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS answers
     user_id    BIGINT NOT NULL,
     thread_id  BIGINT NOT NULL,
     body       TEXT   NOT NULL,
+    level      BIGINT NOT NULL DEFAULT 0,
     created_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
 
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
@@ -184,7 +185,6 @@ CREATE TABLE IF NOT EXISTS answer_replies
 (
     parent_id BIGINT NOT NULL,
     reply_id  BIGINT NOT NULL,
-    level BIGINT NOT NULL,
 
     PRIMARY KEY(reply_id),
     FOREIGN KEY (parent_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT,
@@ -208,13 +208,13 @@ GROUP BY t.id,
 
 CREATE VIEW IF NOT EXISTS answers_view AS
 SELECT a.*,
-    COALESCE(ar.level, 0) as level,
+    ar.parent_id AS parent_id,
     (ah.answer_id IS NOT NULL) AS is_hidden,
     COALESCE(COUNT(au.user_id), 0) AS votes_count
 FROM answers a
     LEFT JOIN answer_upvotes au ON au.answer_id = a.id
-    LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
+    LEFT JOIN answer_hidden ah ON ah.answer_id = a.id,
     LEFT JOIN answer_replies ar ON ar.reply_id = a.id
 GROUP BY a.id,
     ah.answer_id,
-    ar.level;
+    ar.parent_id;

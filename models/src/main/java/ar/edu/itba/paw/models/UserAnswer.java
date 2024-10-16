@@ -35,11 +35,15 @@ public class UserAnswer extends UserContent {
     @JoinTable(name = "answer_attachments", joinColumns = @JoinColumn(name = "answer_id"), inverseJoinColumns = @JoinColumn(name = "image_id"))
     private List<Long> attachments;
 
-    @Column(insertable = false, updatable = false)
+    @Column
     private long level;
 
     @Column(name = "votes_count", insertable = false, updatable = false)
     private long votesCount;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id", insertable = false, updatable = false)
+    private UserAnswer parent;
 
     @OneToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "answer_replies", joinColumns = @JoinColumn(name = "parent_id"), inverseJoinColumns = @JoinColumn(name = "reply_id"))
@@ -60,6 +64,7 @@ public class UserAnswer extends UserContent {
         super(user, body);
         this.thread = thread;
         this.attachments = attachments;
+        this.level = 0;
     }
 
     @Override
@@ -84,6 +89,13 @@ public class UserAnswer extends UserContent {
      */
     public long getLevel() {
         return level;
+    }
+
+    /**
+     * @return The parent answer that this answer is a reply to.
+     */
+    public UserAnswer getParent() {
+        return parent;
     }
 
     /**
