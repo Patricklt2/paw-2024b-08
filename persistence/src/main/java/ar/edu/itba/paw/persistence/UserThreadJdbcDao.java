@@ -837,43 +837,4 @@ public class UserThreadJdbcDao implements UserThreadDao {
             return query;
         }
     }
-
-    public enum Filters {
-        All(),
-        Open(ReportStatus.OPEN, false),
-        Approved(ReportStatus.APPROVED),
-        Rejected(ReportStatus.REJECTED);
-
-        final String query;
-        final boolean includeHidden;
-
-        Filters(final ReportStatus status, final boolean includeHidden) {
-            this.query = query(status.toString());
-            this.includeHidden = includeHidden;
-        }
-
-        Filters(final ReportStatus status) {
-            this(status, true);
-        }
-
-        Filters() {
-            this.query = "";
-            this.includeHidden = true;
-        }
-
-        private static String query(final String status) {
-            return String.format("WHERE rs.status = '%s'", status);
-        }
-
-        public String getQueryFor(Class<?> containerClass) {
-            return includeHidden ? query
-                    : String.format("%s AND %s", query,
-                            containerClass.equals(UserThread.class) ? "th.thread_id IS NULL" : "ah.answer_id IS NULL");
-        }
-
-        @Override
-        public String toString() {
-            return query;
-        }
-    }
 }
