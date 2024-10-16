@@ -1,0 +1,32 @@
+package ar.edu.itba.paw.models;
+
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.OneToOne;
+import javax.persistence.Table;
+
+/**
+ * Represents a hidden answer entry.
+ */
+@Entity
+@Table(name = "answer_hidden")
+public class UserAnswerHidden {
+    @Id
+    @OneToOne
+    @JoinColumn(name = "answer_id")
+    private UserAnswer answer;
+
+    @SuppressWarnings("unused")
+    UserAnswerHidden() {
+        // Happy Hibernate noises
+    }
+
+    public UserAnswerHidden(final UserAnswer answer) {
+        this.answer = answer;
+    }
+
+    public UserAnswer getAnswer() {
+        return answer;
+    }
+}
