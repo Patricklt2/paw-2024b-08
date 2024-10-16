@@ -186,7 +186,7 @@ public class User implements Identified<Long> {
         return Objects.equals(id, other.getId()) &&
                 Objects.equals(email, other.getEmail()) &&
                 Objects.equals(profilePicture, other.getProfilePicture()) &&
-                Objects.equals(roles, other.getRoles());
+                Objects.equals(roles, other.roles);
     }
 
     @Override
