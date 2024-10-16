@@ -106,6 +106,15 @@ public class UserThread extends UserContent {
     }
 
     /**
+     * @param correct The correct answer to the thread.
+     * @return This thread.
+     */
+    public UserThread setCorrect(final UserAnswer correct) {
+        this.correct = correct;
+        return this;
+    }
+
+    /**
      * @return The username of the owner of the thread.
      */
     public String getOwner() {

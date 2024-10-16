@@ -1,159 +1,40 @@
 package ar.edu.itba.paw.persistence;
 
-import java.sql.Array;
-import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.Set;
 
-import javax.sql.DataSource;
+import javax.persistence.EntityExistsException;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
 
 import ar.edu.itba.paw.models.*;
+
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 @Repository
 public class UserThreadJdbcDao implements UserThreadDao {
-    private final JdbcTemplate jdbcTemplate;
-
-    private final SimpleJdbcInsert jdbcInsert;
-    private final SimpleJdbcInsert closedTJdbcInsert;
-    private final SimpleJdbcInsert tagsJdbcInsert;
-    private final SimpleJdbcInsert attachmentsJdbcInsert;
-    private final SimpleJdbcInsert reportsJdbcInsert;
-    private final SimpleJdbcInsert hiddenJdbcInsert;
-
-    private static final RowMapper<UserThread> ROW_MAPPER = (rs, rowNum) -> {
-        final Array tagsArray = rs.getArray("tags");
-        final List<Tag> tags = Objects.isNull(tagsArray)
-                ? List.of()
-                // Please, don't ask
-                : Arrays.stream((Object[]) tagsArray.getArray()).map(o -> {
-                    final String[] parts = ((String) o).split(":");
-                    return new Tag(Long.parseLong(parts[0]), parts[1]);
-                }).toList();
-
-        final Array attachmentsArray = rs.getArray("attachments");
-        final List<Long> attachments = Objects.isNull(attachmentsArray)
-                ? List.of()
-                // Please, don't ask
-                : Arrays.stream((Object[]) attachmentsArray.getArray()).map(o -> (Long) o).toList();
-
-        return new UserThread(
-                rs.getLong("id"),
-                new UserWithoutRoles(rs.getLong("user_id"),
-                        rs.getString("email"),
-                        rs.getLong("image_id")),
-                rs.getString("title"),
-                rs.getString("body"),
-                rs.getTimestamp("created_at"),
-                rs.getLong("correct"),
-                rs.getBoolean("is_closed"),
-                rs.getLong("answer_count"),
-                tags,
-                attachments,
-                rs.getBoolean("is_hidden"));
-    };
-
-    private static final RowMapper<UserThreadReport> REPORT_ROW_MAPPER = (rs, rownum) -> {
-        final Array tagsArray = rs.getArray("tags");
-        final List<Tag> tags = Objects.isNull(tagsArray)
-                ? List.of()
-                // Please, don't ask
-                : Arrays.stream((Object[]) tagsArray.getArray()).map(o -> {
-                    final String[] parts = ((String) o).split(":");
-                    return new Tag(Long.parseLong(parts[0]), parts[1]);
-                }).toList();
-
-        final Array attachmentsArray = rs.getArray("attachments");
-        final List<Long> attachments = Objects.isNull(attachmentsArray)
-                ? List.of()
-                // Please, don't ask
-                : Arrays.stream((Object[]) attachmentsArray.getArray()).map(o -> (Long) o).toList();
-
-        return new UserThreadReport(rs.getLong("tr_id"),
-                new UserWithoutRoles(rs.getLong("u_id"),
-                        rs.getString("u_email"),
-                        rs.getLong("u_image_id")),
-                new UserThread(rs.getLong("t_id"),
-                        new UserWithoutRoles(rs.getLong("ru_id"),
-                                rs.getString("ru_email"),
-                                rs.getLong("ru_image_id")),
-                        rs.getString("t_title"),
-                        rs.getString("t_body"),
-                        rs.getTimestamp("t_created_at"),
-                        rs.getLong("t_correct"),
-                        rs.getBoolean("is_closed"),
-                        rs.getLong("answer_count"),
-                        tags, attachments,
-                        rs.getBoolean("is_hidden")),
-                rs.getString("tr_report_reason"),
-                rs.getTimestamp("tr_created_at"),
-                ReportStatus.valueOf(rs.getString("rs_status")));
-    };
-
-    public UserThreadJdbcDao(final DataSource ds) {
-        jdbcTemplate = new JdbcTemplate(ds);
-
-        jdbcInsert = new SimpleJdbcInsert(ds).withTableName("threads").usingGeneratedKeyColumns("id", "created_at");
-        closedTJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_closed");
-        tagsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_tags");
-        attachmentsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_attachments");
-        reportsJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_reports").usingGeneratedKeyColumns("id", "created_at");
-        hiddenJdbcInsert = new SimpleJdbcInsert(ds).withTableName("thread_hidden");
-    }
+    @PersistenceContext
+    private EntityManager em;
 
     @Override
-    public UserThread create(UserWithoutRoles user, String title, String body, List<Tag> tags,
-            List<Image> attachments) {
-        Map<String, Object> data = Map.of("user_id", user.getId(), "title", title, "body", body);
-
-        long id;
-        try {
-            id = ((Number) Objects.requireNonNull(jdbcInsert.executeAndReturnKeyHolder(data).getKeys()).get("id"))
-                    .longValue();
-        } catch (DataIntegrityViolationException e) {
-            // I _think_ that's the only possible reason for a
-            // DataIntegrityViolationException here
-            throw new InvalidEntryException("User doesn't exists", e);
-        } catch (NullPointerException e) {
-            throw new IllegalStateException("Unexpected error creating thread (KeyHolder is null)", e);
-        }
-
-        Timestamp createdAt = new Timestamp(System.currentTimeMillis());
+    public UserThread create(User user, String title, String body, List<Tag> tags, List<Image> attachments) {
+        final Set<Long> attachmentIds = new HashSet<>(attachments.stream().map(Image::getId).toList());
+        final UserThread data = new UserThread(user, title, body, attachmentIds, new HashSet<>(tags));
 
         try {
-            tags.forEach(tag -> {
-                Map<String, Long> tagData = Map.of("thread_id", id, "tag_id", tag.getId());
-                tagsJdbcInsert.execute(tagData);
-            });
+            em.persist(data);
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Tags not found in DB", e);
+            throw new InvalidEntryException("User or thread not found", e);
+        } catch (EntityExistsException e) {
+            throw new InvalidEntryException("Thread already exists", e);
         }
 
-        try {
-            attachments.forEach(attch -> {
-                Map<String, Long> imageData = Map.of("thread_id", id, "image_id", attch.getId());
-                attachmentsJdbcInsert.execute(imageData);
-            });
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Attachment not found in DB", e);
-        }
-
-        UserThread ut = new UserThread(id, user, title, body, createdAt, null);
-        ut.setTags(tags);
-        ut.setAttachments(attachments.stream().map(Image::getId).toList());
-
-        return ut;
+        return data;
     }
 
     /**
@@ -165,44 +46,25 @@ public class UserThreadJdbcDao implements UserThreadDao {
      * @return A list of paginated threads in the specified page.
      */
     private Pagination<UserThread> getPaginatedSorted(final int pageNum, final int pageSize, Orders order) {
-        final String query = String.format("""
-                SELECT t.*,
-                    u.email,
-                    u.image_id,
-                    (tc.thread_id IS NOT NULL) AS is_closed,
-                    (th.thread_id IS NOT NULL) AS is_hidden,
-                    COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count,
-                    ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
-                    ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
-                FROM threads t
-                    JOIN users u ON t.user_id = u.id
-                    LEFT JOIN thread_closed tc ON t.id = tc.thread_id
-                    LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                    LEFT JOIN answers a ON t.id = a.thread_id
-                    LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
-                    LEFT JOIN thread_tags tt ON t.id = tt.thread_id
-                    LEFT JOIN tags t2 ON tt.tag_id = t2.id
-                    LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
-                WHERE th.thread_id IS NULL
-                GROUP BY t.id,
-                    u.id,
-                    tc.thread_id,
-                    th.thread_id
-                %s
-                LIMIT ? OFFSET ?;
-                """, order);
+        final String query = String
+                .format("""
+                        FROM UserThread
+                        WHERE NOT isHidden
+                        %s, createdAt DESC
+                        """, order);
 
-        final List<UserThread> uts = jdbcTemplate
-                .query(query,
-                        ROW_MAPPER, pageSize, (pageNum - 1) * pageSize)
-                .stream().toList();
+        final List<UserThread> threads = em.createQuery(query, UserThread.class)
+                .setFirstResult((pageNum - 1) * pageSize)
+                .setMaxResults(pageSize)
+                .getResultList();
 
-        final long total = Objects
-                .requireNonNull(jdbcTemplate.queryForObject(
-                        "SELECT COUNT(*) FROM threads t WHERE t.id NOT IN (SELECT thread_id FROM thread_hidden)",
-                        Long.class));
+        final long total = (long) Objects
+                .requireNonNull(em.createQuery("""
+                        FROM UserThread
+                        WHERE NOT isHidden
+                        """, Long.class).getSingleResult());
 
-        return new Pagination<>(uts, pageNum, pageSize, total);
+        return new Pagination<>(threads, pageNum, pageSize, total);
     }
 
     @Override
@@ -226,108 +88,68 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
-    public Optional<UserThread> findById(long id) {
-        return jdbcTemplate
-                .query("""
-                        SELECT t.*,
-                            u.email,
-                            u.image_id,
-                            (tc.thread_id IS NOT NULL) AS is_closed,
-                            (th.thread_id IS NOT NULL) AS is_hidden,
-                            COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count,
-                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
-                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
-                        FROM threads t
-                            JOIN users u ON t.user_id = u.id
-                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
-                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                            LEFT JOIN answers a ON t.id = a.thread_id
-                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
-                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
-                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
-                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
-                        WHERE t.id = ?
-                        GROUP BY t.id,
-                            u.id,
-                            tc.thread_id,
-                            th.thread_id;
-                        """, ROW_MAPPER, id)
-                .stream()
-                .findFirst();
+    public UserThread find(long id) {
+        return em.find(UserThread.class, id);
     }
 
     /**
-     * Retrieve the threads by the user's id in the DB
+     * Retrieve the user's threads in the DB
      *
-     * @param id       The user's id to search for.
+     * @param user     The user to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @param order    Order to be sorted by.
      * @return A list of paginated threads that the user has created.
      */
-    private Pagination<UserThread> findByUserIdPaginatedSorted(final long id, final int pageNum, final int pageSize,
+    private Pagination<UserThread> findByUserPaginatedSorted(final User user, final int pageNum, final int pageSize,
             Orders order) {
         final String query = String.format("""
-                SELECT t.*,
-                    u.email,
-                    u.image_id,
-                    (tc.thread_id IS NOT NULL) AS is_closed,
-                    (th.thread_id IS NOT NULL) AS is_hidden,
-                    COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count,
-                    ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
-                    ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
-                FROM threads t
-                    JOIN users u ON t.user_id = u.id
-                    LEFT JOIN thread_closed tc ON t.id = tc.thread_id
-                    LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                    LEFT JOIN answers a ON t.id = a.thread_id
-                    LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
-                    LEFT JOIN thread_tags tt ON t.id = tt.thread_id
-                    LEFT JOIN tags t2 ON tt.tag_id = t2.id
-                    LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
-                WHERE t.user_id = ? AND th.thread_id IS NULL
-                GROUP BY t.id,
-                    u.id,
-                    tc.thread_id,
-                    th.thread_id
-                %s
-                LIMIT ? OFFSET ?;
+                FROM UserThread
+                WHERE user = :user
+                    AND NOT isHidden
+                %s, createdAt DESC
                 """, order);
 
-        final List<UserThread> uts = jdbcTemplate
-                .query(query,
-                        ROW_MAPPER, id, pageSize, (pageNum - 1) * pageSize)
-                .stream().toList();
+        final List<UserThread> threads = em.createQuery(query, UserThread.class)
+                .setParameter("user", user)
+                .setFirstResult((pageNum - 1) * pageSize)
+                .setMaxResults(pageSize)
+                .getResultList();
 
-        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM threads t WHERE t.user_id = ? AND t.id NOT IN (SELECT thread_id FROM thread_hidden)",
-                Long.class, id));
+        final long total = Objects.requireNonNull(em.createQuery("""
+                SELECT COUNT(*)
+                FROM UserThread
+                WHERE user = :user
+                    AND NOT isHidden
+                """, Long.class)
+                .setParameter("user", user)
+                .getSingleResult());
 
-        return new Pagination<>(uts, pageNum, pageSize, total);
+        return new Pagination<>(threads, pageNum, pageSize, total);
     }
 
     @Override
-    public Pagination<UserThread> findByUserIdPaginatedCreatedAtAsc(final long id, final int pageNum,
+    public Pagination<UserThread> findByUserPaginatedCreatedAtAsc(final User user, final int pageNum,
             final int pageSize) {
-        return findByUserIdPaginatedSorted(id, pageNum, pageSize, Orders.CreatedAtAsc);
+        return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.CreatedAtAsc);
     }
 
     @Override
-    public Pagination<UserThread> findByUserIdPaginatedCreatedAtDesc(final long id, final int pageNum,
+    public Pagination<UserThread> findByUserPaginatedCreatedAtDesc(final User user, final int pageNum,
             final int pageSize) {
-        return findByUserIdPaginatedSorted(id, pageNum, pageSize, Orders.CreatedAtDesc);
+        return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.CreatedAtDesc);
     }
 
     @Override
-    public Pagination<UserThread> findByUserIdPaginatedAnswerCountAsc(final long id, final int pageNum,
+    public Pagination<UserThread> findByUserPaginatedAnswerCountAsc(final User user, final int pageNum,
             final int pageSize) {
-        return findByUserIdPaginatedSorted(id, pageNum, pageSize, Orders.AnswerCountAsc);
+        return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.AnswerCountAsc);
     }
 
     @Override
-    public Pagination<UserThread> findByUserIdPaginatedAnswerCountDesc(final long id, final int pageNum,
+    public Pagination<UserThread> findByUserPaginatedAnswerCountDesc(final User user, final int pageNum,
             final int pageSize) {
-        return findByUserIdPaginatedSorted(id, pageNum, pageSize, Orders.AnswerCountDesc);
+        return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.AnswerCountDesc);
     }
 
     /**
@@ -346,64 +168,30 @@ public class UserThreadJdbcDao implements UserThreadDao {
             throw new IllegalArgumentException("Empty tags list");
         }
 
-        // PAIN
-        final String tags_rows = String.join(",",
-                new ArrayList<>(Collections.nCopies(tags.size(), "(CAST(? AS BIGINT))")));
-
         final String sql = String
                 .format("""
-                        SELECT t.*,
-                            u.email,
-                            u.image_id,
-                            (tc.thread_id IS NOT NULL) AS is_closed,
-                            (th.thread_id IS NOT NULL) AS is_hidden,
-                            COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count,
-                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
-                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
-                        FROM threads t
-                            JOIN users u ON t.user_id = u.id
-                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
-                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                            LEFT JOIN answers a ON t.id = a.thread_id
-                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
-                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
-                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
-                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
-                        GROUP BY t.id,
-                            u.id,
-                            tc.thread_id,
-                            th.thread_id,
-                            u.image_id
-                        HAVING th.thread_id IS NULL
-                            AND ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s]
+                        FROM UserThread
+                        WHERE NOT isHidden
+                            AND tags && ARRAY [:tags]
                         %s, t.created_at DESC
-                        LIMIT ? OFFSET ?;
-                        """, tags_rows, order);
+                        """, order);
 
-        List<Long> args = new ArrayList<>(tags);
-        args.add(Integer.valueOf(pageSize).longValue());
-        args.add(Integer.valueOf((pageNum - 1) * pageSize).longValue());
+        final List<UserThread> threads = em.createQuery(sql, UserThread.class)
+                .setParameter("tags", tags)
+                .setFirstResult((pageNum - 1) * pageSize)
+                .setMaxResults(pageSize)
+                .getResultList();
 
-        final List<UserThread> uts = jdbcTemplate.query(sql, ROW_MAPPER, args.toArray())
-                .stream()
-                .toList();
+        final long total = Objects.requireNonNull(em.createQuery("""
+                SELECT COUNT(*)
+                FROM UserThread
+                WHERE NOT isHidden
+                    AND tags && ARRAY [:tags]
+                """, Long.class)
+                .setParameter("tags", tags)
+                .getSingleResult());
 
-        final String countSql = String
-                .format("""
-                        SELECT COUNT(*)
-                        FROM (
-                                SELECT DISTINCT t.id
-                                FROM threads t
-                                    JOIN thread_tags tt ON t.id = tt.thread_id
-                                WHERE t.id NOT IN (SELECT thread_id FROM thread_hidden)
-                                GROUP BY t.id
-                                HAVING ARRAY_AGG(DISTINCT tt.tag_id) && ARRAY [%s]
-                            ) AS use_less;
-                        """, tags_rows);
-
-        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(countSql, Long.class, tags.toArray()));
-
-        return new Pagination<>(uts, pageNum, pageSize, total);
+        return new Pagination<>(threads, pageNum, pageSize, total);
     }
 
     @Override
@@ -443,65 +231,38 @@ public class UserThreadJdbcDao implements UserThreadDao {
                     .replaceAll("\\s+", ":* & ") + ":*";
         }
 
-        return jdbcTemplate
-                .query("""
-                        SELECT t.*,
-                            u.email,
-                            u.image_id,
-                            (tc.thread_id IS NOT NULL) AS is_closed,
-                            (th.thread_id IS NOT NULL) AS is_hidden,
-                            COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count,
-                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
-                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments,
-                            ts_rank_cd(
-                                to_tsvector('english', t.title || ' ' || t.body),
-                                to_tsquery('english', ?)
-                            ) AS rank
-                        FROM threads t
-                            JOIN users u ON t.user_id = u.id
-                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
-                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                            LEFT JOIN answers a ON t.id = a.thread_id
-                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id 
-                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
-                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
-                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
-                        WHERE to_tsquery('english', ?) @@ to_tsvector('english', t.title || ' ' || t.body) AND th.thread_id IS NULL
-                        GROUP BY tc.thread_id,
-                            t.id,
-                            u.id,
-                            th.thread_id
-                        ORDER BY rank DESC
-                        LIMIT 10;
-                        """,
-                        ROW_MAPPER,
-                        processedQueryStr, processedQueryStr)
-                .stream()
-                .toList();
+        if (processedQueryStr.isBlank()) {
+            return List.of();
+        }
+
+        return em.createQuery("""
+                FROM UserThread
+                WHERE to_tsquery('english', :query) @@ to_tsvector('english', title || ' ' || body)
+                    AND NOT isHidden
+                ORDER BY ts_rank_cd(
+                    to_tsvector('english', title || ' ' || body),
+                    to_tsquery('english', :query)
+                ) DESC
+                """, UserThread.class)
+                .setParameter("query", processedQueryStr)
+                .setMaxResults(10)
+                .getResultList();
     }
 
     @Override
-    public UserThreadReport reportUserThread(final UserWithoutRoles user, final UserThread reportedThread,
+    public UserThreadReport reportUserThread(final User user, final UserThread reportedThread,
             final String reportReason) {
-        final long status_id = Objects.requireNonNull(jdbcTemplate
-                .queryForObject("SELECT id FROM report_status WHERE status LIKE ?", long.class,
-                        ReportStatus.OPEN.toString()));
+        final UserThreadReport data = new UserThreadReport(user, reportedThread, reportReason);
 
-        Map<String, Object> data = Map.of("user_id", user.getId(), "thread_id", reportedThread.getId(), "reported_id",
-                reportedThread.getUser().getId(), "report_reason", reportReason, "report_status", status_id);
-
-        long id;
         try {
-            id = ((Number) Objects.requireNonNull(reportsJdbcInsert.executeAndReturnKeyHolder(data).getKeys())
-                    .get("id"))
-                    .longValue();
+            em.persist(data);
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Thread, User, or reported User doesn't exist", e);
+            throw new InvalidEntryException("User or thread not found", e);
+        } catch (EntityExistsException e) {
+            throw new InvalidEntryException("Report already exists", e);
         }
 
-        Timestamp createdAt = new Timestamp(System.currentTimeMillis());
-
-        return new UserThreadReport(id, user, reportedThread, reportReason, createdAt, ReportStatus.OPEN);
+        return data;
     }
 
     /**
@@ -513,306 +274,190 @@ public class UserThreadJdbcDao implements UserThreadDao {
      * @return A list of paginated thread reports.
      */
     private Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize,
-            Filters filter) {
+            ReportFilters filter) {
         final String query = String
                 .format("""
-                        SELECT DISTINCT tr.id AS tr_id,
-                            tr.report_reason AS tr_report_reason,
-                            tr.created_at AS tr_created_at,
-                            rs.status AS rs_status,
-                            u.id AS u_id,
-                            u.email AS u_email,
-                            u.image_id AS u_image_id,
-                            t.id AS t_id,
-                            t.title AS t_title,
-                            t.body AS t_body,
-                            t.created_at AS t_created_at,
-                            t.correct AS t_correct,
-                            ru.id AS ru_id,
-                            ru.email AS ru_email,
-                            ru.image_id AS ru_image_id,
-                            (tc.thread_id IS NOT NULL) AS is_closed,
-                            (th.thread_id IS NOT NULL) AS is_hidden,
-                            COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count,
-                            ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
-                            ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
-                        FROM thread_reports tr
-                            JOIN report_status rs ON tr.report_status = rs.id
-                            JOIN users u ON tr.user_id = u.id
-                            JOIN threads t ON tr.thread_id = t.id
-                            JOIN users ru ON t.user_id = ru.id
-                            LEFT JOIN thread_closed tc ON t.id = tc.thread_id
-                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                            LEFT JOIN answers a ON t.id = a.thread_id
-                            LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
-                            LEFT JOIN thread_tags tt ON t.id = tt.thread_id
-                            LEFT JOIN tags t2 ON tt.tag_id = t2.id
-                            LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
+                        FROM UserThreadReport tr
+                            JOIN tr.reportedThread content
+                            JOIN tr.reportStatus statuses
                         %s
-                        GROUP BY tr.id,
-                            rs.id,
-                            u.id,
-                            t.id,
-                            ru.id,
-                            a.id,
-                            tc.thread_id,
-                            ta.thread_id,
-                            ta.image_id,
-                            tt.thread_id,
-                            th.thread_id,
-                            u.image_id
-                        ORDER BY t.created_at DESC
-                        LIMIT ? OFFSET ?;
-                        """,
-                        filter.getQueryFor(UserThread.class));
+                        ORDER BY tr.createdAt DESC
+                        """, filter.getQuery());
 
-        List<UserThreadReport> reports = jdbcTemplate.query(query,
-                REPORT_ROW_MAPPER,
-                pageSize, (pageNum - 1) * pageSize).stream().toList();
+        final List<UserThreadReport> reports = em.createQuery(query, UserThreadReport.class)
+                .setFirstResult((int) ((pageNum - 1) * pageSize))
+                .setMaxResults((int) pageSize)
+                .getResultList();
 
         final String totalQuery = String
                 .format("""
                         SELECT COUNT(*)
-                        FROM thread_reports tr
-                            JOIN report_status rs ON tr.report_status = rs.id
-                            JOIN threads t ON t.id = tr.thread_id
-                            LEFT JOIN thread_hidden th ON t.id = th.thread_id
+                        FROM UserThreadReport tr
+                            JOIN tr.reportedThread content
+                            JOIN tr.reportStatus statuses
                         %s
-                        """, filter.getQueryFor(UserThread.class));
+                        """, filter.getQuery());
 
-        final long total = Objects.requireNonNull(jdbcTemplate.queryForObject(totalQuery, Long.class));
+        final long total = (long) Objects
+                .requireNonNull(em.createQuery(totalQuery, Long.class).getSingleResult());
 
         return new Pagination<>(reports, pageNum, pageSize, total);
     }
 
     @Override
     public Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, Filters.Open);
+        return getThreadReportsPaginated(pageNum, pageSize, ReportFilters.Open);
     }
 
     @Override
     public Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, Filters.Approved);
+        return getThreadReportsPaginated(pageNum, pageSize, ReportFilters.Approved);
     }
 
     @Override
     public Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, Filters.Rejected);
+        return getThreadReportsPaginated(pageNum, pageSize, ReportFilters.Rejected);
     }
 
     @Override
     public Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, Filters.All);
+        return getThreadReportsPaginated(pageNum, pageSize, ReportFilters.All);
     }
 
     @Override
-    public Optional<UserThreadReport> getThreadReportById(final long reportId) {
-        return jdbcTemplate.query("SELECT tr.id AS tr_id, " +
-                "u.id AS u_id, " +
-                "u.email AS u_email, " +
-                "u.image_id AS u_image_id, " +
-                "t.id AS t_id, " +
-                "ru.id AS ru_id, " +
-                "ru.email AS ru_email, " +
-                "ru.image_id AS ru_image_id, " +
-                "t.title AS t_title, " +
-                "t.body AS t_body, " +
-                "t.created_at AS t_created_at, " +
-                "t.correct AS t_correct, " +
-                "tr.report_reason AS tr_report_reason, " +
-                "tr.created_at AS tr_created_at, " +
-                "rs.status AS rs_status, " +
-                "(tc.thread_id IS NOT NULL) AS is_closed, " +
-                "(th.thread_id IS NOT NULL) AS is_hidden, " +
-                "COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count, " +
-                "ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags, " +
-                "ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments " +
-                "FROM thread_reports tr " +
-                "JOIN report_status rs ON tr.report_status = rs.id " +
-                "JOIN users u ON tr.user_id = u.id " +
-                "JOIN threads t ON tr.thread_id = t.id " +
-                "JOIN users ru ON t.user_id = ru.id " +
-                "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
-                "LEFT JOIN thread_hidden th ON t.id = th.thread_id " +
-                "LEFT JOIN answers a ON t.id = a.thread_id " +
-                "LEFT JOIN answer_hidden ah ON a.id = ah.answer_id " +
-                "LEFT JOIN thread_tags tt ON t.id = tt.thread_id " +
-                "LEFT JOIN tags t2 ON tt.tag_id = t2.id " +
-                "LEFT JOIN thread_attachments ta ON t.id = ta.thread_id " +
-                "WHERE tr.id = ? " +
-                "GROUP BY tr.id," +
-                "u.id, " +
-                "tc.thread_id, " +
-                "rs.id, " +
-                "a.id, " +
-                "ru.id, " +
-                "ta.thread_id, " +
-                "ta.image_id, " +
-                "t.id, " +
-                "tt.thread_id, " +
-                "u.image_id, " +
-                "tt.tag_id, " +
-                "t2.id," +
-                "th.thread_id " +
-                "ORDER BY t.created_at DESC", REPORT_ROW_MAPPER, reportId).stream().findFirst();
+    public UserThreadReport findThreadReport(final long id) {
+        return em.find(UserThreadReport.class, id);
     }
 
     @Override
-    public Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum,
+    public Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
             final int pageSize) {
-        List<UserThreadReport> reports = jdbcTemplate.query("SELECT tr.id AS tr_id, " +
-                "u.id AS u_id, " +
-                "u.email AS u_email, " +
-                "u.image_id AS u_image_id, " +
-                "t.id AS t_id, " +
-                "ru.id AS ru_id, " +
-                "ru.email AS ru_email, " +
-                "ru.image_id AS ru_image_id, " +
-                "t.title AS t_title, " +
-                "t.body AS t_body, " +
-                "t.created_at AS t_created_at, " +
-                "t.correct AS t_correct, " +
-                "tr.report_reason AS tr_report_reason, " +
-                "tr.created_at AS tr_created_at, " +
-                "rs.status AS rs_status, " +
-                "(tc.thread_id IS NOT NULL) AS is_closed, " +
-                "(th.thread_id IS NOT NULL) AS is_hidden, " +
-                "COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count, " +
-                "ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags, " +
-                "ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments " +
-                "FROM thread_reports tr " +
-                "JOIN report_status rs ON tr.report_status = rs.id " +
-                "JOIN users u ON tr.user_id = u.id " +
-                "JOIN threads t ON tr.thread_id = t.id " +
-                "JOIN users ru ON t.user_id = ru.id " +
-                "LEFT JOIN thread_closed tc ON t.id = tc.thread_id " +
-                "LEFT JOIN thread_hidden th ON t.id = th.thread_id " +
-                "LEFT JOIN answers a ON t.id = a.thread_id " +
-                "LEFT JOIN answer_hidden ah ON a.id = ah.answer_id " +
-                "LEFT JOIN thread_tags tt ON t.id = tt.thread_id " +
-                "LEFT JOIN tags t2 ON tt.tag_id = t2.id " +
-                "LEFT JOIN thread_attachments ta ON t.id = ta.thread_id " +
-                "WHERE ru.id = ? " +
-                "GROUP BY tr.id," +
-                "u.id, " +
-                "tc.thread_id, " +
-                "rs.id, " +
-                "a.id, " +
-                "ru.id, " +
-                "ta.thread_id, " +
-                "ta.image_id, " +
-                "u.image_id, " +
-                "t.id, " +
-                "tt.thread_id, " +
-                "tt.tag_id, " +
-                "t2.id, " +
-                "th.thread_id " +
-                "ORDER BY t.created_at DESC " +
-                "LIMIT ? OFFSET ?",
-                REPORT_ROW_MAPPER,
-                userId, pageSize, (pageNum - 1) * pageSize).stream().toList();
+        final List<UserThreadReport> reports = em.createQuery("""
+                FROM UserThreadReport tr
+                WHERE tr.reportedThread.user = :user
+                ORDER BY tr.createdAt DESC
+                """, UserThreadReport.class)
+                .setParameter("user", user)
+                .setFirstResult((pageNum - 1) * pageSize)
+                .setMaxResults(pageSize)
+                .getResultList();
 
-        final long total = Objects
-                .requireNonNull(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM thread_reports tr " +
-                        "JOIN threads t ON tr.thread_id = t.id " +
-                        "WHERE t.user_id = ?", Long.class, userId));
+        final long total = (long) Objects
+                .requireNonNull(em.createQuery("""
+                        SELECT COUNT(*)
+                        FROM UserThreadReport tr
+                        WHERE tr.reportedThread.user = :user
+                        """, Long.class).getSingleResult());
 
         return new Pagination<>(reports, pageNum, pageSize, total);
     }
 
     @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
-        jdbcTemplate.update("UPDATE threads SET correct = ? WHERE id = ?", answer.getId(), thread.getId());
+        em.merge(thread.setCorrect(answer));
     }
 
     @Override
-    public void deleteByThreadId(final long threadId) {
-        jdbcTemplate.update("UPDATE threads SET correct = NULL WHERE id = ?", threadId);
-        jdbcTemplate.update("DELETE FROM threads WHERE id = ?", threadId);
+    public void delete(final UserThread thread) {
+        em.remove(thread);
     }
 
     @Override
-    public void closeThreadById(final long threadId) {
+    public void close(final UserThread thread) {
+        final UserThreadClosed data = new UserThreadClosed(thread);
+
         try {
-            closedTJdbcInsert.execute(Map.of("thread_id", threadId));
+            em.persist(data);
         } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Thread is already closed!", e);
+            throw new InvalidEntryException("User or thread not found", e);
+        } catch (EntityExistsException e) {
+            throw new InvalidEntryException("Thread is already closed", e);
         }
+
+        em.refresh(thread);
     }
 
     @Override
-    public void openThreadById(final long threadId) {
-        jdbcTemplate.update("DELETE FROM thread_closed WHERE thread_id = ?", threadId);
-    }
+    public void open(final UserThread thread) {
+        final UserThreadClosed data = em.find(UserThreadClosed.class, thread.getId());
 
-    @Override
-    public void hideThreadById(final long threadId) {
         try {
-            hiddenJdbcInsert.execute(Map.of("thread_id", threadId));
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Thread is already hidden!", e);
+            em.remove(data);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidEntryException("Thread is already open", e);
         }
+
+        em.refresh(thread);
     }
 
     @Override
-    public void unhideThreadById(final long threadId) {
-        jdbcTemplate.update("DELETE FROM thread_hidden WHERE thread_id = ?", threadId);
+    public void hide(final UserThread thread) {
+        final UserThreadHidden data = new UserThreadHidden(thread);
+
+        try {
+            em.persist(data);
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidEntryException("User or thread not found", e);
+        } catch (EntityExistsException e) {
+            throw new InvalidEntryException("Thread is already hidden", e);
+        }
+
+        em.refresh(thread);
     }
 
     @Override
-    public void setReportStatus(UserThreadReport userAnswerReport, ReportStatus status) {
-        final long status_id = Objects.requireNonNull(jdbcTemplate
-                .queryForObject("SELECT id FROM report_status WHERE status LIKE ?", long.class, status.toString()));
+    public void unhide(final UserThread thread) {
+        final UserThreadHidden data = em.find(UserThreadHidden.class, thread.getId());
 
-        jdbcTemplate.update("UPDATE thread_reports SET report_status = ? WHERE id = ?", status_id,
-                userAnswerReport.getId());
+        try {
+            em.remove(data);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidEntryException("Thread is already unhidden", e);
+        }
+
+        em.refresh(thread);
     }
 
     @Override
-    public Optional<UserThread> getRandomThread() {
-        return jdbcTemplate
-                .query("""
-                        WITH potential_threads AS (
-                            SELECT t.*,
-                                u.email,
-                                u.image_id,
-                                (tc.thread_id IS NOT NULL) AS is_closed,
-                                (th.thread_id IS NOT NULL) AS is_hidden,
-                                COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count,
-                                ARRAY_AGG(DISTINCT t2.id || ':' || t2.tag) FILTER (WHERE t2.tag IS NOT NULL) AS tags,
-                                ARRAY_AGG(DISTINCT ta.image_id) FILTER (WHERE ta.image_id IS NOT NULL) AS attachments
-                            FROM threads t
-                                JOIN users u ON t.user_id = u.id
-                                LEFT JOIN thread_closed tc ON t.id = tc.thread_id
-                                LEFT JOIN thread_hidden th ON t.id = th.thread_id
-                                LEFT JOIN answers a ON t.id = a.thread_id
-                                LEFT JOIN answer_hidden ah ON a.id = ah.answer_id 
-                                LEFT JOIN thread_tags tt ON t.id = tt.thread_id
-                                LEFT JOIN tags t2 ON tt.tag_id = t2.id
-                                LEFT JOIN thread_attachments ta ON t.id = ta.thread_id
-                            WHERE th.thread_id IS NULL
-                                AND t.correct IS NULL
-                                AND t.created_at >= NOW() - INTERVAL '7 day'
-                            GROUP BY t.id,
-                                u.id,
-                                tc.thread_id,
-                                th.thread_id
-                            HAVING COUNT(DISTINCT a.id) <= 3
-                        )
-                        SELECT *
-                        FROM potential_threads
-                        LIMIT 1 OFFSET (
-                                SELECT COUNT(*) * RANDOM()
-                                FROM potential_threads
-                            );
-                        """, ROW_MAPPER).stream().findFirst();
+    public void setReportStatus(UserThreadReport report, ReportStatus status) {
+        em.merge(report.setReportStatus(status));
+    }
+
+    @Override
+    public UserThread getRandomThread() {
+        final long total = (long) Objects
+                .requireNonNull(em.createQuery("""
+                        SELECT COUNT(*)
+                        FROM UserThread
+                        WHERE NOT isHidden
+                            AND correct IS NULL
+                            AND createdAt >= NOW() - INTERVAL '7 day'
+                            AND answerCount <= 3
+                        """, Long.class).getSingleResult());
+
+        if (total == 0) {
+            return null;
+        }
+
+        final long offset = (long) (Math.random() * total);
+
+        return em.createQuery("""
+                FROM UserThread
+                WHERE NOT isHidden
+                    AND correct IS NULL
+                    AND createdAt >= NOW() - INTERVAL '7 day'
+                    AND answerCount <= 3
+                """, UserThread.class)
+                .setFirstResult((int) offset)
+                .setMaxResults(1)
+                .getSingleResult();
     };
 
     private enum Orders {
-        CreatedAtAsc(asc("t.created_at")),
-        CreatedAtDesc(desc("t.created_at")),
-        AnswerCountAsc(asc("answer_count")),
-        AnswerCountDesc(desc("answer_count"));
+        CreatedAtAsc(asc("createdAt")),
+        CreatedAtDesc(desc("createdAt")),
+        AnswerCountAsc(asc("answerCount")),
+        AnswerCountDesc(desc("answerCount"));
 
         final String query;
 

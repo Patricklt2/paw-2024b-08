@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
-import java.util.Optional;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
@@ -17,10 +16,9 @@ public interface UserThreadDao {
      * @param attachments The thread's attachments.
      * @return The newly created thread.
      * @throws InvalidEntryException If the user doesn't exist.
-     * @throws IllegalStateException If the generated key is not found.
      * @throws InvalidEntryException If a tag doesn't exist.
      * @throws InvalidEntryException If an attchment doesn't exist.
-     * @implNote The attachments and tags are expected to be already stored.
+     * @apiNote The attachments and tags are expected to be already stored.
      */
     UserThread create(final User user, final String title, final String body, final List<Tag> tags,
             final List<Image> attachments);
@@ -31,7 +29,7 @@ public interface UserThreadDao {
      * @param id The thread's id to search for.
      * @return The thread if found.
      */
-    Optional<UserThread> findById(final long id);
+    UserThread find(final long id);
 
     /**
      * Search the threads by text in the DB
@@ -44,7 +42,7 @@ public interface UserThreadDao {
     List<UserThread> searchByText(final String queryText, final boolean requireAllTerms);
 
     /**
-     * Marks the answer as correct in the DB
+     * Mark the answer as correct in the DB
      *
      * @param thread The thread that the answer belongs to.
      * @param answer The answer to mark as correct.
@@ -54,41 +52,42 @@ public interface UserThreadDao {
     void markCorrect(final UserThread thread, final UserAnswer answer);
 
     /**
-     * Deletes a thread in the DB.
+     * Delete a thread in the DB.
      *
-     * @param threadId ID of the thread to be deleted.
+     * @param thread The thread to be deleted.
      */
-    void deleteByThreadId(final long threadId);
+    void delete(final UserThread thread);
 
     /**
-     * Closes a thread in the DB.
+     * Close a thread in the DB.
      *
-     * @param threadId ID of the thread to be closed.
+     * @param thread The thread to be closed.
      * @throws InvalidEntryException If the thread is already closed.
      */
-    void closeThreadById(final long threadId);
+    void close(final UserThread thread);
 
     /**
      * Open a thread in the DB.
      *
-     * @param threadId ID of the thread to be opened.
+     * @param threadId The thread to be opened.
      */
-    void openThreadById(final long threadId);
+    void open(final UserThread thread);
 
     /**
      * Hide a thread in the DB.
      *
-     * @param threadId ID of the thread to be hidden.
+     * @param threadId The thread to be hidden.
      * @throws InvalidEntryException If the thread is already hidden.
      */
-    void hideThreadById(final long threadId);
+    void hide(final UserThread thread);
 
     /**
-     * Unhides a thread in the DB.
+     * Unhide a thread in the DB.
      *
      * @param threadId ID of the thread to be unhidden.
+     * @throws InvalidEntryException If the thread is already unhidden.
      */
-    void unhideThreadById(final long threadId);
+    void unhide(final UserThread thread);
 
     /**
      * Reports a thread in the DB.
@@ -103,10 +102,10 @@ public interface UserThreadDao {
     /**
      * Retrieves a thread report by its id in the DB.
      *
-     * @param reportId The report's id to search for.
+     * @param id The report's id to search for.
      * @return The report if found.
      */
-    Optional<UserThreadReport> getThreadReportById(final long reportId);
+    UserThreadReport findThreadReport(final long id);
 
     /**
      * Retrieves the reports of a user's threads by its id in the DB.
@@ -116,7 +115,7 @@ public interface UserThreadDao {
      * @param pageSize The number of reports per page.
      * @return A list of paginated threads' reports.
      */
-    Pagination<UserThreadReport> getThreadReportsToUserIdPaginated(final long userId, final int pageNum,
+    Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
             final int pageSize);
 
     /**
@@ -172,7 +171,7 @@ public interface UserThreadDao {
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that the user has created.
      */
-    Pagination<UserThread> findByUserIdPaginatedCreatedAtAsc(final long id, final int pageNum, final int pageSize);
+    Pagination<UserThread> findByUserPaginatedCreatedAtAsc(final User user, final int pageNum, final int pageSize);
 
     /**
      * Retrieve the threads by the user's id in the DB, ordered by creation date
@@ -183,7 +182,7 @@ public interface UserThreadDao {
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that the user has created.
      */
-    Pagination<UserThread> findByUserIdPaginatedCreatedAtDesc(final long id, final int pageNum, final int pageSize);
+    Pagination<UserThread> findByUserPaginatedCreatedAtDesc(final User user, final int pageNum, final int pageSize);
 
     /**
      * Retrieve the threads by the user's id in the DB, ordered by answer count
@@ -194,7 +193,7 @@ public interface UserThreadDao {
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that the user has created.
      */
-    Pagination<UserThread> findByUserIdPaginatedAnswerCountAsc(final long id, final int pageNum, final int pageSize);
+    Pagination<UserThread> findByUserPaginatedAnswerCountAsc(final User user, final int pageNum, final int pageSize);
 
     /**
      * Retrieve the threads by the user's id in the DB, ordered by answer count
@@ -205,7 +204,7 @@ public interface UserThreadDao {
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that the user has created.
      */
-    Pagination<UserThread> findByUserIdPaginatedAnswerCountDesc(final long id, final int pageNum, final int pageSize);
+    Pagination<UserThread> findByUserPaginatedAnswerCountDesc(final User user, final int pageNum, final int pageSize);
 
     /**
      * Retrieves the threads that have all the specified tags in the DB, ordered by
@@ -298,9 +297,9 @@ public interface UserThreadDao {
     /**
      * Retrieve a random thread with potential to new answers in the DB.
      * 
-     * @implNote Potential threads must be created in the last week, be open and
-     *           visible, have less than 3 answers and no answer marked as correct.
-     * @return A random thread, if no thread matches the criteria, an empty optional
+     * @apiNote Potential threads must be created in the last week, be open and
+     *          visible, have less than 3 answers and no answer marked as correct.
+     * @return A random thread, if no thread matches the criteria, null
      */
-    Optional<UserThread> getRandomThread();
+    UserThread getRandomThread();
 }
