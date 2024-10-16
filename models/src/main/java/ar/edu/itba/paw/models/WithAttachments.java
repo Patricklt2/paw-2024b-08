@@ -1,14 +1,14 @@
 package ar.edu.itba.paw.models;
 
-import java.util.List;
+import java.util.Set;
 
 /**
- * Represents something with attachments (a list of the
+ * Represents something with attachments (a set of the
  * attachments' ids).
  */
 public interface WithAttachments {
     /**
-     * @return The attachment ids' list.
+     * @return The attachment ids' set.
      */
-    List<Long> getAttachments();
+    Set<Long> getAttachments();
 }

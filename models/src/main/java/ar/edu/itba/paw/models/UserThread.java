@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.models;
 
-import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -30,7 +30,7 @@ public class UserThread extends UserContent {
 
     @ManyToMany
     @JoinTable(name = "thread_attachments", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "image_id"))
-    private List<Long> attachments;
+    private Set<Long> attachments;
 
     @OneToOne
     @JoinColumn(insertable = false)
@@ -44,7 +44,7 @@ public class UserThread extends UserContent {
 
     @ManyToMany
     @JoinTable(name = "thread_tags", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
-    private List<Tag> tags;
+    private Set<Tag> tags;
 
     @SuppressWarnings("unused")
     UserThread() {
@@ -58,8 +58,8 @@ public class UserThread extends UserContent {
      * @param attachments The attachments of the thread.
      * @param tags        The tags of the thread.
      */
-    public UserThread(final User user, final String title, final String body, final List<Long> attachments,
-            final List<Tag> tags) {
+    public UserThread(final User user, final String title, final String body, final Set<Long> attachments,
+            final Set<Tag> tags) {
         super(user, body);
         this.title = title;
         this.attachments = attachments;
@@ -79,7 +79,7 @@ public class UserThread extends UserContent {
     }
 
     @Override
-    public List<Long> getAttachments() {
+    public Set<Long> getAttachments() {
         return attachments;
     }
 
@@ -115,7 +115,7 @@ public class UserThread extends UserContent {
     /**
      * @return The tags of the thread.
      */
-    public List<Tag> getTags() {
+    public Set<Tag> getTags() {
         return tags;
     }
 

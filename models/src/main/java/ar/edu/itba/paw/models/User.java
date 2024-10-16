@@ -1,8 +1,5 @@
 package ar.edu.itba.paw.models;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.Objects;
 
@@ -52,10 +49,10 @@ public class User implements Identified<Long> {
      * @param password The password of the user.
      * @param roles    The roles of the user.
      */
-    public User(final String email, final String password, final List<Roles> roles) {
+    public User(final String email, final String password, final Set<Roles> roles) {
         this.email = email;
         this.password = password;
-        this.roles = new HashSet<>(roles);
+        this.roles = roles;
     }
 
     /**
@@ -63,7 +60,7 @@ public class User implements Identified<Long> {
      * @param password The password of the user.
      */
     public User(final String email, final String password) {
-        this(email, password, List.of());
+        this(email, password, Set.of());
     }
 
     @Override
@@ -121,8 +118,8 @@ public class User implements Identified<Long> {
     /**
      * @return The user's roles.
      */
-    public List<Roles> getRoles() {
-        return new ArrayList<>(roles);
+    public Set<Roles> getRoles() {
+        return roles;
     }
 
     /**
@@ -186,7 +183,7 @@ public class User implements Identified<Long> {
         return Objects.equals(id, other.getId()) &&
                 Objects.equals(email, other.getEmail()) &&
                 Objects.equals(profilePicture, other.getProfilePicture()) &&
-                Objects.equals(roles, other.roles);
+                Objects.equals(roles, other.getRoles());
     }
 
     @Override

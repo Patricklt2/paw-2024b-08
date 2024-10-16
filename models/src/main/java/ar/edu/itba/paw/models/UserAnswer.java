@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.models;
 
-import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -33,7 +33,7 @@ public class UserAnswer extends UserContent {
 
     @ManyToMany
     @JoinTable(name = "answer_attachments", joinColumns = @JoinColumn(name = "answer_id"), inverseJoinColumns = @JoinColumn(name = "image_id"))
-    private List<Long> attachments;
+    private Set<Long> attachments;
 
     @Column
     private long level;
@@ -47,7 +47,7 @@ public class UserAnswer extends UserContent {
 
     @OneToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "answer_replies", joinColumns = @JoinColumn(name = "parent_id"), inverseJoinColumns = @JoinColumn(name = "reply_id"))
-    private List<UserAnswer> replies;
+    private Set<UserAnswer> replies;
 
     @SuppressWarnings("unused")
     UserAnswer() {
@@ -60,7 +60,7 @@ public class UserAnswer extends UserContent {
      * @param body        The body of the answer.
      * @param attachments The attachments of the answer.
      */
-    public UserAnswer(final User user, final UserThread thread, final String body, final List<Long> attachments) {
+    public UserAnswer(final User user, final UserThread thread, final String body, final Set<Long> attachments) {
         super(user, body);
         this.thread = thread;
         this.attachments = attachments;
@@ -80,7 +80,7 @@ public class UserAnswer extends UserContent {
     }
 
     @Override
-    public List<Long> getAttachments() {
+    public Set<Long> getAttachments() {
         return attachments;
     }
 
@@ -108,7 +108,7 @@ public class UserAnswer extends UserContent {
     /**
      * @return The immediate replies to the answer.
      */
-    public List<UserAnswer> getReplies() {
+    public Set<UserAnswer> getReplies() {
         return replies;
     }
 
