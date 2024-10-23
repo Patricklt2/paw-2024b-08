@@ -1,8 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 import javax.persistence.EntityExistsException;
 import javax.persistence.EntityManager;
@@ -164,6 +162,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
+    @SuppressWarnings("unchecked")
     private Pagination<UserThread> findByTagsIdsPaginatedSorted(final List<Long> tags, final int pageNum,
             final int pageSize, Orders order) {
         if (tags.isEmpty()) {
@@ -172,26 +171,46 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         final String sql = String
                 .format("""
-                        FROM UserThread
-                        WHERE isHidden = FALSE
-                            AND tags && ARRAY [:tags]
-                        %s, t.created_at DESC
+                        SELECT id
+                        FROM threads_view
+                            LEFT JOIN thread_tags tt ON id = tt.thread_id
+                        WHERE is_hidden = FALSE
+                            AND tt.tag_id IN ( :tags )
+                        GROUP BY id, created_at, answer_count
+                        %s, created_at DESC
                         """, order);
 
-        final List<UserThread> threads = em.createQuery(sql, UserThread.class)
+        final List<Long> threadIds = em.createNativeQuery(sql)
                 .setParameter("tags", tags)
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
                 .getResultList();
 
-        final long total = Objects.requireNonNull(em.createQuery("""
+        final String sql2 = String
+                .format("""
+                        SELECT t.*
+                        FROM threads_view t
+                        WHERE t.id IN :ids
+                        %s, created_at DESC
+                        """, order);
+
+        final List<UserThread> threads = em.createNativeQuery(sql2, UserThread.class)
+                .setParameter("ids", threadIds)
+                .getResultList();
+
+        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery("""
                 SELECT COUNT(*)
-                FROM UserThread
-                WHERE isHidden = FALSE
-                    AND tags && ARRAY [:tags]
-                """, Long.class)
+                FROM (
+                    SELECT id
+                    FROM threads_view
+                        LEFT JOIN thread_tags tt ON id = tt.thread_id
+                    WHERE is_hidden = FALSE
+                        AND tt.tag_id IN ( :tags )
+                    GROUP BY id
+                ) AS useless
+                """)
                 .setParameter("tags", tags)
-                .getSingleResult());
+                .getSingleResult())).longValue();
 
         return new Pagination<>(threads, pageNum, pageSize, total);
     }
@@ -465,10 +484,10 @@ public class UserThreadJdbcDao implements UserThreadDao {
     };
 
     private enum Orders {
-        CreatedAtAsc(asc("createdAt")),
-        CreatedAtDesc(desc("createdAt")),
-        AnswerCountAsc(asc("answerCount")),
-        AnswerCountDesc(desc("answerCount"));
+        CreatedAtAsc(asc("created_at")),
+        CreatedAtDesc(desc("created_at")),
+        AnswerCountAsc(asc("answer_count")),
+        AnswerCountDesc(desc("answer_count"));
 
         final String query;
 
