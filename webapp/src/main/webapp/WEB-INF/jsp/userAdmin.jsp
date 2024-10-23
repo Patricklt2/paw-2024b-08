@@ -130,10 +130,11 @@
                             <c:when test="${current_view.equals('threads')}">
                                 <div id="reported-threads-list">
                                     <h4><spring:message code="page.admin.reported.threads"/></h4>
+                                    <div class="scrollable-container">
                                     <c:forEach var="thread_report" items="${thread_reports}">
                                         <div class="answer-report" id="${thread_report.id}">
                                             <div class="ar-body">
-                                                <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${thread_report.reportedThread.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.threads.title"/>:</strong> <c:out value="${thread_report.reportedThread.title}"/></a></p>
+                                                <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${thread_report.reportedThread.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.threads.title"/>:</strong> <c:out value="${thread_report.reportedThread.title}"/></a></p>
                                                 <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${thread_report.reportedThread.owner}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.threads.author"/>:</strong> <c:out value="${thread_report.reportedThread.owner}"/></a></p>
                                                 <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${thread_report.reportReason}"/></p>
 
@@ -165,6 +166,7 @@
                                             </div>
                                         </div>
                                     </c:forEach>
+                                    </div>
                                     <jsp:include page="components/paging.jsp" >
                                         <jsp:param name="urlPath" value="admin/reports/threads" />
                                         <jsp:param name="totalPages" value="${pagination.totalPages}" />
@@ -175,10 +177,11 @@
                             <c:when test="${current_view.equals('answers')}">
                                 <div id="reported-answers-list" style="display: block;">
                                     <h4><spring:message code="page.admin.reported.answers"/></h4>
+                                    <div class="scrollable-container">
                                     <c:forEach var="answer_report" items="${answer_reports}">
                                         <div class="answer-report" id="${answer_report.id}">
                                             <div class="ar-body">
-                                                <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${answer_report.reportedAnswer.thread.id}/answer/${answer_report.reportedAnswer.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.body"/>:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></a></p>
+                                                <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${answer_report.reportedAnswer.thread.id}/answer/${answer_report.reportedAnswer.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.body"/>:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></a></p>
                                                 <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${answer_report.reportedAnswer.user.username}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.user.username}"/></a></p>
                                                 <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${answer_report.reportReason}"/></p>
 
@@ -208,6 +211,7 @@
                                             </div>
                                         </div>
                                     </c:forEach>
+                                    </div>
                                 </div>
                                 <jsp:include page="components/paging.jsp" >
                                     <jsp:param name="urlPath" value="admin/reports/answers" />
