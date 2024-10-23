@@ -127,25 +127,43 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public Pagination<UserAnswer> findByAnswerPaginated(final UserAnswer answer, final int pageNum,
             final int pageSize) {
-        final List<UserAnswer> answers = em.createQuery("""
-                FROM UserAnswer a
-                WHERE parent = :answer
-                    AND isHidden = FALSE
-                ORDER BY createdAt DESC
-                """, UserAnswer.class)
-                .setParameter("answer", answer)
+
+        final List<Long> answerIds = em.createNativeQuery("""
+                                    SELECT id
+                                    FROM answers_view
+                                    WHERE parent_id = :parent
+                                        AND is_hidden = FALSE
+                                    ORDER BY created_at DESC
+                                    """)
+                .setParameter("parent", answer.getId())
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
                 .getResultList();
 
-        final long total = (long) Objects
-                .requireNonNull(em.createQuery("""
-                        FROM UserAnswer a
-                        WHERE parent = :answer
-                            AND isHidden = FALSE
-                        """, Long.class).getSingleResult());
+        final List<UserAnswer> answers = em.createNativeQuery("""
+                SELECT *
+                FROM answers_view
+                WHERE id IN :ids
+                ORDER BY created_at DESC
+                """, UserAnswer.class)
+                .setParameter("ids", answerIds)
+                .getResultList();
+
+        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery("""
+                SELECT COUNT(*)
+                FROM (
+                    SELECT id
+                    FROM answers_view
+                    WHERE parent_id = :parent
+                        AND is_hidden = FALSE
+                    GROUP BY id
+                ) AS useless
+                """)
+                .setParameter("parent", answer.getId())
+                .getSingleResult())).longValue();
 
         return new Pagination<>(answers, pageNum, pageSize, total);
     }
@@ -177,7 +195,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public void upvote(final User user, final UserAnswer answer) {
         if (answer.addUpvote(user)) {
-            em.merge(answer.getPersistable());
+            // em.merge(answer.getPersistable());
             em.flush();
         }
     }
@@ -185,7 +203,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public void removeVote(final User user, final UserAnswer answer) {
         if (answer.removeUpvote(user)) {
-            em.merge(answer.getPersistable());
+           // em.merge(answer.getPersistable());
             em.flush();
         }
     }
@@ -212,7 +230,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     public boolean hasVoted(final User user, final UserAnswer answer) {
         try {
             return em.createQuery("""
-                    SELECT COUNT(a)
+                    SELECT COUNT(answer)
                     FROM UserAnswer answer
                     JOIN answer.upvotes user
                     WHERE answer = :answer
