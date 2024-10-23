@@ -122,8 +122,9 @@ public class UserJdbcDao implements UserDao {
                 .getResultList();
 
         final List<User> users = em
-                .createQuery("""
-                        FROM User
+                .createNativeQuery("""
+                        SELECT *
+                        FROM users
                         WHERE id IN :ids
                         """, User.class)
                 .setParameter("ids", userIds)
