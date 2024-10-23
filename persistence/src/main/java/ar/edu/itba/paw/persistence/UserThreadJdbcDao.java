@@ -408,26 +408,42 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
             final int pageSize) {
-        final List<UserThreadReport> reports = em.createQuery("""
-                FROM UserThreadReport tr
-                WHERE tr.reportedThread.user = :user
-                ORDER BY tr.createdAt DESC
-                """, UserThreadReport.class)
-                .setParameter("user", user)
+        final List<Long> reportIds = em.createNativeQuery("""
+                        SELECT r.id
+                        FROM thread_reports r
+                            JOIN threads_view ON r.thread_id = threads_view.id
+                        WHERE threards_view.user_id = :user
+                        """)
+                .setParameter("user", user.getId())
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
                 .getResultList();
 
-        final long total = (long) Objects
-                .requireNonNull(em.createQuery("""
-                        SELECT COUNT(*)
-                        FROM UserThreadReport tr
-                        WHERE tr.reportedThread.user = :user
-                        """, Long.class).getSingleResult());
+        final List<UserThreadReport> reports = em.createNativeQuery("""
+                SELECT *
+                FROM thread_reports tr
+                WHERE tr.id IN :ids
+                ORDER BY tr.createdAt DESC
+                """, UserThreadReport.class)
+                .setParameter("ids", reportIds)
+                .getResultList();
 
-        return new Pagination<>(reports, pageNum, pageSize, total);
+        final Number total = (Number) Objects.requireNonNull(em.createNativeQuery("""
+                                        SELECT COUNT(*)
+                                        FROM (
+                                                SELECT r.id
+                                                FROM thread_reports
+                                                    JOIN threads_view ON r.thread_id = threads_view.id
+                                                WHERE threads_view.user_id = :user
+                                        ) AS useless
+                                        """))
+                .setParameter("user", user.getId())
+                .getSingleResult();
+
+        return new Pagination<>(reports, pageNum, pageSize, total.longValue());
     }
 
     @Override
