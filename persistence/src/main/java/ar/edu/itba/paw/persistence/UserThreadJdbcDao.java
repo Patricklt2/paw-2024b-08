@@ -415,7 +415,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         SELECT r.id
                         FROM thread_reports r
                             JOIN threads_view ON r.thread_id = threads_view.id
-                        WHERE threards_view.user_id = :user
+                        WHERE threads_view.user_id = :user
                         """)
                 .setParameter("user", user.getId())
                 .setFirstResult((pageNum - 1) * pageSize)
@@ -426,7 +426,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 SELECT *
                 FROM thread_reports tr
                 WHERE tr.id IN :ids
-                ORDER BY tr.createdAt DESC
+                ORDER BY tr.created_at DESC
                 """, UserThreadReport.class)
                 .setParameter("ids", reportIds)
                 .getResultList();
@@ -435,7 +435,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                                         SELECT COUNT(*)
                                         FROM (
                                                 SELECT r.id
-                                                FROM thread_reports
+                                                FROM thread_reports r
                                                     JOIN threads_view ON r.thread_id = threads_view.id
                                                 WHERE threads_view.user_id = :user
                                         ) AS useless

@@ -25,7 +25,6 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
      * Persist an UserAnswer
      * 
      * @param answer      The UserAnswer to persist
-     * @param attachments The attachments of the UserAnswer
      * @return The persisted UserAnswer
      */
     private UserAnswer create(final UserAnswer answer) {
@@ -311,33 +310,51 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
      * @param filter   The filter to be applied when querying.
      * @return A list of paginated answer reports.
      */
+    @SuppressWarnings("unchecked")
     private Pagination<UserAnswerReport> getAnswerReportsPaginated(final long pageNum, final long pageSize,
             ReportFilters filter) {
         final String query = String
                 .format("""
-                        FROM UserAnswerReport ar
-                            JOIN ar.reportedAnswer content
-                            JOIN ar.reportStatus statuses
+                        SELECT r.id
+                        FROM answer_reports r
+                            LEFT JOIN answers_view ON r.answer_id = answers_view.id
                         %s
-                        ORDER BY ar.createdAt DESC
+                        ORDER BY r.created_at DESC
                         """, filter.getQuery());
 
-        final List<UserAnswerReport> reports = em.createQuery(query, UserAnswerReport.class)
+        final List<Long> reportIds = em.createNativeQuery(query)
                 .setFirstResult((int) ((pageNum - 1) * pageSize))
                 .setMaxResults((int) pageSize)
                 .getResultList();
 
-        final String totalQuery = String
+        final String query2 = String
                 .format("""
-                        SELECT COUNT(*)
-                        FROM UserAnswerReport ar
-                            JOIN ar.reportedAnswer content
-                            JOIN ar.reportStatus statuses
+                        SELECT *
+                        FROM answer_reports r
+                            LEFT JOIN answers_view ON r.answer_id = answers_view.id
                         %s
+                            AND r.id IN :ids
+                        ORDER BY r.created_at DESC
                         """, filter.getQuery());
 
-        final long total = (long) Objects
-                .requireNonNull(em.createQuery(totalQuery, Long.class).getSingleResult());
+        final List<UserAnswerReport> reports = em.createNativeQuery(query2, UserAnswerReport.class)
+                .setParameter("ids", reportIds)
+                .getResultList();
+
+        final String totalQuery = String
+                .format("""
+                SELECT COUNT(*)
+                    FROM (
+                        SELECT r.id
+                        FROM answer_reports r
+                            LEFT JOIN answers_view ON r.answer_id = answers_view.id
+                        %s
+                        GROUP BY r.id
+                    ) AS useless
+                        """, filter.getQuery());
+
+        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
+                .getSingleResult())).longValue();
 
         return new Pagination<>(reports, pageNum, pageSize, total);
     }
@@ -368,26 +385,42 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
             final int pageSize) {
-        final List<UserAnswerReport> reports = em.createQuery("""
-                FROM UserAnswerReport ar
-                WHERE ar.reportedAnswer.user = :user
-                ORDER BY ar.createdAt DESC
-                """, UserAnswerReport.class)
-                .setParameter("user", user)
+        final List<Long> reportIds = em.createNativeQuery("""
+                                    SELECT r.id
+                                    FROM answer_reports r
+                                        JOIN answers_view ON r.answer_id = answers_view.id
+                                    WHERE answers_view.user_id = :user
+                                    """)
+                .setParameter("user", user.getId())
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
                 .getResultList();
 
-        final long total = (long) Objects
-                .requireNonNull(em.createQuery("""
-                        SELECT COUNT(*)
-                        FROM UserAnswerReport ar
-                        WHERE ar.reportedAnswer.user = :user
-                        """, Long.class).getSingleResult());
+        final List<UserAnswerReport> reports = em.createNativeQuery("""
+                SELECT *
+                FROM answer_reports ar
+                WHERE ar.id = :ids
+                ORDER BY ar.created_at DESC
+                """, UserAnswerReport.class)
+                .setParameter("ids", reportIds)
+                .getResultList();
 
-        return new Pagination<>(reports, pageNum, pageSize, total);
+        final Number total = (Number) Objects.requireNonNull(em.createNativeQuery("""
+                                        SELECT COUNT(*)
+                                        FROM (
+                                                SELECT r.id
+                                                FROM answer_reports r
+                                                    JOIN answers_view ON r.answer_id = answers_view.id
+                                                WHERE answers_view.user_id = :user
+                                        ) AS useless
+                                        """))
+                .setParameter("user", user.getId())
+                .getSingleResult();
+
+        return new Pagination<>(reports, pageNum, pageSize, total.longValue());
     }
 
     @Override
