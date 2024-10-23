@@ -57,7 +57,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         final UserAnswer created = create(data);
 
         parent.addReply(created);
-        em.merge(parent.getPersistable());
+//        em.merge(parent.getPersistable());
         em.flush();
 
         return created;
