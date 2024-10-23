@@ -30,7 +30,7 @@ public class ImageJdbcDao implements ImageDao {
     @Override
     public void delete(final Image image) {
         try {
-            em.remove(image);
+            em.remove(em.contains(image) ? image : em.merge(image));
         } catch (final DataIntegrityViolationException e) {
             throw new InvalidEntryException("Image is still in use", e);
         }

@@ -363,7 +363,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public void delete(final UserThread thread) {
-        em.remove(thread.getPersistable());
+        hide(thread);
     }
 
     @Override
@@ -386,7 +386,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         final UserThreadClosed data = em.find(UserThreadClosed.class, thread.getId());
 
         try {
-            em.remove(data);
+            em.remove(em.contains(data) ? data : em.merge(data));
         } catch (IllegalArgumentException e) {
             throw new InvalidEntryException("Thread is already open", e);
         }
@@ -414,7 +414,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         final UserThreadHidden data = em.find(UserThreadHidden.class, thread.getId());
 
         try {
-            em.remove(data);
+            em.remove(em.contains(data) ? data : em.merge(data));
         } catch (IllegalArgumentException e) {
             throw new InvalidEntryException("Thread is already unhidden", e);
         }

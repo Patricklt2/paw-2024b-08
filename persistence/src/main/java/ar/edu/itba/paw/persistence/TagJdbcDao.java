@@ -53,7 +53,7 @@ public class TagJdbcDao implements TagDao {
     @Override
     public void delete(final Tag tag) {
         try {
-            em.remove(tag);
+            em.remove(em.contains(tag) ? tag : em.merge(tag));
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("Tag is still in use", e);
         }

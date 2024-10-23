@@ -51,7 +51,7 @@ public class EmailValidationJdbcDao implements EmailValidationDao {
     @Override
     public void delete(final EmailValidation validation) {
         try {
-            em.remove(validation);
+            em.remove(em.contains(validation) ? validation : em.merge(validation));
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("EmailValidation is still in use", e);
         }
