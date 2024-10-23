@@ -44,25 +44,45 @@ public class UserThreadJdbcDao implements UserThreadDao {
      * @param order    Order to be sorted by.
      * @return A list of paginated threads in the specified page.
      */
+    @SuppressWarnings("unchecked")
     private Pagination<UserThread> getPaginatedSorted(final int pageNum, final int pageSize, Orders order) {
         final String query = String
                 .format("""
-                        FROM UserThread
-                        WHERE isHidden = FALSE
-                        %s, createdAt DESC
+                        SELECT id
+                        FROM threads_view
+                        WHERE is_hidden = FALSE
+                        GROUP BY id, created_at, answer_count
+                        %s, created_at DESC
                         """, order);
 
-        final List<UserThread> threads = em.createQuery(query, UserThread.class)
+        final List<Long> threadIds = em.createNativeQuery(query)
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
                 .getResultList();
 
-        final long total = (long) Objects
-                .requireNonNull(em.createQuery("""
+        final String query2 = String
+                .format(
+                        """
+                        SELECT *
+                        FROM threads_view
+                        WHERE is_hidden = FALSE AND id IN :ids
+                        %s, created_at DESC
+                        """, order);
+
+        final List<UserThread> threads = em.createNativeQuery(query2, UserThread.class)
+                .setParameter("ids", threadIds)
+                .getResultList();
+
+        final long total = ((Number) Objects
+                .requireNonNull(em.createNativeQuery("""
                         SELECT COUNT(*)
-                        FROM UserThread
-                        WHERE isHidden = FALSE
-                        """, Long.class).getSingleResult());
+                        FROM (
+                            SELECT id
+                            FROM threads_view
+                            WHERE is_hidden = FALSE
+                            GROUP BY id
+                        ) AS useless
+                        """).getSingleResult())).longValue();
 
         return new Pagination<>(threads, pageNum, pageSize, total);
     }
@@ -101,29 +121,47 @@ public class UserThreadJdbcDao implements UserThreadDao {
      * @param order    Order to be sorted by.
      * @return A list of paginated threads that the user has created.
      */
+    @SuppressWarnings("unchecked")
     private Pagination<UserThread> findByUserPaginatedSorted(final User user, final int pageNum, final int pageSize,
             Orders order) {
         final String query = String.format("""
-                FROM UserThread
-                WHERE user = :user
-                    AND isHidden = FALSE
-                %s, createdAt DESC
+                SELECT id
+                FROM threads_view
+                WHERE user_id = :user
+                    AND is_hidden = FALSE
+                %s, created_at DESC
                 """, order);
 
-        final List<UserThread> threads = em.createQuery(query, UserThread.class)
-                .setParameter("user", user)
+        final List<Long> threadIds = em.createNativeQuery(query)
+                .setParameter("user", user.getId())
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
                 .getResultList();
 
-        final long total = Objects.requireNonNull(em.createQuery("""
-                SELECT COUNT(*)
-                FROM UserThread
-                WHERE user = :user
-                    AND isHidden = FALSE
-                """, Long.class)
-                .setParameter("user", user)
-                .getSingleResult());
+        final String query2 = String.format("""
+                SELECT *
+                FROM threads_view
+                WHERE is_hidden = FALSE AND id IN :ids
+                %s, created_at DESC
+                """, order);
+
+        final List<UserThread> threads = em.createNativeQuery(query2, UserThread.class)
+                .setParameter("ids", threadIds)
+                .getResultList();
+
+        final long total = ((Number) Objects
+                .requireNonNull(em.createNativeQuery("""
+                        SELECT COUNT(*)
+                        FROM (
+                            SELECT id
+                            FROM threads_view
+                            WHERE is_hidden = FALSE
+                                AND user_id = :user
+                            GROUP BY id
+                        ) AS useless
+                        """)
+                        .setParameter("user", user.getId())
+                        .getSingleResult())).longValue();
 
         return new Pagination<>(threads, pageNum, pageSize, total);
     }
