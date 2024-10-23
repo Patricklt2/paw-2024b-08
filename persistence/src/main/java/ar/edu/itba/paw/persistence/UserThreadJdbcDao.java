@@ -221,6 +221,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public List<UserThread> searchByText(final String queryText, final boolean requireAllTerms) {
         String processedQueryStr = queryText.toLowerCase().trim()
                 .replaceAll("[^a-zA-Z0-9\\s]", "");
@@ -237,10 +238,11 @@ public class UserThreadJdbcDao implements UserThreadDao {
             return List.of();
         }
 
-        return em.createQuery("""
-                FROM UserThread
+        return em.createNativeQuery("""
+                SELECT *
+                FROM threads_view
                 WHERE to_tsquery('english', :query) @@ to_tsvector('english', title || ' ' || body)
-                    AND isHidden = FALSE
+                    AND is_hidden = FALSE
                 ORDER BY ts_rank_cd(
                     to_tsvector('english', title || ' ' || body),
                     to_tsquery('english', :query)
