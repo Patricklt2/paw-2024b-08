@@ -53,6 +53,7 @@ public class UserJdbcDao implements UserDao {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public List<User> searchUsersByText(final String query) {
         String processedQueryStr = query.toLowerCase().trim()
                 .replaceAll("[^a-zA-Z0-9.\\s]", "").replaceAll("\\s+", ":* | ") + ":*";
@@ -61,8 +62,9 @@ public class UserJdbcDao implements UserDao {
             return List.of();
         }
 
-        return em.createQuery("""
-                FROM User
+        return em.createNativeQuery("""
+                SELECT *
+                FROM users u
                 WHERE to_tsquery('english', :query) @@ to_tsvector('english', email)
                 ORDER BY ts_rank_cd(
                     to_tsvector('english', u.email),
