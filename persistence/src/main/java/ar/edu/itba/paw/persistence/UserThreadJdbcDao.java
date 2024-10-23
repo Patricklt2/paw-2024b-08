@@ -335,33 +335,49 @@ public class UserThreadJdbcDao implements UserThreadDao {
      * @param filter   The filter to be applied when querying.
      * @return A list of paginated thread reports.
      */
+    @SuppressWarnings("unchecked")
     private Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize,
             ReportFilters filter) {
-        final String query = String
-                .format("""
-                        FROM UserThreadReport tr
-                            JOIN tr.reportedThread content
-                            JOIN tr.reportStatus statuses
+        final String query = String.format("""
+                        SELECT r.id
+                        FROM thread_reports r
+                            LEFT JOIN threads_view ON r.thread_id = threads_view.id
                         %s
-                        ORDER BY tr.createdAt DESC
+                        ORDER BY r.created_at DESC
                         """, filter.getQuery());
 
-        final List<UserThreadReport> reports = em.createQuery(query, UserThreadReport.class)
-                .setFirstResult((int) ((pageNum - 1) * pageSize))
-                .setMaxResults((int) pageSize)
+        final List<Long> reportIds = em.createNativeQuery(query)
+                .setFirstResult((pageNum - 1) * pageSize)
+                .setMaxResults(pageSize)
                 .getResultList();
 
-        final String totalQuery = String
+        final String query2 = String
                 .format("""
-                        SELECT COUNT(*)
-                        FROM UserThreadReport tr
-                            JOIN tr.reportedThread content
-                            JOIN tr.reportStatus statuses
+                        SELECT *
+                        FROM thread_reports r
+                            LEFT JOIN threads_view ON r.thread_id = threads_view.id
                         %s
+                            AND r.id IN :ids
+                        ORDER BY r.created_at DESC
                         """, filter.getQuery());
 
-        final long total = (long) Objects
-                .requireNonNull(em.createQuery(totalQuery, Long.class).getSingleResult());
+        final List<UserThreadReport> reports = em.createNativeQuery(query2, UserThreadReport.class)
+                .setParameter("ids", reportIds)
+                .getResultList();
+
+        final String totalQuery = String.format("""
+                    SELECT COUNT(*)
+                    FROM (
+                        SELECT r.id
+                        FROM thread_reports r
+                            LEFT JOIN threads_view ON r.thread_id = threads_view.id
+                        %s
+                        GROUP BY r.id
+                    ) AS useless
+                    """, filter.getQuery());
+
+        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
+                .getSingleResult())).longValue();
 
         return new Pagination<>(reports, pageNum, pageSize, total);
     }
