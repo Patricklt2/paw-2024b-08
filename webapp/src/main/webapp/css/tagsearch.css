@@ -31,7 +31,7 @@ form.tag-search .tag {
     flex-wrap: wrap;
     gap: 10px;
     overflow-x: auto;
-    padding: 0px 10px 10px 40px;
+    padding: 0px 10px 10px 24px;
     box-sizing: border-box;
     justify-content: flex-start;
 }
@@ -183,7 +183,7 @@ form.tag-search .sayt__suggestion {
     background-color: #d2d2d2;
 }
 
-.sorting-button {
+.tag-sorting-button {
     display: flex;
     align-items: center;
     background-color: #b9ebff;;
@@ -193,7 +193,7 @@ form.tag-search .sayt__suggestion {
     font-size: 16px;
     border: 2px solid #2846a4;
     transition: background-color 0.3s ease, color 0.3s ease;
-    width: 165px;
+    width: 190px;
     border-radius: 10px;
     font-weight: bold;
     margin-left: 12%;

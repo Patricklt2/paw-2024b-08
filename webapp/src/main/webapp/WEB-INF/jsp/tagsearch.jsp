@@ -45,7 +45,7 @@
                     </c:forEach>
                 </div>
                 <div class="sort-button-position">
-                    <select name="order" class="sorting-button" id="sortButton" onchange="this.form.submit()">
+                    <select name="order" class="tag-sorting-button" id="sortButton" onchange="this.form.submit()">
                         <option value="newest" ${(empty param.order || param.order == 'newest') ? 'selected': ''}><spring:message code="filter.newest" /></option>
                         <option value="oldest" ${param.order == 'oldest' ? 'selected': ''}><spring:message code="filter.oldest" /></option>
                         <option value="most_answers" ${param.order == 'most_answers' ? 'selected': ''}><spring:message code="filter.answers.most" /></option>
@@ -62,7 +62,7 @@
             <c:if test="${!empty query}">
                 <jsp:include page="components/threadList.jsp">
                     <jsp:param name="title" value="" />
-
+                    <jsp:param name="current" value="tags-search" />
                     <jsp:param name="urlPath" value="tags" />
                     <jsp:param name="totalPages" value="${pagination.totalPages}" />
                     <jsp:param name="searchParam" value="page" />

@@ -21,7 +21,7 @@
         </h2>
     </c:if>
 
-
+<c:if test="${param.current != 'tags-search'}">
     <form id="thread-filter" class="thread-filter" action="<c:out value='${pageContext.request.contextPath}/' />" method="get">
         <div class="sort-button-container">
             <select name="order" class="sorting-button" id="sortButton" onchange="this.form.submit()">
@@ -32,6 +32,7 @@
             </select>
         </div>
     </form>
+</c:if>
 
     <c:if test="${!empty threads}">
         <c:forEach var="thread" items="${requestScope.threads}">
