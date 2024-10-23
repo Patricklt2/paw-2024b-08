@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.models;
 
 import java.util.Set;
+import java.util.HashSet;
 import java.util.Objects;
 
 import javax.persistence.Column;
@@ -68,7 +69,7 @@ public class User implements Identified<Long> {
      * @param password The password of the user.
      */
     public User(final String email, final String password) {
-        this(email, password, Set.of());
+        this(email, password, new HashSet<>());
     }
 
     @Override

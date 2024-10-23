@@ -194,7 +194,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
             return em.createQuery("""
                     SELECT COUNT(a)
                     FROM UserAnswer answer
-                    JOIN a.upvotes user
+                    JOIN answer.upvotes user
                     WHERE answer = :answer
                         AND user = :user
                     """, Long.class)
