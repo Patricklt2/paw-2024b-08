@@ -71,37 +71,57 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     /**
      * Get the answers to a thread by the thread's id in the DB
      *
-     * @param threadId The thread to search answers from.
+     * @param thread The thread to search answers from.
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
      * @return The Paginated thread if found.
      */
+    @SuppressWarnings("unchecked")
     private Pagination<UserAnswer> findByThreadPaginatedSorted(final UserThread thread, final int pageNum,
             final int pageSize, Orders order) {
         final String query = String
                 .format("""
-                        FROM UserAnswer a
-                        WHERE thread = :thread
-                            AND level = 0 AND isHidden = FALSE
+                        SELECT id
+                        FROM answers_view
+                        WHERE thread_id = :thread
+                            AND level = 0
+                            AND is_hidden = FALSE
                         %s,
-                            createdAt DESC
+                            created_at DESC
                         """, order);
 
-        final List<UserAnswer> answers = em.createQuery(query, UserAnswer.class)
-                .setParameter("thread", thread)
+        final List<Long> answerIds = em.createNativeQuery(query)
+                .setParameter("thread", thread.getId())
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
                 .getResultList();
 
-        final long total = (long) Objects
-                .requireNonNull(em.createQuery("""
-                        SELECT COUNT(*)
-                        FROM UserAnswer
-                        WHERE thread = :thread
-                            AND level = 0 AND isHidden = FALSE
-                        """, Long.class)
-                        .setParameter("thread", thread)
-                        .getSingleResult());
+        final String query2 = String
+                .format("""
+                        SELECT *
+                        FROM answers_view
+                        WHERE id IN :ids
+                        %s,
+                            created_at DESC
+                        """, order);
+
+        final List<UserAnswer> answers = em.createNativeQuery(query2, UserAnswer.class)
+                .setParameter("ids", answerIds)
+                .getResultList();
+
+        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery("""
+                SELECT COUNT(*)
+                FROM (
+                    SELECT id
+                    FROM answers_view
+                    WHERE thread_id = :thread
+                        AND is_hidden = FALSE
+                        AND level = 0
+                    GROUP BY id
+                ) AS useless
+                """)
+                .setParameter("thread", thread.getId())
+                .getSingleResult())).longValue();
 
         return new Pagination<>(answers, pageNum, pageSize, total);
     }
@@ -359,10 +379,10 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     }
 
     private enum Orders {
-        CreatedAtAsc(asc("createdAt")),
-        CreatedAtDesc(desc("createdAt")),
-        VotesAsc(asc("votesCount")),
-        VotesDesc(desc("votesCount"));
+        CreatedAtAsc(asc("created_at")),
+        CreatedAtDesc(desc("created_at")),
+        VotesAsc(asc("votes_count")),
+        VotesDesc(desc("votes_count"));
 
         final String query;
 
