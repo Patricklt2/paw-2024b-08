@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
-import java.util.Objects;
 
 import javax.persistence.EntityManager;
 import javax.persistence.NoResultException;
@@ -77,28 +76,68 @@ public class UserJdbcDao implements UserDao {
     }
 
     @Override
-    public Pagination<User> getAllUsersPaginated(final long pageNum, final long pageSize) {
-        List<User> users = em.createQuery("FROM User", User.class)
-                .setFirstResult((int) ((pageNum - 1) * pageSize))
-                .setMaxResults((int) pageSize)
+    @SuppressWarnings("unchecked")
+    public Pagination<User> getAllUsersPaginated(final int pageNum, final int pageSize) {
+        final List<Long> userIds = em
+                .createNativeQuery("""
+                        SELECT id
+                        FROM users
+                        ORDER BY id DESC
+                        """)
+                .setFirstResult((pageNum - 1) * pageSize)
+                .setMaxResults(pageSize)
                 .getResultList();
 
-        final long total = (Long) Objects.requireNonNull(em.createQuery("SELECT COUNT(*) FROM User").getSingleResult());
+        final List<User> users = em
+                .createQuery("""
+                        FROM User
+                        WHERE id IN :ids
+                        """, User.class)
+                .setParameter("ids", userIds)
+                .getResultList();
 
-        return new Pagination<>(users, pageNum, pageSize, total);
+        final Number total = (Number) em
+                .createQuery("""
+                        SELECT COUNT(*)
+                        FROM User
+                        """)
+                .getSingleResult();
+
+        return new Pagination<>(users, pageNum, pageSize, total.longValue());
     }
 
     @Override
-    public Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize) {
-        List<User> users = em.createQuery("FROM User WHERE 'BLOCKED' IN roles", User.class)
-                .setFirstResult((int) ((pageNum - 1) * pageSize))
-                .setMaxResults((int) pageSize)
+    @SuppressWarnings("unchecked")
+    public Pagination<User> getAllBlockedUsersPaginated(final int pageNum, final int pageSize) {
+        final List<Long> userIds = em
+                .createNativeQuery("""
+                        SELECT user_id
+                        FROM user_roles
+                            JOIN roles ON role_id = roles.id
+                        WHERE roles.role = 'BLOCKED'
+                        ORDER BY id DESC
+                        """)
+                .setFirstResult((pageNum - 1) * pageSize)
+                .setMaxResults(pageSize)
                 .getResultList();
 
-        final long total = (Long) Objects
-                .requireNonNull(em.createQuery("SELECT COUNT(*) FROM User WHERE 'BLOCKED' IN roles").getSingleResult());
+        final List<User> users = em
+                .createNativeQuery("""
+                        SELECT *
+                        FROM users
+                        WHERE id IN :ids
+                        """, User.class)
+                .setParameter("ids", userIds)
+                .getResultList();
 
-        return new Pagination<>(users, pageNum, pageSize, total);
+        final Number total = (Number) em
+                .createQuery("""
+                        SELECT COUNT(*)
+                        FROM User
+                        """)
+                .getSingleResult();
+
+        return new Pagination<>(users, pageNum, pageSize, total.longValue());
     }
 
     @Override

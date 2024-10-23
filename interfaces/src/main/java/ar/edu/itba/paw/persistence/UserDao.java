@@ -42,7 +42,7 @@ public interface UserDao {
      * @param pageSize The number of users per page.
      * @return A List of all the users in the db.
      */
-    Pagination<User> getAllUsersPaginated(final long pageNum, final long pageSize);
+    Pagination<User> getAllUsersPaginated(final int pageNum, final int pageSize);
 
     /**
      * Get all the blocked users in the DB.
@@ -51,7 +51,7 @@ public interface UserDao {
      * @param pageSize The number of users per page.
      * @return A List of all the blocked users in the db.
      */
-    Pagination<User> getAllBlockedUsersPaginated(final long pageNum, final long pageSize);
+    Pagination<User> getAllBlockedUsersPaginated(final int pageNum, final int pageSize);
 
     /**
      * Set a user's profile picture in the DB
