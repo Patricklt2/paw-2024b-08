@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
+import java.math.BigInteger;
 import java.util.List;
 
 import javax.persistence.EntityManager;
@@ -86,7 +87,10 @@ public class UserJdbcDao implements UserDao {
                         """)
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
 
         final List<User> users = em
                 .createQuery("""
@@ -96,6 +100,7 @@ public class UserJdbcDao implements UserDao {
                 .setParameter("ids", userIds)
                 .getResultList();
 
+        // TODO: Possibly broken because of COUNT(*)
         final Number total = (Number) em
                 .createQuery("""
                         SELECT COUNT(*)
@@ -122,14 +127,14 @@ public class UserJdbcDao implements UserDao {
                 .getResultList();
 
         final List<User> users = em
-                .createNativeQuery("""
-                        SELECT *
-                        FROM users
+                .createQuery("""
+                        FROM User
                         WHERE id IN :ids
                         """, User.class)
                 .setParameter("ids", userIds)
                 .getResultList();
 
+        // TODO: Possibly broken because of COUNT(*)
         final Number total = (Number) em
                 .createQuery("""
                         SELECT COUNT(*)

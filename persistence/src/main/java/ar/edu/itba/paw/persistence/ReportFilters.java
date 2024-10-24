@@ -9,10 +9,12 @@ public enum ReportFilters {
     Rejected(ReportStatus.Type.REJECTED.get());
 
     final String query;
+    final String sqlQuery;
     final boolean includeHidden;
 
     ReportFilters(final ReportStatus status, final boolean includeHidden) {
         this.query = query(status.getId());
+        this.sqlQuery = sqlQuery(status.getId());
         this.includeHidden = includeHidden;
     }
 
@@ -22,15 +24,24 @@ public enum ReportFilters {
 
     ReportFilters() {
         this.query = "";
+        this.sqlQuery = "";
         this.includeHidden = true;
     }
 
     private static String query(final long status) {
-        return String.format("WHERE r.report_status = %d", status);
+        return String.format("WHERE reportStatus.id = %d", status);
+    }
+
+    private static String sqlQuery(final long status) {
+        return String.format("WHERE report_status = %d", status);
     }
 
     public String getQuery() {
-        return includeHidden ? query : String.format("%s AND NOT is_hidden", query);
+        return includeHidden ? query : String.format("%s AND NOT isHidden", query);
+    }
+
+    public String getSqlQuery() {
+        return includeHidden ? sqlQuery : String.format("%s AND NOT is_hidden", sqlQuery);
     }
 
     @Override

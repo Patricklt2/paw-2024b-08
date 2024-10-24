@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
+import java.math.BigInteger;
 import java.util.*;
 
 import javax.persistence.EntityExistsException;
@@ -53,23 +54,24 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         WHERE is_hidden = FALSE
                         GROUP BY id, created_at, answer_count
                         %s, created_at DESC
-                        """, order);
+                        """, order.sql());
 
         final List<Long> threadIds = em.createNativeQuery(query)
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
 
         final String query2 = String
-                .format(
-                        """
-                        SELECT *
-                        FROM threads_view
-                        WHERE is_hidden = FALSE AND id IN :ids
-                        %s, created_at DESC
+                .format("""
+                        FROM UserThread
+                        WHERE id IN :ids
+                        %s, createdAt DESC
                         """, order);
 
-        final List<UserThread> threads = em.createNativeQuery(query2, UserThread.class)
+        final List<UserThread> threads = em.createQuery(query2, UserThread.class)
                 .setParameter("ids", threadIds)
                 .getResultList();
 
@@ -129,23 +131,27 @@ public class UserThreadJdbcDao implements UserThreadDao {
                 FROM threads_view
                 WHERE user_id = :user
                     AND is_hidden = FALSE
-                %s, created_at DESC
-                """, order);
+                %s,
+                    created_at DESC
+                """, order.sql());
 
         final List<Long> threadIds = em.createNativeQuery(query)
                 .setParameter("user", user.getId())
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
 
         final String query2 = String.format("""
-                SELECT *
-                FROM threads_view
-                WHERE is_hidden = FALSE AND id IN :ids
-                %s, created_at DESC
+                FROM UserThread
+                WHERE isHidden = FALSE AND id IN :ids
+                %s,
+                    createdAt DESC
                 """, order);
 
-        final List<UserThread> threads = em.createNativeQuery(query2, UserThread.class)
+        final List<UserThread> threads = em.createQuery(query2, UserThread.class)
                 .setParameter("ids", threadIds)
                 .getResultList();
 
@@ -161,7 +167,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         ) AS useless
                         """)
                         .setParameter("user", user.getId())
-                        .getSingleResult())).longValue();
+                        .getSingleResult()))
+                .longValue();
 
         return new Pagination<>(threads, pageNum, pageSize, total);
     }
@@ -215,24 +222,28 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         WHERE is_hidden = FALSE
                             AND tt.tag_id IN ( :tags )
                         GROUP BY id, created_at, answer_count
-                        %s, created_at DESC
-                        """, order);
+                        %s,
+                            created_at DESC
+                        """, order.sql());
 
         final List<Long> threadIds = em.createNativeQuery(sql)
                 .setParameter("tags", tags)
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
 
         final String sql2 = String
                 .format("""
-                        SELECT t.*
-                        FROM threads_view t
-                        WHERE t.id IN :ids
-                        %s, created_at DESC
+                        FROM UserThread
+                        WHERE id IN :ids
+                        %s,
+                            createdAt DESC
                         """, order);
 
-        final List<UserThread> threads = em.createNativeQuery(sql2, UserThread.class)
+        final List<UserThread> threads = em.createQuery(sql2, UserThread.class)
                 .setParameter("ids", threadIds)
                 .getResultList();
 
@@ -339,42 +350,43 @@ public class UserThreadJdbcDao implements UserThreadDao {
     private Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize,
             ReportFilters filter) {
         final String query = String.format("""
-                        SELECT r.id
-                        FROM thread_reports r
-                            LEFT JOIN threads_view ON r.thread_id = threads_view.id
-                        %s
-                        ORDER BY r.created_at DESC
-                        """, filter.getQuery());
+                SELECT r.id
+                FROM thread_reports r
+                    LEFT JOIN threads_view ON r.thread_id = threads_view.id
+                %s
+                ORDER BY r.created_at DESC
+                """, filter.getSqlQuery());
 
         final List<Long> reportIds = em.createNativeQuery(query)
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
 
         final String query2 = String
                 .format("""
-                        SELECT *
-                        FROM thread_reports r
-                            LEFT JOIN threads_view ON r.thread_id = threads_view.id
+                        FROM UserThreadReport
                         %s
-                            AND r.id IN :ids
-                        ORDER BY r.created_at DESC
+                            AND id IN :ids
+                        ORDER BY createdAt DESC
                         """, filter.getQuery());
 
-        final List<UserThreadReport> reports = em.createNativeQuery(query2, UserThreadReport.class)
+        final List<UserThreadReport> reports = em.createQuery(query2, UserThreadReport.class)
                 .setParameter("ids", reportIds)
                 .getResultList();
 
         final String totalQuery = String.format("""
-                    SELECT COUNT(*)
-                    FROM (
-                        SELECT r.id
-                        FROM thread_reports r
-                            LEFT JOIN threads_view ON r.thread_id = threads_view.id
-                        %s
-                        GROUP BY r.id
-                    ) AS useless
-                    """, filter.getQuery());
+                SELECT COUNT(*)
+                FROM (
+                    SELECT r.id
+                    FROM thread_reports r
+                        LEFT JOIN threads_view ON r.thread_id = threads_view.id
+                    %s
+                    GROUP BY r.id
+                ) AS useless
+                """, filter.getQuery());
 
         final long total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
                 .getSingleResult())).longValue();
@@ -412,34 +424,37 @@ public class UserThreadJdbcDao implements UserThreadDao {
     public Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
             final int pageSize) {
         final List<Long> reportIds = em.createNativeQuery("""
-                        SELECT r.id
-                        FROM thread_reports r
-                            JOIN threads_view ON r.thread_id = threads_view.id
-                        WHERE threads_view.user_id = :user
-                        """)
+                SELECT r.id
+                FROM thread_reports r
+                    JOIN threads_view ON r.thread_id = threads_view.id
+                WHERE threads_view.user_id = :user
+                ORDER BY r.created_at DESC
+                """)
                 .setParameter("user", user.getId())
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
 
-        final List<UserThreadReport> reports = em.createNativeQuery("""
-                SELECT *
-                FROM thread_reports tr
-                WHERE tr.id IN :ids
-                ORDER BY tr.created_at DESC
+        final List<UserThreadReport> reports = em.createQuery("""
+                FROM UserThreadReport
+                WHERE id IN :ids
+                ORDER BY createdAt DESC
                 """, UserThreadReport.class)
                 .setParameter("ids", reportIds)
                 .getResultList();
 
         final Number total = (Number) Objects.requireNonNull(em.createNativeQuery("""
-                                        SELECT COUNT(*)
-                                        FROM (
-                                                SELECT r.id
-                                                FROM thread_reports r
-                                                    JOIN threads_view ON r.thread_id = threads_view.id
-                                                WHERE threads_view.user_id = :user
-                                        ) AS useless
-                                        """))
+                SELECT COUNT(*)
+                FROM (
+                        SELECT r.id
+                        FROM thread_reports r
+                            JOIN threads_view ON r.thread_id = threads_view.id
+                        WHERE threads_view.user_id = :user
+                ) AS useless
+                """))
                 .setParameter("user", user.getId())
                 .getSingleResult();
 
@@ -554,15 +569,26 @@ public class UserThreadJdbcDao implements UserThreadDao {
     };
 
     private enum Orders {
-        CreatedAtAsc(asc("created_at")),
-        CreatedAtDesc(desc("created_at")),
-        AnswerCountAsc(asc("answer_count")),
-        AnswerCountDesc(desc("answer_count"));
+        CreatedAtAsc("createdAt", "created_at"),
+        CreatedAtDesc("createdAt", "created_at", true),
+        AnswerCountAsc("answerCount", "answer_count"),
+        AnswerCountDesc("answerCount", "answer_count", true);
 
-        final String query;
+        final String model_query;
+        final String table_query;
 
-        Orders(final String query) {
-            this.query = query;
+        Orders(final String model_name, final String table_name) {
+            this.model_query = asc(model_name);
+            this.table_query = asc(table_name);
+        }
+
+        Orders(final String model_name, final String table_name, final boolean desc) {
+            if (!desc) {
+                throw new UnsupportedOperationException("desc must be true");
+            }
+
+            this.model_query = desc(model_name);
+            this.table_query = desc(table_name);
         }
 
         private static String query(final String sort, final String column) {
@@ -579,7 +605,11 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         @Override
         public String toString() {
-            return query;
+            return model_query;
+        }
+
+        public String sql() {
+            return table_query;
         }
     }
 }

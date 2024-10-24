@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
+import java.math.BigInteger;
+
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
@@ -24,7 +26,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     /**
      * Persist an UserAnswer
      * 
-     * @param answer      The UserAnswer to persist
+     * @param answer The UserAnswer to persist
      * @return The persisted UserAnswer
      */
     private UserAnswer create(final UserAnswer answer) {
@@ -56,7 +58,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         final UserAnswer created = create(data);
 
         parent.addReply(created);
-//        em.merge(parent.getPersistable());
+        // em.merge(parent.getPersistable());
         em.flush();
 
         return created;
@@ -70,7 +72,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     /**
      * Get the answers to a thread by the thread's id in the DB
      *
-     * @param thread The thread to search answers from.
+     * @param thread   The thread to search answers from.
      * @param pageNum  Page number required.
      * @param pageSize Maximum page size.
      * @return The Paginated thread if found.
@@ -87,24 +89,26 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                             AND is_hidden = FALSE
                         %s,
                             created_at DESC
-                        """, order);
+                        """, order.sql());
 
         final List<Long> answerIds = em.createNativeQuery(query)
                 .setParameter("thread", thread.getId())
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
 
         final String query2 = String
                 .format("""
-                        SELECT *
-                        FROM answers_view
+                        FROM UserAnswer
                         WHERE id IN :ids
                         %s,
-                            created_at DESC
+                            createdAt DESC
                         """, order);
 
-        final List<UserAnswer> answers = em.createNativeQuery(query2, UserAnswer.class)
+        final List<UserAnswer> answers = em.createQuery(query2, UserAnswer.class)
                 .setParameter("ids", answerIds)
                 .getResultList();
 
@@ -131,22 +135,24 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
             final int pageSize) {
 
         final List<Long> answerIds = em.createNativeQuery("""
-                                    SELECT id
-                                    FROM answers_view
-                                    WHERE parent_id = :parent
-                                        AND is_hidden = FALSE
-                                    ORDER BY created_at DESC
-                                    """)
+                SELECT id
+                FROM answers_view
+                WHERE parent_id = :parent
+                    AND is_hidden = FALSE
+                ORDER BY created_at DESC
+                """)
                 .setParameter("parent", answer.getId())
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
 
-        final List<UserAnswer> answers = em.createNativeQuery("""
-                SELECT *
-                FROM answers_view
+        final List<UserAnswer> answers = em.createQuery("""
+                FROM UserAnswer
                 WHERE id IN :ids
-                ORDER BY created_at DESC
+                ORDER BY createdAt DESC
                 """, UserAnswer.class)
                 .setParameter("ids", answerIds)
                 .getResultList();
@@ -202,7 +208,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public void removeVote(final User user, final UserAnswer answer) {
         if (answer.removeUpvote(user)) {
-           // em.merge(answer.getPersistable());
+            // em.merge(answer.getPersistable());
             em.flush();
         }
     }
@@ -317,41 +323,42 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                 .format("""
                         SELECT r.id
                         FROM answer_reports r
-                            LEFT JOIN answers_view ON r.answer_id = answers_view.id
+                            JOIN answers_view ON r.answer_id = answers_view.id
                         %s
                         ORDER BY r.created_at DESC
-                        """, filter.getQuery());
+                        """, filter.getSqlQuery());
 
         final List<Long> reportIds = em.createNativeQuery(query)
                 .setFirstResult((int) ((pageNum - 1) * pageSize))
                 .setMaxResults((int) pageSize)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
 
         final String query2 = String
                 .format("""
-                        SELECT *
-                        FROM answer_reports r
-                            LEFT JOIN answers_view ON r.answer_id = answers_view.id
+                        FROM UserAnswerReport
                         %s
-                            AND r.id IN :ids
-                        ORDER BY r.created_at DESC
+                            AND id IN :ids
+                        ORDER BY createdAt DESC
                         """, filter.getQuery());
 
-        final List<UserAnswerReport> reports = em.createNativeQuery(query2, UserAnswerReport.class)
+        final List<UserAnswerReport> reports = em.createQuery(query2, UserAnswerReport.class)
                 .setParameter("ids", reportIds)
                 .getResultList();
 
         final String totalQuery = String
                 .format("""
-                SELECT COUNT(*)
-                    FROM (
-                        SELECT r.id
-                        FROM answer_reports r
-                            LEFT JOIN answers_view ON r.answer_id = answers_view.id
-                        %s
-                        GROUP BY r.id
-                    ) AS useless
-                        """, filter.getQuery());
+                        SELECT COUNT(*)
+                            FROM (
+                                SELECT r.id
+                                FROM answer_reports r
+                                    LEFT JOIN answers_view ON r.answer_id = answers_view.id
+                                %s
+                                GROUP BY r.id
+                            ) AS useless
+                                """, filter.getQuery());
 
         final long total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
                 .getSingleResult())).longValue();
@@ -389,34 +396,37 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     public Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
             final int pageSize) {
         final List<Long> reportIds = em.createNativeQuery("""
-                                    SELECT r.id
-                                    FROM answer_reports r
-                                        JOIN answers_view ON r.answer_id = answers_view.id
-                                    WHERE answers_view.user_id = :user
-                                    """)
+                SELECT r.id
+                FROM answer_reports r
+                    JOIN answers_view ON r.answer_id = answers_view.id
+                WHERE answers_view.user_id = :user
+                ORDER BY r.created_at
+                """)
                 .setParameter("user", user.getId())
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
 
-        final List<UserAnswerReport> reports = em.createNativeQuery("""
-                SELECT *
-                FROM answer_reports ar
-                WHERE ar.id = :ids
-                ORDER BY ar.created_at DESC
+        final List<UserAnswerReport> reports = em.createQuery("""
+                FROM UserAnswerReport
+                WHERE id = :ids
+                ORDER BY createdAt DESC
                 """, UserAnswerReport.class)
                 .setParameter("ids", reportIds)
                 .getResultList();
 
         final Number total = (Number) Objects.requireNonNull(em.createNativeQuery("""
-                                        SELECT COUNT(*)
-                                        FROM (
-                                                SELECT r.id
-                                                FROM answer_reports r
-                                                    JOIN answers_view ON r.answer_id = answers_view.id
-                                                WHERE answers_view.user_id = :user
-                                        ) AS useless
-                                        """))
+                SELECT COUNT(*)
+                FROM (
+                        SELECT r.id
+                        FROM answer_reports r
+                            JOIN answers_view ON r.answer_id = answers_view.id
+                        WHERE answers_view.user_id = :user
+                ) AS useless
+                """))
                 .setParameter("user", user.getId())
                 .getSingleResult();
 
@@ -430,15 +440,26 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     }
 
     private enum Orders {
-        CreatedAtAsc(asc("created_at")),
-        CreatedAtDesc(desc("created_at")),
-        VotesAsc(asc("votes_count")),
-        VotesDesc(desc("votes_count"));
+        CreatedAtAsc("createdAt", "created_at"),
+        CreatedAtDesc("createdAt", "created_at", true),
+        VotesAsc("votesCount", "votes_count"),
+        VotesDesc("votesCount", "votes_count", true);
 
-        final String query;
+        final String model_query;
+        final String native_query;
 
-        Orders(final String query) {
-            this.query = query;
+        Orders(final String model_name, final String native_name) {
+            this.model_query = asc(model_name);
+            this.native_query = asc(native_name);
+        }
+
+        Orders(final String model_name, final String native_name, final boolean desc) {
+            if (!desc) {
+                throw new UnsupportedOperationException("desc must be true");
+            }
+
+            this.model_query = desc(model_name);
+            this.native_query = desc(native_name);
         }
 
         private static String query(final String sort, final String column) {
@@ -455,7 +476,11 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
         @Override
         public String toString() {
-            return query;
+            return model_query;
+        }
+
+        public String sql() {
+            return native_query;
         }
     }
 }
