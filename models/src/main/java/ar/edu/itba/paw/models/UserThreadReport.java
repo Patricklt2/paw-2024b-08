@@ -23,7 +23,7 @@ public class UserThreadReport extends Report {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "thread_id")
-    private UserThread reportedThread;
+    private UserThread reportedContent;
 
     @SuppressWarnings("unused")
     UserThreadReport() {
@@ -37,7 +37,7 @@ public class UserThreadReport extends Report {
      */
     public UserThreadReport(final User user, final UserThread reportedThread, final String reportReason) {
         super(user, reportReason);
-        this.reportedThread = reportedThread;
+        this.reportedContent = reportedThread;
     }
 
     @Override
@@ -46,7 +46,7 @@ public class UserThreadReport extends Report {
     }
 
     public UserThread getReportedThread() {
-        return reportedThread;
+        return reportedContent;
     }
 
     @Override
@@ -69,11 +69,11 @@ public class UserThreadReport extends Report {
             return false;
 
         return Objects.equals(id, other.getId()) &&
-                Objects.equals(reportedThread, other.getReportedThread());
+                Objects.equals(reportedContent, other.getReportedThread());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(reportedThread, id, getUser(), getReportDate(), getReportStatus(), getReportReason());
+        return Objects.hash(reportedContent, id, getUser(), getReportDate(), getReportStatus(), getReportReason());
     }
 }

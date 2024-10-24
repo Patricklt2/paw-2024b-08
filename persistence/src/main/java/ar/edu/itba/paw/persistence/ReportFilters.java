@@ -37,7 +37,7 @@ public enum ReportFilters {
     }
 
     public String getQuery() {
-        return includeHidden ? query : String.format("%s AND NOT isHidden", query);
+        return includeHidden ? query : String.format("%s AND reportedContent.isHidden = false", query);
     }
 
     public String getSqlQuery() {

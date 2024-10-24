@@ -23,7 +23,7 @@ public class UserAnswerReport extends Report {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "answer_id")
-    private UserAnswer reportedAnswer;
+    private UserAnswer reportedContent;
 
     @SuppressWarnings("unused")
     UserAnswerReport() {
@@ -37,7 +37,7 @@ public class UserAnswerReport extends Report {
      */
     public UserAnswerReport(final User user, final UserAnswer reportedAnswer, final String reportReason) {
         super(user, reportReason);
-        this.reportedAnswer = reportedAnswer;
+        this.reportedContent = reportedAnswer;
     }
 
     @Override
@@ -46,7 +46,7 @@ public class UserAnswerReport extends Report {
     }
 
     public UserAnswer getReportedAnswer() {
-        return reportedAnswer;
+        return reportedContent;
     }
 
     @Override
@@ -68,11 +68,11 @@ public class UserAnswerReport extends Report {
         if (!(super.equals(o) && o instanceof UserAnswerReport other))
             return false;
 
-        return Objects.equals(reportedAnswer, other.getReportedAnswer());
+        return Objects.equals(reportedContent, other.getReportedAnswer());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(reportedAnswer, id, getUser(), getReportDate(), getReportStatus(), getReportReason());
+        return Objects.hash(reportedContent, id, getUser(), getReportDate(), getReportStatus(), getReportReason());
     }
 }

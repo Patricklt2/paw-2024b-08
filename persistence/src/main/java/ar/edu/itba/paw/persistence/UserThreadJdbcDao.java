@@ -370,7 +370,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                         FROM UserThreadReport
                         %s
                             AND id IN :ids
-                        ORDER BY createdAt DESC
+                        ORDER BY reportDate DESC
                         """, filter.getQuery());
 
         final List<UserThreadReport> reports = em.createQuery(query2, UserThreadReport.class)
@@ -386,7 +386,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
                     %s
                     GROUP BY r.id
                 ) AS useless
-                """, filter.getQuery());
+                """, filter.getSqlQuery());
 
         final long total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
                 .getSingleResult())).longValue();
@@ -441,7 +441,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         final List<UserThreadReport> reports = em.createQuery("""
                 FROM UserThreadReport
                 WHERE id IN :ids
-                ORDER BY createdAt DESC
+                ORDER BY reportDate DESC
                 """, UserThreadReport.class)
                 .setParameter("ids", reportIds)
                 .getResultList();

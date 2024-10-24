@@ -341,7 +341,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                         FROM UserAnswerReport
                         %s
                             AND id IN :ids
-                        ORDER BY createdAt DESC
+                        ORDER BY reportDate DESC
                         """, filter.getQuery());
 
         final List<UserAnswerReport> reports = em.createQuery(query2, UserAnswerReport.class)
@@ -358,7 +358,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
                                 %s
                                 GROUP BY r.id
                             ) AS useless
-                                """, filter.getQuery());
+                                """, filter.getSqlQuery());
 
         final long total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
                 .getSingleResult())).longValue();
