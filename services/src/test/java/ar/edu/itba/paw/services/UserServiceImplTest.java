@@ -27,7 +27,7 @@ public class UserServiceImplTest {
     private static final String HASHED = "321";
 
     private static final User USER = new User(ID, EMAIL);
-    private static final List<Roles> roles = List.of(Roles.USER);
+    private static final List<Roles> roles = List.of(Roles.Type.USER.get());
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -43,7 +43,7 @@ public class UserServiceImplTest {
 
     @BeforeClass
     public static void setup() {
-        USER.setRoles(roles);
+        USER.addRole(roles);
     }
 
     @Test

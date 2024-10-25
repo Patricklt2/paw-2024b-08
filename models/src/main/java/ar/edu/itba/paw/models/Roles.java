@@ -12,7 +12,7 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "roles")
-public class Roles {
+public class Roles implements Identified<Long>{
     @Id
     @Column(insertable = false, updatable = false)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "roles_id_seq")
@@ -28,9 +28,13 @@ public class Roles {
         // Happy Hibernate noises
     }
 
-    private Roles(String role) {
+    private Roles(final long id, final String role) {
         this.role = role;
+        this.id = id;
     }
+
+    @Override
+    public Long getId() {return id;}
 
     @Override
     public String toString() {
@@ -54,12 +58,15 @@ public class Roles {
     }
 
     public enum Type {
-        USER("USER"), ADMIN("ADMIN"), BLOCKED("BLOCKED"), ROOT_ADMIN("ROOT_ADMIN");
+        USER(1, "USER"),
+        ADMIN(2, "ADMIN"),
+        BLOCKED(3, "BLOCKED"),
+        ROOT_ADMIN(4, "ROOT_ADMIN");
 
         private final Roles rol;
 
-        Type(String role) {
-            this.rol = new Roles(role);
+        Type(final long id, final String role) {
+            this.rol = new Roles(id ,role);
         }
 
         public Roles get() {
