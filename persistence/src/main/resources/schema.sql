@@ -200,18 +200,26 @@ CREATE TABLE IF NOT EXISTS answer_replies
 );
 
 CREATE OR REPLACE VIEW threads_view AS
-SELECT t.*,
+SELECT t.id,
+    t.title,
+    t.body,
+    t.created_at,
+    t.user_id,
     (tc.thread_id IS NOT NULL) AS is_closed,
     (th.thread_id IS NOT NULL) AS is_hidden,
-    COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL AND a.level = 0), 0) AS answer_count
+    COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL AND a.level = 0), 0) AS answer_count,
+    (CASE WHEN cah.answer_id IS NULL THEN correct END) AS correct
 FROM threads t
     LEFT JOIN thread_closed tc ON t.id = tc.thread_id
     LEFT JOIN thread_hidden th ON t.id = th.thread_id
     LEFT JOIN answers a ON t.id = a.thread_id
     LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
+    LEFT JOIN answers ca ON t.correct = ca.id
+    LEFT JOIN answer_hidden cah ON ca.id = cah.answer_id
 GROUP BY t.id,
     tc.thread_id,
-    th.thread_id;
+    th.thread_id,
+    cah.answer_id;
 
 CREATE OR REPLACE VIEW answers_view AS
 SELECT a.*,
