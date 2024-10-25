@@ -42,7 +42,7 @@ public class UserAnswerController {
             @RequestParam(defaultValue = "1") Integer page,
             @ModelAttribute("reportForm") ReportForm reportForm,
             BindingResult reportErrors,
-            @Valid @ModelAttribute("postAnswer") AnswerForm answerForm,
+            @ModelAttribute("postAnswer") AnswerForm answerForm,
             BindingResult answerErrors) {
         if (page <= 0) {
             page = 1;
