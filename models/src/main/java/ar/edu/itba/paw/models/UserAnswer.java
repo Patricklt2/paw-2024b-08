@@ -201,52 +201,57 @@ public class UserAnswer extends UserContent {
     @Entity
     @Table(name = "answers")
     @SuppressWarnings({ "FieldMayBeFinal", "unused" })
-    public class Persistable {
+    public static class Persistable {
         @Id
         @Column
         @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "answers_id_seq")
         @SequenceGenerator(sequenceName = "answers_id_seq", name = "answers_id_seq", allocationSize = 1)
-        private long id = getId();
+        private long id;
 
         @ManyToOne(optional = false)
         @JoinColumn(name = "user_id")
-        private User user = getUser();
+        private User user;
 
         @ManyToOne(optional = false)
         @JoinColumn(name = "thread_id")
-        private UserThread thread = getThread();
+        private UserThread thread;
 
         @Column(nullable = false)
-        private String body = getBody();
+        private String body;
 
         @Column
-        private long level = getLevel();
+        private long level;
 
         @ManyToMany
         @JoinTable(name = "answer_attachments", joinColumns = @JoinColumn(name = "answer_id"), inverseJoinColumns = @JoinColumn(name = "image_id"))
-        private Set<Image> attachments = getImages();
+        private Set<Image> attachments;
 
         @ManyToMany
         @JoinTable(name = "answer_upvotes", joinColumns = @JoinColumn(name = "answer_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
-        private Set<User> upvotes = getUpvotes();
+        private Set<User> upvotes;
 
         @OneToMany(fetch = FetchType.LAZY)
         @JoinTable(name = "answer_replies", joinColumns = @JoinColumn(name = "parent_id"), inverseJoinColumns = @JoinColumn(name = "reply_id"))
-        private Set<UserAnswer> replies = getReplies();
+        private Set<UserAnswer> replies;
 
         Persistable() {
             // Happy Hibernate noises
         }
 
-        /**
-         * The method only changes the parent's ids to the persisted one.
-         *
-         * @return The details object.
-         */
-        public UserAnswer afterPersist() {
-            UserAnswer details = UserAnswer.this;
-            details.id = id;
-            return details;
+        Persistable(final long id, final User user, final UserThread userThread, final String body, final long level,
+                    final Set<Image> attachments, final Set<User> upvotes, final Set<UserAnswer> replies) {
+            this.id = id;
+            this.user = user;
+            this.thread = userThread;
+            this.body = body;
+            this.level = level;
+            this.attachments = attachments;
+            this.upvotes = upvotes;
+            this.replies = replies;
+        }
+
+        public long getId() {
+            return id;
         }
     }
 
@@ -256,6 +261,6 @@ public class UserAnswer extends UserContent {
      * @return the persistable object
      */
     public Persistable getPersistable() {
-        return new Persistable();
+        return new Persistable(getId(), getUser(), getThread(), getBody(),  getLevel(), getImages(), getUpvotes(), getReplies());
     }
 }

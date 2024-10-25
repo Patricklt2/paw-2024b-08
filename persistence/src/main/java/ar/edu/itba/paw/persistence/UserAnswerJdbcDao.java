@@ -41,7 +41,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         }
 
         em.flush();
-        return em.find(UserAnswer.class, persistable.afterPersist().getId());
+        return em.find(UserAnswer.class, persistable.getId());
     }
 
     @Override

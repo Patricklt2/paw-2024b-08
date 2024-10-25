@@ -34,7 +34,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         }
 
         em.flush();
-        return em.find(UserThread.class, persistable.afterPersist().getId());
+        return em.find(UserThread.class, persistable.getId());
     }
 
     /**
@@ -463,7 +463,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
-        em.merge(thread.setCorrect(answer).getPersistable());
+        em.merge(thread.getPersistable().setCorrect(answer));
         em.flush();
     }
 

@@ -114,15 +114,6 @@ public class UserThread extends UserContent {
     }
 
     /**
-     * @param correct The correct answer to the thread.
-     * @return This thread.
-     */
-    public UserThread setCorrect(final UserAnswer correct) {
-        this.correct = correct;
-        return this;
-    }
-
-    /**
      * @return The username of the owner of the thread.
      */
     public String getOwner() {
@@ -174,44 +165,60 @@ public class UserThread extends UserContent {
     @Entity
     @Table(name = "threads")
     @SuppressWarnings({ "FieldMayBeFinal", "unused" })
-    public class Persistable {
+    public static class Persistable {
         @Id
         @Column
         @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "threads_id_seq")
         @SequenceGenerator(sequenceName = "threads_id_seq", name = "threads_id_seq", allocationSize = 1)
-        private long id = getId();
+        private long id;
 
         @ManyToOne(optional = false)
         @JoinColumn(name = "user_id")
-        private User user = getUser();
+        private User user;
 
         @Column(columnDefinition = "VARCHAR(255)", nullable = false)
-        private String title = getTitle();
+        private String title;
 
         @Column(nullable = false)
-        private String body = getBody();
+        private String body;
 
         @ManyToMany
         @JoinTable(name = "thread_tags", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
-        private Set<Tag> tags = getTags();
+        private Set<Tag> tags;
+
+        @OneToOne
+        @JoinColumn(name = "correct", insertable = false)
+        private UserAnswer correct;
 
         @ManyToMany
         @JoinTable(name = "thread_attachments", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "image_id"))
-        private Set<Image> attachments = getImages();
+        private Set<Image> attachments;
 
         Persistable() {
             // Happy Hibernate noises
         }
 
+        Persistable(final long id, final User user, final String title, final String body, final Set<Tag> tags, final Set<Image> attachments, final UserAnswer correct) {
+            this.id = id;
+            this.user = user;
+            this.title = title;
+            this.body = body;
+            this.tags = tags;
+            this.attachments = attachments;
+            this.correct = correct;
+        }
+
+        public long getId() {
+            return id;
+        }
+
         /**
-         * The method only changes the parent's ids to the persisted one.
-         *
-         * @return The details object.
+         * @param correct The correct answer to the thread.
+         * @return This thread.
          */
-        public UserThread afterPersist() {
-            UserThread details = UserThread.this;
-            details.id = id;
-            return details;
+        public UserThread.Persistable setCorrect(final UserAnswer correct) {
+            this.correct = correct;
+            return this;
         }
     }
 
@@ -221,6 +228,6 @@ public class UserThread extends UserContent {
      * @return the persistable object
      */
     public Persistable getPersistable() {
-        return new Persistable();
+        return new Persistable(getId(), getUser(), getTitle(), getBody(), getTags(), getImages(), getCorrect());
     }
 }
