@@ -24,8 +24,7 @@
     --w: 250px;
     /* color of the wave */
     --c: #59a2a7;
-
-    width: round(var(--w), 2*var(--s));
+    width: round(var(--w), 2 * var(--s));
     aspect-ratio: 1;
     object-fit: cover;
     padding: var(--s);
@@ -204,18 +203,18 @@ form.answer-search .sayt__suggestion {
 
 .button-and-sort-container {
     display: flex;
-    justify-content: space-between; /* Espacio entre los elementos */
-    align-items: center; /* Alinea verticalmente en el centro */
-    margin-bottom: 15px; /* Espaciado inferior */
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
     width: 60%;
     margin-left: 20%;
 }
 
 .button-position {
-    margin-right: auto; /* Permite que el botón se mantenga a la izquierda */
+    margin-right: auto;
 }
 
 .sort-button-container {
-    display: flex; /* Asegúrate de que el contenedor del botón de ordenación esté en flex */
-    align-items: center; /* Alinea verticalmente */
+    display: flex;
+    align-items: center;
 }
