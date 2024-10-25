@@ -203,7 +203,7 @@ CREATE OR REPLACE VIEW threads_view AS
 SELECT t.*,
     (tc.thread_id IS NOT NULL) AS is_closed,
     (th.thread_id IS NOT NULL) AS is_hidden,
-    COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count
+    COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL AND a.level = 0), 0) AS answer_count
 FROM threads t
     LEFT JOIN thread_closed tc ON t.id = tc.thread_id
     LEFT JOIN thread_hidden th ON t.id = th.thread_id
