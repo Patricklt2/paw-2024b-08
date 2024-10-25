@@ -34,7 +34,7 @@
             <jsp:param name="username" value="${originalAnswer.user.username}" />
             <jsp:param name="threadId" value="${thread.id}" />
             <jsp:param name="threadOwner" value="${thread.user.id}"/>
-            <jsp:param name="isCorrect" value="${thread.id == thread.correct}"/>
+            <jsp:param name="isCorrect" value="${thread.id == thread.correct.id}"/>
             <jsp:param name="isUpvoted" value="${upvotedAnswers.contains(originalAnswer.id)}" />
             <jsp:param name="level" value="${originalAnswer.level}"/>
             <jsp:param name="userData" value="${user_data}" />
@@ -56,7 +56,7 @@
                     <jsp:param name="username" value="${answer.user.username}" />
                     <jsp:param name="threadId" value="${thread.id}" />
                     <jsp:param name="threadOwner" value="${thread.user.id}"/>
-                    <jsp:param name="isCorrect" value="${answer.id == thread.correct}"/>
+                    <jsp:param name="isCorrect" value="${answer.id == thread.correct.id}"/>
                     <jsp:param name="isUpvoted" value="${upvotedAnswers.contains(answer.id)}" />
                     <jsp:param name="level" value="${answer.level}"/>
                     <jsp:param name="userData" value="${user_data}" />
