@@ -87,7 +87,7 @@ public class UserServiceImpl implements UserService {
     /**
      * Set a user's role in the service
      *
-     * @param id   The user to set the role for.
+     * @param user   The user to set the role for.
      * @param role The role to be assigned to the user.
      * @throws NotFoundException If the user doesn't exist.
      */
