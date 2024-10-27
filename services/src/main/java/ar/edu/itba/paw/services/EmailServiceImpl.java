@@ -31,6 +31,9 @@ public class EmailServiceImpl implements EmailService {
     @Value("${mail.username}")
     private String email;
 
+    @Value("${misc.baseurl}")
+    private String baseurl;
+
     @Autowired
     private JavaMailSender sender;
 
@@ -42,7 +45,6 @@ public class EmailServiceImpl implements EmailService {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(EmailServiceImpl.class);
 
-    @Async
     private void sendTemplate(final String to, final String subject, final Map<String, Object> templateModel,
             final String templateName, final Locale locale) {
         Context context = new Context(locale);
@@ -95,13 +97,11 @@ public class EmailServiceImpl implements EmailService {
                 locale);
     }
 
-    private static final String BASE_URL = "http://pawserver.it.itba.edu.ar/paw-2024b-08";
-
     private String getVerificationUrl(final EmailValidation v) {
-        return String.format("%s/verify/%s", BASE_URL, v.getToken());
+        return String.format("%s/verify/%s", baseurl, v.getToken());
     }
 
     private String getThreadUrl(final UserThread t) {
-        return String.format("%s/thread/%d", BASE_URL, t.getId());
+        return String.format("%s/thread/%d", baseurl, t.getId());
     }
 }
