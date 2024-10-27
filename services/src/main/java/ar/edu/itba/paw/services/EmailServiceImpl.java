@@ -49,6 +49,7 @@ public class EmailServiceImpl implements EmailService {
             final String templateName, final Locale locale) {
         Context context = new Context(locale);
         context.setVariables(templateModel);
+        context.setVariable("baseurl",baseurl);
         String body = templateEngine.process(templateName, context);
 
         try {
