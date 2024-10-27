@@ -209,13 +209,13 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public Pagination<UserThread> findByUserPaginatedHasSolutionAsc(final User user, final int pageNum,
-                                                                       final int pageSize) {
+            final int pageSize) {
         return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.HasSolutionAsc);
     }
 
     @Override
     public Pagination<UserThread> findByUserPaginatedHasSolutionDesc(final User user, final int pageNum,
-                                                                        final int pageSize) {
+            final int pageSize) {
         return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.HasSolutionDesc);
     }
 
@@ -312,13 +312,13 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public Pagination<UserThread> findByTagsIdsPaginatedHasSolutionAsc(final List<Long> tags, final int pageNum,
-                                                                      final int pageSize) {
+            final int pageSize) {
         return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.HasSolutionAsc);
     }
 
     @Override
     public Pagination<UserThread> findByTagsIdsPaginatedHasSolutionDesc(final List<Long> tags, final int pageNum,
-                                                                       final int pageSize) {
+            final int pageSize) {
         return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.HasSolutionDesc);
     }
 
