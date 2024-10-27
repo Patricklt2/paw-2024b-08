@@ -75,10 +75,10 @@ footer {
     margin-left: 20%;
     display: grid;
     grid-template-columns: 70% 30%;
-    padding: 10px 10px 0;
     align-items: center;
     gap: 10px;
     margin-bottom: 10px;
+    padding: 0 10px;
 }
 
 .answer-content {
@@ -98,6 +98,7 @@ footer {
     align-items: end;
     padding-right: 20px;
     height: 100%;
+    margin-bottom: -20px;
 }
 
 .answer-button {
@@ -223,11 +224,26 @@ textarea {
     background-color: transparent;
     text-decoration: none;
     font-weight: bold;
-    padding: 5px 15px;
+    padding: 5px 15px 24px;
     border-radius: 50px;
     cursor: pointer;
     transition: background-color 0.3s ease, color 0.3s ease;
     margin-right: 0;
+    font-size: 28px;
+    color: #015689;
+    text-align: center;
+    border: none;
+}
+
+.icon-button-reply{
+    background-color: transparent;
+    text-decoration: none;
+    font-weight: bold;
+    padding-top: 10px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    margin-right: -16px;
     font-size: 28px;
     color: #015689;
     text-align: center;

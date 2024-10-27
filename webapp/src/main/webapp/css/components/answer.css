@@ -6,6 +6,7 @@
     display: flex;
     align-items: center;
     padding-right: 10px;
+    height: 100px;
 }
 
 .answer-options {
@@ -25,4 +26,12 @@
     font-size: 14px;
     transition: background-color 0.2s ease;
     white-space: nowrap;
+}
+
+.comment-count-answer {
+    text-align: center;
+    color: #5F6368;
+    font-weight: bold;
+    margin-top: -10px;
+    text-decoration: none;
 }

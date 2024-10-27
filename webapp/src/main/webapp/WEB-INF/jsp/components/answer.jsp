@@ -48,7 +48,7 @@
             <c:when test='${param.isUpvoted}'>
                 <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${param.threadId}/remove-upvote/${param.id}'/>">
                     <input type="hidden"/>
-                    <button class="icon-button">
+                    <button class="${param.answerRedirectionButton ? "icon-button" : "icon-button-reply"}">
                         <i class="fas fa-thumbs-up"></i>
                     </button>
                 </form>
@@ -56,7 +56,7 @@
             <c:otherwise>
                 <form method="post" action="<c:out value='${pageContext.request.contextPath}/thread/${param.threadId}/upvote/${param.id}'/>">
                     <input type="hidden"/>
-                    <button class="icon-button">
+                    <button class="${param.answerRedirectionButton ? "icon-button" : "icon-button-reply"}">
                         <i class="far fa-thumbs-up"></i>
                     </button>
                 </form>
@@ -68,6 +68,7 @@
                     <a href="${pageContext.request.contextPath}/thread/${param.threadId}/answer/${param.id}">
                         <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment" />
                     </a>
+                    <p class="comment-count-answer"><c:out value="${param.replyCount}"/></p>
                 </div>
             </c:when>
         </c:choose>
