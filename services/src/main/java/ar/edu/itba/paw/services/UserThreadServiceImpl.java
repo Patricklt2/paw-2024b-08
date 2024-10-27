@@ -195,8 +195,22 @@ public class UserThreadServiceImpl implements UserThreadService {
     @Override
     @Transactional(readOnly = true)
     public Pagination<UserThread> getPaginatedAnswerCountDesc(final int pageNum, final int pageSize) {
-        LOGGER.debug("Getting all threads paginated > order answerCount ASC");
+        LOGGER.debug("Getting all threads paginated > order answerCount DESC");
         return userThreadDao.getPaginatedAnswerCountDesc(pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThread> getPaginatedHasSolutionAsc(final int pageNum, final int pageSize) {
+        LOGGER.debug("Getting all threads paginated > order correct answer ASC");
+        return userThreadDao.getPaginatedHasSolutionAsc(pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThread> getPaginatedHasSolutionDesc(final int pageNum, final int pageSize) {
+        LOGGER.debug("Getting all threads paginated > order correct answer DESC");
+        return userThreadDao.getPaginatedHasSolutionDesc(pageNum, pageSize);
     }
 
     @Override
@@ -233,6 +247,22 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional(readOnly = true)
+    public Pagination<UserThread> findByUserPaginatedHasSolutionAsc(final User user, final int pageNum,
+                                                                    final int pageSize) {
+        LOGGER.debug("Searching for threads by user {} > order correct answer ASC", user);
+        return userThreadDao.findByUserPaginatedHasSolutionAsc(user, pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThread> findByUserPaginatedHasSolutionDesc(final User user, final int pageNum,
+                                                                     final int pageSize) {
+        LOGGER.debug("Searching for threads by user {} > order correct answer DESC", user);
+        return userThreadDao.findByUserPaginatedHasSolutionDesc(user, pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Pagination<UserThread> findByTagsPaginatedCreatedAtAsc(final List<Tag> tags, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for threads with tags {} > order createdAt ASC", tags);
@@ -264,6 +294,24 @@ public class UserThreadServiceImpl implements UserThreadService {
             final int pageSize) {
         LOGGER.debug("Searching for threads with tags {} > order answerCount DESC", tags);
         return userThreadDao.findByTagsIdsPaginatedAnswerCountDesc(tags.stream().map(Tag::getId).toList(), pageNum,
+                pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThread> findByTagsPaginatedHasSolutionAsc(final List<Tag> tags, final int pageNum,
+                                                                    final int pageSize) {
+        LOGGER.debug("Searching for threads with tags {} > order correct answer ASC", tags);
+        return userThreadDao.findByTagsIdsPaginatedHasSolutionAsc(tags.stream().map(Tag::getId)
+                .toList(), pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThread> findByTagsPaginatedHasSolutionDesc(final List<Tag> tags, final int pageNum,
+                                                                     final int pageSize) {
+        LOGGER.debug("Searching for threads with tags {} > order correct answer DESC", tags);
+        return userThreadDao.findByTagsIdsPaginatedHasSolutionDesc(tags.stream().map(Tag::getId).toList(), pageNum,
                 pageSize);
     }
 
