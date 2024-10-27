@@ -20,7 +20,7 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 @EnableAsync
 @ComponentScan({ "ar.edu.itba.paw.services" })
-@PropertySource({ "classpath:application.properties" })
+@PropertySource({ "classpath:mail.properties" })
 @Configuration
 public class EmailConfig {
     @Autowired
