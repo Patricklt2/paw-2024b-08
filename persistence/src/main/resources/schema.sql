@@ -225,11 +225,12 @@ CREATE OR REPLACE VIEW answers_view AS
 SELECT a.*,
     ar.parent_id AS parent_id,
     (ah.answer_id IS NOT NULL) AS is_hidden,
-    COALESCE(COUNT(au.user_id), 0) AS votes_count
+    COALESCE(COUNT(au.user_id), 0) AS votes_count,
+    COALESCE(COUNT(ar.reply_id), 0) AS replies_count
 FROM answers a
     LEFT JOIN answer_upvotes au ON au.answer_id = a.id
     LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
-    LEFT JOIN answer_replies ar ON ar.reply_id = a.id
+    LEFT JOIN answer_replies ar ON ar.parent_id = a.id
 GROUP BY a.id,
     ah.answer_id,
     ar.parent_id;
