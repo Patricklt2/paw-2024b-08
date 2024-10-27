@@ -291,8 +291,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     @SuppressWarnings("unchecked")
     public List<UserThread> searchByText(final String queryText, final boolean requireAllTerms) {
-        String processedQueryStr = queryText.toLowerCase().trim()
-                .replaceAll("[^a-zA-Z0-9\\s]", "");
+        String processedQueryStr = queryText.toLowerCase().trim();
 
         if (!requireAllTerms) {
             processedQueryStr = processedQueryStr
