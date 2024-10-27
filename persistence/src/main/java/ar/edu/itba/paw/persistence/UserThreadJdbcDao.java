@@ -233,7 +233,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     private Pagination<UserThread> findByTagsIdsPaginatedSorted(final List<Long> tags, final int pageNum,
             final int pageSize, Orders order) {
         if (tags.isEmpty()) {
-            throw new IllegalArgumentException("Empty tags list");
+            return new Pagination<>(List.of(), pageNum, pageSize, 0);
         }
 
         final String sql = String
