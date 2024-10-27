@@ -26,7 +26,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 @Service
-@PropertySource({ "classpath:application.properties" })
+@PropertySource({ "classpath:mail.properties" })
 public class EmailServiceImpl implements EmailService {
     @Value("${mail.username}")
     private String email;
