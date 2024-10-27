@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.models;
 
-import java.sql.Timestamp;
+import java.util.Date;
 import java.util.Objects;
 
 import javax.persistence.Column;
@@ -28,7 +28,7 @@ public class EmailValidation {
     private String token;
 
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
-    private Timestamp createdAt;
+    private Date createdAt;
 
     @SuppressWarnings("unused")
     EmailValidation() {
@@ -36,9 +36,8 @@ public class EmailValidation {
     }
 
     /**
-     * @param userId    The identifier of the user to validate.
+     * @param user    The identifier of the user to validate.
      * @param token     The token that will be used to validate the user.
-     * @param createdAt The creation timestamp of the validation token.
      */
     public EmailValidation(User user, String token) {
         this.user = user;
@@ -69,7 +68,7 @@ public class EmailValidation {
     /**
      * @return The timestamp of the creation of the email validation.
      */
-    public Timestamp getCreatedAt() {
+    public Date getCreatedAt() {
         return createdAt;
     }
 

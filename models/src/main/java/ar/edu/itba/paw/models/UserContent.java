@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.models;
 
-import java.sql.Timestamp;
+import java.util.Date;
 import java.util.Objects;
 
 import javax.persistence.Column;
@@ -22,7 +22,7 @@ public abstract class UserContent implements Identified<Long>, WithAttachments {
     private String body;
 
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
-    private Timestamp createdAt;
+    private Date createdAt;
 
     @Column(name = "is_hidden", nullable = false, insertable = false, updatable = false)
     private boolean isHidden;
@@ -58,7 +58,7 @@ public abstract class UserContent implements Identified<Long>, WithAttachments {
     /**
      * @return The creation date of the content.
      */
-    public Timestamp getCreatedAt() {
+    public Date getCreatedAt() {
         return createdAt;
     }
 

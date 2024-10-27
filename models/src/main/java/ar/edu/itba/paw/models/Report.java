@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.models;
 
-import java.sql.Timestamp;
+import java.util.Date;
 import java.util.Objects;
 
 import javax.persistence.Column;
@@ -18,7 +18,7 @@ public abstract class Report implements Identified<Long> {
     private String reportReason;
 
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
-    private Timestamp reportDate;
+    private Date reportDate;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "report_status")
@@ -47,7 +47,7 @@ public abstract class Report implements Identified<Long> {
         return reportReason;
     }
 
-    public Timestamp getReportDate() {
+    public Date getReportDate() {
         return reportDate;
     }
 
