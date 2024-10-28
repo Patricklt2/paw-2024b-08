@@ -25,11 +25,12 @@ public class EmailValidationJdbcDao implements EmailValidationDao {
 
         try {
             em.persist(data);
+            em.flush();
         } catch (EntityExistsException e) {
             throw new InvalidEntryException("EmailValidation for user already exists.", e);
         }
 
-        em.flush();
+        em.refresh(data);
         return data;
     }
 

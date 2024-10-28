@@ -28,11 +28,12 @@ public class UserJdbcDao implements UserDao {
 
         try {
             em.persist(data);
+            em.flush();
+            em.refresh(data);
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("Email already in use", e);
         }
 
-        em.flush();
         return data;
     }
 

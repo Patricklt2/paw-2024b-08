@@ -3,12 +3,7 @@ package ar.edu.itba.paw.models;
 import java.util.Date;
 import java.util.Objects;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.OneToOne;
-import javax.persistence.Table;
+import javax.persistence.*;
 
 /**
  * Represents the email validation scheme
@@ -17,10 +12,11 @@ import javax.persistence.Table;
 @Table(name = "email_validation")
 public class EmailValidation {
     @Id
-    @Column(name = "user_id", insertable = false, updatable = false)
+    @Column(name = "user_id", updatable = false)
     private long userId;
 
     @OneToOne(optional = false)
+    @MapsId
     @JoinColumn(name = "user_id")
     private User user;
 
