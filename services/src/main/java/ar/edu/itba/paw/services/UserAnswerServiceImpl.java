@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 @Service
 public class UserAnswerServiceImpl implements UserAnswerService {
@@ -50,7 +51,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             LOGGER.debug("New answer {}", ua);
             this.upVote(user, ua);
 
-            emailService.sendReplyNotification(thread, ua, Locale.forLanguageTag(thread.getUser().getLanguage().toString()));
+            if(!Objects.equals(thread.getUser(), user))
+                emailService.sendReplyNotification(thread, ua, Locale.forLanguageTag(thread.getUser().getLanguage().toString()));
         } catch (InvalidEntryException e) {
             LOGGER.warn("User or thread or image not found", e);
             throw new NotFoundException("User or Thread or Image", e);
@@ -78,9 +80,10 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             ua = userAnswerDao.create(user, answer, answerBody, images);
             LOGGER.debug("New answer {}", ua);
             this.upVote(user, ua);
-
-            emailService.sendReplyNotification(ua.getThread(), ua, Locale.forLanguageTag(answer.getThread().getUser().getLanguage().toString()));
-            emailService.sendAnswerReplyNotification(answer, ua, Locale.forLanguageTag(answer.getUser().getLanguage().toString()));
+            if(!Objects.equals(ua.getThread().getUser(), user)) {
+                emailService.sendReplyNotification(ua.getThread(), ua, Locale.forLanguageTag(answer.getThread().getUser().getLanguage().toString()));
+                emailService.sendAnswerReplyNotification(answer, ua, Locale.forLanguageTag(answer.getUser().getLanguage().toString()));
+            }
         } catch (InvalidEntryException e) {
             LOGGER.warn("User or answer or image not found", e);
             throw new NotFoundException("User or Answer or Image", e);
