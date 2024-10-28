@@ -68,8 +68,7 @@ public class UserThreadReport extends Report {
         if (!(super.equals(o) && o instanceof UserThreadReport other))
             return false;
 
-        return Objects.equals(id, other.getId()) &&
-                Objects.equals(reportedContent, other.getReportedThread());
+        return Objects.equals(reportedContent, other.getReportedThread());
     }
 
     @Override
