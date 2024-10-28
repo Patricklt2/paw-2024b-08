@@ -5,21 +5,17 @@ import java.util.Date;
 import java.util.Set;
 
 import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
 
 import ar.edu.itba.paw.models.*;
 
 public class JdbcTestUtils {
-    @PersistenceContext
-    private static EntityManager em;
-
-    public static int countRowsInTableWhere(String table, String where) {
-        return em.createNativeQuery(String.format("SELECT COUNT(*) FROM %s WHERE %s", table, where))
+    public static int countRowsInTableWhere(EntityManager em, String table, String where) {
+        return em.createNativeQuery(String.format("SELECT COUNT(*) FROM (SELECT * FROM %s WHERE %s)", table, where))
                 .getFirstResult();
     }
 
-    public static int countRowsInTable(String table) {
-        return em.createNativeQuery(String.format("SELECT COUNT(*) FROM %s", table))
+    public static int countRowsInTable(EntityManager em, String table) {
+        return em.createNativeQuery(String.format("SELECT COUNT(*) FROM (SELECT * FROM %s)", table))
                 .getFirstResult();
     }
 

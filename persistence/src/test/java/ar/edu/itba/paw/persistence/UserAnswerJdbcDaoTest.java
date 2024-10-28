@@ -3,6 +3,9 @@ package ar.edu.itba.paw.persistence;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import ar.edu.itba.paw.models.*;
 
 import org.junit.Assert;
@@ -31,6 +34,9 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:threads.sql")
 @Sql(scripts = "classpath:answers.sql")
 public class UserAnswerJdbcDaoTest {
+    @PersistenceContext
+    private EntityManager em;
+
     @Autowired
     private UserAnswerJdbcDao answerDao;
 
@@ -48,7 +54,7 @@ public class UserAnswerJdbcDaoTest {
         Assert.assertEquals(body, answer.getBody());
         Assert.assertTrue(answer.getAttachments().isEmpty());
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("answers",
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "answers",
                 "user_id = " + user.getId() + " AND thread_id = " + thread.getId()));
     }
 
@@ -66,10 +72,10 @@ public class UserAnswerJdbcDaoTest {
         Assert.assertEquals(body, answer.getBody());
         Assert.assertTrue(answer.getAttachments().isEmpty());
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("answers",
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "answers",
                 "user_id = " + user.getId() + " AND thread_id = " + parent.getThread().getId()));
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("answer_replies",
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "answer_replies",
                 "parent_id = " + parent.getId() + " AND reply_id = " + answer.getId()));
     }
 
@@ -87,7 +93,7 @@ public class UserAnswerJdbcDaoTest {
         Assert.assertEquals(attachments.stream().map(Image::getId).collect(Collectors.toSet()),
                 answer.getAttachments());
 
-        Assert.assertEquals(2, JdbcTestUtils.countRowsInTableWhere("answer_attachments",
+        Assert.assertEquals(2, JdbcTestUtils.countRowsInTableWhere(em, "answer_attachments",
                 "answer_id = " + answer.getId()));
     }
 
@@ -105,7 +111,7 @@ public class UserAnswerJdbcDaoTest {
         Assert.assertEquals(attachments.stream().map(Image::getId).collect(
                 Collectors.toSet()), answer.getAttachments());
 
-        Assert.assertEquals(2, JdbcTestUtils.countRowsInTableWhere("answer_attachments",
+        Assert.assertEquals(2, JdbcTestUtils.countRowsInTableWhere(em, "answer_attachments",
                 "answer_id = " + answer.getId()));
     }
 
@@ -222,8 +228,8 @@ public class UserAnswerJdbcDaoTest {
 
         answerDao.upvote(user, answer);
 
-        final int votes = JdbcTestUtils.countRowsInTableWhere("answer_upvotes", "answer_id = " + answer.getId());
-        final int botti_votes = JdbcTestUtils.countRowsInTableWhere("answer_upvotes", "user_id = " + user.getId());
+        final int votes = JdbcTestUtils.countRowsInTableWhere(em, "answer_upvotes", "answer_id = " + answer.getId());
+        final int botti_votes = JdbcTestUtils.countRowsInTableWhere(em, "answer_upvotes", "user_id = " + user.getId());
 
         Assert.assertEquals(3, votes);
         Assert.assertEquals(1, botti_votes);
@@ -244,8 +250,8 @@ public class UserAnswerJdbcDaoTest {
 
         answerDao.removeVote(user, answer);
 
-        final int votes = JdbcTestUtils.countRowsInTableWhere("answer_upvotes", "answer_id = " + answer.getId());
-        final int bot_votes = JdbcTestUtils.countRowsInTableWhere("answer_upvotes", "user_id = " + user.getId());
+        final int votes = JdbcTestUtils.countRowsInTableWhere(em, "answer_upvotes", "answer_id = " + answer.getId());
+        final int bot_votes = JdbcTestUtils.countRowsInTableWhere(em, "answer_upvotes", "user_id = " + user.getId());
 
         Assert.assertEquals(1, votes);
         Assert.assertEquals(0, bot_votes);
@@ -264,7 +270,7 @@ public class UserAnswerJdbcDaoTest {
         Assert.assertEquals(answer, report.getReportedAnswer());
         Assert.assertEquals(reason, report.getReportReason());
 
-        final long count = JdbcTestUtils.countRowsInTableWhere("answer_reports",
+        final long count = JdbcTestUtils.countRowsInTableWhere(em, "answer_reports",
                 "user_id = " + user.getId() + " AND answer_id = " + answer.getId());
 
         Assert.assertEquals(1, count);
@@ -276,7 +282,7 @@ public class UserAnswerJdbcDaoTest {
 
         answerDao.setReportStatus(report, ReportStatus.Type.APPROVED.get());
 
-        final long count = JdbcTestUtils.countRowsInTableWhere("answer_reports",
+        final long count = JdbcTestUtils.countRowsInTableWhere(em, "answer_reports",
                 "id = " + report.getId() + " AND report_status = 2");
 
         Assert.assertEquals(1, count);
@@ -332,8 +338,7 @@ public class UserAnswerJdbcDaoTest {
 
         answerDao.hideAnswer(answer);
 
-        final int hidden = JdbcTestUtils.countRowsInTableWhere("answer_hidden",
-                "answer_id = " + answer.getId());
+        final int hidden = JdbcTestUtils.countRowsInTableWhere(em, "answer_hidden", "answer_id = " + answer.getId());
 
         Assert.assertEquals(1, hidden);
     }
@@ -351,8 +356,7 @@ public class UserAnswerJdbcDaoTest {
 
         answerDao.unhideAnswer(answer);
 
-        final int hidden = JdbcTestUtils.countRowsInTableWhere("answer_hidden",
-                "answer_id = " + answer.getId());
+        final int hidden = JdbcTestUtils.countRowsInTableWhere(em, "answer_hidden", "answer_id = " + answer.getId());
 
         Assert.assertEquals(0, hidden);
     }
@@ -363,8 +367,7 @@ public class UserAnswerJdbcDaoTest {
 
         answerDao.unhideAnswer(answer);
 
-        final int hidden = JdbcTestUtils.countRowsInTableWhere("answer_hidden",
-                "answer_id = " + answer.getId());
+        final int hidden = JdbcTestUtils.countRowsInTableWhere(em, "answer_hidden", "answer_id = " + answer.getId());
 
         Assert.assertEquals(0, hidden);
     }

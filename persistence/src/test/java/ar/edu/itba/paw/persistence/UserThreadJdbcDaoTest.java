@@ -4,6 +4,9 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Set;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import ar.edu.itba.paw.models.*;
 
 import org.junit.Assert;
@@ -31,11 +34,14 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:threads.sql")
 @Sql(scripts = "classpath:answers.sql")
 public class UserThreadJdbcDaoTest {
-    private final String NEW_TITLE = "title";
-    private final String NEW_BODY = "body";
+    @PersistenceContext
+    private EntityManager em;
 
     @Autowired
     private UserThreadJdbcDao threadDao;
+
+    private final String NEW_TITLE = "title";
+    private final String NEW_BODY = "body";
 
     @Test
     public void testCreateSimple() throws SQLException {
@@ -108,7 +114,7 @@ public class UserThreadJdbcDaoTest {
         // The irony
         threadDao.markCorrect(incorrect, offtopic);
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("threads",
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "threads",
                 "id = " + incorrect.getId() + " AND correct = " + offtopic.getId()));
     }
 
@@ -128,7 +134,7 @@ public class UserThreadJdbcDaoTest {
 
         threadDao.delete(full);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere("threads", "id = " + full.getId()));
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "threads", "id = " + full.getId()));
     }
 
     @Test
@@ -267,7 +273,7 @@ public class UserThreadJdbcDaoTest {
         threadDao.hide(thread);
 
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere("thread_hidden", "thread_id = " + thread.getId()));
+                JdbcTestUtils.countRowsInTableWhere(em, "thread_hidden", "thread_id = " + thread.getId()));
     }
 
     @Test
@@ -277,7 +283,7 @@ public class UserThreadJdbcDaoTest {
         threadDao.unhide(thread);
 
         Assert.assertEquals(0,
-                JdbcTestUtils.countRowsInTableWhere("thread_hidden", "thread_id = " + thread.getId()));
+                JdbcTestUtils.countRowsInTableWhere(em, "thread_hidden", "thread_id = " + thread.getId()));
     }
 
     @Test
@@ -287,7 +293,7 @@ public class UserThreadJdbcDaoTest {
         threadDao.close(open);
 
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere("thread_closed", "thread_id = " + open.getId()));
+                JdbcTestUtils.countRowsInTableWhere(em, "thread_closed", "thread_id = " + open.getId()));
     }
 
     @Test
@@ -297,7 +303,7 @@ public class UserThreadJdbcDaoTest {
         threadDao.open(thread);
 
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere("thread_hidden", "thread_id = " + thread.getId()));
+                JdbcTestUtils.countRowsInTableWhere(em, "thread_hidden", "thread_id = " + thread.getId()));
     }
 
     @Test
@@ -313,7 +319,7 @@ public class UserThreadJdbcDaoTest {
         Assert.assertEquals(thread, report.getReportedThread());
 
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere("thread_reports",
+                JdbcTestUtils.countRowsInTableWhere(em, "thread_reports",
                         "thread_id = " + thread.getId() + " AND user_id = " + user.getId()));
     }
 
@@ -387,7 +393,7 @@ public class UserThreadJdbcDaoTest {
 
         threadDao.setReportStatus(report, ReportStatus.Type.APPROVED.get());
 
-        final long count = JdbcTestUtils.countRowsInTableWhere("answer_reports",
+        final long count = JdbcTestUtils.countRowsInTableWhere(em, "answer_reports",
                 "id = " + report.getId() + " AND report_status = 2");
 
         Assert.assertEquals(1, count);

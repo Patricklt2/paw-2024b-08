@@ -1,5 +1,8 @@
 package ar.edu.itba.paw.persistence;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -25,6 +28,9 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:reports.sql")
 @Sql(scripts = "classpath:threads.sql")
 public class ImageJdbcDaoTest {
+    @PersistenceContext
+    private EntityManager em;
+
     @Autowired
     private ImageJdbcDao imageDao;
 
@@ -61,7 +67,7 @@ public class ImageJdbcDaoTest {
 
         imageDao.delete(image);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere("images",
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "images",
                 String.format("id = %d", image.getId())));
     }
 

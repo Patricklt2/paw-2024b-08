@@ -3,6 +3,10 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.models.EmailValidation;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistence.config.TestConfig;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -24,6 +28,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:email_validation.sql")
 public class EmailValidationJdbcDaoTest {
+    @PersistenceContext
+    private EntityManager em;
+
     @Autowired
     private EmailValidationDao emailValidationDao;
 
@@ -36,7 +43,7 @@ public class EmailValidationJdbcDaoTest {
         Assert.assertEquals("testToken", emailValidation.getToken());
         Assert.assertEquals(user, emailValidation.getUser());
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("email_validation", "user_id = 3"));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "email_validation", "user_id = 3"));
     }
 
     @Test
@@ -65,6 +72,6 @@ public class EmailValidationJdbcDaoTest {
 
         emailValidationDao.delete(ev1);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere("email_validation", "user_id = 1"));
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "email_validation", "user_id = 1"));
     }
 }

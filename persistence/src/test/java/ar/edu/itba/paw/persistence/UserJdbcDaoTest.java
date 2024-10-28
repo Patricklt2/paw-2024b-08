@@ -2,6 +2,9 @@ package ar.edu.itba.paw.persistence;
 
 import java.sql.SQLException;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -27,6 +30,9 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:images.sql")
 @Sql(scripts = "classpath:users.sql")
 public class UserJdbcDaoTest {
+    @PersistenceContext
+    private EntityManager em;
+
     @Autowired
     private UserJdbcDao userDao;
 
@@ -40,8 +46,8 @@ public class UserJdbcDaoTest {
         Assert.assertNotNull(user);
         Assert.assertEquals(NEW_EMAIL, user.getEmail());
         Assert.assertEquals(NEW_PSWD, user.password());
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("users",
-                String.format("email = '%s'", NEW_EMAIL)));
+        Assert.assertEquals(1,
+                JdbcTestUtils.countRowsInTableWhere(em, "users", String.format("email = '%s'", NEW_EMAIL)));
     }
 
     @Test(expected = InvalidEntryException.class)
@@ -96,7 +102,7 @@ public class UserJdbcDaoTest {
 
         userDao.setUserRole(user, role);
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("user_roles",
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "user_roles",
                 "user_id = " + user.getId() + " AND role_id = (SELECT id FROM roles WHERE role = '" + role + "')"));
     }
 
@@ -107,7 +113,7 @@ public class UserJdbcDaoTest {
 
         userDao.removeUserRole(user, role);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere("user_roles",
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "user_roles",
                 "user_id = " + user.getId() + " AND role_id = (SELECT id FROM roles WHERE role = '" + role + "')"));
     }
 
@@ -118,7 +124,7 @@ public class UserJdbcDaoTest {
 
         userDao.setUserPicture(user, image);
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("users",
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "users",
                 "id = " + user.getId() + " AND image_id = '" + image.getId() + "'"));
     }
 }

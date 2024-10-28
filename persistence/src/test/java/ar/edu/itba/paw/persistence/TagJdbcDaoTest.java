@@ -2,6 +2,9 @@ package ar.edu.itba.paw.persistence;
 
 import java.util.List;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -21,6 +24,9 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @ContextConfiguration(classes = TestConfig.class)
 @Sql(scripts = "classpath:tags.sql")
 public class TagJdbcDaoTest {
+    @PersistenceContext
+    private EntityManager em;
+
     @Autowired
     private TagJdbcDao tagDao;
 
@@ -31,7 +37,7 @@ public class TagJdbcDaoTest {
 
         List<Tag> tags = tagDao.getAll();
 
-        Assert.assertEquals(JdbcTestUtils.countRowsInTable("tags"), tags.size());
+        Assert.assertEquals(JdbcTestUtils.countRowsInTable(em, "tags"), tags.size());
         Assert.assertTrue(tags.contains(tag));
         Assert.assertTrue(tags.contains(tag2));
     }
@@ -78,7 +84,7 @@ public class TagJdbcDaoTest {
         final Tag tag = tagDao.create(name);
 
         Assert.assertNotNull(tag);
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("tags", "tag = '" + name + "'"));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "tags", "tag = '" + name + "'"));
     }
 
     @Test
@@ -87,7 +93,7 @@ public class TagJdbcDaoTest {
 
         tagDao.delete(tag);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere("tags", "id = " + tag.getId()));
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "tags", "id = " + tag.getId()));
     }
 
     @Test
@@ -98,7 +104,7 @@ public class TagJdbcDaoTest {
 
         List<Tag> tags = tagDao.getTags(List.of(tag.getTag(), tag2.getTag(), tag3.getTag()));
 
-        Assert.assertEquals(JdbcTestUtils.countRowsInTable("tags"), tags.size());
+        Assert.assertEquals(JdbcTestUtils.countRowsInTable(em, "tags"), tags.size());
         Assert.assertFalse(tags.contains(tag3));
     }
 
