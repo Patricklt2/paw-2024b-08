@@ -99,11 +99,33 @@ public class EmailServiceImpl implements EmailService {
                 locale);
     }
 
+    @Async
+    @Override
+    public void sendAnswerReplyNotification(final UserAnswer answer, final UserAnswer reply, final Locale locale) {
+        UserThread thread = answer.getThread();
+
+        this.sendTemplate(
+                answer.getUser().getEmail(),
+                messageSource.getMessage("email.response.answer.subject", null, locale),
+                Map.of(
+                        "thread_name", thread.getTitle(),
+                        "answer_body", answer.getBody(),
+                        "reply_body", reply.getBody(),
+                        "reply_user", reply.getUser().getUsername(),
+                        "url", getThreadAnswerUrl(thread, answer)),
+                "answerReplyEmailTemplate",
+                locale);
+    }
+
     private String getVerificationUrl(final EmailValidation v) {
         return String.format("%s/verify/%s", baseurl, v.getToken());
     }
 
     private String getThreadUrl(final UserThread t) {
         return String.format("%s/thread/%d", baseurl, t.getId());
+    }
+
+    private String getThreadAnswerUrl(final UserThread t, final UserAnswer a) {
+        return String.format("%s/thread/%d/answer/%d", baseurl, t.getId(), a.getId());
     }
 }

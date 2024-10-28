@@ -79,7 +79,8 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             LOGGER.debug("New answer {}", ua);
             this.upVote(user, ua);
 
-            emailService.sendReplyNotification(ua.getThread(), ua, Locale.forLanguageTag(answer.getUser().getLanguage().toString()));
+            emailService.sendReplyNotification(ua.getThread(), ua, Locale.forLanguageTag(answer.getThread().getUser().getLanguage().toString()));
+            emailService.sendAnswerReplyNotification(answer, ua, Locale.forLanguageTag(answer.getUser().getLanguage().toString()));
         } catch (InvalidEntryException e) {
             LOGGER.warn("User or answer or image not found", e);
             throw new NotFoundException("User or Answer or Image", e);
