@@ -54,8 +54,8 @@ public class Languages implements Identified<Long> {
 
         private final Languages languages;
 
-        Type(final long id, final String status) {
-            this.languages = new Languages(id, status);
+        Type(final long id, final String language) {
+            this.languages = new Languages(id, language);
         }
 
         public Languages get() {
