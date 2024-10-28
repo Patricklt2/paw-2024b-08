@@ -18,6 +18,14 @@
     </jsp:include>
     <main>
         <h2 class="tagsearch-title"><spring:message code='page.search.tags.title' /></h2>
+        <div class="trending-tag-list">
+            <h3 class="trending-tag-title"><spring:message code='page.search.tags.trending' /></h3>
+            <div class="trending-tags-container">
+                <c:forEach var="tag" items="${tags}" begin="25" end="34">
+                    <label class="tags" for="${tag.id}"><spring:message code='tags.value.${tag.tag}' /></label>
+                </c:forEach>
+            </div>
+        </div>
         <div class="tag-list">
             <form id="tagsForm" class="tag-search" action="<c:out value='${pageContext.request.contextPath}/tags' />" method="get">
                 <div class="wrap">
