@@ -271,8 +271,22 @@
 }
 
 .profile-picture .initial {
-    font-size: 100px;
+    font-size: 17px;
     color: white;
+}
+
+.initial {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+}
+
+.letter{
+    text-align: center;
 }
 
 .name-profile-pic {
@@ -285,9 +299,9 @@
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    display: flex;
     align-items: center;
     justify-content: center;
+    display: flex;
     font-size: 1.2em;
     color: white;
 }

@@ -111,17 +111,20 @@
         <div class="${!param.showBody ? "right-info" : "right-info-alternate"}">
             <a class="name-profile-pic" href="<c:out value='${pageContext.request.contextPath}/user/${param.username}' />">
                 <c:out value="${param.username}"/>
-                <div class="profile-picture" id="profile-picture">
-                <c:choose>
-                    <c:when test="${param.profilePicture != null}">
-                        <img class="profile-picture-thread-resize" src="<c:out value='${pageContext.request.contextPath}/api/images/${param.profilePicture}' />"
-                                alt="<spring:message code='page.profile.pfp' />"
-                        />
-                    </c:when>
-                    <c:otherwise>
-                        <span class="initial" id="initial"><c:out value="${param.username.substring(0, 1).toUpperCase()}" /></span>
-                    </c:otherwise>
-                </c:choose>
+
+                <div class="profile-picture">
+                    <c:choose>
+                        <c:when test="${param.profilePicture != 0}">
+                            <img class="profile-picture-thread-resize" src="<c:out value='${pageContext.request.contextPath}/api/images/${param.profilePicture}' />"
+                                 alt="<spring:message code='page.profile.pfp' />"
+                            />
+                        </c:when>
+                        <c:otherwise>
+                            <span class="initial" data-initial="${param.username.substring(0, 1).toUpperCase()}">
+                                    <c:out value="${param.username.substring(0, 1).toUpperCase()}" />
+                            </span>
+                        </c:otherwise>
+                    </c:choose>
                 </div>
             </a>
             <div id="date-container-<c:out value='${param.id}' />" data-date="<c:out value='${param.createdAt}' />"></div>
@@ -142,6 +145,16 @@
 
             e.innerHTML = formattedDate;
         });
+
+        document.querySelectorAll(".initial").forEach(element => {
+            const initial = element.getAttribute("data-initial");
+            if (initial) {
+                element.style.backgroundColor = getColorByInitial(initial);
+                element.style.color = "#FFFFFF";
+            } else {
+                console.warn("No initial found for:", element);
+            }
+        });
     });
 
     function getColorByInitial(initial) {
@@ -156,11 +169,5 @@
         };
 
         return colorsByInitial[initial.toUpperCase()] || '#455A65';
-    }
-
-    window.onload = function() {
-        const profilePicture = document.getElementById("profile-picture");
-        const usernameInitial = document.querySelector('.initial').innerText.trim().charAt(0);
-        profilePicture.style.backgroundColor = getColorByInitial(usernameInitial);
     }
 </script>
