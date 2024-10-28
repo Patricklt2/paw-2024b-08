@@ -64,6 +64,9 @@ public class WebConfig extends WebMvcConfigurerAdapter {
     @Value("classpath:reports.sql")
     private Resource reports;
 
+    @Value("classpath:languages.sql")
+    private Resource languages;
+
     @Autowired
     private Environment env;
 
@@ -176,8 +179,8 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         properties.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQL92Dialect");
         properties.setProperty("hibernate.hbm2ddl.auto", "validate");
 
-        // properties.setProperty("hibernate.show_sql", "true");
-        // properties.setProperty("format_sql", "true");
+        //properties.setProperty("hibernate.show_sql", "true");
+        //properties.setProperty("format_sql", "true");
 
         emf.setJpaProperties(properties);
 
