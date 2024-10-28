@@ -138,19 +138,21 @@ public class UserAnswer extends UserContent {
     }
 
     /**
+     * @implNote The method increments the votes count if applicable.
      * @param upvoter The user to add the upvote.
      * @return If the upvote was added.
      */
     public boolean addUpvote(final User upvoter) {
-        return upvotes.add(upvoter);
+        return upvotes.add(upvoter) ? votesCount++ > -1 : false;
     }
 
     /**
+     * @implNote The method decrements the votes count if applicable.
      * @param upvoternt The user to remove the upvote.
      * @return If the upvote was removed.
      */
     public boolean removeUpvote(final User upvoternt) {
-        return upvotes.remove(upvoternt);
+        return upvotes.remove(upvoternt) ? votesCount-- > -1 : false;
     }
 
     /**
