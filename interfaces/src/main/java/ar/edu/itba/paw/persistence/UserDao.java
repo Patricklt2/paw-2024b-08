@@ -11,10 +11,11 @@ public interface UserDao {
      *
      * @param email    The user's email.
      * @param password The user's password.
+     * @param language The user's browser language. (Will be their default preferred language)
      * @return The newly created user.
      * @throws InvalidEntryException If the email is already in use.
      */
-    User create(final String email, final String password);
+    User create(final String email, final String password, Languages language);
 
     /**
      * Retrieve a user by its ID in the DB

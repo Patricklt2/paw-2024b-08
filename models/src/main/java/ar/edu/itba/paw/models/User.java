@@ -25,7 +25,7 @@ public class User implements Identified<Long> {
     private String password;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "language_id", insertable = false)
+    @JoinColumn(name = "language_id")
     private Languages language;
 
     @ManyToOne(optional = true)
@@ -63,6 +63,16 @@ public class User implements Identified<Long> {
      */
     public User(final String email, final String password) {
         this(email, password, new HashSet<>());
+    }
+
+    /**
+     * @param email    The email of the user.
+     * @param password The password of the user.
+     * @param language The language of the user.
+     */
+    public User(final String email, final String password, final Languages language) {
+        this(email, password);
+        this.language = language;
     }
 
     @Override

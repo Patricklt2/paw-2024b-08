@@ -4,6 +4,7 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import java.util.Locale;
 import java.util.Objects;
 
 @Entity
@@ -50,12 +51,12 @@ public class Languages implements Identified<Long> {
     }
 
     public enum Type {
-        SPANISH(1, "ES"), ENGLISH(2, "EN");
+        ES(1, "es"), EN(2, "en");
 
         private final Languages languages;
 
-        Type(final long id, final String status) {
-            this.languages = new Languages(id, status);
+        Type(final long id, final String language) {
+            this.languages = new Languages(id, language);
         }
 
         public Languages get() {
@@ -65,6 +66,14 @@ public class Languages implements Identified<Long> {
         @Override
         public String toString() {
             return languages.toString();
+        }
+
+        public static Type fromLanguageCode(Locale locale) {
+            try {
+                return Type.valueOf(locale.getLanguage().toUpperCase());
+            } catch (IllegalArgumentException e) {
+                return ES;
+            }
         }
     }
 }
