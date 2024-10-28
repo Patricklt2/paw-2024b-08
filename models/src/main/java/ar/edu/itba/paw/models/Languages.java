@@ -51,7 +51,7 @@ public class Languages implements Identified<Long> {
     }
 
     public enum Type {
-        SPANISH(1, "es"), ENGLISH(2, "en");
+        ES(1, "es"), EN(2, "en");
 
         private final Languages languages;
 
@@ -70,9 +70,9 @@ public class Languages implements Identified<Long> {
 
         public static Type fromLanguageCode(Locale locale) {
             try {
-                return Type.valueOf(locale.getLanguage());
+                return Type.valueOf(locale.getLanguage().toUpperCase());
             } catch (IllegalArgumentException e) {
-                return SPANISH;
+                return ES;
             }
         }
     }
