@@ -235,6 +235,12 @@ form.tag-search .sayt__suggestion {
     text-align: center;
 }
 
+.tags:hover {
+    background-color: #2b8eb4;
+    color: white;
+    border-color: #004a69;
+}
+
 .trending-tags-container {
     display: flex;
     flex-wrap: wrap;
@@ -251,3 +257,7 @@ form.tag-search .sayt__suggestion {
     padding: 0 20px;
 }
 
+.tag-cross{
+    font-size: 12px;
+    padding-left: 8px;
+}

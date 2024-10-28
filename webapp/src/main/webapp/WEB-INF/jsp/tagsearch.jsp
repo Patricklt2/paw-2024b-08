@@ -43,12 +43,13 @@
                             name="t"
                             class="tag-checkbox"
                             style="display: none;"
-                            value="<c:out value='${tag.tag}' />"
+                            value="<c:out value='${tag.tag}'/>"
                             ${query.contains(tag.tag) ? "checked" : ""}
                             onchange="this.form.submit()"
                         />
                         <label class="tag ${query.contains(tag.tag) ? 'clicked' : ''}" for="<c:out value='${tag.id}' />">
-                            <spring:message code="tags.value.${tag.tag}" htmlEscape="true" />
+                            <p><spring:message code="tags.value.${tag.tag}" htmlEscape="true" /></p>
+                            <a class='tag-cross'>&#10005;</a>
                         </label>
                     </c:forEach>
                 </div>
