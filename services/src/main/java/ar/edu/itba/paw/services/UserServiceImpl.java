@@ -195,6 +195,21 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    public void setPreferredLanguage(final User user, final Languages language) {
+        LOGGER.debug("Setting language to user {}", user);
+
+        try {
+            LOGGER.debug("Setting language {} to user {}", language, user);
+            userDao.setPreferredLanguage(user, language);
+            LOGGER.info("Set language {} to user {}", language.getId(), user.getId());
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid language", e);
+            throw new IllegalArgumentException("Invalid language");
+        }
+    }
+
+    @Override
+    @Transactional
     public void verifyUser(final User user) {
         LOGGER.debug("Verifying user {}", user);
 

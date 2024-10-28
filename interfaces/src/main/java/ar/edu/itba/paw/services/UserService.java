@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import java.util.List;
 
+import ar.edu.itba.paw.models.Languages;
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
@@ -138,4 +139,13 @@ public interface UserService {
      * @throws IllegalArgumentException       If the image isn't found (unusual).
      */
     void setUserPicture(User user, byte[] image);
+
+    /**
+     * Set a user's language in the service
+     *
+     * @param user The user to set the language for.
+     * @param language The language to be set to.
+     * @throws IllegalArgumentException If the language is not valid.
+     */
+    void setPreferredLanguage(final User user, final Languages language);
 }

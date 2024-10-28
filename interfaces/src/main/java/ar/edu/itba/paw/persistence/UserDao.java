@@ -2,10 +2,7 @@ package ar.edu.itba.paw.persistence;
 
 import java.util.List;
 
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.Roles;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 public interface UserDao {
@@ -57,7 +54,7 @@ public interface UserDao {
      * Set a user's profile picture in the DB
      *
      * @param user    The user to set the profile picture for.
-     * @param imageId The image that will be used as the profile picture.
+     * @param image The image that will be used as the profile picture.
      * @throws InvalidEntryException If the image does not exist in the DB
      */
     void setUserPicture(final User user, final Image image);
@@ -69,6 +66,14 @@ public interface UserDao {
      * @param role The role to be assigned to the user.
      */
     void setUserRole(final User user, final Roles role);
+
+    /**
+     * Set a user's language in the DB
+     *
+     * @param user The user to set the language for.
+     * @param language The language to be set to.
+     */
+    void setPreferredLanguage(final User user, final Languages language);
 
     /**
      * Remove a user's role in the DB

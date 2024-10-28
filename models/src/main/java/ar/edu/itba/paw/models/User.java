@@ -24,6 +24,10 @@ public class User implements Identified<Long> {
     @Column(nullable = false, columnDefinition = "VARCHAR(255)")
     private String password;
 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "language_id", insertable = false)
+    private Languages language;
+
     @ManyToOne(optional = true)
     @JoinColumn(name = "image_id", insertable = false)
     private Image profilePicture;
@@ -87,6 +91,20 @@ public class User implements Identified<Long> {
      */
     public Long getProfilePicture() {
         return profilePicture != null ? profilePicture.getId() : null;
+    }
+
+    /**
+     * @return The preferred language of the user.
+     */
+    public Languages getLanguage() {return language;}
+
+    /**
+     * @param language The new language of the user.
+     * @return This user.
+     */
+    public User setLanguage(final Languages language) {
+        this.language = language;
+        return this;
     }
 
     /**
@@ -179,17 +197,18 @@ public class User implements Identified<Long> {
         return Objects.equals(id, other.getId()) &&
                 Objects.equals(email, other.getEmail()) &&
                 Objects.equals(profilePicture.getId(), other.getProfilePicture()) &&
-                Objects.equals(roles, other.getRoles());
+                Objects.equals(roles, other.getRoles()) &&
+                Objects.equals(language, other.getLanguage());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, email, profilePicture, roles);
+        return Objects.hash(id, email, profilePicture, roles, language);
     }
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, email=%s, profilePicture=%d, roles=%s]", getClass().getSimpleName(), getId(),
-                getEmail(), getProfilePicture(), getRoles());
+        return String.format("%s[id=%d, email=%s, profilePicture=%d, roles=%s, language=%s]", getClass().getSimpleName(), getId(),
+                getEmail(), getProfilePicture(), getRoles(), getLanguage());
     }
 }

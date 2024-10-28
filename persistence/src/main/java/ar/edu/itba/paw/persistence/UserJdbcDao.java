@@ -7,14 +7,11 @@ import javax.persistence.EntityManager;
 import javax.persistence.NoResultException;
 import javax.persistence.PersistenceContext;
 
-import ar.edu.itba.paw.models.Pagination;
+import ar.edu.itba.paw.models.*;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.Roles;
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 @Repository
@@ -165,6 +162,12 @@ public class UserJdbcDao implements UserDao {
     @Override
     public void setUserPicture(final User user, final Image image) {
         em.merge(user.setProfilePicture(image));
+        em.flush();
+    }
+
+    @Override
+    public void setPreferredLanguage(final User user, final Languages language) {
+        em.merge(user.setLanguage(language));
         em.flush();
     }
 }
