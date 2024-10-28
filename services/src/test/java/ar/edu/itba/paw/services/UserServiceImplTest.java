@@ -1,10 +1,8 @@
 package ar.edu.itba.paw.services;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.Set;
 
 import org.junit.Assert;
-import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -26,8 +24,7 @@ public class UserServiceImplTest {
     private static final String PASSWORD = "123";
     private static final String HASHED = "321";
 
-    private static final User USER = new User(ID, EMAIL);
-    private static final List<Roles> roles = List.of(Roles.Type.USER.get());
+    private static final User USER = new User(EMAIL, HASHED, Set.of(Roles.Type.USER.get()));
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -40,11 +37,6 @@ public class UserServiceImplTest {
 
     @Mock
     private PasswordEncoder encoderMock;
-
-    @BeforeClass
-    public static void setup() {
-        USER.addRole(roles);
-    }
 
     @Test
     public void testCreate() {
@@ -79,50 +71,47 @@ public class UserServiceImplTest {
 
     @Test
     public void testFindByEmail() {
-        Mockito.when(userDaoMock.findByEmail(Mockito.eq(EMAIL))).thenReturn(Optional.of(USER));
+        Mockito.when(userDaoMock.findByEmail(Mockito.eq(EMAIL))).thenReturn(USER);
 
-        Optional<User> user = userService.findByEmail(EMAIL);
+        User user = userService.findByEmail(EMAIL);
 
-        Assert.assertTrue(user.isPresent());
-        Assert.assertEquals(USER, user.get());
+        Assert.assertNotNull(user);
+        Assert.assertEquals(USER, user);
     }
 
     @Test
     public void testFindByEmailEmpty() {
-        Mockito.when(userDaoMock.findByEmail(Mockito.eq(EMAIL))).thenReturn(Optional.empty());
+        Mockito.when(userDaoMock.findByEmail(Mockito.eq(EMAIL))).thenReturn(null);
 
-        Optional<User> user = userService.findByEmail(EMAIL);
+        User user = userService.findByEmail(EMAIL);
 
-        Assert.assertTrue(user.isEmpty());
+        Assert.assertNull(user);
     }
 
     @Test
     public void testFindById() {
-        Mockito.when(userDaoMock.findById(Mockito.eq(ID))).thenReturn(Optional.of(USER));
+        Mockito.when(userDaoMock.find(Mockito.eq(ID))).thenReturn(USER);
 
-        Optional<User> user = userService.findById(ID);
+        User user = userService.findById(ID);
 
-        Assert.assertTrue(user.isPresent());
-        Assert.assertEquals(USER, user.get());
+        Assert.assertNotNull(user);
+        Assert.assertEquals(USER, user);
     }
 
     @Test
     public void testFindByIdEmpty() {
-        Mockito.when(userDaoMock.findById(Mockito.eq(ID))).thenReturn(Optional.empty());
+        Mockito.when(userDaoMock.find(Mockito.eq(ID))).thenReturn(null);
 
-        Optional<User> user = userService.findById(ID);
+        User user = userService.findById(ID);
 
-        Assert.assertTrue(user.isEmpty());
+        Assert.assertNull(user);
     }
 
     @Test
     public void testGetPasswordHash() {
-        final String HASH = "ASDJOIasdasd61238209s098dasidie9887987sdujaisuda8576534jkasd";
-        Mockito.when(userDaoMock.getPasswordHash(ID)).thenReturn(Optional.of(HASH));
+        String hash = userService.getPasswordHash(USER);
 
-        Optional<String> hash = userService.getPasswordHash(USER);
-
-        Assert.assertTrue(hash.isPresent());
-        Assert.assertEquals(HASH, hash.get());
+        Assert.assertNotNull(hash);
+        Assert.assertEquals(HASHED, hash);
     }
 }

@@ -57,8 +57,15 @@ public class ImageServiceImpl implements ImageService {
     @Override
     @Transactional
     public void delete(final long id) {
+        final Image image = findById(id);
+
+        if (image == null) {
+            LOGGER.warn("Image with id {} not found", id);
+            throw new NotFoundException("Image", null);
+        }
+
         try {
-            imageDao.delete(findById(id));
+            imageDao.delete(image);
             LOGGER.info("Deleted image with id {}", id);
         } catch (InvalidEntryException e) {
             LOGGER.warn("Image with id {} not found", id);

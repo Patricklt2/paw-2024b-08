@@ -5,7 +5,6 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.UserAnswerJdbcDao;
 
 import org.junit.Assert;
-import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -14,18 +13,15 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.sql.Timestamp;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
+import java.util.Set;
 
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
 @RunWith(MockitoJUnitRunner.class)
 public class UserAnswerServiceImplTest {
     private final static long ID = 1L;
-    private final static long CORRECT = 1L;
-    private final static long ID2 = 2L;
 
     private final static String EMAIL = "user@itba.edu.ar";
 
@@ -37,18 +33,16 @@ public class UserAnswerServiceImplTest {
     private final static byte[] BYTES = { (byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47,
             (byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47 };
     private final static List<byte[]> BYTES_LIST = List.of(BYTES);
+    private final static Image IMAGE = new Image(BYTES);
 
-    private final static Timestamp CREATED_AT = new Timestamp(0);
+    private final static List<Image> ATTACHMENT = List.of(IMAGE);
+    private final static Set<Image> ATTACHMENT_SET = Set.of(IMAGE);
 
-    private final static List<Image> ATTACHMENT = List.of(new Image(ID, BYTES));
-    private final static List<Long> ATTACHMENTS_ID = ATTACHMENT.stream().map(Image::getId).toList();
+    private final static User USER = new User(EMAIL, "pswd", Set.of());
+    private final static UserThread THREAD = new UserThread(USER, TITLE, BODY, Set.of(), Set.of());
 
-    private final static UserWithoutRoles USER = new UserWithoutRoles(ID, EMAIL);
-    private final static UserThread THREAD = new UserThread(ID, USER, TITLE, BODY, CREATED_AT, CORRECT);
-
-    private final static UserAnswer answer = new UserAnswer(ID, USER, ID, BODY, CREATED_AT, List.of());
-    private final static UserAnswer answer2 = new UserAnswer(ID2, USER, ID, BODY2, CREATED_AT, List.of(), 1, false, 1,
-            false);
+    private final static UserAnswer answer = new UserAnswer(USER, THREAD, BODY, ATTACHMENT_SET);
+    private final static UserAnswer answer2 = new UserAnswer(USER, answer, BODY2, ATTACHMENT_SET);
 
     @InjectMocks
     private UserAnswerServiceImpl userAnswerService;
@@ -65,24 +59,20 @@ public class UserAnswerServiceImplTest {
     @Mock
     private EmailService emailServiceMock;
 
-    @BeforeClass
-    public static void setUp() {
-        answer.setAttachments(ATTACHMENTS_ID);
-        answer2.setAttachments(ATTACHMENTS_ID);
-    }
-
     @Test
     public void testCreate() {
-        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(new Image(ID, BYTES));
+        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMAGE);
         Mockito.when(userAnswerDaoMock.create(Mockito.eq(USER),
                 Mockito.eq(THREAD),
                 Mockito.eq(BODY),
                 Mockito.eq(ATTACHMENT))).thenReturn(answer);
+        Mockito.doAnswer(i -> {
+            return answer.addUpvote(USER);
+        }).when(userAnswerDaoMock).upvote(Mockito.eq(USER), Mockito.eq(answer));
         Mockito.doNothing().when(emailServiceMock).sendReplyNotification(Mockito.eq(THREAD),
                 Mockito.any(UserAnswer.class), Mockito.any(Locale.class));
 
         UserAnswer userAnswer = userAnswerService.create(USER, THREAD, BODY, BYTES_LIST);
-        userAnswer.setAttachments(List.of(1L));
 
         Assert.assertNotNull(userAnswer);
         Assert.assertEquals(1, userAnswer.getVotesCount().longValue());
@@ -91,7 +81,7 @@ public class UserAnswerServiceImplTest {
 
     @Test(expected = NotFoundException.class)
     public void testCreateInvalidUser() {
-        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(new Image(ID, BYTES));
+        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMAGE);
         Mockito.when(userAnswerDaoMock.create(Mockito.eq(USER),
                 Mockito.eq(THREAD),
                 Mockito.eq(BODY),
@@ -102,17 +92,19 @@ public class UserAnswerServiceImplTest {
 
     @Test
     public void testCreateReply() {
-        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(new Image(ID, BYTES));
+        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMAGE);
         Mockito.when(userAnswerDaoMock.create(Mockito.eq(USER),
                 Mockito.eq(answer),
                 Mockito.eq(BODY2),
                 Mockito.eq(ATTACHMENT))).thenReturn(answer2);
-        Mockito.when(userThreadServiceMock.findById(Mockito.eq(ID))).thenReturn(Optional.of(THREAD));
+        Mockito.when(userThreadServiceMock.findById(Mockito.eq(ID))).thenReturn(THREAD);
+        Mockito.doAnswer(i -> {
+            return answer.addUpvote(USER);
+        }).when(userAnswerDaoMock).upvote(Mockito.eq(USER), Mockito.eq(answer));
         Mockito.doNothing().when(emailServiceMock).sendReplyNotification(Mockito.eq(THREAD),
                 Mockito.any(UserAnswer.class), Mockito.any(Locale.class));
 
         UserAnswer userAnswer = userAnswerService.create(USER, answer, BODY2, BYTES_LIST);
-        userAnswer.setAttachments(List.of(1L));
 
         Assert.assertNotNull(userAnswer);
         Assert.assertEquals(answer2, userAnswer);
@@ -121,7 +113,7 @@ public class UserAnswerServiceImplTest {
 
     @Test(expected = NotFoundException.class)
     public void testCreateReplyInvalidUser() {
-        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(new Image(ID, BYTES));
+        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMAGE);
         Mockito.when(userAnswerDaoMock.create(Mockito.eq(USER),
                 Mockito.eq(answer),
                 Mockito.eq(BODY),
@@ -132,21 +124,19 @@ public class UserAnswerServiceImplTest {
 
     @Test
     public void testFindById() {
-        Mockito.when(userAnswerDaoMock.findById(ID)).thenReturn(
-                Optional.of(answer));
+        Mockito.when(userAnswerDaoMock.find(ID)).thenReturn(answer);
 
-        Optional<UserAnswer> maybeAnswer = userAnswerService.findById(ID);
+        UserAnswer maybeAnswer = userAnswerService.findById(ID);
 
-        Assert.assertTrue(maybeAnswer.isPresent());
-        Assert.assertEquals(answer, maybeAnswer.get());
+        Assert.assertNotNull(maybeAnswer);
+        Assert.assertEquals(answer, maybeAnswer);
     }
 
     @Test
     public void testFindByIdEmpty() {
-        Mockito.when(userAnswerDaoMock.findById(ID)).thenReturn(
-                Optional.empty());
+        Mockito.when(userAnswerDaoMock.find(ID)).thenReturn(null);
 
-        Optional<UserAnswer> userAnswer = userAnswerService.findById(ID);
-        Assert.assertTrue(userAnswer.isEmpty());
+        UserAnswer userAnswer = userAnswerService.findById(ID);
+        Assert.assertNull(userAnswer);
     }
 }

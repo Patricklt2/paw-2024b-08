@@ -12,8 +12,6 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.util.Optional;
-
 import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
@@ -22,7 +20,7 @@ public class ImageServiceImplTest {
     private static final long ID = 1L;
     private static final byte[] BYTES = { (byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47, (byte) 0x40 };
 
-    private static final Image IMG = new Image(ID, BYTES);
+    private static final Image IMG = new Image(BYTES);
 
     @InjectMocks
     private ImageServiceImpl imageService;
@@ -52,12 +50,12 @@ public class ImageServiceImplTest {
 
     @Test
     public void testFindById() {
-        Mockito.when(imageDaoMock.findById(Mockito.eq(ID))).thenReturn(Optional.of(IMG));
+        Mockito.when(imageDaoMock.find(Mockito.eq(ID))).thenReturn(IMG);
 
-        Optional<Image> img = imageService.findById(ID);
+        Image img = imageService.findById(ID);
 
-        Assert.assertTrue(img.isPresent());
-        Assert.assertEquals(IMG, img.get());
+        Assert.assertNotNull(img);
+        Assert.assertEquals(IMG, img);
     }
 
     @Test
@@ -67,7 +65,7 @@ public class ImageServiceImplTest {
 
     @Test(expected = NotFoundException.class)
     public void testDeleteNotFound() {
-        Mockito.doThrow(InvalidEntryException.class).when(imageDaoMock).delete(ID);
+        Mockito.doThrow(InvalidEntryException.class).when(imageDaoMock).delete(IMG);
 
         imageService.delete(ID);
     }
