@@ -77,6 +77,7 @@
             <jsp:param name="linked" value="false" />
             <jsp:param name="answered" value="${thread.correct != null}" />
             <jsp:param name="createdAt" value="${thread.createdAt}" />
+            <jsp:param name="profilePicture" value="${thread.user.profilePicture}" />
         </jsp:include>
         </div>
 

@@ -109,24 +109,58 @@
             </c:when>
         </c:choose>
         <div class="${!param.showBody ? "right-info" : "right-info-alternate"}">
-            <a href="<c:out value='${pageContext.request.contextPath}/user/${param.username}' />"><c:out value="${param.username}"/></a>
+            <a class="name-profile-pic" href="<c:out value='${pageContext.request.contextPath}/user/${param.username}' />">
+                <c:out value="${param.username}"/>
+                <div class="profile-picture" id="profile-picture">
+                <c:choose>
+                    <c:when test="${param.profilePicture != null}">
+                        <img class="profile-picture-thread-resize" src="<c:out value='${pageContext.request.contextPath}/api/images/${param.profilePicture}' />"
+                                alt="<spring:message code='page.profile.pfp' />"
+                        />
+                    </c:when>
+                    <c:otherwise>
+                        <span class="initial" id="initial"><c:out value="${param.username.substring(0, 1).toUpperCase()}" /></span>
+                    </c:otherwise>
+                </c:choose>
+                </div>
+            </a>
             <div id="date-container-<c:out value='${param.id}' />" data-date="<c:out value='${param.createdAt}' />"></div>
         </div>
     </div>
 </article>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
+    document.addEventListener("DOMContentLoaded", function () {
         const dateContainer = document.querySelectorAll("#date-container-<c:out value='${param.id}' />");
 
         dateContainer.forEach(e => {
             const dateStr = e.getAttribute("data-date");
             const date = new Date(dateStr);
 
-            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            const options = {year: 'numeric', month: 'short', day: 'numeric'};
             const formattedDate = date.toLocaleDateString('en-US', options);
 
             e.innerHTML = formattedDate;
         });
     });
+
+    function getColorByInitial(initial) {
+        const colorsByInitial = {
+            A: '#AA47BD', B: '#7D57C1', C: '#7B1FA4', D: '#79929E',
+            E: '#455A65', F: '#EC417A', G: '#C1175C', H: '#5D6AC0',
+            I: '#0388D2', J: '#0098A9', K: '#00897B', L: '#004D40',
+            M: '#68A039', N: '#34691E', O: '#8C6E63', P: '#5D4138',
+            Q: '#EF6C00', R: '#F6511E', S: '#BD360B', T: '#5D6AC0',
+            U: '#0388D2', V: '#0098A9', W: '#AA47BD', X: '#7D57C1',
+            Y: '#7B1FA4', Z: '#79929E'
+        };
+
+        return colorsByInitial[initial.toUpperCase()] || '#455A65';
+    }
+
+    window.onload = function() {
+        const profilePicture = document.getElementById("profile-picture");
+        const usernameInitial = document.querySelector('.initial').innerText.trim().charAt(0);
+        profilePicture.style.backgroundColor = getColorByInitial(usernameInitial);
+    }
 </script>
