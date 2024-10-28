@@ -65,6 +65,11 @@ public class User implements Identified<Long> {
         this(email, password, new HashSet<>());
     }
 
+    public User(final String email, final String password, final Languages language) {
+        this(email, password);
+        this.language = language;
+    }
+
     @Override
     public Long getId() {
         return id;

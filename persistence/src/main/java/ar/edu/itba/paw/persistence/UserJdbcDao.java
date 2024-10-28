@@ -20,8 +20,8 @@ public class UserJdbcDao implements UserDao {
     private EntityManager em;
 
     @Override
-    public User create(final String email, final String password) {
-        final User data = new User(email, password);
+    public User create(final String email, final String password, Languages language) {
+        final User data = new User(email, password, language);
 
         try {
             em.persist(data);

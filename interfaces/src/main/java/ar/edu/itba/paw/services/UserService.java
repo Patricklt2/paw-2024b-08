@@ -15,12 +15,13 @@ public interface UserService {
      *
      * @param email    The user's email.
      * @param password The user's password.
+     * @param language The user's browser language. (Will be their default preferred language)
      * @return The newly created user.
      * @throws IllegalArgumentException If the email or password is empty.
      * @throws IllegalArgumentException If the email isn't from ITBA.
      * @throws UserExistsException      If the email is already in use.
      */
-    User create(String email, String password);
+    User create(String email, String password, Languages language);
 
     /**
      * Verify an user by the user ID in the service

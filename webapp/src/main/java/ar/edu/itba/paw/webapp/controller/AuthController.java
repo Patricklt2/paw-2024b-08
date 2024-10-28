@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.EmailValidation;
+import ar.edu.itba.paw.models.Languages;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.services.EmailValidationService;
 import ar.edu.itba.paw.services.UserService;
@@ -10,6 +11,8 @@ import ar.edu.itba.paw.webapp.form.LoginForm;
 import ar.edu.itba.paw.webapp.form.RegisterForm;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContext;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -83,7 +86,7 @@ public class AuthController {
 
         String pswd = form.getPassword();
 
-        User user = us.create(form.getEmail(), pswd);
+        User user = us.create(form.getEmail(), pswd, Languages.Type.fromLanguageCode(LocaleContextHolder.getLocale()).get());
 
         WebUserDetails details = wuds.getWebUserDetails(user, passwordEncoder.encode(pswd));
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(details, null,

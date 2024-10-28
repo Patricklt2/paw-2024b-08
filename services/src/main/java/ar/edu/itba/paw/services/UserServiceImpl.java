@@ -37,7 +37,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public User create(String email, String password) {
+    public User create(String email, String password, Languages language) {
         email = email.toLowerCase();
         LOGGER.debug("Creating user with email {}", email);
 
@@ -50,7 +50,7 @@ public class UserServiceImpl implements UserService {
         }
 
         try {
-            final User user = userDao.create(email, passwordEncoder.encode(password));
+            final User user = userDao.create(email, passwordEncoder.encode(password), language);
             LOGGER.debug("New user {}", user);
 
             es.create(user);
