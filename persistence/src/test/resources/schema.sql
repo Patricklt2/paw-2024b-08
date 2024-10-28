@@ -108,14 +108,6 @@ CREATE TABLE IF NOT EXISTS answer_attachments
     FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE RESTRICT ON UPDATE RESTRICT
 );
 
--- CREATE INDEX IF NOT EXISTS threads_idx_english
--- ON threads
--- USING GIN (to_tsvector('english', title || ' ' || body));
-
--- CREATE INDEX IF NOT EXISTS threads_idx_spanish
--- ON threads
--- USING GIN (to_tsvector('spanish', title || ' ' || body));
-
 CREATE TABLE IF NOT EXISTS thread_closed
 (
     thread_id BIGINT PRIMARY KEY,
@@ -191,29 +183,36 @@ CREATE TABLE IF NOT EXISTS answer_replies
     FOREIGN KEY (reply_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
-CREATE VIEW IF NOT EXISTS threads_view AS
-SELECT t.*,
+CREATE VIEW threads_view AS
+SELECT t.id,
+    t.title,
+    t.body,
+    t.created_at,
+    t.user_id,
     (tc.thread_id IS NOT NULL) AS is_closed,
     (th.thread_id IS NOT NULL) AS is_hidden,
-    COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL), 0) AS answer_count
+    COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL AND a.level = 0), 0) AS answer_count,
+    (CASE WHEN cah.answer_id IS NULL THEN correct END) AS correct
 FROM threads t
     LEFT JOIN thread_closed tc ON t.id = tc.thread_id
     LEFT JOIN thread_hidden th ON t.id = th.thread_id
     LEFT JOIN answers a ON t.id = a.thread_id
     LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
-WHERE t.id = ?
+    LEFT JOIN answers ca ON t.correct = ca.id
+    LEFT JOIN answer_hidden cah ON ca.id = cah.answer_id
 GROUP BY t.id,
     tc.thread_id,
-    th.thread_id;
+    th.thread_id,
+    cah.answer_id;
 
-CREATE VIEW IF NOT EXISTS answers_view AS
+CREATE VIEW answers_view AS
 SELECT a.*,
     ar.parent_id AS parent_id,
     (ah.answer_id IS NOT NULL) AS is_hidden,
     COALESCE(COUNT(au.user_id), 0) AS votes_count
 FROM answers a
     LEFT JOIN answer_upvotes au ON au.answer_id = a.id
-    LEFT JOIN answer_hidden ah ON ah.answer_id = a.id,
+    LEFT JOIN answer_hidden ah ON ah.answer_id = a.id
     LEFT JOIN answer_replies ar ON ar.reply_id = a.id
 GROUP BY a.id,
     ah.answer_id,

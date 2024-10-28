@@ -1,15 +1,9 @@
 package ar.edu.itba.paw.persistence;
 
-import java.util.Optional;
-
-import javax.sql.DataSource;
-
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.jdbc.Sql;
@@ -34,16 +28,6 @@ public class ImageJdbcDaoTest {
     @Autowired
     private ImageJdbcDao imageDao;
 
-    @Autowired
-    private DataSource ds;
-
-    private JdbcTemplate jdbcTemplate;
-
-    @Before
-    public void setup() {
-        jdbcTemplate = new JdbcTemplate(ds);
-    }
-
     @Test
     public void testCreate() {
         final byte[] NEW_IMAGE = "N".getBytes();
@@ -58,18 +42,17 @@ public class ImageJdbcDaoTest {
     public void testFindById() {
         final Image image = JdbcTestUtils.Preexisting.Images.USED;
 
-        Optional<Image> maybeImage = imageDao.findById(image.getId());
+        Image maybeImage = imageDao.find(image.getId());
 
-        Assert.assertTrue(maybeImage.isPresent());
-        Assert.assertEquals(image.getId(), maybeImage.get().getId());
-        Assert.assertArrayEquals(image.getContent(), maybeImage.get().getContent());
+        Assert.assertNotNull(maybeImage);
+        Assert.assertEquals(image, maybeImage);
     }
 
     @Test
     public void testFindByIdNotExisting() {
-        Optional<Image> maybeImage = imageDao.findById(0);
+        Image maybeImage = imageDao.find(0);
 
-        Assert.assertTrue(maybeImage.isEmpty());
+        Assert.assertNull(maybeImage);
     }
 
     @Test
@@ -78,12 +61,14 @@ public class ImageJdbcDaoTest {
 
         imageDao.delete(image);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "images",
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere("images",
                 String.format("id = %d", image.getId())));
     }
 
     @Test(expected = InvalidEntryException.class)
     public void testDeleteInUse() {
-        imageDao.delete(JdbcTestUtils.Preexisting.Images.USED.getId());
+        final Image image = JdbcTestUtils.Preexisting.Images.USED;
+
+        imageDao.delete(image);
     }
 }

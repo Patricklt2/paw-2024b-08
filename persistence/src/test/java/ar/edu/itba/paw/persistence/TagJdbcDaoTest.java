@@ -1,16 +1,11 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
-import java.util.Optional;
-
-import javax.sql.DataSource;
 
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.jdbc.Sql;
@@ -29,16 +24,6 @@ public class TagJdbcDaoTest {
     @Autowired
     private TagJdbcDao tagDao;
 
-    @Autowired
-    private DataSource ds;
-
-    private JdbcTemplate jdbcTemplate;
-
-    @Before
-    public void setup() {
-        jdbcTemplate = new JdbcTemplate(ds);
-    }
-
     @Test
     public void testGetAll() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
@@ -46,7 +31,7 @@ public class TagJdbcDaoTest {
 
         List<Tag> tags = tagDao.getAll();
 
-        Assert.assertEquals(JdbcTestUtils.countRowsInTable(jdbcTemplate, "tags"), tags.size());
+        Assert.assertEquals(JdbcTestUtils.countRowsInTable("tags"), tags.size());
         Assert.assertTrue(tags.contains(tag));
         Assert.assertTrue(tags.contains(tag2));
     }
@@ -55,36 +40,35 @@ public class TagJdbcDaoTest {
     public void testFindById() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
 
-        Optional<Tag> maybeTag = tagDao.findById(tag.getId());
+        Tag maybeTag = tagDao.find(tag.getId());
 
-        Assert.assertTrue(maybeTag.isPresent());
-        Assert.assertEquals(tag.getId(), maybeTag.get().getId());
-        Assert.assertEquals(tag.getTag(), maybeTag.get().getTag());
+        Assert.assertNotNull(maybeTag);
+        Assert.assertEquals(tag, maybeTag);
     }
 
     @Test
     public void testFindByIdFake() {
-        Optional<Tag> maybeTag = tagDao.findById(0);
+        Tag maybeTag = tagDao.find(0);
 
-        Assert.assertTrue(maybeTag.isEmpty());
+        Assert.assertNull(maybeTag);
     }
 
     @Test
     public void testFindByName() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
 
-        Optional<Tag> maybeTag = tagDao.findByName(tag.getTag());
+        Tag maybeTag = tagDao.findByName(tag.getTag());
 
-        Assert.assertTrue(maybeTag.isPresent());
-        Assert.assertEquals(tag.getId(), maybeTag.get().getId());
-        Assert.assertEquals(tag.getTag(), maybeTag.get().getTag());
+        Assert.assertNotNull(maybeTag);
+        Assert.assertEquals(tag.getId(), maybeTag.getId());
+        Assert.assertEquals(tag.getTag(), maybeTag.getTag());
     }
 
     @Test
     public void testFindByNameFake() {
-        Optional<Tag> maybeTag = tagDao.findByName("fake");
+        Tag maybeTag = tagDao.findByName("fake");
 
-        Assert.assertTrue(maybeTag.isEmpty());
+        Assert.assertNull(maybeTag);
     }
 
     @Test
@@ -94,27 +78,27 @@ public class TagJdbcDaoTest {
         final Tag tag = tagDao.create(name);
 
         Assert.assertNotNull(tag);
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "tags", "tag = '" + name + "'"));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("tags", "tag = '" + name + "'"));
     }
 
     @Test
     public void testDeleteTagById() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
 
-        tagDao.deleteTagById(tag.getId());
+        tagDao.delete(tag);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "tags", "id = " + tag.getId()));
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere("tags", "id = " + tag.getId()));
     }
 
     @Test
     public void testGetTags() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
         final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
-        final Tag tag3 = new Tag(3, "fakeTag");
+        final Tag tag3 = new Tag("fakeTag");
 
         List<Tag> tags = tagDao.getTags(List.of(tag.getTag(), tag2.getTag(), tag3.getTag()));
 
-        Assert.assertEquals(JdbcTestUtils.countRowsInTable(jdbcTemplate, "tags"), tags.size());
+        Assert.assertEquals(JdbcTestUtils.countRowsInTable("tags"), tags.size());
         Assert.assertFalse(tags.contains(tag3));
     }
 

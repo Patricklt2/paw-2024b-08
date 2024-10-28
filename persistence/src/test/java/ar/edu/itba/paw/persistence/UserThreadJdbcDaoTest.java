@@ -2,27 +2,21 @@ package ar.edu.itba.paw.persistence;
 
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Optional;
-
-import javax.sql.DataSource;
+import java.util.Set;
 
 import ar.edu.itba.paw.models.*;
 
 import org.junit.Assert;
-import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.annotation.Transactional;
 
-import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 
 @Transactional
@@ -43,20 +37,6 @@ public class UserThreadJdbcDaoTest {
     @Autowired
     private UserThreadJdbcDao threadDao;
 
-    @Autowired
-    private DataSource ds;
-
-    private JdbcTemplate jdbcTemplate;
-
-    @BeforeClass
-    public static void setupClass() {
-    }
-
-    @Before
-    public void setup() {
-        jdbcTemplate = new JdbcTemplate(ds);
-    }
-
     @Test
     public void testCreateSimple() throws SQLException {
         final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
@@ -64,20 +44,13 @@ public class UserThreadJdbcDaoTest {
         UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(), List.of());
 
         Assert.assertNotNull(thread);
-        Assert.assertEquals(user.getId().longValue(), thread.getUser().getId().longValue());
+        Assert.assertEquals(user, thread.getUser());
 
         Assert.assertEquals(NEW_TITLE, thread.getTitle());
         Assert.assertEquals(NEW_BODY, thread.getBody());
 
         Assert.assertTrue(thread.getTags().isEmpty());
         Assert.assertTrue(thread.getAttachments().isEmpty());
-    }
-
-    @Test(expected = InvalidEntryException.class)
-    public void testCreateInvalidUser() throws SQLException {
-        User invalid = new User(0, "fake@gmail.com");
-
-        threadDao.create(invalid, NEW_TITLE, NEW_BODY, List.of(), List.of());
     }
 
     @Test
@@ -88,14 +61,10 @@ public class UserThreadJdbcDaoTest {
         UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(tag), List.of());
 
         Assert.assertNotNull(thread);
-        Assert.assertEquals(user.getId().longValue(), thread.getUser().getId().longValue());
-
+        Assert.assertEquals(user, thread.getUser());
         Assert.assertEquals(NEW_TITLE, thread.getTitle());
         Assert.assertEquals(NEW_BODY, thread.getBody());
-
-        Assert.assertEquals(1, thread.getTags().size());
-        Assert.assertEquals(tag.getId(), thread.getTags().get(0).getId());
-
+        Assert.assertEquals(Set.of(tag), thread.getTags());
         Assert.assertTrue(thread.getAttachments().isEmpty());
     }
 
@@ -108,15 +77,11 @@ public class UserThreadJdbcDaoTest {
                 List.of(img));
 
         Assert.assertNotNull(thread);
-        Assert.assertEquals(user.getId().longValue(), thread.getUser().getId().longValue());
-
+        Assert.assertEquals(user, thread.getUser());
         Assert.assertEquals(NEW_TITLE, thread.getTitle());
         Assert.assertEquals(NEW_BODY, thread.getBody());
-
         Assert.assertTrue(thread.getTags().isEmpty());
-
-        Assert.assertEquals(1, thread.getAttachments().size());
-        Assert.assertEquals(img.getId(), thread.getAttachments().get(0));
+        Assert.assertEquals(Set.of(img.getId()), thread.getAttachments());
     }
 
     @Test
@@ -128,16 +93,11 @@ public class UserThreadJdbcDaoTest {
         UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(tag), List.of(img));
 
         Assert.assertNotNull(thread);
-        Assert.assertEquals(user.getId().longValue(), thread.getUser().getId().longValue());
-
+        Assert.assertEquals(user, thread.getUser());
         Assert.assertEquals(NEW_TITLE, thread.getTitle());
         Assert.assertEquals(NEW_BODY, thread.getBody());
-
-        Assert.assertEquals(1, thread.getTags().size());
-        Assert.assertEquals(tag.getId(), thread.getTags().get(0).getId());
-
-        Assert.assertEquals(1, thread.getAttachments().size());
-        Assert.assertEquals(img.getId(), thread.getAttachments().get(0));
+        Assert.assertEquals(Set.of(tag), thread.getTags());
+        Assert.assertEquals(Set.of(img.getId()), thread.getAttachments());
     }
 
     @Test
@@ -148,41 +108,27 @@ public class UserThreadJdbcDaoTest {
         // The irony
         threadDao.markCorrect(incorrect, offtopic);
 
-        Long correct = jdbcTemplate.query("SELECT correct FROM threads WHERE id = ?", (rs, rowNum) -> {
-            return rs.getLong("correct");
-        }, incorrect.getId()).getFirst();
-
-        Assert.assertNotNull(correct);
-        Assert.assertEquals(offtopic.getId(), correct);
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("threads",
+                "id = " + incorrect.getId() + " AND correct = " + offtopic.getId()));
     }
 
     @Test
     public void testFindById() {
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
-        Optional<UserThread> maybeThread = threadDao.findById(full.getId());
+        UserThread maybeThread = threadDao.find(full.getId());
 
-        Assert.assertTrue(maybeThread.isPresent());
-        Assert.assertEquals(full, maybeThread.get());
-    }
-
-    @Test
-    public void testCloseThreadById() {
-        final UserThread open = JdbcTestUtils.Preexisting.Threads.FULL;
-
-        threadDao.closeThreadById(open.getId());
-
-        Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "thread_closed", "thread_id = " + open.getId()));
+        Assert.assertNotNull(maybeThread);
+        Assert.assertEquals(full, maybeThread);
     }
 
     @Test
     public void testDeleteByThreadId() {
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
-        threadDao.deleteByThreadId(full.getId());
+        threadDao.delete(full);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "threads", "id = " + full.getId()));
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere("threads", "id = " + full.getId()));
     }
 
     @Test
@@ -219,13 +165,13 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByUserIdPaginatedAnswerCountAsc() {
-        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
         final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
         final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
-                .findByUserIdPaginatedAnswerCountAsc(user.getId(), 1, 10).getContent();
+                .findByUserPaginatedAnswerCountAsc(user, 1, 10).getContent();
 
         Assert.assertEquals(3, threads.size());
         Assert.assertEquals(simple, threads.get(0));
@@ -235,11 +181,11 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByUserIdPaginatedAnswerCountDesc() {
-        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
-                .findByUserIdPaginatedAnswerCountDesc(user.getId(), 1, 10).getContent();
+                .findByUserPaginatedAnswerCountDesc(user, 1, 10).getContent();
 
         Assert.assertEquals(3, threads.size());
         Assert.assertEquals(full, threads.getFirst());
@@ -247,11 +193,11 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByUserIdPaginatedCreatedAtAsc() {
-        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
-                .findByUserIdPaginatedCreatedAtAsc(user.getId(), 1, 10).getContent();
+                .findByUserPaginatedCreatedAtAsc(user, 1, 10).getContent();
 
         Assert.assertEquals(3, threads.size());
         Assert.assertEquals(full, threads.getLast());
@@ -259,11 +205,11 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByUserIdPaginatedCreatedAtDesc() {
-        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
-                .findByUserIdPaginatedCreatedAtDesc(user.getId(), 1, 10).getContent();
+                .findByUserPaginatedCreatedAtDesc(user, 1, 10).getContent();
 
         Assert.assertEquals(3, threads.size());
         Assert.assertEquals(full, threads.getFirst());
@@ -318,35 +264,45 @@ public class UserThreadJdbcDaoTest {
     public void testHideThreadById() {
         final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
 
-        threadDao.hideThreadById(thread.getId());
+        threadDao.hide(thread);
 
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "thread_hidden", "thread_id = " + thread.getId()));
+                JdbcTestUtils.countRowsInTableWhere("thread_hidden", "thread_id = " + thread.getId()));
     }
 
     @Test
     public void testUnhideThreadById() {
         final UserThread thread = JdbcTestUtils.Preexisting.Threads.SPAM;
 
-        threadDao.unhideThreadById(thread.getId());
+        threadDao.unhide(thread);
 
         Assert.assertEquals(0,
-                JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "thread_hidden", "thread_id = " + thread.getId()));
+                JdbcTestUtils.countRowsInTableWhere("thread_hidden", "thread_id = " + thread.getId()));
+    }
+
+    @Test
+    public void testCloseThreadById() {
+        final UserThread open = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        threadDao.close(open);
+
+        Assert.assertEquals(1,
+                JdbcTestUtils.countRowsInTableWhere("thread_closed", "thread_id = " + open.getId()));
     }
 
     @Test
     public void testOpenThreadById() {
         final UserThread thread = JdbcTestUtils.Preexisting.Threads.SPAM;
 
-        threadDao.openThreadById(thread.getId());
+        threadDao.open(thread);
 
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "thread_hidden", "thread_id = " + thread.getId()));
+                JdbcTestUtils.countRowsInTableWhere("thread_hidden", "thread_id = " + thread.getId()));
     }
 
     @Test
     public void testReportUserThread() {
-        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
         final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
 
         final UserThreadReport report = threadDao.reportUserThread(user, thread,
@@ -357,7 +313,7 @@ public class UserThreadJdbcDaoTest {
         Assert.assertEquals(thread, report.getReportedThread());
 
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "thread_reports",
+                JdbcTestUtils.countRowsInTableWhere("thread_reports",
                         "thread_id = " + thread.getId() + " AND user_id = " + user.getId()));
     }
 
@@ -365,10 +321,10 @@ public class UserThreadJdbcDaoTest {
     public void testGetThreadReportById() {
         final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.REMAINS;
 
-        final Optional<UserThreadReport> maybeReport = threadDao.getThreadReportById(report.getId());
+        final UserThreadReport maybeReport = threadDao.findThreadReport(report.getId());
 
-        Assert.assertTrue(maybeReport.isPresent());
-        Assert.assertEquals(report, maybeReport.get());
+        Assert.assertNotNull(maybeReport);
+        Assert.assertEquals(report, maybeReport);
     }
 
     @Test
@@ -414,11 +370,11 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testGetThreadReportsToUserIdPaginated() {
-        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.BOT;
+        final User user = JdbcTestUtils.Preexisting.Users.BOT;
         final UserThreadReport remains = JdbcTestUtils.Preexisting.Reports.Threads.REMAINS;
         final UserThreadReport real = JdbcTestUtils.Preexisting.Reports.Threads.REAL;
 
-        final Pagination<UserThreadReport> reports = threadDao.getThreadReportsToUserIdPaginated(user.getId(), 1, 10);
+        final Pagination<UserThreadReport> reports = threadDao.getThreadReportsToUserPaginated(user, 1, 10);
 
         Assert.assertEquals(2, reports.getTotal());
         Assert.assertEquals(remains, reports.getContent().getFirst());
@@ -429,9 +385,9 @@ public class UserThreadJdbcDaoTest {
     public void testSetReportStatus() {
         final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.TESTING;
 
-        threadDao.setReportStatus(report, ReportStatus.APPROVED);
+        threadDao.setReportStatus(report, ReportStatus.Type.APPROVED.get());
 
-        final long count = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_reports",
+        final long count = JdbcTestUtils.countRowsInTableWhere("answer_reports",
                 "id = " + report.getId() + " AND report_status = 2");
 
         Assert.assertEquals(1, count);

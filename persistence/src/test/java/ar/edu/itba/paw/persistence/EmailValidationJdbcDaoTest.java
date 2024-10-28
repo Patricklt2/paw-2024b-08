@@ -1,23 +1,18 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.EmailValidation;
-import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.sql.DataSource;
-import java.util.Optional;
 
 @Transactional
 @Repository
@@ -29,83 +24,47 @@ import java.util.Optional;
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:email_validation.sql")
 public class EmailValidationJdbcDaoTest {
-
     @Autowired
     private EmailValidationDao emailValidationDao;
 
-    @Autowired
-    private DataSource ds;
-
-    private JdbcTemplate jdbcTemplate;
-
-    @Before
-    public void setUp() {
-        jdbcTemplate = new JdbcTemplate(ds);
-    }
-
     @Test
     public void testCreate() {
-        final EmailValidation emailValidation = emailValidationDao.create(3L, "testToken");
+        final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
+        final EmailValidation emailValidation = emailValidationDao.create(user, "testToken");
 
         Assert.assertNotNull(emailValidation);
         Assert.assertEquals("testToken", emailValidation.getToken());
-        Assert.assertEquals(3L, emailValidation.getId().longValue());
+        Assert.assertEquals(user, emailValidation.getUser());
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "email_validation", "user_id = 3"));
-    }
-
-    @Test(expected = InvalidEntryException.class)
-    public void testCreateInvalid() {
-        emailValidationDao.create(2L, "testToken");
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("email_validation", "user_id = 3"));
     }
 
     @Test
     public void testFindById() {
         final EmailValidation ev1 = JdbcTestUtils.Preexisting.EmailValidations.EV1;
 
-        Optional<EmailValidation> emailValidation = emailValidationDao.findById(1L);
+        EmailValidation emailValidation = emailValidationDao.find(1L);
 
-        Assert.assertTrue(emailValidation.isPresent());
-        Assert.assertEquals(ev1.getToken(), emailValidation.get().getToken());
-        Assert.assertEquals(ev1.getId(), emailValidation.get().getId());
+        Assert.assertNotNull(emailValidation);
+        Assert.assertEquals(ev1, emailValidation);
     }
 
     @Test
     public void testFindByToken() {
         final EmailValidation ev1 = JdbcTestUtils.Preexisting.EmailValidations.EV1;
 
-        Optional<EmailValidation> emailValidation = emailValidationDao.findByToken(ev1.getToken());
+        EmailValidation emailValidation = emailValidationDao.findByToken(ev1.getToken());
 
-        Assert.assertTrue(emailValidation.isPresent());
-        Assert.assertEquals(ev1.getToken(), emailValidation.get().getToken());
-        Assert.assertEquals(ev1.getId(), emailValidation.get().getId());
+        Assert.assertNotNull(emailValidation);
+        Assert.assertEquals(ev1, emailValidation);
     }
 
     @Test
-    public void testGetToken() {
+    public void testDelete() {
         final EmailValidation ev1 = JdbcTestUtils.Preexisting.EmailValidations.EV1;
 
-        Optional<String> tok = emailValidationDao.getToken(1L);
+        emailValidationDao.delete(ev1);
 
-        Assert.assertTrue(tok.isPresent());
-        Assert.assertEquals(ev1.getToken(), tok.get());
-    }
-
-    @Test
-    public void testDeleteById() {
-        final EmailValidation ev1 = JdbcTestUtils.Preexisting.EmailValidations.EV1;
-
-        emailValidationDao.deleteById(ev1.getId());
-
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "email_validation", "user_id = 1"));
-    }
-
-    @Test
-    public void testDeleteByToken() {
-        final EmailValidation ev1 = JdbcTestUtils.Preexisting.EmailValidations.EV1;
-
-        emailValidationDao.deleteByToken(ev1.getToken());
-
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "email_validation", "user_id = 1"));
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere("email_validation", "user_id = 1"));
     }
 }

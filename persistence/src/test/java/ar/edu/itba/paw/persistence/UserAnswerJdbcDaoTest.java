@@ -1,19 +1,15 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
-import java.util.Optional;
-
-import javax.sql.DataSource;
+import java.util.stream.Collectors;
 
 import ar.edu.itba.paw.models.*;
 
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.jdbc.Sql;
@@ -38,16 +34,6 @@ public class UserAnswerJdbcDaoTest {
     @Autowired
     private UserAnswerJdbcDao answerDao;
 
-    @Autowired
-    private DataSource ds;
-
-    private JdbcTemplate jdbcTemplate;
-
-    @Before
-    public void setup() {
-        jdbcTemplate = new JdbcTemplate(ds);
-    }
-
     @Test
     public void testCreate() {
         final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
@@ -57,22 +43,13 @@ public class UserAnswerJdbcDaoTest {
         UserAnswer answer = answerDao.create(user, thread, body, List.of());
 
         Assert.assertNotNull(answer);
-        Assert.assertEquals(user.getId().longValue(), answer.getUser().getId().longValue());
-        Assert.assertEquals(thread.getId(), answer.getThreadId());
+        Assert.assertEquals(user, answer.getUser());
+        Assert.assertEquals(thread, answer.getThread());
         Assert.assertEquals(body, answer.getBody());
         Assert.assertTrue(answer.getAttachments().isEmpty());
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answers",
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("answers",
                 "user_id = " + user.getId() + " AND thread_id = " + thread.getId()));
-
-        jdbcTemplate.query("SELECT * FROM answers WHERE id = ?",
-                (rs, rn) -> {
-                    Assert.assertNotNull(rs);
-                    Assert.assertEquals(user.getId().longValue(), rs.getLong("user_id"));
-                    Assert.assertEquals(thread.getId().longValue(), rs.getLong("thread_id"));
-                    Assert.assertEquals(body, rs.getString("body"));
-                    return null;
-                }, answer.getId());
     }
 
     @Test
@@ -84,15 +61,15 @@ public class UserAnswerJdbcDaoTest {
         UserAnswer answer = answerDao.create(user, parent, body, List.of());
 
         Assert.assertNotNull(answer);
-        Assert.assertEquals(user.getId().longValue(), answer.getUser().getId().longValue());
-        Assert.assertEquals(parent.getThreadId(), answer.getThreadId());
+        Assert.assertEquals(user, answer.getUser());
+        Assert.assertEquals(parent, answer.getParent());
         Assert.assertEquals(body, answer.getBody());
         Assert.assertTrue(answer.getAttachments().isEmpty());
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answers",
-                "user_id = " + user.getId() + " AND thread_id = " + parent.getThreadId()));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("answers",
+                "user_id = " + user.getId() + " AND thread_id = " + parent.getThread().getId()));
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_replies",
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("answer_replies",
                 "parent_id = " + parent.getId() + " AND reply_id = " + answer.getId()));
     }
 
@@ -107,9 +84,10 @@ public class UserAnswerJdbcDaoTest {
         UserAnswer answer = answerDao.create(user, thread, body, attachments);
 
         Assert.assertNotNull(answer);
-        Assert.assertEquals(attachments.stream().map(Image::getId).toList(), answer.getAttachments());
+        Assert.assertEquals(attachments.stream().map(Image::getId).collect(Collectors.toSet()),
+                answer.getAttachments());
 
-        Assert.assertEquals(2, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_attachments",
+        Assert.assertEquals(2, JdbcTestUtils.countRowsInTableWhere("answer_attachments",
                 "answer_id = " + answer.getId()));
     }
 
@@ -124,9 +102,10 @@ public class UserAnswerJdbcDaoTest {
         UserAnswer answer = answerDao.create(user, parent, body, attachments);
 
         Assert.assertNotNull(answer);
-        Assert.assertEquals(attachments.stream().map(Image::getId).toList(), answer.getAttachments());
+        Assert.assertEquals(attachments.stream().map(Image::getId).collect(
+                Collectors.toSet()), answer.getAttachments());
 
-        Assert.assertEquals(2, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_attachments",
+        Assert.assertEquals(2, JdbcTestUtils.countRowsInTableWhere("answer_attachments",
                 "answer_id = " + answer.getId()));
     }
 
@@ -144,31 +123,31 @@ public class UserAnswerJdbcDaoTest {
     public void testFindById() {
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
 
-        final Optional<UserAnswer> maybeAnswer = answerDao.findById(answer.getId());
+        final UserAnswer maybeAnswer = answerDao.find(answer.getId());
 
-        Assert.assertTrue(maybeAnswer.isPresent());
-        Assert.assertEquals(answer, maybeAnswer.get());
-        Assert.assertArrayEquals(answer.getAttachments().toArray(), maybeAnswer.get().getAttachments().toArray());
+        Assert.assertNotNull(maybeAnswer);
+        Assert.assertEquals(answer, maybeAnswer);
+        Assert.assertArrayEquals(answer.getAttachments().toArray(), maybeAnswer.getAttachments().toArray());
     }
 
     @Test
     public void testGetAnswerReportById() {
         final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
 
-        final Optional<UserAnswerReport> maybeReport = answerDao.getAnswerReportById(report.getId());
+        final UserAnswerReport maybeReport = answerDao.findAnswerReport(report.getId());
 
-        Assert.assertTrue(maybeReport.isPresent());
-        Assert.assertEquals(report, maybeReport.get());
+        Assert.assertNotNull(maybeReport);
+        Assert.assertEquals(report, maybeReport);
     }
 
     @Test
     public void testGetAnswerReportByIdThatHasRepliesAndWontMakeMeCryTooMuch() {
         final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.CHAOS;
 
-        final Optional<UserAnswerReport> maybeReport = answerDao.getAnswerReportById(report.getId());
+        final UserAnswerReport maybeReport = answerDao.findAnswerReport(report.getId());
 
-        Assert.assertTrue(maybeReport.isPresent());
-        Assert.assertEquals(report, maybeReport.get());
+        Assert.assertNotNull(maybeReport);
+        Assert.assertEquals(report, maybeReport);
     }
 
     @Test
@@ -177,7 +156,7 @@ public class UserAnswerJdbcDaoTest {
         final UserAnswerReport report1 = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
         final UserAnswerReport report2 = JdbcTestUtils.Preexisting.Reports.Answers.PENDING_REAL;
 
-        final Pagination<UserAnswerReport> reports = answerDao.getAnswerReportsToUserIdPaginated(user.getId(), 1, 10);
+        final Pagination<UserAnswerReport> reports = answerDao.getAnswerReportsToUserPaginated(user, 1, 10);
 
         Assert.assertEquals(2, reports.getTotal());
         Assert.assertTrue(reports.getContent().contains(report1));
@@ -189,7 +168,7 @@ public class UserAnswerJdbcDaoTest {
         final User user = JdbcTestUtils.Preexisting.Users.BOT;
         final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
 
-        final boolean hasReplied = answerDao.hasReplied(thread.getId(), user.getId());
+        final boolean hasReplied = answerDao.hasReplied(user, thread);
 
         Assert.assertTrue(hasReplied);
     }
@@ -199,7 +178,7 @@ public class UserAnswerJdbcDaoTest {
         final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
         final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
 
-        final boolean hasReplied = answerDao.hasReplied(thread.getId(), user.getId());
+        final boolean hasReplied = answerDao.hasReplied(user, thread);
 
         Assert.assertFalse(hasReplied);
     }
@@ -209,7 +188,7 @@ public class UserAnswerJdbcDaoTest {
         final User user = JdbcTestUtils.Preexisting.Users.BOT;
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
 
-        final boolean hasVoted = answerDao.hasVoted(answer.getId(), user.getId());
+        final boolean hasVoted = answerDao.hasVoted(user, answer);
 
         Assert.assertTrue(hasVoted);
     }
@@ -219,7 +198,7 @@ public class UserAnswerJdbcDaoTest {
         final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
 
-        final boolean hasVoted = answerDao.hasVoted(answer.getId(), user.getId());
+        final boolean hasVoted = answerDao.hasVoted(user, answer);
 
         Assert.assertFalse(hasVoted);
     }
@@ -230,7 +209,7 @@ public class UserAnswerJdbcDaoTest {
         final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
 
-        final List<Long> upvoted = answerDao.getUpvotedAnswersIds(user.getId(), thread.getId());
+        final List<Long> upvoted = answerDao.getUpvotedAnswersIds(user, thread);
 
         Assert.assertEquals(1, upvoted.size());
         Assert.assertEquals(answer.getId(), upvoted.get(0));
@@ -241,12 +220,10 @@ public class UserAnswerJdbcDaoTest {
         final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
 
-        answerDao.upVote(user.getId(), answer.getId());
+        answerDao.upvote(user, answer);
 
-        final int votes = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_upvotes",
-                "answer_id = " + answer.getId());
-        final int botti_votes = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_upvotes",
-                "user_id = " + user.getId());
+        final int votes = JdbcTestUtils.countRowsInTableWhere("answer_upvotes", "answer_id = " + answer.getId());
+        final int botti_votes = JdbcTestUtils.countRowsInTableWhere("answer_upvotes", "user_id = " + user.getId());
 
         Assert.assertEquals(3, votes);
         Assert.assertEquals(1, botti_votes);
@@ -257,7 +234,7 @@ public class UserAnswerJdbcDaoTest {
         final User user = JdbcTestUtils.Preexisting.Users.BOT;
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
 
-        answerDao.upVote(user.getId(), answer.getId());
+        answerDao.upvote(user, answer);
     }
 
     @Test
@@ -265,12 +242,10 @@ public class UserAnswerJdbcDaoTest {
         final User user = JdbcTestUtils.Preexisting.Users.BOT;
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
 
-        answerDao.removeVote(user.getId(), answer.getId());
+        answerDao.removeVote(user, answer);
 
-        final int votes = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_upvotes",
-                "answer_id = " + answer.getId());
-        final int bot_votes = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_upvotes",
-                "user_id = " + user.getId());
+        final int votes = JdbcTestUtils.countRowsInTableWhere("answer_upvotes", "answer_id = " + answer.getId());
+        final int bot_votes = JdbcTestUtils.countRowsInTableWhere("answer_upvotes", "user_id = " + user.getId());
 
         Assert.assertEquals(1, votes);
         Assert.assertEquals(0, bot_votes);
@@ -278,7 +253,7 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testReportUserAnswer() {
-        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.BOT_ROLELESS;
+        final User user = JdbcTestUtils.Preexisting.Users.BOT;
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
         final String reason = "This answer is too right";
 
@@ -289,7 +264,7 @@ public class UserAnswerJdbcDaoTest {
         Assert.assertEquals(answer, report.getReportedAnswer());
         Assert.assertEquals(reason, report.getReportReason());
 
-        final long count = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_reports",
+        final long count = JdbcTestUtils.countRowsInTableWhere("answer_reports",
                 "user_id = " + user.getId() + " AND answer_id = " + answer.getId());
 
         Assert.assertEquals(1, count);
@@ -299,9 +274,9 @@ public class UserAnswerJdbcDaoTest {
     public void testSetReportStatus() {
         final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.PENDING_REAL;
 
-        answerDao.setReportStatus(report, ReportStatus.APPROVED);
+        answerDao.setReportStatus(report, ReportStatus.Type.APPROVED.get());
 
-        final long count = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_reports",
+        final long count = JdbcTestUtils.countRowsInTableWhere("answer_reports",
                 "id = " + report.getId() + " AND report_status = 2");
 
         Assert.assertEquals(1, count);
@@ -311,11 +286,10 @@ public class UserAnswerJdbcDaoTest {
     public void testFindByThreadIdPaginatedCreatedAtAsc() {
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
 
-        final List<UserAnswer> answers = answerDao.findByThreadIdPaginatedCreatedAtAsc(answer.getThreadId(), 1,
-                10).getContent();
-        final UserAnswer lastAnswer = answers.get(answers.size() - 1);
+        final UserAnswer lastAnswer = answerDao.findByThreadPaginatedCreatedAtAsc(answer.getThread(), 1,
+                10).getContent().getLast();
 
-        Assert.assertNotNull(answers);
+        Assert.assertNotNull(lastAnswer);
         Assert.assertEquals(answer, lastAnswer);
     }
 
@@ -323,22 +297,21 @@ public class UserAnswerJdbcDaoTest {
     public void testFindByThreadIdPaginatedCreatedAtDesc() {
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
 
-        final Optional<UserAnswer> maybeAnswer = answerDao.findByThreadIdPaginatedCreatedAtDesc(answer.getThreadId(), 1,
-                10).getContent().stream().findFirst();
+        final UserAnswer maybeAnswer = answerDao.findByThreadPaginatedCreatedAtDesc(answer.getThread(), 1,
+                10).getContent().getFirst();
 
-        Assert.assertTrue(maybeAnswer.isPresent());
-        Assert.assertEquals(answer, maybeAnswer.get());
+        Assert.assertNotNull(maybeAnswer);
+        Assert.assertEquals(answer, maybeAnswer);
     }
 
     @Test
     public void testFindByThreadIdPaginatedVotesAsc() {
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
 
-        final List<UserAnswer> answers = answerDao.findByThreadIdPaginatedVotesAsc(answer.getThreadId(), 1,
-                10).getContent();
-        final UserAnswer lastAnswer = answers.get(answers.size() - 1);
+        final UserAnswer lastAnswer = answerDao.findByThreadPaginatedVotesAsc(answer.getThread(), 1,
+                10).getContent().getLast();
 
-        Assert.assertNotNull(answers);
+        Assert.assertNotNull(lastAnswer);
         Assert.assertEquals(answer, lastAnswer);
     }
 
@@ -346,20 +319,20 @@ public class UserAnswerJdbcDaoTest {
     public void testFindByThreadIdPaginatedVotesDesc() {
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
 
-        final Optional<UserAnswer> maybeAnswer = answerDao.findByThreadIdPaginatedVotesDesc(answer.getThreadId(), 1,
-                10).getContent().stream().findFirst();
+        final UserAnswer maybeAnswer = answerDao.findByThreadPaginatedVotesDesc(answer.getThread(), 1,
+                10).getContent().getFirst();
 
-        Assert.assertTrue(maybeAnswer.isPresent());
-        Assert.assertEquals(answer, maybeAnswer.get());
+        Assert.assertNotNull(maybeAnswer);
+        Assert.assertEquals(answer, maybeAnswer);
     }
 
     @Test
     public void testHideAnswerById() {
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
 
-        answerDao.hideAnswerById(answer.getId());
+        answerDao.hideAnswer(answer);
 
-        final int hidden = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_hidden",
+        final int hidden = JdbcTestUtils.countRowsInTableWhere("answer_hidden",
                 "answer_id = " + answer.getId());
 
         Assert.assertEquals(1, hidden);
@@ -369,16 +342,16 @@ public class UserAnswerJdbcDaoTest {
     public void testHideHiddenAnswerById() {
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.OFFTOPIC;
 
-        answerDao.hideAnswerById(answer.getId());
+        answerDao.hideAnswer(answer);
     }
 
     @Test
     public void testUnhideAnswerById() {
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.OFFTOPIC;
 
-        answerDao.unhideAnswerById(answer.getId());
+        answerDao.unhideAnswer(answer);
 
-        final int hidden = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_hidden",
+        final int hidden = JdbcTestUtils.countRowsInTableWhere("answer_hidden",
                 "answer_id = " + answer.getId());
 
         Assert.assertEquals(0, hidden);
@@ -388,9 +361,9 @@ public class UserAnswerJdbcDaoTest {
     public void testUnhideVisibleAnswerById() {
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
 
-        answerDao.unhideAnswerById(answer.getId());
+        answerDao.unhideAnswer(answer);
 
-        final int hidden = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "answer_hidden",
+        final int hidden = JdbcTestUtils.countRowsInTableWhere("answer_hidden",
                 "answer_id = " + answer.getId());
 
         Assert.assertEquals(0, hidden);
@@ -441,7 +414,7 @@ public class UserAnswerJdbcDaoTest {
         final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
         final UserAnswer reply = JdbcTestUtils.Preexisting.Answers.INCEPTION;
 
-        final Pagination<UserAnswer> replies = answerDao.findByAnswerIdPaginated(answer.getId(), 1, 10);
+        final Pagination<UserAnswer> replies = answerDao.findByAnswerPaginated(answer, 1, 10);
 
         Assert.assertEquals(1, replies.getTotal());
         Assert.assertEquals(reply, replies.getContent().getFirst());

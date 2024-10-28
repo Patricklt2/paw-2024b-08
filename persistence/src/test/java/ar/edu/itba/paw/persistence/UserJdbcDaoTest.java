@@ -1,16 +1,11 @@
 package ar.edu.itba.paw.persistence;
 
 import java.sql.SQLException;
-import java.util.Optional;
-
-import javax.sql.DataSource;
 
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.jdbc.Sql;
@@ -21,7 +16,6 @@ import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserWithoutRoles;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 
@@ -36,16 +30,6 @@ public class UserJdbcDaoTest {
     @Autowired
     private UserJdbcDao userDao;
 
-    @Autowired
-    private DataSource ds;
-
-    private JdbcTemplate jdbcTemplate;
-
-    @Before
-    public void setup() {
-        jdbcTemplate = new JdbcTemplate(ds);
-    }
-
     @Test
     public void testCreate() throws SQLException {
         final String NEW_EMAIL = "test@itba.edu.ar";
@@ -55,7 +39,8 @@ public class UserJdbcDaoTest {
 
         Assert.assertNotNull(user);
         Assert.assertEquals(NEW_EMAIL, user.getEmail());
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "users",
+        Assert.assertEquals(NEW_PSWD, user.password());
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("users",
                 String.format("email = '%s'", NEW_EMAIL)));
     }
 
@@ -68,30 +53,20 @@ public class UserJdbcDaoTest {
     public void testFindById() throws SQLException {
         final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
 
-        Optional<User> maybeUser = userDao.findById(user.getId());
+        User maybeUser = userDao.find(user.getId());
 
-        Assert.assertTrue(maybeUser.isPresent());
-        Assert.assertEquals(user, maybeUser.get());
+        Assert.assertNotNull(maybeUser);
+        Assert.assertEquals(user, maybeUser);
     }
 
     @Test
     public void testFindByEmail() throws SQLException {
         final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
 
-        Optional<User> maybeUser = userDao.findByEmail(user.getEmail());
+        User maybeUser = userDao.findByEmail(user.getEmail());
 
-        Assert.assertTrue(maybeUser.isPresent());
-        Assert.assertEquals(user.getEmail(), maybeUser.get().getEmail());
-    }
-
-    @Test
-    public void testGetPasswordHash() throws SQLException {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-
-        Optional<String> maybePswd = userDao.getPasswordHash(user.getId());
-
-        Assert.assertTrue(maybePswd.isPresent());
-        Assert.assertEquals(JdbcTestUtils.Preexisting.Users.PASSWORD, maybePswd.get());
+        Assert.assertNotNull(maybeUser);
+        Assert.assertEquals(user.getEmail(), maybeUser.getEmail());
     }
 
     @Test
@@ -106,7 +81,7 @@ public class UserJdbcDaoTest {
 
     @Test
     public void testGetAllBlockedUsersPaginated() {
-        final UserWithoutRoles user = JdbcTestUtils.Preexisting.Users.BOT_ROLELESS;
+        final User user = JdbcTestUtils.Preexisting.Users.BOT;
 
         Pagination<User> users = userDao.getAllBlockedUsersPaginated(1, 10);
 
@@ -117,22 +92,22 @@ public class UserJdbcDaoTest {
     @Test
     public void testSetUserRole() {
         final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
-        final Roles role = Roles.ADMIN;
+        final Roles role = Roles.Type.ADMIN.get();
 
-        userDao.setUserRole(user.getId(), role);
+        userDao.setUserRole(user, role);
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "user_roles",
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("user_roles",
                 "user_id = " + user.getId() + " AND role_id = (SELECT id FROM roles WHERE role = '" + role + "')"));
     }
 
     @Test
     public void testRemoveUserRole() {
         final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final Roles role = Roles.USER;
+        final Roles role = Roles.Type.USER.get();
 
-        userDao.removeUserRole(user.getId(), role);
+        userDao.removeUserRole(user, role);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "user_roles",
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere("user_roles",
                 "user_id = " + user.getId() + " AND role_id = (SELECT id FROM roles WHERE role = '" + role + "')"));
     }
 
@@ -141,9 +116,9 @@ public class UserJdbcDaoTest {
         final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
         final Image image = JdbcTestUtils.Preexisting.Images.UNUSED;
 
-        userDao.setUserPicture(user.getId(), image.getId());
+        userDao.setUserPicture(user, image);
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "users",
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere("users",
                 "id = " + user.getId() + " AND image_id = '" + image.getId() + "'"));
     }
 }
