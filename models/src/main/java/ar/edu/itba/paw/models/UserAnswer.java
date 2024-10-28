@@ -56,7 +56,7 @@ public class UserAnswer extends UserContent {
 
     @OneToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "answer_replies", joinColumns = @JoinColumn(name = "parent_id"), inverseJoinColumns = @JoinColumn(name = "reply_id"))
-    private Set<UserAnswer> replies;
+    private Set<UserAnswer> replies = new HashSet<>();
 
     @SuppressWarnings("unused")
     UserAnswer() {
@@ -84,6 +84,7 @@ public class UserAnswer extends UserContent {
      */
     public UserAnswer(final User user, final UserAnswer parent, final String body, final Set<Image> attachments) {
         this(user, parent.getThread(), body, attachments);
+        this.parent = parent;
         this.level = parent.getLevel() + 1;
     }
 
@@ -239,7 +240,7 @@ public class UserAnswer extends UserContent {
         }
 
         Persistable(final long id, final User user, final UserThread userThread, final String body, final long level,
-                    final Set<Image> attachments, final Set<User> upvotes, final Set<UserAnswer> replies) {
+                final Set<Image> attachments, final Set<User> upvotes, final Set<UserAnswer> replies) {
             this.id = id;
             this.user = user;
             this.thread = userThread;
@@ -261,6 +262,7 @@ public class UserAnswer extends UserContent {
      * @return the persistable object
      */
     public Persistable getPersistable() {
-        return new Persistable(getId(), getUser(), getThread(), getBody(),  getLevel(), getImages(), getUpvotes(), getReplies());
+        return new Persistable(getId(), getUser(), getThread(), getBody(), getLevel(), getImages(), getUpvotes(),
+                getReplies());
     }
 }
