@@ -69,11 +69,15 @@
         </c:forEach>
     </div>
 
-    <div class="button-position">
-        <a href="javascript:void(0);" class="add-answer-button-answer-view" onclick="openModal()">
-            <spring:message code="page.thread.reply" />
-        </a>
-    </div>
+    <c:choose>
+        <c:when test="${user != null && !user.isBlocked && !thread.isClosed}">
+            <div class="button-position">
+                <a href="javascript:void(0);" class="add-answer-button-answer-view" onclick="openModal()">
+                    <spring:message code="page.thread.reply" />
+                </a>
+            </div>
+        </c:when>
+    </c:choose>
 
     <div id="reportModal" class="modal" style="display:none">
         <div class="modal-content">

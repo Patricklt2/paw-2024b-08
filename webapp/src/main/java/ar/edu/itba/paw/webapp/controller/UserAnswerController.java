@@ -86,6 +86,7 @@ public class UserAnswerController {
         mav.addObject("errors", answerErrors);
         mav.addObject("upvotedAnswers", upvotedAnswers);
         mav.addObject("pagination", answerAnswers);
+        mav.addObject("user", user);
 
         return mav;
     }
