@@ -18,6 +18,13 @@
         <c:if test="${user_data != null}">
             <div class="button-position">
                 <c:choose>
+                    <c:when test="${user_data.isBlocked}">
+                        <a href="${pageContext.request.contextPath}/banned">
+                            <button class="ask-question-button blocked-user">
+                                <spring:message code="page.landing.ask" />
+                            </button>
+                        </a>
+                    </c:when>
                     <c:when test="${hasUserRole}">
                         <a href="${pageContext.request.contextPath}/createThread">
                             <button class="ask-question-button"><spring:message code="page.landing.ask" /></button>

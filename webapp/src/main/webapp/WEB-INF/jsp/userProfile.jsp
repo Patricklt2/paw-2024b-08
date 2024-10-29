@@ -64,7 +64,13 @@
                 <p class="section-title"><spring:message code="page.profile.my.info" /></p>
                 <div class="user-info">
                     <p><strong><spring:message code="page.profile.email" />:</strong> <c:out value="${user.email}" /></p>
-                    <p><strong><spring:message code="page.profile.language" />:</strong> <spring:message code="misc.language.name" /></p>
+                    <p>
+                        <strong><spring:message code="page.profile.language" />:</strong>
+                        <spring:message code="misc.language.name" />
+                        <button type="button" onclick="openLanguageModal()" class="change-language-btn">
+                            <spring:message code="page.profile.language.change" />
+                        </button>
+                    </p>
                 </div>
             </div>
 
@@ -84,7 +90,31 @@
 
 </main>
 
+<div id="languageModal" class="modal">
+    <div class="modal-content">
+        <h3><spring:message code="page.profile.language.select" /></h3>
+        <form action="${pageContext.request.contextPath}/user/change-language" method="post" id="languageForm">
+            <label>
+                <input type="radio" name="selectedLanguage" value="${language.code}"
+                    ${"es" == user.language ? 'checked' : ''} />
+                <spring:message code="page.profile.language.spanish" />
+            </label>
+            <label>
+                <input type="radio" name="selectedLanguage" value="${language.code}"
+                    ${"en" == user.language ? 'checked' : ''} />
+                <spring:message code="page.profile.language.english" />
+            </label>
+        </form>
+        <div class="modal-footer">
+            <button type="button" onclick="applyLanguageChange()" class="modal-apply-btn">
+                <spring:message code="page.profile.apply.changes" />
+            </button>
+        </div>
+    </div>
+</div>
+
 <jsp:include page="components/footer.jsp"/>
+
 </body>
 <script>
     function getColorByInitial(initial) {
@@ -105,6 +135,21 @@
         const profilePicture = document.getElementById('profile-picture');
         const usernameInitial = document.querySelector('.initial').innerText.trim().charAt(0);
         profilePicture.style.backgroundColor = getColorByInitial(usernameInitial);
+    }
+
+    function applyLanguageChange() {
+        document.getElementById("languageForm").submit();
+    }
+
+    function openLanguageModal() {
+        document.getElementById("languageModal").style.display = "flex";
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById("languageModal");
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
     }
 </script>
 </html>

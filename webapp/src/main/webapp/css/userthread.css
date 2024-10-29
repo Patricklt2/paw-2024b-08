@@ -37,7 +37,12 @@
     align-content: center;
 }
 
-.add-answer-button:hover {
+.add-answer-button.blocked-user {
+    background-color: cadetblue;
+    cursor: not-allowed;
+}
+
+.add-answer-button:not(.blocked-user):hover {
     box-shadow: 5px 5px 18px rgba(0, 0, 0, 0.4);
 }
 
