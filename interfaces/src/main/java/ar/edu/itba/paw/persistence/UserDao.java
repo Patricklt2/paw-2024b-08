@@ -61,6 +61,13 @@ public interface UserDao {
     void setUserPicture(final User user, final Image image);
 
     /**
+     * Retrieve a list of the supported languages from the DB.
+     *
+     * @return A list of Languages.
+     */
+    List<Languages> getSupportedLanguages();
+
+    /**
      * Set a user's role in the DB
      *
      * @param user The user to set the role for.

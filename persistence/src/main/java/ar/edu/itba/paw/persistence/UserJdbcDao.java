@@ -170,4 +170,13 @@ public class UserJdbcDao implements UserDao {
         em.merge(user.setLanguage(language));
         em.flush();
     }
+
+    @Override
+    public List<Languages> getSupportedLanguages(){
+        try {
+            return em.createQuery("FROM Languages", Languages.class).getResultList();
+        } catch (NoResultException e) {
+            return null;
+        }
+    }
 }
