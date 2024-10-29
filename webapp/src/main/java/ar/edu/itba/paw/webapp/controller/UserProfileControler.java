@@ -110,9 +110,9 @@ public class UserProfileControler {
 
     @RequestMapping(path = "/user/{username}/language", method = RequestMethod.POST)
     public ModelAndView setUserPreferredLanguage(@PathVariable String username,
-                                                 @ModelAttribute("pfp_form") ProfilePictureForm form,
-                                                 @Valid @ModelAttribute("selectlang_form") SelectLanguageForm langForm,
-                                                 BindingResult errors) {
+             @ModelAttribute("pfp_form") ProfilePictureForm form,
+             @Valid @ModelAttribute("selectlang_form") SelectLanguageForm langForm,
+             BindingResult errors) {
         if (errors.hasErrors()) {
             return getUserProfile(username, form, langForm, errors);
         }
