@@ -149,4 +149,11 @@ public interface UserService {
      * @throws IllegalArgumentException If the language is not valid.
      */
     void setPreferredLanguage(final User user, final Languages language);
+
+    /**
+     * Retrieve a list of the supported languages from the service.
+     *
+     * @return A list of Languages.
+     */
+    List<Languages> getSupportedLanguages();
 }

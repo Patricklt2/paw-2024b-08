@@ -282,4 +282,11 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("Invalid user role");
         }
     }
+
+    @Override
+    @Transactional
+    public List<Languages> getSupportedLanguages(){
+        LOGGER.debug("Getting supported languages");
+        return userDao.getSupportedLanguages();
+    }
 }
