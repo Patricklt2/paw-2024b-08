@@ -108,7 +108,7 @@ public class UserProfileControler {
         return mav;
     }
 
-    @RequestMapping(path = "/user/{username}/language", method = RequestMethod.POST)
+    @RequestMapping(path = "/user/{username}/change-language", method = RequestMethod.POST)
     public ModelAndView setUserPreferredLanguage(@PathVariable String username,
              @ModelAttribute("pfp_form") ProfilePictureForm form,
              @Valid @ModelAttribute("selectlang_form") SelectLanguageForm langForm,
