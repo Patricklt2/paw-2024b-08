@@ -83,7 +83,7 @@
 
         <div class="button-and-sort-container">
             <div class="button-position">
-            <c:if test="${!user_replied and !isThreadClosed}">
+            <c:if test="${!user_replied and !isThreadClosed and !user_data.isBlocked}">
                 <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">
                     <spring:message code="page.thread.reply" />
                 </a>
@@ -96,6 +96,11 @@
                         </jsp:include>
                     </div>
                 </div>
+            </c:if>
+            <c:if test="${user_data.isBlocked}">
+                <a href="${pageContext.request.contextPath}/banned" class="add-answer-button blocked-user">
+                    <spring:message code="page.thread.reply" />
+                </a>
             </c:if>
             </div>
             <form id="answer-search" class="answer-search" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}' />" method="get">

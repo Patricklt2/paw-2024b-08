@@ -90,4 +90,9 @@ public class LandingController {
     public ModelAndView success() {
         return new ModelAndView("success");
     }
+
+    @RequestMapping(path = "/banned", method = RequestMethod.GET)
+    public ModelAndView banned() {
+        return new ModelAndView("merci");
+    }
 }

@@ -19,7 +19,12 @@
     cursor: pointer;
 }
 
-.ask-question-button:hover {
+.ask-question-button:not(.blocked-user):hover {
     background-color: #ffffff;
     color: #015689;
+}
+
+.ask-question-button.blocked-user {
+    background-color: cadetblue;
+    cursor: not-allowed;
 }
