@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 
+import ar.edu.itba.paw.webapp.form.SelectLanguageForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -46,6 +47,7 @@ public class UserProfileControler {
     @RequestMapping(path = "/user/{username}", method = RequestMethod.GET)
     public ModelAndView getUserProfile(@PathVariable String username,
             @ModelAttribute("pfp_form") ProfilePictureForm form,
+            @ModelAttribute("selectlang_form") SelectLanguageForm langForm,
             BindingResult errors) {
         User user = uS.findByUsername(username);
 
@@ -69,10 +71,11 @@ public class UserProfileControler {
 
     @RequestMapping(path = "/user/{username}", method = RequestMethod.POST)
     public ModelAndView postProfilePicture(@PathVariable String username,
+            @ModelAttribute("selectlang_form") SelectLanguageForm langForm,
             @Valid @ModelAttribute("pfp_form") ProfilePictureForm form,
             BindingResult errors) {
         if (errors.hasErrors()) {
-            return getUserProfile(username, form, errors);
+            return getUserProfile(username, form, langForm, errors);
         }
 
         User user = uS.getCurrentUser();
@@ -103,5 +106,24 @@ public class UserProfileControler {
         mav.addObject("pagination", pagination);
 
         return mav;
+    }
+
+    @RequestMapping(path = "/user/{username}/language", method = RequestMethod.POST)
+    public ModelAndView setUserPreferredLanguage(@PathVariable String username,
+                                                 @ModelAttribute("pfp_form") ProfilePictureForm form,
+                                                 @Valid @ModelAttribute("selectlang_form") SelectLanguageForm langForm,
+                                                 BindingResult errors) {
+        if (errors.hasErrors()) {
+            return getUserProfile(username, form, langForm, errors);
+        }
+
+        User user = uS.getCurrentUser();
+
+        if (user == null) {
+            return new ModelAndView("redirect:/login");
+        }
+
+        uS.setPreferredLanguage(user, langForm.getLanguage());
+        return new ModelAndView("redirect:/success");
     }
 }
