@@ -148,7 +148,7 @@ public interface UserService {
      * @param language The language to be set to.
      * @throws IllegalArgumentException If the language is not valid.
      */
-    void setPreferredLanguage(final User user, final Languages language);
+    void setPreferredLanguage(final User user, final String language);
 
     /**
      * Retrieve a list of the supported languages from the service.
