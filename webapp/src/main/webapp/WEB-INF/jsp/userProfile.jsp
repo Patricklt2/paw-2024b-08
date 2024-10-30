@@ -19,7 +19,7 @@
         <h1 class="profile-title"><spring:message code="page.profile.my.welcome" /></h1>
     </c:when>
     <c:otherwise>
-        <h1 class="profile-title"><spring:message code="page.profile.welcome" arguments="${user.username}" /></h1>
+        <h1 class="profile-title"><spring:message code="page.profile.welcome" arguments="${user.username}" htmlEscape="true" /></h1>
     </c:otherwise>
 </c:choose>
 <main>
