@@ -11,6 +11,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import ar.edu.itba.paw.models.Languages;
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
@@ -23,6 +24,7 @@ public class UserServiceImplTest {
     private static final String EMAIL = "user@itba.edu.ar";
     private static final String PASSWORD = "123";
     private static final String HASHED = "321";
+    private static final Languages LANG = Languages.Type.EN.get();
 
     private static final User USER = new User(EMAIL, HASHED, Set.of(Roles.Type.USER.get()));
 
@@ -41,10 +43,10 @@ public class UserServiceImplTest {
     @Test
     public void testCreate() {
         Mockito.when(encoderMock.encode(Mockito.eq(PASSWORD))).thenReturn(HASHED);
-        Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(HASHED))).thenReturn(USER);
+        Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(HASHED), Mockito.eq(LANG))).thenReturn(USER);
         Mockito.when(emailServiceMock.create(Mockito.eq(USER))).thenReturn(null);
 
-        User user = userService.create(EMAIL, PASSWORD);
+        User user = userService.create(EMAIL, PASSWORD, LANG);
 
         Assert.assertNotNull(user);
         Assert.assertEquals(USER, user);
@@ -52,21 +54,21 @@ public class UserServiceImplTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void testCreateEmpty() {
-        userService.create("", PASSWORD);
+        userService.create("", PASSWORD, LANG);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testCreateInvalid() {
-        userService.create("fake@gmail.com", PASSWORD);
+        userService.create("fake@gmail.com", PASSWORD, LANG);
     }
 
     @Test(expected = UserExistsException.class)
     public void testCreateDuplicated() {
         Mockito.when(encoderMock.encode(Mockito.eq(PASSWORD))).thenReturn(HASHED);
-        Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(HASHED)))
+        Mockito.when(userDaoMock.create(Mockito.eq(EMAIL), Mockito.eq(HASHED), Mockito.eq(LANG)))
                 .thenThrow(InvalidEntryException.class);
 
-        userService.create(EMAIL, PASSWORD);
+        userService.create(EMAIL, PASSWORD, LANG);
     }
 
     @Test

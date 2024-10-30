@@ -1,7 +1,5 @@
 package ar.edu.itba.paw.persistence;
 
-import java.sql.SQLException;
-
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
@@ -16,6 +14,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.annotation.Transactional;
 
 import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.models.Languages;
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
@@ -37,11 +36,11 @@ public class UserJdbcDaoTest {
     private UserJdbcDao userDao;
 
     @Test
-    public void testCreate() throws SQLException {
+    public void testCreate() {
         final String NEW_EMAIL = "test@itba.edu.ar";
         final String NEW_PSWD = "123";
 
-        User user = userDao.create(NEW_EMAIL, NEW_PSWD);
+        User user = userDao.create(NEW_EMAIL, NEW_PSWD, Languages.Type.EN.get());
 
         Assert.assertNotNull(user);
         Assert.assertEquals(NEW_EMAIL, user.getEmail());
@@ -51,12 +50,12 @@ public class UserJdbcDaoTest {
     }
 
     @Test(expected = InvalidEntryException.class)
-    public void testCreateDuplicated() throws SQLException {
-        userDao.create(JdbcTestUtils.Preexisting.Users.HUMAN.getEmail(), "pswd");
+    public void testCreateDuplicated() {
+        userDao.create(JdbcTestUtils.Preexisting.Users.HUMAN.getEmail(), "pswd", Languages.Type.EN.get());
     }
 
     @Test
-    public void testFindById() throws SQLException {
+    public void testFindById() {
         final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
 
         User maybeUser = userDao.find(user.getId());
@@ -66,7 +65,7 @@ public class UserJdbcDaoTest {
     }
 
     @Test
-    public void testFindByEmail() throws SQLException {
+    public void testFindByEmail() {
         final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
 
         User maybeUser = userDao.findByEmail(user.getEmail());
