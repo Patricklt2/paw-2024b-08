@@ -73,6 +73,7 @@ public class LandingController {
         final ModelAndView mav = new ModelAndView("myThreads");
 
         Map<String, Function<Integer, Pagination<UserThread>>> orderBy = Map.of(
+                "trending", (p) -> uts.getPaginatedTrending(p, 15),
                 "newest", (p) -> uts.getPaginatedCreatedAtDesc(p, 15),
                 "oldest", (p) -> uts.getPaginatedCreatedAtAsc(p, 15),
                 "most_answers", (p) -> uts.getPaginatedAnswerCountDesc(p, 15),

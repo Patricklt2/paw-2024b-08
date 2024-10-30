@@ -200,7 +200,8 @@ SELECT t.id,
     (tc.thread_id IS NOT NULL) AS is_closed,
     (th.thread_id IS NOT NULL) AS is_hidden,
     COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL AND a.level = 0), 0) AS answer_count,
-    (CASE WHEN cah.answer_id IS NULL THEN correct END) AS correct
+    (CASE WHEN cah.answer_id IS NULL THEN correct END) AS correct,
+    (0.5 * DIV(1, created_at + 1) + 0.9 * answer_count + 0.2 * DIV(1, LENGTH(title) + LENGTH(body) + 1)) AS popularity
 FROM threads t
     LEFT JOIN thread_closed tc ON t.id = tc.thread_id
     LEFT JOIN thread_hidden th ON t.id = th.thread_id

@@ -114,7 +114,7 @@ public interface UserThreadService {
     /**
      * Get all the user's thread with reports in the service.
      *
-     * @param user   The user to search for.
+     * @param user     The user to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of reports per page.
      * @return
@@ -189,6 +189,15 @@ public interface UserThreadService {
      * @return A list of paginated threads in the specified page.
      */
     Pagination<UserThread> getPaginatedHasSolutionDesc(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves a page of threads in the Service, ordered by popularity.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getPaginatedTrending(final int pageNum, final int pageSize);
 
     /**
      * Retrieve the threads by a user in the service, ordered by creation date
@@ -317,7 +326,8 @@ public interface UserThreadService {
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
-    Pagination<UserThread> findByTagsPaginatedHasSolutionAsc(final List<Tag> tags, final int pageNum, final int pageSize);
+    Pagination<UserThread> findByTagsPaginatedHasSolutionAsc(final List<Tag> tags, final int pageNum,
+            final int pageSize);
 
     /**
      * Retrieves the threads that have all the specified tags in the service,
@@ -329,7 +339,8 @@ public interface UserThreadService {
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
-    Pagination<UserThread> findByTagsPaginatedHasSolutionDesc(final List<Tag> tags, final int pageNum, final int pageSize);
+    Pagination<UserThread> findByTagsPaginatedHasSolutionDesc(final List<Tag> tags, final int pageNum,
+            final int pageSize);
 
     /**
      * Retrieve all the open thread reports in the Service.

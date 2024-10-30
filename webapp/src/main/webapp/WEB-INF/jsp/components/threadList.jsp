@@ -25,7 +25,8 @@
     <form id="thread-filter" class="thread-filter" action="<c:out value='${pageContext.request.contextPath}/' />" method="get">
         <div class="sort-button-container">
             <select name="order" class="sorting-button" id="sortButton" onchange="this.form.submit()">
-                <option value="newest" ${(empty param.order || param.order == 'newest') ? 'selected': ''}><spring:message code="filter.newest" /></option>
+                <option value="trending" ${(empty param.order || param.order == 'trending') ? 'selected': ''}><spring:message code="filter.thread.trending" /></option>
+                <option value="newest" ${param.order == 'newest' ? 'selected': ''}><spring:message code="filter.newest" /></option>
                 <option value="oldest" ${param.order == 'oldest' ? 'selected': ''}><spring:message code="filter.oldest" /></option>
                 <option value="most_answers" ${param.order == 'most_answers' ? 'selected': ''}><spring:message code="filter.answers.most" /></option>
                 <option value="least_answers" ${param.order == 'least_answers' ? 'selected': ''}><spring:message code="filter.answers.least" /></option>

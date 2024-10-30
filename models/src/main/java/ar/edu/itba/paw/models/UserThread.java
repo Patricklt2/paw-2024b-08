@@ -46,6 +46,10 @@ public class UserThread extends UserContent {
     @Column(name = "is_closed", insertable = false, updatable = false)
     private boolean isClosed;
 
+    @Column(name = "popularity", insertable = false, updatable = false)
+    @SuppressWarnings("unused")
+    private long popularity;
+
     @ManyToMany
     @JoinTable(name = "thread_tags", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags;
@@ -198,7 +202,8 @@ public class UserThread extends UserContent {
             // Happy Hibernate noises
         }
 
-        Persistable(final long id, final User user, final String title, final String body, final Set<Tag> tags, final Set<Image> attachments, final UserAnswer correct) {
+        Persistable(final long id, final User user, final String title, final String body, final Set<Tag> tags,
+                final Set<Image> attachments, final UserAnswer correct) {
             this.id = id;
             this.user = user;
             this.title = title;

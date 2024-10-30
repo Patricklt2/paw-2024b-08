@@ -120,6 +120,11 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
+    public Pagination<UserThread> getPaginatedTrending(final int pageNum, final int pageSize) {
+        return getPaginatedSorted(pageNum, pageSize, Orders.Trending);
+    }
+
+    @Override
     public UserThread find(long id) {
         return em.find(UserThread.class, id);
     }
@@ -327,7 +332,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     public List<UserThread> searchByText(final String queryText, final boolean requireAllTerms) {
         String processedQueryStr = queryText.replaceAll("[^a-zA-Z0-9.\\s]", "").toLowerCase().trim();
 
-        if(processedQueryStr.isBlank()) {
+        if (processedQueryStr.isBlank()) {
             return List.of();
         }
 
@@ -607,7 +612,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
         AnswerCountAsc("answerCount", "answer_count"),
         AnswerCountDesc("answerCount", "answer_count", true),
         HasSolutionAsc("correct", "correct"),
-        HasSolutionDesc("correct", "correct", true);
+        HasSolutionDesc("correct", "correct", true),
+        Trending("popularity", "popularity", true);
 
         final String model_query;
         final String table_query;
