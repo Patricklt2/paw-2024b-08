@@ -34,7 +34,7 @@ public class Languages implements Identified<Long> {
     public Long getId() {return id;}
 
     public String getExtendedLanguage() {
-        return Languages.Type.valueOf(language).getLanguageExtended();
+        return Languages.Type.valueOf(language.toUpperCase()).getLanguageExtended();
     }
 
     @Override
