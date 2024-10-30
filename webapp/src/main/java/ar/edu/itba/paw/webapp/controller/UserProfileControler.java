@@ -19,6 +19,7 @@ import javax.validation.Valid;
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.webapp.form.ProfilePictureForm;
+import ar.edu.itba.paw.webapp.form.SelectLanguageForm;
 
 @Controller
 public class UserProfileControler {
@@ -46,7 +47,9 @@ public class UserProfileControler {
     @RequestMapping(path = "/user/{username}", method = RequestMethod.GET)
     public ModelAndView getUserProfile(@PathVariable String username,
             @ModelAttribute("pfp_form") ProfilePictureForm form,
-            BindingResult errors) {
+            BindingResult errors,
+            @ModelAttribute("lang_form") SelectLanguageForm languageForm,
+            BindingResult langError) {
         User user = uS.findByUsername(username);
 
         if (user == null) {
@@ -71,9 +74,11 @@ public class UserProfileControler {
     @RequestMapping(path = "/user/{username}", method = RequestMethod.POST)
     public ModelAndView postProfilePicture(@PathVariable String username,
             @Valid @ModelAttribute("pfp_form") ProfilePictureForm form,
-            BindingResult errors) {
+            BindingResult errors,
+            @ModelAttribute("lang_form") SelectLanguageForm languageForm,
+            BindingResult langError) {
         if (errors.hasErrors()) {
-            return getUserProfile(username, form, errors);
+            return getUserProfile(username, form, errors, languageForm, langError);
         }
 
         User user = uS.getCurrentUser();
@@ -108,9 +113,13 @@ public class UserProfileControler {
 
     @RequestMapping(path = "/user/{username}/change-language", method = RequestMethod.POST)
     public ModelAndView setUserPreferredLanguage(@PathVariable String username,
-             @RequestParam String language,
-             @ModelAttribute("pfp_form") ProfilePictureForm form,
-             BindingResult errors) {
+            @ModelAttribute("pfp_form") ProfilePictureForm form,
+            BindingResult errors,
+            @Valid @ModelAttribute("lang_form") SelectLanguageForm languageForm,
+            BindingResult langError) {
+        if (langError.hasErrors()) {
+            return getUserProfile(username, form, errors, languageForm, langError);
+        }
 
         User user = uS.getCurrentUser();
 
@@ -118,7 +127,7 @@ public class UserProfileControler {
             return new ModelAndView("redirect:/login");
         }
 
-        uS.setPreferredLanguage(user, language);
+        uS.setPreferredLanguage(user, languageForm.getLanguage());
         return new ModelAndView("redirect:/success");
     }
 }

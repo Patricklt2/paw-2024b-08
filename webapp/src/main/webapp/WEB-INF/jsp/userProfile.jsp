@@ -93,21 +93,21 @@
 <div id="languageModal" class="modal">
     <div class="modal-content">
         <h3><spring:message code="page.profile.language.select" /></h3>
-        <form action="${pageContext.request.contextPath}/user/change-language" method="post" id="languageForm">
-            <c:forEach var="language" items="${languages}">
-                <label path="selectedLanguage" id="${language.id}">
-                    <input type="radio" name="selectedLanguage" value="${language.extendedLanguage}"
-                        ${language == user.language ? 'checked' : ''}
-                           onchange="updateFormAction('${language}')" />
-                        ${language.extendedLanguage}
-                </label>
-            </c:forEach>
+        <form:form
+            id="languageForm"
+            action="${pageContext.request.contextPath}/user/${user.username}/change-language"
+            method="post"
+            modelAttribute="lang_form"
+        >
+            <form:radiobuttons items="${languages}" itemLabel="extendedLanguage" itemValue="language" path="language" />
+
             <div class="modal-footer">
+                <form:errors path="language" element="p" cssStyle="color:red"/>
                 <button type="submit" class="modal-apply-btn">
                     <spring:message code="page.profile.apply.changes" />
                 </button>
             </div>
-        </form>
+        </form:form>
     </div>
 </div>
 
@@ -149,17 +149,5 @@
             modal.style.display = "none";
         }
     }
-
-    function updateFormAction(selectedLanguage) {
-        const form = document.getElementById("languageForm");
-        form.action = `${form.action.split('?')[0]}?language=${selectedLanguage}`;
-    }
-
-    document.querySelectorAll('input[name="selectedLanguage"]').forEach(input => {
-        if (input.checked) {
-            updateFormAction(input.value);
-        }
-    });
-
 </script>
 </html>
