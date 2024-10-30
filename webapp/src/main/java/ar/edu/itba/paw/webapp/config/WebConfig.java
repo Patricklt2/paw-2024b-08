@@ -143,6 +143,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         dbp.addScript(tags);
         dbp.addScript(roles);
         dbp.addScript(reports);
+        dbp.addScript(languages);
 
         return dbp;
     }
@@ -179,8 +180,8 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         properties.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQL92Dialect");
         properties.setProperty("hibernate.hbm2ddl.auto", "validate");
 
-        //properties.setProperty("hibernate.show_sql", "true");
-        //properties.setProperty("format_sql", "true");
+        // properties.setProperty("hibernate.show_sql", "true");
+        // properties.setProperty("format_sql", "true");
 
         emf.setJpaProperties(properties);
 
