@@ -122,7 +122,10 @@ public class UserJdbcDao implements UserDao {
                         """)
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
 
         final List<User> users = em
                 .createQuery("""
@@ -172,7 +175,7 @@ public class UserJdbcDao implements UserDao {
     }
 
     @Override
-    public List<Languages> getSupportedLanguages(){
+    public List<Languages> getSupportedLanguages() {
         try {
             return em.createQuery("FROM Languages", Languages.class).getResultList();
         } catch (NoResultException e) {
