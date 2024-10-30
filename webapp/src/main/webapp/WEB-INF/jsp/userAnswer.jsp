@@ -21,7 +21,7 @@
 
 <main>
 
-    <form method="get" action="${pageContext.request.contextPath}/thread/${thread.id}">
+    <form method="get" action="<c:out value='${pageContext.request.contextPath}/thread/${thread.id}' />">
         <button class="go-back-button" type="submit"><i class="material-icons">arrow_back</i><spring:message code="page.goBack"/></button>
     </form>
 

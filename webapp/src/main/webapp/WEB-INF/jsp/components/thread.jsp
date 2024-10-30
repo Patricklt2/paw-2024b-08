@@ -122,7 +122,7 @@
                             />
                         </c:when>
                         <c:otherwise>
-                            <span class="initial" data-initial="${param.username.substring(0, 1).toUpperCase()}">
+                            <span class="initial" data-initial="<c:out value='${param.username.substring(0, 1).toUpperCase()}' />">
                                     <c:out value="${param.username.substring(0, 1).toUpperCase()}" />
                             </span>
                         </c:otherwise>

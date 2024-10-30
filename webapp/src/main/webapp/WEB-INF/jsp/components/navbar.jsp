@@ -30,7 +30,7 @@
         <form action="${pageContext.request.contextPath}/search" method="get" id="searchForm">
             <div class="search-container">
                 <spring:message code='components.navbar.search.placeholder' var='placeholder'/>
-                <input type="text" name="query" id="searchQuery" placeholder="${placeholder}" class="search-input" />
+                <input type="text" name="query" id="searchQuery" placeholder="<c:out value='${placeholder}' />" class="search-input" />
                 <span class="search-icon" onclick="document.getElementById('searchForm').submit()">
                     <i class="material-icons">search</i>
                 </span>
@@ -43,7 +43,7 @@
                 <c:when test="${user_data != null}">
                     <%-- Log out could be inside the TBD profile page IF the user profile id == user_data.id --%>
                     <%-- <a href="<c:out value='${pageContext.request.contextPath}/profile/${user_data.username}' />" class="profile-button">Profile</a> --%>
-                    <a href="${pageContext.request.contextPath}/user/${user_data.username}" class="login-button"><spring:message code="components.navbar.userprofile" /></a>
+                    <a href="<c:out value='${pageContext.request.contextPath}/user/${user_data.username}' />" class="login-button"><spring:message code="components.navbar.userprofile" /></a>
                     <a href="${pageContext.request.contextPath}/logout" class="signup-button"><spring:message code="components.navbar.logout" /></a>
                 </c:when>
                 <c:otherwise>

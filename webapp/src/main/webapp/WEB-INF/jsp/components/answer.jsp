@@ -7,7 +7,7 @@
     <div class="answer-content">
         <div class="${param.userData != null ? "meta-info" : "meta-info-padded"}">
             <div id="date-container-<c:out value='${param.id}' />" data-date="<c:out value='${param.createdAt}' />"></div>
-            <a href="${pageContext.request.contextPath}/user/${param.username}">
+            <a href="<c:out value='${pageContext.request.contextPath}/user/${param.username}' />">
                 <spring:message code="page.thread.answerer" arguments="${param.username}" htmlEscape="true" />
             </a>
             <br/>
@@ -65,7 +65,7 @@
         <c:choose>
             <c:when test="${param.answerRedirectionButton}">
                 <div class="comment-section">
-                    <a href="${pageContext.request.contextPath}/thread/${param.threadId}/answer/${param.id}">
+                    <a href="<c:out value='${pageContext.request.contextPath}/thread/${param.threadId}/answer/${param.id}' />">
                         <img class="comment" src="${pageContext.request.contextPath}/resources/comment.png" alt="comment" />
                     </a>
                     <p class="comment-count-answer"><c:out value="${param.replyCount}"/></p>
