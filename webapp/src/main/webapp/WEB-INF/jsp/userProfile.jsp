@@ -67,9 +67,11 @@
                     <p>
                         <strong><spring:message code="page.profile.language" />:</strong>
                         <c:out value="${user.language.extendedLanguage}" />
-                        <button type="button" onclick="openLanguageModal()" class="change-language-btn">
-                            <spring:message code="page.profile.language.change" />
-                        </button>
+                        <c:if test="${isCurrentUsersProfile}">
+                            <button type="button" onclick="openLanguageModal()" class="change-language-btn">
+                                <spring:message code="page.profile.language.change" />
+                            </button>
+                        </c:if>
                     </p>
                 </div>
             </div>
