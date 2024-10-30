@@ -55,7 +55,7 @@ public class AdminPanelController {
 
             User currentUser = userService.getCurrentUser();
             if (Objects.nonNull(currentUser)) {
-                mav.addObject("isCurrentUserRootAdmin", currentUser.isRootAdmin());
+                mav.addObject("user_data", currentUser);
             }
         }
 

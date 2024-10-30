@@ -41,7 +41,7 @@
             <div id="blocked-users-list" class="content-block">
                 <div>
                     <c:choose>
-                        <c:when test="${userMatches == null || userMatches.size() > 0}">
+                        <c:when test="${userMatches == null || !empty userMatches}">
                             <c:forEach var="userMatch" items="${userMatches != null ? userMatches : usersList.content}">
                                 <div class="blocked-users-table">
                                     <a class="user-name" href="${pageContext.request.contextPath}/user/${userMatch.username}"><c:out value="${userMatch.username}"/></a>
@@ -66,7 +66,7 @@
 
                                         <div class="admin-buttons">
                                             <c:choose>
-                                                <c:when test="${isCurrentUserRootAdmin}">
+                                                <c:when test="${user_data.isRootAdmin}">
                                                     <c:choose>
                                                         <c:when test="${userMatch.isAdmin && !userMatch.isRootAdmin}">
                                                             <form action="${pageContext.request.contextPath}/admin/users/removeAdmin?id=${userMatch.id}" method="post" style="display: inline;">
