@@ -48,7 +48,7 @@
                             onchange="this.form.submit()"
                         />
                         <label class="tag ${query.contains(tag.tag) ? 'clicked' : ''}" for="<c:out value='${tag.id}' />">
-                            <spring:message code="tags.value.${tag.tag}" htmlEscape="true" />
+                            <span><spring:message code="tags.value.${tag.tag}" htmlEscape="true" /></span>
                             <a class='tag-cross'>&#10005;</a>
                         </label>
                     </c:forEach>

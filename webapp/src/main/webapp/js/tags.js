@@ -10,7 +10,7 @@ function closest(query) {
     }) ?? null;
 }
 
-const tags = document.querySelectorAll('.tag');
+const tags = document.querySelectorAll('.tag span');
 
 // https://codepen.io/dwidomski/pen/OWOBdr but with some tweaks :)
 dictionary = [...tags].map(tag => ({
