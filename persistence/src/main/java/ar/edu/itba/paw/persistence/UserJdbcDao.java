@@ -131,15 +131,18 @@ public class UserJdbcDao implements UserDao {
                 .createQuery("""
                         FROM User
                         WHERE id IN :ids
+                        ORDER BY id DESC
                         """, User.class)
                 .setParameter("ids", userIds)
                 .getResultList();
 
         // TODO: Possibly broken because of COUNT(*)
         final Number total = (Number) em
-                .createQuery("""
+                .createNativeQuery("""
                         SELECT COUNT(*)
-                        FROM User
+                        FROM user_roles
+                            JOIN roles ON role_id = roles.id
+                        WHERE role = 'BLOCKED'
                         """)
                 .getSingleResult();
 
