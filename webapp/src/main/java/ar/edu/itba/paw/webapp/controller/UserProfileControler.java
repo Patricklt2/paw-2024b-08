@@ -47,7 +47,6 @@ public class UserProfileControler {
     @RequestMapping(path = "/user/{username}", method = RequestMethod.GET)
     public ModelAndView getUserProfile(@PathVariable String username,
             @ModelAttribute("pfp_form") ProfilePictureForm form,
-            @ModelAttribute("selectlang_form") SelectLanguageForm langForm,
             BindingResult errors) {
         User user = uS.findByUsername(username);
 
@@ -66,16 +65,16 @@ public class UserProfileControler {
         ModelAndView mav = new ModelAndView("userProfile");
         mav.addObject("isCurrentUsersProfile", isCurrentUsersProfile);
         mav.addObject("user", user);
+        mav.addObject("languages", uS.getSupportedLanguages());
         return mav;
     }
 
     @RequestMapping(path = "/user/{username}", method = RequestMethod.POST)
     public ModelAndView postProfilePicture(@PathVariable String username,
-            @ModelAttribute("selectlang_form") SelectLanguageForm langForm,
             @Valid @ModelAttribute("pfp_form") ProfilePictureForm form,
             BindingResult errors) {
         if (errors.hasErrors()) {
-            return getUserProfile(username, form, langForm, errors);
+            return getUserProfile(username, form, errors);
         }
 
         User user = uS.getCurrentUser();
@@ -110,12 +109,9 @@ public class UserProfileControler {
 
     @RequestMapping(path = "/user/{username}/change-language", method = RequestMethod.POST)
     public ModelAndView setUserPreferredLanguage(@PathVariable String username,
+             @RequestParam String language,
              @ModelAttribute("pfp_form") ProfilePictureForm form,
-             @Valid @ModelAttribute("selectlang_form") SelectLanguageForm langForm,
              BindingResult errors) {
-        if (errors.hasErrors()) {
-            return getUserProfile(username, form, langForm, errors);
-        }
 
         User user = uS.getCurrentUser();
 
@@ -123,7 +119,7 @@ public class UserProfileControler {
             return new ModelAndView("redirect:/login");
         }
 
-        uS.setPreferredLanguage(user, langForm.getLanguage());
+        uS.setPreferredLanguage(user, language);
         return new ModelAndView("redirect:/success");
     }
 }
