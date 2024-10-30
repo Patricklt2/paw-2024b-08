@@ -48,7 +48,7 @@ public class UserThread extends UserContent {
 
     @Column(name = "popularity", insertable = false, updatable = false)
     @SuppressWarnings("unused")
-    private double popularity;
+    private Number popularity;
 
     @ManyToMany
     @JoinTable(name = "thread_tags", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
