@@ -33,6 +33,10 @@ public class Languages implements Identified<Long> {
     @Override
     public Long getId() {return id;}
 
+    public String getExtendedLanguage() {
+        return Languages.Type.valueOf(language).getLanguageExtended();
+    }
+
     @Override
     public boolean equals(final Object obj) {
         if (this == obj)
