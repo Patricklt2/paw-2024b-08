@@ -54,11 +54,13 @@ public class UserJdbcDao implements UserDao {
     @SuppressWarnings("unchecked")
     public List<User> searchUsersByText(final String query) {
         String processedQueryStr = query.toLowerCase().trim()
-                .replaceAll("[^a-zA-Z0-9.\\s]", "").replaceAll("\\s+", ":* | ") + ":*";
+                .replaceAll("[^a-zA-Z0-9.\\s]", "");
 
         if (processedQueryStr.isBlank()) {
             return List.of();
         }
+
+        processedQueryStr = processedQueryStr.replaceAll("\\s+", ":* | ") + ":*";
 
         return em.createNativeQuery("""
                 SELECT *
