@@ -18,8 +18,8 @@ public class Languages implements Identified<Long> {
     private String language;
 
     @SuppressWarnings("unused")
-    Languages(){
-        //Happy Hibernate noises
+    Languages() {
+        // Happy Hibernate noises
     }
 
     private Languages(final long id, final String language) {
@@ -28,13 +28,19 @@ public class Languages implements Identified<Long> {
     }
 
     @Override
-    public String toString() {return language;}
+    public String toString() {
+        return language;
+    }
 
     @Override
-    public Long getId() {return id;}
+    public Long getId() {
+        return id;
+    }
 
     public String getExtendedLanguage() {
-        return Languages.Type.fromLanguageCode(Locale.forLanguageTag(language)).getLanguageExtended();
+        return Languages.Type
+                .fromLanguageCode(Locale.forLanguageTag(language))
+                .getLanguageExtended();
     }
 
     @Override
