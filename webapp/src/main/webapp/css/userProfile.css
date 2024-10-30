@@ -246,6 +246,12 @@ main {
     transition: background-color 0.3s;
 }
 
+.modal-apply-btn:disabled {
+    background-color: #ccc;
+    color: #666;
+    cursor: not-allowed;
+}
+
 .modal-apply-btn:hover {
     background-color: #013a5a;
 }

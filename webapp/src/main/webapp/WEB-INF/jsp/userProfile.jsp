@@ -96,16 +96,16 @@
     <div class="modal-content">
         <h3><spring:message code="page.profile.language.select" /></h3>
         <form:form
-            id="languageForm"
-            action="${pageContext.request.contextPath}/user/${user.username}/change-language"
-            method="post"
-            modelAttribute="lang_form"
+                id="languageForm"
+                action="${pageContext.request.contextPath}/user/${user.username}/change-language"
+                method="post"
+                modelAttribute="lang_form"
         >
             <form:radiobuttons items="${languages}" itemLabel="extendedLanguage" itemValue="language" path="language" />
 
             <div class="modal-footer">
                 <form:errors path="language" element="p" cssStyle="color:red"/>
-                <button type="submit" class="modal-apply-btn">
+                <button type="submit" id="applyButton" class="modal-apply-btn" disabled>
                     <spring:message code="page.profile.apply.changes" />
                 </button>
             </div>
@@ -151,5 +151,17 @@
             modal.style.display = "none";
         }
     }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const applyButton = document.getElementById("applyButton");
+        const radioButtons = document.querySelectorAll("input[name='language']");
+
+        radioButtons.forEach(radio => {
+            radio.addEventListener("change", function () {
+                applyButton.disabled = !Array.from(radioButtons).some(r => r.checked);
+            });
+        });
+    });
+
 </script>
 </html>
