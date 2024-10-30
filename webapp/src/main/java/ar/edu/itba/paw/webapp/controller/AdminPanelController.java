@@ -230,7 +230,6 @@ public class AdminPanelController {
 
         if (Objects.nonNull(report)) {
             UserAnswer answer = report.getReportedAnswer();
-            userAnswerService.hideAnswer(answer);
             userAnswerService.setReportStatus(report, ReportStatus.Type.REJECTED.get());
         }
 
