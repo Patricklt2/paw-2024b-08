@@ -40,16 +40,30 @@ public class AdminPanelController {
     }
 
     @RequestMapping(path = "/users", method = RequestMethod.GET)
-    public ModelAndView adminPanelUsers(@RequestParam(defaultValue = "") String userQuery) {
+    public ModelAndView adminPanelUsers(@RequestParam(defaultValue = "") String userQuery,
+                                        @RequestParam(defaultValue = "1") Integer page) {
+        if (page < 1) {
+            page = 1;
+        }
+
         ModelAndView mav = new ModelAndView("userAdmin");
         mav.addObject("current_view", "users");
+
         if (!userQuery.isEmpty()) {
             List<User> userMatches = userService.searchUsersByText(userQuery);
             mav.addObject("userMatches", userMatches);
+
             User currentUser = userService.getCurrentUser();
-            if (Objects.nonNull(currentUser))
+            if (Objects.nonNull(currentUser)) {
                 mav.addObject("isCurrentUserRootAdmin", currentUser.isRootAdmin());
+            }
         }
+
+        else {
+            Pagination<User> userList = userService.getAllUsersPaginated(page, 15);
+            mav.addObject("usersList", userList);
+        }
+
         return mav;
     }
 

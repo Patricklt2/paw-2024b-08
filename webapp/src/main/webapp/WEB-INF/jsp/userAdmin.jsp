@@ -40,49 +40,63 @@
             </form>
             <div id="blocked-users-list" class="content-block">
                 <div>
-                    <c:forEach var="userMatch" items="${userMatches}">
-                        <div class="blocked-users-table">
-                            <a class="user-name" href="${pageContext.request.contextPath}/user/${userMatch.username}"><c:out value="${userMatch.username}"/></a>
-                            <c:if test="${userMatch.isBlocked}">
-                                <span class="blocked-status"><spring:message code="page.admin.blocked"/></span>
-                            </c:if>
-                            <c:if test="${userMatch.isAdmin}">
-                                <span class="admin-label"><spring:message code="page.admin.admin"/> <span class="material-symbols-outlined">shield_person</span></span>
-                            </c:if>
+                    <c:choose>
+                        <c:when test="${userMatches == null || userMatches.size() > 0}">
+                            <c:forEach var="userMatch" items="${userMatches != null ? userMatches : usersList.content}">
+                                <div class="blocked-users-table">
+                                    <a class="user-name" href="${pageContext.request.contextPath}/user/${userMatch.username}"><c:out value="${userMatch.username}"/></a>
+                                    <c:if test="${userMatch.isBlocked}">
+                                        <span class="blocked-status"><spring:message code="page.admin.blocked"/></span>
+                                    </c:if>
+                                    <c:if test="${userMatch.isAdmin}">
+                                        <span class="admin-label"><spring:message code="page.admin.admin"/> <span class="material-symbols-outlined">shield_person</span></span>
+                                    </c:if>
 
-                            <div class="user-status">
-                                <c:if test="${userMatch.isBlocked}">
-                                    <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${userMatch.id}" method="post" style="display: inline;">
-                                        <button type="submit" class="unblock-button"><spring:message code="page.admin.user.unblock"/></button>
-                                    </form>
-                                </c:if>
-                                <c:if test="${!userMatch.isBlocked}">
-                                    <form action="${pageContext.request.contextPath}/admin/users/block?id=${userMatch.id}" method="post" style="display: inline;">
-                                        <button type="submit" class="block-button"><spring:message code="page.admin.user.block"/></button>
-                                    </form>
-                                </c:if>
+                                    <div class="user-status">
+                                        <c:if test="${userMatch.isBlocked}">
+                                            <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${userMatch.id}" method="post" style="display: inline;">
+                                                <button type="submit" class="unblock-button"><spring:message code="page.admin.user.unblock"/></button>
+                                            </form>
+                                        </c:if>
+                                        <c:if test="${!userMatch.isBlocked}">
+                                            <form action="${pageContext.request.contextPath}/admin/users/block?id=${userMatch.id}" method="post" style="display: inline;">
+                                                <button type="submit" class="block-button"><spring:message code="page.admin.user.block"/></button>
+                                            </form>
+                                        </c:if>
 
-                                <div class="admin-buttons">
-                                    <c:choose>
-                                        <c:when test="${isCurrentUserRootAdmin}">
+                                        <div class="admin-buttons">
                                             <c:choose>
-                                                <c:when test="${userMatch.isAdmin && !userMatch.isRootAdmin}">
-                                                    <form action="${pageContext.request.contextPath}/admin/users/removeAdmin?id=${userMatch.id}" method="post" style="display: inline;">
-                                                        <button type="submit" class="remove-admin-button"><spring:message code="page.admin.admin.remove"/></button>
-                                                    </form>
+                                                <c:when test="${isCurrentUserRootAdmin}">
+                                                    <c:choose>
+                                                        <c:when test="${userMatch.isAdmin && !userMatch.isRootAdmin}">
+                                                            <form action="${pageContext.request.contextPath}/admin/users/removeAdmin?id=${userMatch.id}" method="post" style="display: inline;">
+                                                                <button type="submit" class="remove-admin-button"><spring:message code="page.admin.admin.remove"/></button>
+                                                            </form>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <form action="${pageContext.request.contextPath}/admin/users/makeAdmin?id=${userMatch.id}" method="post" style="display: inline;">
+                                                                <button type="submit" class="make-admin-button"><spring:message code="page.admin.admin.make"/></button>
+                                                            </form>
+                                                        </c:otherwise>
+                                                    </c:choose>
                                                 </c:when>
-                                                <c:otherwise>
-                                                    <form action="${pageContext.request.contextPath}/admin/users/makeAdmin?id=${userMatch.id}" method="post" style="display: inline;">
-                                                        <button type="submit" class="make-admin-button"><spring:message code="page.admin.admin.make"/></button>
-                                                    </form>
-                                                </c:otherwise>
                                             </c:choose>
-                                        </c:when>
-                                    </c:choose>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-                    </c:forEach>
+                            </c:forEach>
+                            <c:if test="${usersList != null}">
+                                <jsp:include page="components/paging.jsp" >
+                                    <jsp:param name="urlPath" value="admin/users" />
+                                    <jsp:param name="totalPages" value="${usersList.totalPages}" />
+                                    <jsp:param name="searchParam" value="page" />
+                                </jsp:include>
+                            </c:if>
+                        </c:when>
+                        <c:otherwise>
+                            <!-- UN BELLO GIF QUE PONDREMOS PROXIMAMENTEEEEEEEEEEE -->
+                        </c:otherwise>
+                    </c:choose>
                 </div>
             </div>
             </c:when>
