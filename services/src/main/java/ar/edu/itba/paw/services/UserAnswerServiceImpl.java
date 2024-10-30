@@ -8,7 +8,6 @@ import ar.edu.itba.paw.persistence.UserAnswerDao;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,8 +50,9 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             LOGGER.debug("New answer {}", ua);
             this.upVote(user, ua);
 
-            if(!Objects.equals(thread.getUser(), user))
-                emailService.sendReplyNotification(thread, ua, Locale.forLanguageTag(thread.getUser().getLanguage().toString()));
+            if (!Objects.equals(thread.getUser(), user))
+                emailService.sendReplyNotification(thread, ua,
+                        Locale.forLanguageTag(thread.getUser().getLanguage().toString()));
         } catch (InvalidEntryException e) {
             LOGGER.warn("User or thread or image not found", e);
             throw new NotFoundException("User or Thread or Image", e);
@@ -80,9 +80,10 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             ua = userAnswerDao.create(user, answer, answerBody, images);
             LOGGER.debug("New answer {}", ua);
             this.upVote(user, ua);
-            
-            if(!Objects.equals(answer.getUser(), user))
-                emailService.sendAnswerReplyNotification(answer, ua, Locale.forLanguageTag(answer.getUser().getLanguage().toString()));
+
+            if (!Objects.equals(answer.getUser(), user))
+                emailService.sendAnswerReplyNotification(answer, ua,
+                        Locale.forLanguageTag(answer.getUser().getLanguage().toString()));
         } catch (InvalidEntryException e) {
             LOGGER.warn("User or answer or image not found", e);
             throw new NotFoundException("User or Answer or Image", e);
