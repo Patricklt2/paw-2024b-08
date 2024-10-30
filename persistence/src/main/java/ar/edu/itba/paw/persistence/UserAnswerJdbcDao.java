@@ -435,7 +435,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
     @Override
     public void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status) {
-        // em.merge(userAnswerReport.setReportStatus(status));
+        em.merge(userAnswerReport.setReportStatus(status));
         em.flush();
     }
 
