@@ -87,7 +87,7 @@ public class UserServiceImpl implements UserService {
     /**
      * Set a user's role in the service
      *
-     * @param user   The user to set the role for.
+     * @param user The user to set the role for.
      * @param role The role to be assigned to the user.
      * @throws NotFoundException If the user doesn't exist.
      */
@@ -200,7 +200,7 @@ public class UserServiceImpl implements UserService {
 
         try {
             LOGGER.debug("Setting language {} to user {}", language, user);
-            userDao.setPreferredLanguage(user, Languages.Type.valueOf(language).get());
+            userDao.setPreferredLanguage(user, Languages.Type.fromLanguageCode(language).get());
             LOGGER.info("Set language {} to user {}", Languages.Type.valueOf(language).get().getId(), user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid language", e);
@@ -285,7 +285,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public List<Languages> getSupportedLanguages(){
+    public List<Languages> getSupportedLanguages() {
         LOGGER.debug("Getting supported languages");
         return userDao.getSupportedLanguages();
     }
