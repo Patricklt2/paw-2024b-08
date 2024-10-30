@@ -94,22 +94,20 @@
     <div class="modal-content">
         <h3><spring:message code="page.profile.language.select" /></h3>
         <form action="${pageContext.request.contextPath}/user/change-language" method="post" id="languageForm">
-            <label>
-                <input type="radio" name="selectedLanguage" value=<spring:message code="misc.language.spanish.code" />
-                    ${"es" == user.language ? 'checked' : ''} />
-                <spring:message code="page.profile.language.spanish" />
-            </label>
-            <label>
-                <input type="radio" name="selectedLanguage" value=<spring:message code="misc.language.english.code" />
-                    ${"en" == user.language ? 'checked' : ''} />
-                <spring:message code="page.profile.language.english" />
-            </label>
+            <c:forEach var="language" items="${languages}">
+                <label path="selectedLanguage" id="${language.id}">
+                    <input type="radio" name="selectedLanguage" value="${language.extendedLanguage}"
+                        ${language == user.language ? 'checked' : ''}
+                           onchange="updateFormAction('${language}')" />
+                        ${language.extendedLanguage}
+                </label>
+            </c:forEach>
+            <div class="modal-footer">
+                <button type="submit" class="modal-apply-btn">
+                    <spring:message code="page.profile.apply.changes" />
+                </button>
+            </div>
         </form>
-        <div class="modal-footer">
-            <button type="button" onclick="applyLanguageChange()" class="modal-apply-btn">
-                <spring:message code="page.profile.apply.changes" />
-            </button>
-        </div>
     </div>
 </div>
 
@@ -151,5 +149,17 @@
             modal.style.display = "none";
         }
     }
+
+    function updateFormAction(selectedLanguage) {
+        const form = document.getElementById("languageForm");
+        form.action = `${form.action.split('?')[0]}?language=${selectedLanguage}`;
+    }
+
+    document.querySelectorAll('input[name="selectedLanguage"]').forEach(input => {
+        if (input.checked) {
+            updateFormAction(input.value);
+        }
+    });
+
 </script>
 </html>
