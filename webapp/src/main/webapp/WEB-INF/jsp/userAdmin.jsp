@@ -157,8 +157,9 @@
                                                         <spring:message code="page.admin.accept.confirm" var="acceptConfirm"/>
                                                         <input type="hidden" name="itemId" value="1" />
                                                         <button type="button" onclick="openConfirmationModal(this.form, '${acceptConfirm}')"
-                                                                class="unblock-button"><spring:message
-                                                                code="page.admin.reports.accept"/></button>
+                                                                class="unblock-button">
+                                                            <spring:message code="page.admin.reports.accept"/>
+                                                        </button>
                                                     </form>
 
                                                     <form action="${pageContext.request.contextPath}/admin/reports/threads/acceptAndBlock?id=${thread_report.id}" method="POST" style="display: inline;">

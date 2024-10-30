@@ -19,7 +19,7 @@
         <h1 class="profile-title"><spring:message code="page.profile.my.welcome" /></h1>
     </c:when>
     <c:otherwise>
-        <h1 class="profile-title"><spring:message code="page.profile.welcome" arguments="${user.username}" /></h1>
+        <h1 class="profile-title"><spring:message code="page.profile.welcome" arguments="${user.username}" htmlEscape="true" /></h1>
     </c:otherwise>
 </c:choose>
 <main>
@@ -95,12 +95,12 @@
         <h3><spring:message code="page.profile.language.select" /></h3>
         <form action="${pageContext.request.contextPath}/user/change-language" method="post" id="languageForm">
             <label>
-                <input type="radio" name="selectedLanguage" value="${language.code}"
+                <input type="radio" name="selectedLanguage" value=<spring:message code="misc.language.spanish.code" />
                     ${"es" == user.language ? 'checked' : ''} />
                 <spring:message code="page.profile.language.spanish" />
             </label>
             <label>
-                <input type="radio" name="selectedLanguage" value="${language.code}"
+                <input type="radio" name="selectedLanguage" value=<spring:message code="misc.language.english.code" />
                     ${"en" == user.language ? 'checked' : ''} />
                 <spring:message code="page.profile.language.english" />
             </label>

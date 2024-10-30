@@ -33,6 +33,10 @@ public class Languages implements Identified<Long> {
     @Override
     public Long getId() {return id;}
 
+    public String getExtendedLanguage() {
+        return Languages.Type.valueOf(language).getLanguageExtended();
+    }
+
     @Override
     public boolean equals(final Object obj) {
         if (this == obj)
@@ -51,16 +55,22 @@ public class Languages implements Identified<Long> {
     }
 
     public enum Type {
-        ES(1, "es"), EN(2, "en");
+        ES(1, "es", "Español"), EN(2, "en", "English");
 
         private final Languages languages;
+        private final String extendedLanguage;
 
-        Type(final long id, final String language) {
+        Type(final long id, final String language, String extendedLanguage) {
+            this.extendedLanguage = extendedLanguage;
             this.languages = new Languages(id, language);
         }
 
         public Languages get() {
             return languages;
+        }
+
+        public String getLanguageExtended() {
+            return extendedLanguage;
         }
 
         @Override
