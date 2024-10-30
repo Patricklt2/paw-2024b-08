@@ -12,14 +12,14 @@ CREATE TABLE IF NOT EXISTS languages
 
 CREATE TABLE IF NOT EXISTS users
 (
-    id       BIGSERIAL PRIMARY KEY,
-    email    VARCHAR(255) UNIQUE NOT NULL,
-    password VARCHAR(255)        NOT NULL,
-    image_id BIGINT NULL,
-    language_id BIGINT NULL DEFAULT 1,
+    id          BIGSERIAL PRIMARY KEY,
+    email       VARCHAR(255) UNIQUE NOT NULL,
+    password    VARCHAR(255)        NOT NULL,
+    image_id    BIGINT              NULL,
+    language_id BIGINT              NOT NULL DEFAULT 1,
 
     FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE SET NULL ON UPDATE RESTRICT,
-    FOREIGN KEY (language_id) REFERENCES languages (id) ON DELETE SET NULL ON UPDATE RESTRICT
+    FOREIGN KEY (language_id) REFERENCES languages (id) ON DELETE RESTRICT ON UPDATE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS email_validation
