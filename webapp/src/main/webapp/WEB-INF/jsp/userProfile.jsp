@@ -66,7 +66,7 @@
                     <p><strong><spring:message code="page.profile.email" />:</strong> <c:out value="${user.email}" /></p>
                     <p>
                         <strong><spring:message code="page.profile.language" />:</strong>
-                        <spring:message code="misc.language.name" />
+                        <c:out value="${user.language.extendedLanguage}" />
                         <button type="button" onclick="openLanguageModal()" class="change-language-btn">
                             <spring:message code="page.profile.language.change" />
                         </button>

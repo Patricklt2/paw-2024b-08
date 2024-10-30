@@ -201,7 +201,7 @@ public class UserServiceImpl implements UserService {
         try {
             LOGGER.debug("Setting language {} to user {}", language, user);
             userDao.setPreferredLanguage(user, Languages.Type.fromLanguageCode(language).get());
-            LOGGER.info("Set language {} to user {}", Languages.Type.valueOf(language).get().getId(), user.getId());
+            LOGGER.info("Set language {} to user {}", Languages.Type.fromLanguageCode(language).get(), user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid language", e);
             throw new IllegalArgumentException("Invalid language");
