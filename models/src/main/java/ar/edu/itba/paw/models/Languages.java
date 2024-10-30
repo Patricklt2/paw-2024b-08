@@ -37,6 +37,10 @@ public class Languages implements Identified<Long> {
         return id;
     }
 
+    public String getLanguage() {
+        return language;
+    }
+
     public String getExtendedLanguage() {
         return Languages.Type
                 .fromLanguageCode(Locale.forLanguageTag(language))
@@ -84,9 +88,13 @@ public class Languages implements Identified<Long> {
             return languages.toString();
         }
 
-        public static Type fromLanguageCode(Locale locale) {
+        public static Type fromLanguageCode(final Locale locale) {
+            return fromLanguageCode(locale.getLanguage());
+        }
+
+        public static Type fromLanguageCode(final String name) {
             try {
-                return Type.valueOf(locale.getLanguage().toUpperCase());
+                return Type.valueOf(name.toUpperCase());
             } catch (IllegalArgumentException e) {
                 return ES;
             }
