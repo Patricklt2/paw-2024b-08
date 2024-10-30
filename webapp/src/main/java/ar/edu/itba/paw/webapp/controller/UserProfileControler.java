@@ -128,6 +128,7 @@ public class UserProfileControler {
         }
 
         uS.setPreferredLanguage(user, languageForm.getLanguage());
-        return new ModelAndView("redirect:/success");
+        // Doesn't use success as it interfered with the language form if the user wanted to change their language again
+        return new ModelAndView("redirect:/user/{username}");
     }
 }
