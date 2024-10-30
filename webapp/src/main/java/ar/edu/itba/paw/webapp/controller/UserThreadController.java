@@ -178,8 +178,6 @@ public class UserThreadController {
         mav.addObject("thread", thread);
         mav.addObject("answers", pagination.getContent());
 
-        mav.addObject("isThreadClosed", thread.getIsClosed());
-
         mav.addObject("upvotedAnswers", upvotedAnswers);
         mav.addObject("user_replied", user != null && userAnswerService.hasReplied(thread, user));
 

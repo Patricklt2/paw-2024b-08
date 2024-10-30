@@ -21,7 +21,7 @@
         <div class="thread-container">
             <div class="thread-controls">
                 <c:choose>
-                    <c:when test="${ownsThread}">
+                    <c:when test="${ownsThread and !thread.isHidden}">
                         <div>
                             <a href="javascript:void(0);" class="delete-thread-button" onclick="openDeletePopup()">
                                 <spring:message code="page.thread.delete" />
@@ -39,7 +39,7 @@
                             </div>
                         </div>
                         <c:choose>
-                            <c:when test="${!isThreadClosed}">
+                            <c:when test="${!thread.isClosed}">
                                 <div>
                                     <a href="javascript:void(0);" class="delete-thread-button" onclick="openClosePopup()">
                                         <spring:message code="page.thread.close" />
@@ -83,7 +83,7 @@
 
         <div class="button-and-sort-container">
             <div class="button-position">
-            <c:if test="${!user_replied and !isThreadClosed and !user_data.isBlocked}">
+            <c:if test="${!user_replied and !thread.isHidden and !thread.isClosed and !user_data.isBlocked}">
                 <a href="javascript:void(0);" class="add-answer-button" onclick="openModal()">
                     <spring:message code="page.thread.reply" />
                 </a>
