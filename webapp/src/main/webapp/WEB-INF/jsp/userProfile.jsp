@@ -38,17 +38,28 @@
                 <form:errors path="attachments" element="p" cssStyle="color:red"/>
             </c:if>
             <div class="profile-picture ${isCurrentUsersProfile ? 'can-edit' : ''}" id="profile-picture" onclick="document.querySelector('input#pfp')?.click()">
+
+                <c:choose>
+                    <c:when test="${user.position == 1}">
+                        <img src="<c:out value='${pageContext.request.contextPath}/resources/gold_laurel.png' />" alt="Gold Laurel" class="laurel-overlay">
+                    </c:when>
+                    <c:when test="${user.position == 2}">
+                        <img src="<c:out value='${pageContext.request.contextPath}/resources/silver_laurel.png' />" alt="Silver Laurel" class="laurel-overlay">
+                    </c:when>
+                    <c:when test="${user.position == 3}">
+                        <img src="<c:out value='${pageContext.request.contextPath}/resources/bronze_laurel.png' />" alt="Bronze Laurel" class="laurel-overlay">
+                    </c:when>
+                </c:choose>
+
                 <c:choose>
                     <c:when test="${user.profilePicture != null}">
-                        <img
-                            src="<c:out value='${pageContext.request.contextPath}/api/images/${user.profilePicture}' />"
-                            alt="<spring:message code='page.profile.pfp' />"
-                        />
+                        <img class="pfp-image" src="<c:out value='${pageContext.request.contextPath}/api/images/${user.profilePicture}' />" alt="<spring:message code='page.profile.pfp' />">
                     </c:when>
                     <c:otherwise>
                         <span class="initial"><c:out value="${user.username.substring(0, 1).toUpperCase()}" /></span>
                     </c:otherwise>
                 </c:choose>
+
                 <c:if test="${isCurrentUsersProfile}">
                     <div class="edit-overlay">
                         <i class="material-icons">edit</i>
@@ -56,6 +67,7 @@
                     </div>
                 </c:if>
             </div>
+
             <p class="username"><c:out value="${user.username}" /></p>
         </form:form>
 

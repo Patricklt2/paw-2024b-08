@@ -47,7 +47,7 @@ main {
     text-align: center;
     color: #f6f6f6;
     margin-bottom: 10px;
-    padding-top: 10px;
+    padding-top: 15px;
 }
 
 .section {
@@ -119,7 +119,7 @@ main {
     justify-content: center;
     align-items: center;
     background-color: #015689;
-    overflow: hidden;
+    overflow: visible; /* Permite que la imagen del laurel no se restrinja al círculo */
 }
 
 .profile-picture.can-edit {
@@ -146,12 +146,14 @@ main {
     opacity: 0;
     transition: opacity 0.3s ease;
     z-index: 2;
+    border-radius: 50%;
 }
 
 .profile-picture.can-edit .edit-overlay i {
     font-size: 36px;
     color: white;
     margin-bottom: 5px;
+    z-index: 2;
 }
 
 .profile-picture.can-edit .edit-overlay span {
@@ -161,16 +163,19 @@ main {
 
 .profile-picture.can-edit:hover .initial {
     filter: blur(4px);
+    z-index: 2;
 }
 
 .profile-picture.can-edit:hover .edit-overlay {
     opacity: 1;
+    z-index: 2;
 }
 
-.profile-picture img {
+.pfp-image {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: 50%;
 }
 
 .change-language-btn {
@@ -254,4 +259,15 @@ main {
 
 .modal-apply-btn:hover {
     background-color: #013a5a;
+}
+
+.laurel-overlay {
+    position: absolute;
+    top: -15px;
+    left: -38.4px;
+    width: 250px;
+    height: 260px;
+    pointer-events: none;
+    z-index: 3;
+    padding-right: 5px;
 }
