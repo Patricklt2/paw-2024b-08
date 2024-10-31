@@ -41,7 +41,7 @@ public class AdminPanelController {
 
     @RequestMapping(path = "/users", method = RequestMethod.GET)
     public ModelAndView adminPanelUsers(@RequestParam(defaultValue = "") String userQuery,
-                                        @RequestParam(defaultValue = "1") Integer page) {
+            @RequestParam(defaultValue = "1") Integer page) {
         if (page < 1) {
             page = 1;
         }
@@ -229,7 +229,7 @@ public class AdminPanelController {
         UserAnswerReport report = userAnswerService.getAnswerReportById(id);
 
         if (Objects.nonNull(report)) {
-            UserAnswer answer = report.getReportedAnswer();
+            // UserAnswer answer = report.getReportedAnswer();
             userAnswerService.setReportStatus(report, ReportStatus.Type.REJECTED.get());
         }
 
