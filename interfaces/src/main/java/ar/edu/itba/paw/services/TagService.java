@@ -30,6 +30,13 @@ public interface TagService {
     List<Tag> getAll();
 
     /**
+     * Retrieve the top 10 trending tags in the service
+     *
+     * @return A list of the trending tags.
+     */
+    List<Tag> getTrending();
+
+    /**
      * Create a tag in the Service.
      *
      * @param tag Tag of the tag that will be created.

@@ -63,6 +63,7 @@ public class FilterThreadByTagController {
         }
 
         mav.addObject("tags", TAGS);
+        mav.addObject("trendingTags", ts.getTrending());
 
         return mav;
     }

@@ -39,6 +39,13 @@ public interface TagDao {
     List<Tag> getAll();
 
     /**
+     * Retrieve the top 10 trending tags in the DB.
+     *
+     * @return A list of the trending tags.
+     */
+    List<Tag> getTrending();
+
+    /**
      * Delete a tag by its id on the DB.
      *
      * @param tag The tag to be deleted.

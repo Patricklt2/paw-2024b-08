@@ -21,7 +21,7 @@
         <div class="trending-tag-list">
             <h3 class="trending-tag-title"><spring:message code='page.search.tags.trending' /></h3>
             <div class="trending-tags-container">
-                <c:forEach var="tag" items="${tags}" begin="25" end="34">
+                <c:forEach var="tag" items="${trendingTags}">
                     <label class="tags" for="<c:out value='${tag.id}' />"><spring:message code='tags.value.${tag.tag}' /></label>
                 </c:forEach>
             </div>

@@ -48,6 +48,13 @@ public class TagServiceImpl implements TagService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<Tag> getTrending() {
+        LOGGER.debug("Retrieving trending tags");
+        return tagDao.getTrending();
+    }
+
+    @Override
     @Transactional
     public Tag create(String tag) {
         try {
