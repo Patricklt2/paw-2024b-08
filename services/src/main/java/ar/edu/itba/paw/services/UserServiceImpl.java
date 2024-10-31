@@ -150,6 +150,20 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
+    public Pagination<User> getAllUsersPaginatedScore(final int pageNum, final int pageSize) {
+        LOGGER.debug("Searching for users with page {} and page {} > ordering by score", pageNum, pageSize);
+        return userDao.getAllUsersPaginatedScore(pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<User> getPodium() {
+        LOGGER.debug("Getting User podium");
+        return getAllUsersPaginatedScore(1, 3).getContent();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public User findByUsername(String user) {
         LOGGER.debug("Searching for user with username {}", user);
         final String email = String.format("%s@itba.edu.ar", user);

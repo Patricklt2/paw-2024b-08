@@ -11,7 +11,8 @@ public interface UserDao {
      *
      * @param email    The user's email.
      * @param password The user's password.
-     * @param language The user's browser language. (Will be their default preferred language)
+     * @param language The user's browser language. (Will be their default preferred
+     *                 language)
      * @return The newly created user.
      * @throws InvalidEntryException If the email is already in use.
      */
@@ -43,6 +44,15 @@ public interface UserDao {
     Pagination<User> getAllUsersPaginated(final int pageNum, final int pageSize);
 
     /**
+     * Get all the users in the DB ordered by their score.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of users per page.
+     * @return A List of all the users in the db.
+     */
+    Pagination<User> getAllUsersPaginatedScore(final int pageNum, final int pageSize);
+
+    /**
      * Get all the blocked users in the DB.
      *
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -54,7 +64,7 @@ public interface UserDao {
     /**
      * Set a user's profile picture in the DB
      *
-     * @param user    The user to set the profile picture for.
+     * @param user  The user to set the profile picture for.
      * @param image The image that will be used as the profile picture.
      * @throws InvalidEntryException If the image does not exist in the DB
      */
@@ -78,7 +88,7 @@ public interface UserDao {
     /**
      * Set a user's language in the DB
      *
-     * @param user The user to set the language for.
+     * @param user     The user to set the language for.
      * @param language The language to be set to.
      */
     void setPreferredLanguage(final User user, final Languages language);

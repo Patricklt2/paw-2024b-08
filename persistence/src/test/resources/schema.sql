@@ -226,3 +226,25 @@ FROM answers a
 GROUP BY a.id,
     ah.answer_id,
     ar.parent_id;
+
+CREATE OR REPLACE VIEW user_scores AS
+WITH evaluated_score AS (
+    SELECT u.id AS user_id,
+        COALESCE(SUM(a.votes_count) - 1 + (
+            SELECT COUNT(t.correct) * 2
+            FROM answers a
+                JOIN threads t ON t.correct = a.id
+            WHERE a.user_id = u.id
+        ), 0) AS score
+    FROM users u
+        LEFT JOIN answers_view a ON a.user_id = u.id
+    GROUP BY u.id
+)
+SELECT u.id AS user_id,
+    s.score AS score,
+    ROW_NUMBER() OVER (ORDER BY s.score DESC) AS position
+FROM users u
+    JOIN evaluated_score s ON s.user_id = u.id
+GROUP BY u.id,
+    s.score
+ORDER BY score DESC;
