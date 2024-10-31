@@ -1,10 +1,13 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import java.util.Map;
+
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cglib.core.internal.Function;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -93,14 +96,23 @@ public class UserProfileControler {
     }
 
     @RequestMapping(path = "/user/{username}/threads", method = RequestMethod.GET)
-    public ModelAndView getUserThreads(@PathVariable String username, @RequestParam(defaultValue = "1") Integer page) {
-        User user = uS.findByUsername(username);
+    public ModelAndView getUserThreads(@PathVariable String username,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "trending") String order) {
+        final User user = uS.findByUsername(username);
 
         if (user == null) {
             return new ModelAndView("404");
         }
 
-        final Pagination<UserThread> pagination = uTS.findByUserPaginatedCreatedAtDesc(user, page, 25);
+        Map<String, Function<Integer, Pagination<UserThread>>> orderBy = Map.of(
+                "trending", (p) -> uTS.findByUserPaginatedTrending(user, p, 25),
+                "newest", (p) -> uTS.findByUserPaginatedCreatedAtDesc(user, p, 25),
+                "oldest", (p) -> uTS.findByUserPaginatedCreatedAtAsc(user, p, 25),
+                "most_answers", (p) -> uTS.findByUserPaginatedAnswerCountDesc(user, p, 25),
+                "least_answers", (p) -> uTS.findByUserPaginatedAnswerCountAsc(user, p, 25));
+
+        Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("trending")).apply(page);
 
         ModelAndView mav = new ModelAndView("myThreads");
 
@@ -128,7 +140,8 @@ public class UserProfileControler {
         }
 
         uS.setPreferredLanguage(user, languageForm.getLanguage());
-        // Doesn't use success as it interfered with the language form if the user wanted to change their language again
+        // Doesn't use success as it interfered with the language form if the user
+        // wanted to change their language again
         return new ModelAndView("redirect:/user/{username}");
     }
 }

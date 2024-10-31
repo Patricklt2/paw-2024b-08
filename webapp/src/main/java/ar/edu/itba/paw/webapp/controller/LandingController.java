@@ -29,7 +29,7 @@ public class LandingController {
 
     @RequestMapping(path = "/", method = RequestMethod.GET)
     public ModelAndView landing(@RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "newest") String order) {
+            @RequestParam(defaultValue = "trending") String order) {
         final ModelAndView mav = new ModelAndView("landing");
 
         if (page <= 0) {
@@ -37,12 +37,13 @@ public class LandingController {
         }
 
         Map<String, Function<Integer, Pagination<UserThread>>> orderBy = Map.of(
+                "trending", (p) -> uts.getPaginatedTrending(p, 15),
                 "newest", (p) -> uts.getPaginatedCreatedAtDesc(p, 15),
                 "oldest", (p) -> uts.getPaginatedCreatedAtAsc(p, 15),
                 "most_answers", (p) -> uts.getPaginatedAnswerCountDesc(p, 15),
                 "least_answers", (p) -> uts.getPaginatedAnswerCountAsc(p, 15));
 
-        Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
+        Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("trending")).apply(page);
 
         User user = us.getCurrentUser();
 
@@ -59,7 +60,7 @@ public class LandingController {
     @Deprecated(forRemoval = true)
     @RequestMapping(path = "/myThreads", method = RequestMethod.GET)
     public ModelAndView myThreads(@RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "newest") String order) {
+            @RequestParam(defaultValue = "trending") String order) {
         if (page <= 0) {
             page = 1;
         }
@@ -79,7 +80,7 @@ public class LandingController {
                 "most_answers", (p) -> uts.getPaginatedAnswerCountDesc(p, 15),
                 "least_answers", (p) -> uts.getPaginatedAnswerCountAsc(p, 15));
 
-        Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
+        Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("trending")).apply(page);
 
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);

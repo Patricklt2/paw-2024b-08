@@ -208,6 +208,15 @@ CREATE TABLE IF NOT EXISTS answer_replies
 );
 
 CREATE OR REPLACE VIEW threads_view AS
+WITH answers_data AS (
+    SELECT t.id AS thread_id,
+        COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL AND a.level = 0), 0) AS counted,
+        EXTRACT(epoch FROM (NOW() - t.created_at)) AS age
+    FROM threads t
+        LEFT JOIN answers a ON t.id = a.thread_id
+        LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
+    GROUP BY t.id
+)
 SELECT t.id,
     t.title,
     t.body,
@@ -215,17 +224,17 @@ SELECT t.id,
     t.user_id,
     (tc.thread_id IS NOT NULL) AS is_closed,
     (th.thread_id IS NOT NULL) AS is_hidden,
-    COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL AND a.level = 0), 0) AS answer_count,
+    ad.counted AS answer_count,
     (CASE WHEN cah.answer_id IS NULL THEN correct END) AS correct,
-    (0.5 * DIV(1, EXTRACT(epoch from t.created_at) + 1) + 0.9 * COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL AND a.level = 0), 0) + 0.2 * DIV(1, LENGTH(t.title) + LENGTH(t.body) + 1))::double precision AS popularity
+    CAST((2 * DIV(100000000000, ad.age + 1) + 8 * 10000 * ad.counted + 1 * DIV(100000, LENGTH(t.title) + 1)) AS BIGINT) AS popularity
 FROM threads t
+    JOIN answers_data ad ON t.id = ad.thread_id
     LEFT JOIN thread_closed tc ON t.id = tc.thread_id
     LEFT JOIN thread_hidden th ON t.id = th.thread_id
-    LEFT JOIN answers a ON t.id = a.thread_id
-    LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
-    LEFT JOIN answers ca ON t.correct = ca.id
-    LEFT JOIN answer_hidden cah ON ca.id = cah.answer_id
+    LEFT JOIN answer_hidden cah ON t.correct = cah.answer_id
 GROUP BY t.id,
+    ad.counted,
+    ad.age,
     tc.thread_id,
     th.thread_id,
     cah.answer_id;

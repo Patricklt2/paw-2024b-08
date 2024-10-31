@@ -266,6 +266,16 @@ public interface UserThreadService {
     Pagination<UserThread> findByUserPaginatedHasSolutionDesc(final User user, final int pageNum, final int pageSize);
 
     /**
+     * Retrieve the threads by a user in the service, ordered popularity.
+     *
+     * @param user     The user to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that the user has created.
+     */
+    Pagination<UserThread> findByUserPaginatedTrending(final User user, final int pageNum, final int pageSize);
+
+    /**
      * Retrieves the threads that have all the specified tags in the service,
      * ordered by creation date ascending
      *
@@ -341,6 +351,18 @@ public interface UserThreadService {
      */
     Pagination<UserThread> findByTagsPaginatedHasSolutionDesc(final List<Tag> tags, final int pageNum,
             final int pageSize);
+
+    /**
+     * Retrieves the threads that have all the specified tags in the service,
+     * ordered by popularity
+     *
+     * @param tags     The tags to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that have the specified tags.
+     * @throws IllegalArgumentException If the tags list is empty.
+     */
+    Pagination<UserThread> findByTagsPaginatedTrending(final List<Tag> tags, final int pageNum, final int pageSize);
 
     /**
      * Retrieve all the open thread reports in the Service.

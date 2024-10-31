@@ -270,6 +270,13 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional(readOnly = true)
+    public Pagination<UserThread> findByUserPaginatedTrending(final User user, final int pageNum, final int pageSize) {
+        LOGGER.debug("Searching for threads by user {} > order trending", user);
+        return userThreadDao.findByUserPaginatedTrending(user, pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Pagination<UserThread> findByTagsPaginatedCreatedAtAsc(final List<Tag> tags, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Searching for threads with tags {} > order createdAt ASC", tags);
@@ -320,6 +327,14 @@ public class UserThreadServiceImpl implements UserThreadService {
         LOGGER.debug("Searching for threads with tags {} > order correct answer DESC", tags);
         return userThreadDao.findByTagsIdsPaginatedHasSolutionDesc(tags.stream().map(Tag::getId).toList(), pageNum,
                 pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThread> findByTagsPaginatedTrending(final List<Tag> tags, final int pageNum,
+            final int pageSize) {
+        LOGGER.debug("Searching for threads with tags {} > order trending", tags);
+        return userThreadDao.findByTagsIdsPaginatedTrending(tags.stream().map(Tag::getId).toList(), pageNum, pageSize);
     }
 
     @Override

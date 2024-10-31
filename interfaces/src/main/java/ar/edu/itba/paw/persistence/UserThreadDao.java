@@ -256,6 +256,17 @@ public interface UserThreadDao {
     Pagination<UserThread> findByUserPaginatedHasSolutionDesc(final User user, final int pageNum, final int pageSize);
 
     /**
+     * Retrieve the threads by the user's id in the DB, ordered by popularity.
+     * descending.
+     *
+     * @param user     The user to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that the user has created.
+     */
+    Pagination<UserThread> findByUserPaginatedTrending(final User user, final int pageNum, final int pageSize);
+
+    /**
      * Retrieves the threads that have all the specified tags in the DB, ordered by
      * creation date ascending
      *
@@ -263,7 +274,6 @@ public interface UserThreadDao {
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that have the specified tags.
-     * @throws IllegalArgumentException If the tags list is empty.
      */
     Pagination<UserThread> findByTagsIdsPaginatedCreatedAtAsc(final List<Long> tags, final int pageNum,
             final int pageSize);
@@ -276,7 +286,6 @@ public interface UserThreadDao {
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that have the specified tags.
-     * @throws IllegalArgumentException If the tags list is empty.
      */
     Pagination<UserThread> findByTagsIdsPaginatedCreatedAtDesc(final List<Long> tags, final int pageNum,
             final int pageSize);
@@ -289,7 +298,6 @@ public interface UserThreadDao {
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that have the specified tags.
-     * @throws IllegalArgumentException If the tags list is empty.
      */
     Pagination<UserThread> findByTagsIdsPaginatedAnswerCountAsc(final List<Long> tags, final int pageNum,
             final int pageSize);
@@ -302,7 +310,6 @@ public interface UserThreadDao {
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that have the specified tags.
-     * @throws IllegalArgumentException If the tags list is empty.
      */
     Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int pageNum,
             final int pageSize);
@@ -315,7 +322,6 @@ public interface UserThreadDao {
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that have the specified tags.
-     * @throws IllegalArgumentException If the tags list is empty.
      */
     Pagination<UserThread> findByTagsIdsPaginatedHasSolutionAsc(final List<Long> tags, final int pageNum,
             final int pageSize);
@@ -328,9 +334,20 @@ public interface UserThreadDao {
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that have the specified tags.
-     * @throws IllegalArgumentException If the tags list is empty.
      */
     Pagination<UserThread> findByTagsIdsPaginatedHasSolutionDesc(final List<Long> tags, final int pageNum,
+            final int pageSize);
+
+    /**
+     * Retrieves the threads that have all the specified tags in the DB, ordered by
+     * popularity
+     *
+     * @param tags     The tags' ids to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that have the specified tags.
+     */
+    Pagination<UserThread> findByTagsIdsPaginatedTrending(final List<Long> tags, final int pageNum,
             final int pageSize);
 
     /**
