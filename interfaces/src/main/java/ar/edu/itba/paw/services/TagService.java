@@ -39,16 +39,16 @@ public interface TagService {
     Tag create(String tag);
 
     /**
-     * Delete a tag on the DB.
+     * Delete a tag in the service
      *
      * @param id The tag to be deleted.
      */
     void deleteTag(final Tag tag);
 
     /**
-     * Retrieve a list of existing tags by a list of tags in the Service
+     * Retrieve a list of existing tags by a list of tags in the service
      *
-     * @param tags List of tags that will be retrieved from the Service if they
+     * @param tags List of tags that will be retrieved from the service if they
      *             exist
      * @return List of existing tags
      */
