@@ -100,7 +100,6 @@ public class UserJdbcDao implements UserDao {
                 .setParameter("ids", userIds)
                 .getResultList();
 
-        // TODO: Possibly broken because of COUNT(*)
         final Number total = (Number) em
                 .createQuery("""
                         SELECT COUNT(*)
@@ -138,7 +137,6 @@ public class UserJdbcDao implements UserDao {
                 .setParameter("ids", userIds)
                 .getResultList();
 
-        // TODO: Possibly broken because of COUNT(*)
         final Number total = (Number) em
                 .createNativeQuery("""
                         SELECT COUNT(*)
