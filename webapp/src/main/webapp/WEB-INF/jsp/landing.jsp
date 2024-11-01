@@ -51,35 +51,39 @@
                     <h3 class="trend-title"><spring:message code="page.landing.trendingtags" /></h3>
                 </div>
                 <div class="top-users">
-                    <h3 class="trend-title"><spring:message code="page.landing.usersoftheweek" /></h3>
+                    <h3 class="trend-title">Top Users of the Week</h3>
                     <div class="podium-container">
                         <div class="podium-list">
+
                             <c:forEach var="users" items="${podium}">
-                                <c:choose>
-                                    <c:when test="${users.position == 1}">
-                                        <div class="podium-position">
-                                            <i class="first-place">workspace_premium</i>
-                                            <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
-                                        </div>
-                                    </c:when>
-                                    <c:when test="${users.position == 2}">
-                                        <div class="podium-position">
-                                            <i class="second-place">workspace_premium</i>
-                                            <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
-                                        </div>
-                                    </c:when>
-                                    <c:when test="${users.position == 3}">
-                                        <div class="podium-position">
-                                            <i class="third-place">workspace_premium</i>
-                                            <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
-                                        </div>
-                                    </c:when>
-                                </c:choose>
+                                <c:if test="${users.position == 1}">
+                                    <div class="podium-position">
+                                        <i class="first-place">workspace_premium</i>
+                                        <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
+                                    </div>
+                                </c:if>
+                            </c:forEach>
+
+                            <c:forEach var="users" items="${podium}">
+                                <c:if test="${users.position == 2}">
+                                    <div class="podium-position">
+                                        <i class="second-place">workspace_premium</i>
+                                        <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
+                                    </div>
+                                </c:if>
+                            </c:forEach>
+
+                            <c:forEach var="users" items="${podium}">
+                                <c:if test="${users.position == 3}">
+                                    <div class="podium-position">
+                                        <i class="third-place">workspace_premium</i>
+                                        <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
+                                    </div>
+                                </c:if>
                             </c:forEach>
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
