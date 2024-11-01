@@ -48,8 +48,8 @@ public class FilterThreadByTagController {
             List<Tag> filteredTagList = TAGS.stream()
                     .filter(tag -> query.contains(tag.getTag())).toList();
 
-            Map<String, Function<Integer, Pagination<UserThread>>> orderBy = Map.of("newest",
-                    (p) -> uts.findByTagsPaginatedCreatedAtDesc(filteredTagList, p, 15),
+            Map<String, Function<Integer, Pagination<UserThread>>> orderBy = Map.of(
+                    "newest", (p) -> uts.findByTagsPaginatedCreatedAtDesc(filteredTagList, p, 15),
                     "oldest", (p) -> uts.findByTagsPaginatedCreatedAtAsc(filteredTagList, p, 15),
                     "most_answers", (p) -> uts.findByTagsPaginatedAnswerCountDesc(filteredTagList, p, 15),
                     "least_answers", (p) -> uts.findByTagsPaginatedAnswerCountAsc(filteredTagList, p, 15));
@@ -63,6 +63,7 @@ public class FilterThreadByTagController {
         }
 
         mav.addObject("tags", TAGS);
+        mav.addObject("trendingTags", ts.getTrending());
 
         return mav;
     }

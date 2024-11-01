@@ -36,6 +36,10 @@ public class User implements Identified<Long> {
     @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Roles> roles;
 
+    @OneToOne(optional = false)
+    @JoinColumn(name = "id", insertable = false, updatable = false)
+    private Score score;
+
     @ManyToMany(mappedBy = "upvotes", fetch = FetchType.LAZY)
     @SuppressWarnings("unused")
     // Maybe later you might be useful
@@ -106,7 +110,9 @@ public class User implements Identified<Long> {
     /**
      * @return The preferred language of the user.
      */
-    public Languages getLanguage() {return language;}
+    public Languages getLanguage() {
+        return language;
+    }
 
     /**
      * @param language The new language of the user.
@@ -196,6 +202,14 @@ public class User implements Identified<Long> {
         return isRootAdmin();
     }
 
+    public long getScore() {
+        return score.getScore();
+    }
+
+    public long getPosition() {
+        return score.getPosition();
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj)
@@ -218,7 +232,35 @@ public class User implements Identified<Long> {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, email=%s, profilePicture=%d, roles=%s, language=%s]", getClass().getSimpleName(), getId(),
-                getEmail(), getProfilePicture(), getRoles(), getLanguage());
+        return String.format("%s[id=%d, email=%s, profilePicture=%d, roles=%s, language=%s]",
+                getClass().getSimpleName(), getId(), getEmail(), getProfilePicture(), getRoles(), getLanguage());
+    }
+
+    @Entity
+    @Table(name = "user_scores")
+    private static class Score {
+        @Id
+        @Column(name = "user_id", nullable = false, insertable = false, updatable = false)
+        @SuppressWarnings("unused")
+        private long userId;
+
+        @Column(nullable = false, insertable = false, updatable = false)
+        private long score;
+
+        @Column(nullable = false, insertable = false, updatable = false)
+        private long position;
+
+        @SuppressWarnings("unused")
+        Score() {
+            // Happy Hibernate noises
+        }
+
+        public long getScore() {
+            return score;
+        }
+
+        public long getPosition() {
+            return position;
+        }
     }
 }

@@ -30,7 +30,7 @@
 
         <c:choose>
 
-        <c:when test="${current_view.equals('users')}">
+        <c:when test="${current_view == 'users'}">
 
         <div class="content-area">
             <form action="${pageContext.request.contextPath}/admin/users?userQuery={userQuery}" method="get">
@@ -40,54 +40,68 @@
             </form>
             <div id="blocked-users-list" class="content-block">
                 <div>
-                    <c:forEach var="userMatch" items="${userMatches}">
-                        <div class="blocked-users-table">
-                            <a class="user-name" href="${pageContext.request.contextPath}/user/${userMatch.username}"><c:out value="${userMatch.username}"/></a>
-                            <c:if test="${userMatch.isBlocked}">
-                                <span class="blocked-status"><spring:message code="page.admin.blocked"/></span>
-                            </c:if>
-                            <c:if test="${userMatch.isAdmin}">
-                                <span class="admin-label"><spring:message code="page.admin.admin"/> <span class="material-symbols-outlined">shield_person</span></span>
-                            </c:if>
+                    <c:choose>
+                        <c:when test="${userMatches == null || !empty userMatches}">
+                            <c:forEach var="userMatch" items="${userMatches != null ? userMatches : usersList.content}">
+                                <div class="blocked-users-table">
+                                    <a class="user-name" href="<c:out value='${pageContext.request.contextPath}/user/${userMatch.username}' />"><c:out value="${userMatch.username}"/></a>
+                                    <c:if test="${userMatch.isBlocked}">
+                                        <span class="blocked-status"><spring:message code="page.admin.blocked"/></span>
+                                    </c:if>
+                                    <c:if test="${userMatch.isAdmin}">
+                                        <span class="admin-label"><spring:message code="page.admin.admin"/> <span class="material-symbols-outlined">shield_person</span></span>
+                                    </c:if>
 
-                            <div class="user-status">
-                                <c:if test="${userMatch.isBlocked}">
-                                    <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${userMatch.id}" method="post" style="display: inline;">
-                                        <button type="submit" class="unblock-button"><spring:message code="page.admin.user.unblock"/></button>
-                                    </form>
-                                </c:if>
-                                <c:if test="${!userMatch.isBlocked}">
-                                    <form action="${pageContext.request.contextPath}/admin/users/block?id=${userMatch.id}" method="post" style="display: inline;">
-                                        <button type="submit" class="block-button"><spring:message code="page.admin.user.block"/></button>
-                                    </form>
-                                </c:if>
+                                    <div class="user-status">
+                                        <c:if test="${userMatch.isBlocked}">
+                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${userMatch.id}' />" method="post" style="display: inline;">
+                                                <button type="submit" class="unblock-button"><spring:message code="page.admin.user.unblock"/></button>
+                                            </form>
+                                        </c:if>
+                                        <c:if test="${!userMatch.isBlocked}">
+                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/users/block?id=${userMatch.id}' />" method="post" style="display: inline;">
+                                                <button type="submit" class="block-button"><spring:message code="page.admin.user.block"/></button>
+                                            </form>
+                                        </c:if>
 
-                                <div class="admin-buttons">
-                                    <c:choose>
-                                        <c:when test="${isCurrentUserRootAdmin}">
+                                        <div class="admin-buttons">
                                             <c:choose>
-                                                <c:when test="${userMatch.isAdmin && !userMatch.isRootAdmin}">
-                                                    <form action="${pageContext.request.contextPath}/admin/users/removeAdmin?id=${userMatch.id}" method="post" style="display: inline;">
-                                                        <button type="submit" class="remove-admin-button"><spring:message code="page.admin.admin.remove"/></button>
-                                                    </form>
+                                                <c:when test="${user_data.isRootAdmin}">
+                                                    <c:choose>
+                                                        <c:when test="${userMatch.isAdmin && !userMatch.isRootAdmin}">
+                                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/users/removeAdmin?id=${userMatch.id}' />" method="post" style="display: inline;">
+                                                                <button type="submit" class="remove-admin-button"><spring:message code="page.admin.admin.remove"/></button>
+                                                            </form>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/users/makeAdmin?id=${userMatch.id}' />" method="post" style="display: inline;">
+                                                                <button type="submit" class="make-admin-button"><spring:message code="page.admin.admin.make"/></button>
+                                                            </form>
+                                                        </c:otherwise>
+                                                    </c:choose>
                                                 </c:when>
-                                                <c:otherwise>
-                                                    <form action="${pageContext.request.contextPath}/admin/users/makeAdmin?id=${userMatch.id}" method="post" style="display: inline;">
-                                                        <button type="submit" class="make-admin-button"><spring:message code="page.admin.admin.make"/></button>
-                                                    </form>
-                                                </c:otherwise>
                                             </c:choose>
-                                        </c:when>
-                                    </c:choose>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-                    </c:forEach>
+                            </c:forEach>
+                            <c:if test="${usersList != null}">
+                                <jsp:include page="components/paging.jsp" >
+                                    <jsp:param name="urlPath" value="admin/users" />
+                                    <jsp:param name="totalPages" value="${usersList.totalPages}" />
+                                    <jsp:param name="searchParam" value="page" />
+                                </jsp:include>
+                            </c:if>
+                        </c:when>
+                        <c:otherwise>
+                            <!-- UN BELLO GIF QUE PONDREMOS PROXIMAMENTEEEEEEEEEEE -->
+                        </c:otherwise>
+                    </c:choose>
                 </div>
             </div>
             </c:when>
 
-            <c:when test="${current_view.equals('blockedUsers')}">
+            <c:when test="${current_view == 'blockedUsers'}">
             <div class="content-area">
                 <div id="blocked-users-list" class="content-block">
                     <h3 class="admin-section-titles">
@@ -96,12 +110,12 @@
                     <div class="blocked-users-table-busec">
                         <c:forEach var="user" items="${blocked_users}">
                             <div class="blocked-user-row-busec">
-                                <a class="user-name" href="${pageContext.request.contextPath}/user/${user.username}">
+                                <a class="user-name" href="<c:out value='${pageContext.request.contextPath}/user/${user.username}' />">
                                     <span>
                                         <c:out value="${user.username}"/>
                                     </span>
                                 </a>
-                                <form action="${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${user.id}" method="POST" style="display: inline;">
+                                <form action="<c:out value='${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${user.id}' />" method="POST" style="display: inline;">
                                     <button type="submit" class="unblock-button">
                                         <spring:message code="page.admin.blockedUsers.unblock"/>
                                     </button>
@@ -127,19 +141,19 @@
                             <button onclick="location.href='${pageContext.request.contextPath}/admin/reports/answers';"><a><spring:message code="page.admin.reports.answers"/></a></button>
                         </div>
                         <c:choose>
-                            <c:when test="${current_view.equals('threads')}">
+                            <c:when test="${current_view == 'threads'}">
                                 <div id="reported-threads-list">
                                     <h4><spring:message code="page.admin.reported.threads"/></h4>
                                     <div class="scrollable-container">
                                     <c:forEach var="thread_report" items="${thread_reports}">
-                                        <div class="answer-report" id="${thread_report.id}">
+                                        <div class="answer-report" id="<c:out value='${thread_report.id}' />">
                                             <div class="ar-body">
                                                 <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${thread_report.reportedThread.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.threads.title"/>:</strong> <c:out value="${thread_report.reportedThread.title}"/></a></p>
                                                 <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${thread_report.reportedThread.owner}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.threads.author"/>:</strong> <c:out value="${thread_report.reportedThread.owner}"/></a></p>
                                                 <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${thread_report.reportReason}"/></p>
 
                                                 <div class="ar-footer">
-                                                    <form action="${pageContext.request.contextPath}/admin/reports/threads/accept?id=${thread_report.id}" method="POST" style="display: inline;">
+                                                    <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/threads/accept?id=${thread_report.id}' />" method="POST" style="display: inline;">
                                                         <spring:message code="page.admin.accept.confirm" var="acceptConfirm"/>
                                                         <input type="hidden" name="itemId" value="1" />
                                                         <button type="button" onclick="openConfirmationModal(this.form, '${acceptConfirm}')"
@@ -148,14 +162,14 @@
                                                         </button>
                                                     </form>
 
-                                                    <form action="${pageContext.request.contextPath}/admin/reports/threads/acceptAndBlock?id=${thread_report.id}" method="POST" style="display: inline;">
+                                                    <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/threads/acceptAndBlock?id=${thread_report.id}' />" method="POST" style="display: inline;">
                                                         <spring:message code="page.admin.accept.block.confirm" var="acceptAndBlockConfirm"/>
                                                         <input type="hidden" name="itemId" value="1" />
                                                         <button type="button" onclick="openConfirmationModal(this.form, '${acceptAndBlockConfirm}')"
                                                                 class="accept-block-button"><spring:message code="page.admin.reports.accept.block"/></button>
                                                     </form>
 
-                                                    <form action="${pageContext.request.contextPath}/admin/reports/threads/reject?id=${thread_report.id}" method="POST" style="display: inline;">
+                                                    <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/threads/reject?id=${thread_report.id}' />" method="POST" style="display: inline;">
                                                         <spring:message code="page.admin.reject.confirm" var="rejectConfirm"/>
                                                         <input type="hidden" name="itemId" value="1" />
                                                         <button type="button" onclick="openConfirmationModal(this.form, '${rejectConfirm}')"
@@ -175,34 +189,34 @@
                                     </jsp:include>
                                 </div>
                             </c:when>
-                            <c:when test="${current_view.equals('answers')}">
+                            <c:when test="${current_view == 'answers'}">
                                 <div id="reported-answers-list" style="display: block;">
                                     <h4><spring:message code="page.admin.reported.answers"/></h4>
                                     <div class="scrollable-container">
                                     <c:forEach var="answer_report" items="${answer_reports}">
-                                        <div class="answer-report" id="${answer_report.id}">
+                                        <div class="answer-report" id="<c:out value='${answer_report.id}' />">
                                             <div class="ar-body">
                                                 <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${answer_report.reportedAnswer.thread.id}/answer/${answer_report.reportedAnswer.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.body"/>:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></a></p>
                                                 <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${answer_report.reportedAnswer.user.username}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.user.username}"/></a></p>
                                                 <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${answer_report.reportReason}"/></p>
 
                                                 <div class="ar-footer">
-                                                    <form action="${pageContext.request.contextPath}/admin/reports/answers/accept?id=${answer_report.id}" method="POST" style="display: inline;">
+                                                    <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/answers/accept?id=${answer_report.id}' />" method="POST" style="display: inline;">
                                                         <spring:message code="page.admin.accept.confirm" var="acceptConfirm"/>
                                                         <input type="hidden" name="itemId" value="1" />
                                                         <button type="button" onclick="openConfirmationModal(this.form, '${acceptConfirm}')"
                                                                 class="unblock-button"><spring:message code="page.admin.reports.accept"/></button>
                                                     </form>
 
-                                                    <form action="${pageContext.request.contextPath}/admin/reports/answers/acceptAndBlock?id=${answer_report.id}" method="POST" style="display: inline;">
+                                                    <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/answers/acceptAndBlock?id=${answer_report.id}' />" method="POST" style="display: inline;">
                                                         <spring:message code="page.admin.accept.block.confirm" var="acceptAndBlockConfirm"/>
                                                         <input type="hidden" name="itemId" value="1" />
                                                         <button type="button" onclick="openConfirmationModal(this.form, '${acceptAndBlockConfirm}')"
                                                                 class="accept-block-button"><spring:message code="page.admin.reports.accept.block"/></button>
                                                     </form>
 
-                                                    <form action="${pageContext.request.contextPath}/admin/reports/answers/reject?id=${answer_report.id}" method="POST" style="display: inline;">
-                                                        <spring:message code="page.admin.reject.confirm" var="rejectConfirm"/>
+                                                    <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/answers/reject?id=${answer_report.id}' />" method="POST" style="display: inline;">
+                                                        <spring:message code="page.admin.reject.confirm" var="rejectConfirm" />
                                                         <input type="hidden" name="itemId" value="1" />
                                                         <button type="button" onclick="openConfirmationModal(this.form, '${rejectConfirm}')"
                                                                 class="block-button" ><spring:message code="page.admin.reports.reject"/></button>

@@ -116,13 +116,24 @@
 
                 <div class="profile-picture">
                     <c:choose>
+                        <c:when test="${param.ranking == 1}">
+                            <img src="<c:out value='${pageContext.request.contextPath}/resources/gold_laurel.png' />" alt="Gold Laurel" class="laurel-overlay">
+                        </c:when>
+                        <c:when test="${param.ranking == 2}">
+                            <img src="<c:out value='${pageContext.request.contextPath}/resources/silver_laurel.png' />" alt="Silver Laurel" class="laurel-overlay">
+                        </c:when>
+                        <c:when test="${param.ranking == 3}">
+                            <img src="<c:out value='${pageContext.request.contextPath}/resources/bronze_laurel.png' />" alt="Bronze Laurel" class="laurel-overlay">
+                        </c:when>
+                    </c:choose>
+                    <c:choose>
                         <c:when test="${param.profilePicture != 0}">
                             <img class="profile-picture-thread-resize" src="<c:out value='${pageContext.request.contextPath}/api/images/${param.profilePicture}' />"
                                  alt="<spring:message code='page.profile.pfp' />"
                             />
                         </c:when>
                         <c:otherwise>
-                            <span class="initial" data-initial="${param.username.substring(0, 1).toUpperCase()}">
+                            <span class="initial" data-initial="<c:out value='${param.username.substring(0, 1).toUpperCase()}' />">
                                     <c:out value="${param.username.substring(0, 1).toUpperCase()}" />
                             </span>
                         </c:otherwise>

@@ -11,7 +11,6 @@ import ar.edu.itba.paw.webapp.form.LoginForm;
 import ar.edu.itba.paw.webapp.form.RegisterForm;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.i18n.LocaleContext;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -86,7 +85,8 @@ public class AuthController {
 
         String pswd = form.getPassword();
 
-        User user = us.create(form.getEmail(), pswd, Languages.Type.fromLanguageCode(LocaleContextHolder.getLocale()).get());
+        User user = us.create(form.getEmail(), pswd,
+                Languages.Type.fromLanguageCode(LocaleContextHolder.getLocale()).get());
 
         WebUserDetails details = wuds.getWebUserDetails(user, passwordEncoder.encode(pswd));
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(details, null,

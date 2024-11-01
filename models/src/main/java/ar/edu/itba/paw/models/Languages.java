@@ -18,8 +18,8 @@ public class Languages implements Identified<Long> {
     private String language;
 
     @SuppressWarnings("unused")
-    Languages(){
-        //Happy Hibernate noises
+    Languages() {
+        // Happy Hibernate noises
     }
 
     private Languages(final long id, final String language) {
@@ -28,10 +28,24 @@ public class Languages implements Identified<Long> {
     }
 
     @Override
-    public String toString() {return language;}
+    public String toString() {
+        return language;
+    }
 
     @Override
-    public Long getId() {return id;}
+    public Long getId() {
+        return id;
+    }
+
+    public String getLanguage() {
+        return language;
+    }
+
+    public String getExtendedLanguage() {
+        return Languages.Type
+                .fromLanguageCode(Locale.forLanguageTag(language))
+                .getLanguageExtended();
+    }
 
     @Override
     public boolean equals(final Object obj) {
@@ -51,11 +65,13 @@ public class Languages implements Identified<Long> {
     }
 
     public enum Type {
-        ES(1, "es"), EN(2, "en");
+        ES(1, "es", "Español"), EN(2, "en", "English");
 
         private final Languages languages;
+        private final String extendedLanguage;
 
-        Type(final long id, final String language) {
+        Type(final long id, final String language, String extendedLanguage) {
+            this.extendedLanguage = extendedLanguage;
             this.languages = new Languages(id, language);
         }
 
@@ -63,14 +79,22 @@ public class Languages implements Identified<Long> {
             return languages;
         }
 
+        public String getLanguageExtended() {
+            return extendedLanguage;
+        }
+
         @Override
         public String toString() {
             return languages.toString();
         }
 
-        public static Type fromLanguageCode(Locale locale) {
+        public static Type fromLanguageCode(final Locale locale) {
+            return fromLanguageCode(locale.getLanguage());
+        }
+
+        public static Type fromLanguageCode(final String name) {
             try {
-                return Type.valueOf(locale.getLanguage().toUpperCase());
+                return Type.valueOf(name.toUpperCase());
             } catch (IllegalArgumentException e) {
                 return ES;
             }

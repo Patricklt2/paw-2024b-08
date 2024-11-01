@@ -15,7 +15,8 @@ public interface UserService {
      *
      * @param email    The user's email.
      * @param password The user's password.
-     * @param language The user's browser language. (Will be their default preferred language)
+     * @param language The user's browser language. (Will be their default preferred
+     *                 language)
      * @return The newly created user.
      * @throws IllegalArgumentException If the email or password is empty.
      * @throws IllegalArgumentException If the email isn't from ITBA.
@@ -97,6 +98,8 @@ public interface UserService {
     /**
      * Get all the users in the Service.
      *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of users per page.
      * @return A List of all the users in the Service.
      */
     Pagination<User> getAllUsersPaginated(final int pageNum, final int pageSize);
@@ -104,9 +107,30 @@ public interface UserService {
     /**
      * Get all the blocked users in the Service.
      *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of users per page.
      * @return A List of all the blocked users in the Service.
      */
     Pagination<User> getAllBlockedUsersPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Get all the users in the Service ordered by their score.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of users per page.
+     * @return A List of all the users in the Service ordered by their score.
+     */
+    Pagination<User> getAllUsersPaginatedScore(final int pageNum, final int pageSize);
+
+    /**
+     * Get the top 3 scoring users in the Service.
+     * 
+     * @implNote This method calls {@link #getAllUsersPaginatedScore()}
+     *           with <code>pageNum</code> = 1 and <code>pageSize</code> = 3.
+     *
+     * @return A List of all the users in the Service ordered by their score.
+     */
+    List<User> getPodium();
 
     /**
      * Retrieve a user by its username in the Service
@@ -144,11 +168,11 @@ public interface UserService {
     /**
      * Set a user's language in the service
      *
-     * @param user The user to set the language for.
+     * @param user     The user to set the language for.
      * @param language The language to be set to.
      * @throws IllegalArgumentException If the language is not valid.
      */
-    void setPreferredLanguage(final User user, final Languages language);
+    void setPreferredLanguage(final User user, final String language);
 
     /**
      * Retrieve a list of the supported languages from the service.

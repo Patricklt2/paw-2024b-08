@@ -9,6 +9,8 @@ import javax.persistence.EntityExistsException;
 import javax.persistence.EntityManager;
 import javax.persistence.NoResultException;
 import javax.persistence.PersistenceContext;
+
+import java.math.BigInteger;
 import java.util.*;
 
 @Repository
@@ -48,6 +50,31 @@ public class TagJdbcDao implements TagDao {
     @Override
     public List<Tag> getAll() {
         return em.createQuery("FROM Tag", Tag.class).getResultList();
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<Tag> getTrending() {
+        final List<Long> ids = em.createNativeQuery("""
+                SELECT tag_id
+                FROM thread_tags
+                GROUP BY tag_id
+                ORDER BY COUNT(tag_id) DESC
+                """)
+                .setMaxResults(10)
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
+
+        final List<Tag> tags = em.createQuery("""
+                FROM Tag
+                WHERE id IN (:ids)
+                """, Tag.class)
+                .setParameter("ids", ids)
+                .getResultList();
+
+        return tags;
     }
 
     @Override

@@ -94,7 +94,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers("/admin/users/makeAdmin").hasAuthority(Roles.Type.ROOT_ADMIN.toString())
                         .requestMatchers("/admin/users/removeAdmin").hasAuthority(Roles.Type.ROOT_ADMIN.toString())
                         .requestMatchers(HttpMethod.POST, "/api/**").permitAll()
-                        .requestMatchers("/", "/tags", "/search", "/api/images/**", "/user/**", "/banned").permitAll())
+                        .requestMatchers(HttpMethod.GET, "/", "/tags", "/search", "/api/images/**", "/user/**",
+                                "/banned")
+                        .permitAll())
                 .formLogin(login -> login
                         .usernameParameter("email")
                         .passwordParameter("password")

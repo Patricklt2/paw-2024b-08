@@ -71,6 +71,12 @@ public class WebUserAuthDecision {
 
     /**
      * Checks if the thread is owned by the logged user
+     * 
+     * @implNote
+     *           1. The user must be logged in<br>
+     *           2. The user must be the thread creator<br>
+     *           3. The user must be a validated and non-blocked user<br>
+     *           4. The thread must not be hidden<br>
      *
      * @param auth     The authentication object
      * @param threadId The thread id to check
@@ -88,8 +94,12 @@ public class WebUserAuthDecision {
             throw new NotFoundException("Thread", null);
         }
 
-        return new AuthorizationDecision(Objects.equals(thread.getUser(), user) && user.isUser() && !user.isBlocked());
-    };
+        return new AuthorizationDecision(
+                Objects.equals(thread.getUser(), user)
+                        && user.isUser()
+                        && !user.isBlocked()
+                        && !thread.getIsHidden());
+    }
 
     /**
      * Checks if the user can reply to a thread
@@ -116,7 +126,7 @@ public class WebUserAuthDecision {
         }
 
         return new AuthorizationDecision(!as.hasReplied(thread, user) && user.isUser() && !user.isBlocked());
-    };
+    }
 
     /**
      * Checks if the user can upvote an answer

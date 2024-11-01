@@ -1,6 +1,6 @@
 .admin-container {
     display: flex;
-    height: 100vh;
+    min-height: 60vh;
 }
 
 .admin-label {
@@ -137,6 +137,7 @@
     font-size: 18px;
     font-weight: bold;
     color: #015689;
+    width: 150px;
 }
 
 .block-button {
@@ -146,7 +147,8 @@
     border: none;
     border-radius: 5px;
     cursor: pointer;
-    margin-right: 10px
+    margin-right: 10px;
+    width: 110px;
 }
 
 .block-button:hover {
@@ -220,7 +222,8 @@
     border: none;
     border-radius: 5px;
     cursor: pointer;
-    margin-right: 10px
+    margin-right: 10px;
+    width: 110px;
 }
 
 .unblock-button:hover {

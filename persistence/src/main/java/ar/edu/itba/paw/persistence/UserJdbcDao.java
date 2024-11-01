@@ -54,11 +54,13 @@ public class UserJdbcDao implements UserDao {
     @SuppressWarnings("unchecked")
     public List<User> searchUsersByText(final String query) {
         String processedQueryStr = query.toLowerCase().trim()
-                .replaceAll("[^a-zA-Z0-9.\\s]", "").replaceAll("\\s+", ":* | ") + ":*";
+                .replaceAll("[^a-zA-Z0-9.\\s]", "");
 
         if (processedQueryStr.isBlank()) {
             return List.of();
         }
+
+        processedQueryStr = processedQueryStr.replaceAll("\\s+", ":* | ") + ":*";
 
         return em.createNativeQuery("""
                 SELECT *
@@ -98,7 +100,40 @@ public class UserJdbcDao implements UserDao {
                 .setParameter("ids", userIds)
                 .getResultList();
 
-        // TODO: Possibly broken because of COUNT(*)
+        final Number total = (Number) em
+                .createQuery("""
+                        SELECT COUNT(*)
+                        FROM User
+                        """)
+                .getSingleResult();
+
+        return new Pagination<>(users, pageNum, pageSize, total.longValue());
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public Pagination<User> getAllUsersPaginatedScore(final int pageNum, final int pageSize) {
+        final List<Long> userIds = em
+                .createNativeQuery("""
+                        SELECT user_id
+                        FROM user_scores
+                        ORDER BY score DESC
+                        """)
+                .setFirstResult((pageNum - 1) * pageSize)
+                .setMaxResults(pageSize)
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
+
+        final List<User> users = em
+                .createQuery("""
+                        FROM User
+                        WHERE id IN :ids
+                        """, User.class)
+                .setParameter("ids", userIds)
+                .getResultList();
+
         final Number total = (Number) em
                 .createQuery("""
                         SELECT COUNT(*)
@@ -122,21 +157,26 @@ public class UserJdbcDao implements UserDao {
                         """)
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
 
         final List<User> users = em
                 .createQuery("""
                         FROM User
                         WHERE id IN :ids
+                        ORDER BY id DESC
                         """, User.class)
                 .setParameter("ids", userIds)
                 .getResultList();
 
-        // TODO: Possibly broken because of COUNT(*)
         final Number total = (Number) em
-                .createQuery("""
+                .createNativeQuery("""
                         SELECT COUNT(*)
-                        FROM User
+                        FROM user_roles
+                            JOIN roles ON role_id = roles.id
+                        WHERE role = 'BLOCKED'
                         """)
                 .getSingleResult();
 
@@ -172,7 +212,7 @@ public class UserJdbcDao implements UserDao {
     }
 
     @Override
-    public List<Languages> getSupportedLanguages(){
+    public List<Languages> getSupportedLanguages() {
         try {
             return em.createQuery("FROM Languages", Languages.class).getResultList();
         } catch (NoResultException e) {

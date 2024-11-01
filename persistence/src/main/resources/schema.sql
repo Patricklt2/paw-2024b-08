@@ -12,14 +12,14 @@ CREATE TABLE IF NOT EXISTS languages
 
 CREATE TABLE IF NOT EXISTS users
 (
-    id       BIGSERIAL PRIMARY KEY,
-    email    VARCHAR(255) UNIQUE NOT NULL,
-    password VARCHAR(255)        NOT NULL,
-    image_id BIGINT NULL,
-    language_id BIGINT NULL DEFAULT 1,
+    id          BIGSERIAL PRIMARY KEY,
+    email       VARCHAR(255) UNIQUE NOT NULL,
+    password    VARCHAR(255)        NOT NULL,
+    image_id    BIGINT              NULL,
+    language_id BIGINT              NOT NULL DEFAULT 1,
 
     FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE SET NULL ON UPDATE RESTRICT,
-    FOREIGN KEY (language_id) REFERENCES languages (id) ON DELETE SET NULL ON UPDATE RESTRICT
+    FOREIGN KEY (language_id) REFERENCES languages (id) ON DELETE RESTRICT ON UPDATE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS email_validation
@@ -241,6 +241,28 @@ FROM answers a
 GROUP BY a.id,
     ah.answer_id,
     ar.parent_id;
+
+CREATE OR REPLACE VIEW user_scores AS
+WITH evaluated_score AS (
+    SELECT u.id AS user_id,
+        COALESCE(SUM(a.votes_count) - 1 + (
+            SELECT COUNT(t.correct) * 2
+            FROM answers a
+                JOIN threads t ON t.correct = a.id
+            WHERE a.user_id = u.id
+        ), 0) AS score
+    FROM users u
+        LEFT JOIN answers_view a ON a.user_id = u.id
+    GROUP BY u.id
+)
+SELECT u.id AS user_id,
+    s.score AS score,
+    ROW_NUMBER() OVER (ORDER BY s.score DESC) AS position
+FROM users u
+    JOIN evaluated_score s ON s.user_id = u.id
+GROUP BY u.id,
+    s.score
+ORDER BY score DESC;
 
 CREATE INDEX IF NOT EXISTS idx_thread_reports_report_status ON thread_reports (report_status);
 

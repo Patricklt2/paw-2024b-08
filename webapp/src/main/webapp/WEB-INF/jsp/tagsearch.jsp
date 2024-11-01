@@ -21,8 +21,8 @@
         <div class="trending-tag-list">
             <h3 class="trending-tag-title"><spring:message code='page.search.tags.trending' /></h3>
             <div class="trending-tags-container">
-                <c:forEach var="tag" items="${tags}" begin="25" end="34">
-                    <label class="tags" for="${tag.id}"><spring:message code='tags.value.${tag.tag}' /></label>
+                <c:forEach var="tag" items="${trendingTags}">
+                    <label class="tags" for="<c:out value='${tag.id}' />"><spring:message code='tags.value.${tag.tag}' /></label>
                 </c:forEach>
             </div>
         </div>
@@ -48,7 +48,7 @@
                             onchange="this.form.submit()"
                         />
                         <label class="tag ${query.contains(tag.tag) ? 'clicked' : ''}" for="<c:out value='${tag.id}' />">
-                            <spring:message code="tags.value.${tag.tag}" htmlEscape="true" />
+                            <span><spring:message code="tags.value.${tag.tag}" htmlEscape="true" /></span>
                             <a class='tag-cross'>&#10005;</a>
                         </label>
                     </c:forEach>

@@ -87,7 +87,7 @@ public class UserServiceImpl implements UserService {
     /**
      * Set a user's role in the service
      *
-     * @param user   The user to set the role for.
+     * @param user The user to set the role for.
      * @param role The role to be assigned to the user.
      * @throws NotFoundException If the user doesn't exist.
      */
@@ -150,6 +150,20 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
+    public Pagination<User> getAllUsersPaginatedScore(final int pageNum, final int pageSize) {
+        LOGGER.debug("Searching for users with page {} and page {} > ordering by score", pageNum, pageSize);
+        return userDao.getAllUsersPaginatedScore(pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<User> getPodium() {
+        LOGGER.debug("Getting User podium");
+        return getAllUsersPaginatedScore(1, 3).getContent();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public User findByUsername(String user) {
         LOGGER.debug("Searching for user with username {}", user);
         final String email = String.format("%s@itba.edu.ar", user);
@@ -195,13 +209,13 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void setPreferredLanguage(final User user, final Languages language) {
+    public void setPreferredLanguage(final User user, final String language) {
         LOGGER.debug("Setting language to user {}", user);
 
         try {
             LOGGER.debug("Setting language {} to user {}", language, user);
-            userDao.setPreferredLanguage(user, language);
-            LOGGER.info("Set language {} to user {}", language.getId(), user.getId());
+            userDao.setPreferredLanguage(user, Languages.Type.fromLanguageCode(language).get());
+            LOGGER.info("Set language {} to user {}", Languages.Type.fromLanguageCode(language).get(), user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid language", e);
             throw new IllegalArgumentException("Invalid language");
@@ -285,7 +299,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public List<Languages> getSupportedLanguages(){
+    public List<Languages> getSupportedLanguages() {
         LOGGER.debug("Getting supported languages");
         return userDao.getSupportedLanguages();
     }

@@ -38,17 +38,28 @@
                 <form:errors path="attachments" element="p" cssStyle="color:red"/>
             </c:if>
             <div class="profile-picture ${isCurrentUsersProfile ? 'can-edit' : ''}" id="profile-picture" onclick="document.querySelector('input#pfp')?.click()">
+
+                <c:choose>
+                    <c:when test="${user.position == 1}">
+                        <img src="<c:out value='${pageContext.request.contextPath}/resources/gold_laurel.png' />" alt="Gold Laurel" class="laurel-overlay">
+                    </c:when>
+                    <c:when test="${user.position == 2}">
+                        <img src="<c:out value='${pageContext.request.contextPath}/resources/silver_laurel.png' />" alt="Silver Laurel" class="laurel-overlay">
+                    </c:when>
+                    <c:when test="${user.position == 3}">
+                        <img src="<c:out value='${pageContext.request.contextPath}/resources/bronze_laurel.png' />" alt="Bronze Laurel" class="laurel-overlay">
+                    </c:when>
+                </c:choose>
+
                 <c:choose>
                     <c:when test="${user.profilePicture != null}">
-                        <img
-                            src="<c:out value='${pageContext.request.contextPath}/api/images/${user.profilePicture}' />"
-                            alt="<spring:message code='page.profile.pfp' />"
-                        />
+                        <img class="pfp-image" src="<c:out value='${pageContext.request.contextPath}/api/images/${user.profilePicture}' />" alt="<spring:message code='page.profile.pfp' />">
                     </c:when>
                     <c:otherwise>
                         <span class="initial"><c:out value="${user.username.substring(0, 1).toUpperCase()}" /></span>
                     </c:otherwise>
                 </c:choose>
+
                 <c:if test="${isCurrentUsersProfile}">
                     <div class="edit-overlay">
                         <i class="material-icons">edit</i>
@@ -56,6 +67,7 @@
                     </div>
                 </c:if>
             </div>
+
             <p class="username"><c:out value="${user.username}" /></p>
         </form:form>
 
@@ -66,10 +78,12 @@
                     <p><strong><spring:message code="page.profile.email" />:</strong> <c:out value="${user.email}" /></p>
                     <p>
                         <strong><spring:message code="page.profile.language" />:</strong>
-                        <spring:message code="misc.language.name" />
-                        <button type="button" onclick="openLanguageModal()" class="change-language-btn">
-                            <spring:message code="page.profile.language.change" />
-                        </button>
+                        <c:out value="${user.language.extendedLanguage}" />
+                        <c:if test="${isCurrentUsersProfile}">
+                            <button type="button" onclick="openLanguageModal()" class="change-language-btn">
+                                <spring:message code="page.profile.language.change" />
+                            </button>
+                        </c:if>
                     </p>
                 </div>
             </div>
@@ -93,23 +107,21 @@
 <div id="languageModal" class="modal">
     <div class="modal-content">
         <h3><spring:message code="page.profile.language.select" /></h3>
-        <form action="${pageContext.request.contextPath}/user/change-language" method="post" id="languageForm">
-            <label>
-                <input type="radio" name="selectedLanguage" value="${language.code}"
-                    ${"es" == user.language ? 'checked' : ''} />
-                <spring:message code="page.profile.language.spanish" />
-            </label>
-            <label>
-                <input type="radio" name="selectedLanguage" value="${language.code}"
-                    ${"en" == user.language ? 'checked' : ''} />
-                <spring:message code="page.profile.language.english" />
-            </label>
-        </form>
-        <div class="modal-footer">
-            <button type="button" onclick="applyLanguageChange()" class="modal-apply-btn">
-                <spring:message code="page.profile.apply.changes" />
-            </button>
-        </div>
+        <form:form
+                id="languageForm"
+                action="${pageContext.request.contextPath}/user/${user.username}/change-language"
+                method="post"
+                modelAttribute="lang_form"
+        >
+            <form:radiobuttons items="${languages}" itemLabel="extendedLanguage" itemValue="language" path="language" />
+
+            <div class="modal-footer">
+                <form:errors path="language" element="p" cssStyle="color:red"/>
+                <button type="submit" id="applyButton" class="modal-apply-btn" disabled>
+                    <spring:message code="page.profile.apply.changes" />
+                </button>
+            </div>
+        </form:form>
     </div>
 </div>
 
@@ -151,5 +163,17 @@
             modal.style.display = "none";
         }
     }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const applyButton = document.getElementById("applyButton");
+        const radioButtons = document.querySelectorAll("input[name='language']");
+
+        radioButtons.forEach(radio => {
+            radio.addEventListener("change", function () {
+                applyButton.disabled = !Array.from(radioButtons).some(r => r.checked);
+            });
+        });
+    });
+
 </script>
 </html>

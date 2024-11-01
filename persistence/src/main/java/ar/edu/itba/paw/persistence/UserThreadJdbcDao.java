@@ -327,16 +327,16 @@ public class UserThreadJdbcDao implements UserThreadDao {
     public List<UserThread> searchByText(final String queryText, final boolean requireAllTerms) {
         String processedQueryStr = queryText.replaceAll("[^a-zA-Z0-9.\\s]", "").toLowerCase().trim();
 
+        if(processedQueryStr.isBlank()) {
+            return List.of();
+        }
+
         if (!requireAllTerms) {
             processedQueryStr = processedQueryStr
                     .replaceAll("\\s+", ":* | ") + ":*";
         } else {
             processedQueryStr = processedQueryStr
                     .replaceAll("\\s+", ":* & ") + ":*";
-        }
-
-        if (processedQueryStr.isBlank()) {
-            return List.of();
         }
 
         return em.createNativeQuery("""

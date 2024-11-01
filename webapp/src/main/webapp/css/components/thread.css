@@ -3,8 +3,8 @@
     background-color: #ffffff;
     border-radius: 20px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    width: 60%;
-    margin: 20px auto 10px;
+    width: 75%;
+    margin: 20px 0 10px 25%;
     display: grid;
     grid-template-columns: 10% 70% 20%;
     padding-left: 0;
@@ -264,8 +264,10 @@
 }
 
 .profile-picture-thread-resize {
-    height: 30px;
+    height: 100%;
+    width: 100%;
     border-radius: 50%;
+    object-fit: cover;
 }
 
 .profile-picture .initial {
@@ -302,4 +304,17 @@
     display: flex;
     font-size: 1.2em;
     color: white;
+    overflow: visible;
+    position: relative;
+}
+
+.laurel-overlay {
+    position: absolute;
+    top: -2.5px;
+    left: -5.9px;
+    width: 41px;
+    height: 43px;
+    pointer-events: none;
+    z-index: 3;
+    padding-right: 5px;
 }
