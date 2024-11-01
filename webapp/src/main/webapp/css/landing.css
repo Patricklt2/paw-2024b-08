@@ -1,5 +1,7 @@
 .button-position {
-    padding-right: 4%;
+    position: absolute;
+    margin-left: 83%;
+    margin-top: 20px;
 }
 
 .ask-question-button {
@@ -11,7 +13,7 @@
     float: right;
     font-size: 18px;
     font-weight: bold;
-    width: auto;
+    width: 203px;
     padding: 10px 20px;
     height: 42px;
     box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
@@ -27,4 +29,43 @@
 .ask-question-button.blocked-user {
     background-color: cadetblue;
     cursor: not-allowed;
+}
+
+.landing-separation{
+    display:flex;
+}
+
+.landing-question-list{
+    width: 80%;
+}
+
+.landing-trending{
+    width: 20%;
+}
+
+.top-tags{
+    width: 80%;
+    height: 300px;
+    border-radius: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    margin-left: 10%;
+    margin-top: 147.5px;
+    background-color: white;
+    text-align: center;
+}
+
+
+.top-users{
+    margin-left: 10%;
+    margin-top: 20px;
+    width: 80%;
+    height: 300px;
+    border-radius: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    background-color: white;
+    text-align: center;
+}
+
+.trend-title{
+    padding-top: 12px;
 }

@@ -33,16 +33,26 @@
                 </c:choose>
             </div>
         </c:if>
-
-        <spring:message code="page.landing.featured" var="title" />
-        <c:set var="threads" value="${userthread}" scope="request" />
-        <jsp:include page="components/threadList.jsp">
-            <jsp:param name="title" value="${title}" />
-
-            <jsp:param name="urlPath" value="" />
-            <jsp:param name="totalPages" value="${pagination.totalPages}" />
-            <jsp:param name="searchParam" value="page" />
-        </jsp:include>
+        <div class="landing-separation">
+            <div class="landing-question-list">
+                <spring:message code="page.landing.featured" var="title" />
+                <c:set var="threads" value="${userthread}" scope="request" />
+                <jsp:include page="components/threadList.jsp">
+                    <jsp:param name="title" value="${title}" />
+                    <jsp:param name="urlPath" value="" />
+                    <jsp:param name="totalPages" value="${pagination.totalPages}" />
+                    <jsp:param name="searchParam" value="page" />
+                </jsp:include>
+            </div>
+            <div class="landing-trending">
+                <div class="top-tags">
+                <h3 class="trend-title">Trending</h3>
+                </div>
+                <div class="top-users">
+                <h3 class="trend-title">Top Users of the Week</h3>
+                </div>
+            </div>
+        </div>
     </div>
 </main>
 
