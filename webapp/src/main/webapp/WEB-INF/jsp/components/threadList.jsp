@@ -50,6 +50,7 @@
                 <jsp:param name="ranking" value="${thread.user.position}" />
                 <jsp:param name="showBody" value="false"/>
                 <jsp:param name="linked" value="true" />
+                <jsp:param name="location" value="${param.location}" />
             </jsp:include>
         </c:forEach>
     </c:if>

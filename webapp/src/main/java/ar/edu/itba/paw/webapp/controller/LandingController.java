@@ -13,6 +13,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -45,10 +46,12 @@ public class LandingController {
         Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
 
         User user = us.getCurrentUser();
+        List<User> podium = us.getPodium();
 
         mav.addObject("hasUserRole", user != null && user.isUser());
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);
+        mav.addObject("podium", podium);
 
         return mav;
     }
