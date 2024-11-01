@@ -75,6 +75,7 @@
             <jsp:param name="hidden" value="${thread.isHidden}" />
             <jsp:param name="showBody" value="true"/>
             <jsp:param name="linked" value="false" />
+            <jsp:param name="ranking" value="${thread.user.position}" />
             <jsp:param name="answered" value="${thread.correct != null}" />
             <jsp:param name="createdAt" value="${thread.createdAt}" />
             <jsp:param name="profilePicture" value="${thread.user.profilePicture}" />

@@ -304,4 +304,17 @@
     display: flex;
     font-size: 1.2em;
     color: white;
+    overflow: visible;
+    position: relative;
+}
+
+.laurel-overlay {
+    position: absolute;
+    top: -2.5px;
+    left: -5.9px;
+    width: 41px;
+    height: 43px;
+    pointer-events: none;
+    z-index: 3;
+    padding-right: 5px;
 }
