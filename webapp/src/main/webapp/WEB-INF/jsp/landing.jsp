@@ -48,10 +48,10 @@
             </div>
             <div class="landing-trending">
                 <div class="top-tags">
-                    <h3 class="trend-title">Trending</h3>
+                    <h3 class="trend-title"><spring:message code="page.landing.trendingtags" /></h3>
                 </div>
                 <div class="top-users">
-                    <h3 class="trend-title">Top Users of the Week</h3>
+                    <h3 class="trend-title"><spring:message code="page.landing.usersoftheweek" /></h3>
                     <div class="podium-container">
                         <div class="podium-list">
                             <c:forEach var="users" items="${podium}">
