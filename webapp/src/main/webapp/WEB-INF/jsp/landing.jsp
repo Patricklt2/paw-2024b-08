@@ -6,6 +6,7 @@
 <head>
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/landing.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
     <title><spring:message code="misc.app.name" /></title>
     <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
 </head>
@@ -42,15 +43,43 @@
                     <jsp:param name="urlPath" value="" />
                     <jsp:param name="totalPages" value="${pagination.totalPages}" />
                     <jsp:param name="searchParam" value="page" />
+                    <jsp:param name="location" value="landing" />
                 </jsp:include>
             </div>
             <div class="landing-trending">
                 <div class="top-tags">
-                <h3 class="trend-title">Trending</h3>
+                    <h3 class="trend-title">Trending</h3>
                 </div>
                 <div class="top-users">
-                <h3 class="trend-title">Top Users of the Week</h3>
+                    <h3 class="trend-title">Top Users of the Week</h3>
+                    <div class="podium-container">
+                        <div class="podium-list">
+                            <c:forEach var="users" items="${podium}">
+                                <c:choose>
+                                    <c:when test="${users.position == 1}">
+                                        <div class="podium-position">
+                                            <i class="first-place">workspace_premium</i>
+                                            <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
+                                        </div>
+                                    </c:when>
+                                    <c:when test="${users.position == 2}">
+                                        <div class="podium-position">
+                                            <i class="second-place">workspace_premium</i>
+                                            <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
+                                        </div>
+                                    </c:when>
+                                    <c:when test="${users.position == 3}">
+                                        <div class="podium-position">
+                                            <i class="third-place">workspace_premium</i>
+                                            <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
+                                        </div>
+                                    </c:when>
+                                </c:choose>
+                            </c:forEach>
+                        </div>
+                    </div>
                 </div>
+
             </div>
         </div>
     </div>

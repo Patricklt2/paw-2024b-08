@@ -25,7 +25,7 @@
 
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/components/thread.css">
 
-<article class="question">
+<article class="${param.location == 'landing' ? "landing-question" : "question"}">
     <div class="left-side">
         <c:choose>
             <c:when test="${param.answered}">

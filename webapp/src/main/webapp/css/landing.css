@@ -59,13 +59,71 @@
     margin-left: 10%;
     margin-top: 20px;
     width: 80%;
-    height: 300px;
+    height: auto;
     border-radius: 20px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
     background-color: white;
     text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .trend-title{
+    font-size: 22px;
     padding-top: 12px;
+    margin: 0 0 10px;
+    color: white;
+    background-color: #015689;
+    padding-bottom: 12px;
+    border-bottom: 1px solid lightgrey;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+}
+
+.podium-container {
+    height: calc(100% - 40px);
+    display: flex;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.podium-list {
+    display: flex;
+    flex-direction: column;
+    font-size: 20px;
+}
+
+.podium-position{
+    display: flex;
+    text-align: center;
+    padding-bottom: 10px;
+}
+
+.first-place{
+    font-family: 'Material Icons';
+    color: #ffc200;
+    font-style: normal;
+    font-size: 26px;
+}
+
+.second-place{
+    font-family: 'Material Icons';
+    color: #919191;
+    font-style: normal;
+    font-size: 26px;
+}
+
+.podium-position a{
+    font-weight: normal;
+    text-decoration: none;
+    cursor: pointer;
+    color: black;
+}
+
+.third-place{
+    font-family: 'Material Icons';
+    color: #a23e00;
+    font-style: normal;
+    font-size: 26px;
 }
