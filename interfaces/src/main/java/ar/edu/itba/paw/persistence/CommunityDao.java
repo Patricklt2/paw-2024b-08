@@ -12,7 +12,5 @@ public interface CommunityDao {
 
     void setCommunityPicture(final Community community, final Image image);
 
-    void joinUserToCommunity(final User user, final Community community);
-
     Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize);
 }

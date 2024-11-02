@@ -36,13 +36,6 @@ public class Community implements Identified<Long> {
     @JoinTable(name = "community_tags", joinColumns = @JoinColumn(name = "community_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags;
 
-    @OneToMany(mappedBy = "community")
-    private Set<UserThread> threads;
-
-    @ManyToMany
-    @JoinTable(name = "community_users", joinColumns = @JoinColumn(name = "community_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
-    private Set<User> users;
-
     Community() {
         // Happy Hibernate noises
     }
@@ -90,22 +83,6 @@ public class Community implements Identified<Long> {
     public Set<Tag> getTags() { return tags; }
 
     /**
-     * @return The community threads.
-     */
-    public Set<UserThread> getThreads() { return threads; }
-
-    /**
-     * @return The community users.
-     */
-    public Set<User> getUsers() { return users; }
-
-    /**
-     * @param user The user to add to the community.
-     * @return If the user was added.
-     */
-    public boolean addUser(final User user) { return users.add(user); }
-
-    /**
      * @param communityPicture The new community picture of the community.
      * @return This community.
      */
@@ -116,8 +93,8 @@ public class Community implements Identified<Long> {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, community=%s, creator=%s, profilePicture=%d, tags=%s, communityThreads=%s]",
-                getClass().getSimpleName(), getId(), getCommunity(), getCreator(), getCommunityPicture(), getTags(), getThreads());
+        return String.format("%s[id=%d, community=%s, creator=%s, profilePicture=%d, tags=%s]",
+                getClass().getSimpleName(), getId(), getCommunity(), getCreator(), getCommunityPicture(), getTags());
     }
 
     @Override
@@ -133,13 +110,11 @@ public class Community implements Identified<Long> {
                 Objects.equals(community, other.getCommunity()) &&
                 Objects.equals(communityPicture.getId(), other.getCommunityPicture()) &&
                 Objects.equals(tags, other.getTags()) &&
-                Objects.equals(threads, other.getThreads()) &&
-                Objects.equals(users, other.getUsers()) &&
                 Objects.equals(createdAt, other.getCreatedAt());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, creator, community, communityPicture, tags, threads, users, createdAt);
+        return Objects.hash(id, creator, community, communityPicture, tags, createdAt);
     }
 }

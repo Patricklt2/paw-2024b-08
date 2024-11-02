@@ -36,7 +36,7 @@ public class User implements Identified<Long> {
     @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Roles> roles;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "community_users", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "community_id"))
     private Set<Community> communities;
 
@@ -123,6 +123,21 @@ public class User implements Identified<Long> {
      * @return The communities the user is a part of.
      */
     public Set<Community> getCommunities() { return communities; }
+
+
+    /**
+     * @param community The community to add to the user.
+     * @return If the community was added.
+     */
+    public boolean addCommunity(Community community) { return communities.add(community); }
+
+
+    /**
+     * @param community The community to remove from the user.
+     * @return If the community was removed.
+     */
+    public boolean removeCommunity(Community community) { return communities.remove(community); }
+
 
     /**
      * @param language The new language of the user.

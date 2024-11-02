@@ -83,20 +83,6 @@ public class CommunityServiceImpl implements CommunityService {
     }
 
     @Override
-    @Transactional
-    public void joinUserToCommunity(final User user, final Community community){
-        LOGGER.debug("Joining user {} to community {}", user, community);
-
-        try {
-            communityDao.joinUserToCommunity(user, community);
-            LOGGER.info("Joined user {} to community {}", user.getId(), community.getId());
-        } catch (InvalidEntryException e) {
-            LOGGER.error("Invalid user or community", e);
-            throw new IllegalArgumentException("Invalid user or community");
-        }
-    }
-
-    @Override
     @Transactional(readOnly = true)
     public Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize){
         LOGGER.debug("Searching for all communities with page {} and page {}", pageNum, pageSize);

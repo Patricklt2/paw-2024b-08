@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import java.util.List;
 
+import ar.edu.itba.paw.models.Community;
 import ar.edu.itba.paw.models.Languages;
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.User;
@@ -164,6 +165,34 @@ public interface UserService {
      * @throws IllegalArgumentException       If the image isn't found (unusual).
      */
     void setUserPicture(User user, byte[] image);
+
+
+
+    /**
+     * Remove a user's community in the service
+     *
+     * @param user The user to set the community for.
+     * @param community The community to be assigned to the user.
+     */
+    void removeUserCommunity(final User user, final Community community);
+
+    /**
+     * Set a user's community in the service
+     *
+     * @param user The user to set the community for.
+     * @param community The community to be assigned to the user.
+     */
+    void setUserCommunity(final User user, final Community community);
+
+    /**
+     * Get all the users in a community in the Service.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of users per page.
+     * @param community The community to search.
+     * @return A List of all the users in the Service ordered by their score.
+     */
+    Pagination<User> getAllUsersByCommunityPaginated(final int pageNum, final int pageSize, final Community community);
 
     /**
      * Set a user's language in the service

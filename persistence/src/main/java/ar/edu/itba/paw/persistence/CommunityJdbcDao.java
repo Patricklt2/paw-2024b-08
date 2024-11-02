@@ -52,12 +52,6 @@ public class CommunityJdbcDao implements CommunityDao {
     }
 
     @Override
-    public void joinUserToCommunity(final User user, final Community community){
-        em.merge(community.addUser(user));
-        em.flush();
-    }
-
-    @Override
     @SuppressWarnings("unchecked")
     public Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize){
         final List<Long> communityIds = em
