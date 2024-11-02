@@ -36,6 +36,10 @@ public class User implements Identified<Long> {
     @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Roles> roles;
 
+    @ManyToMany
+    @JoinTable(name = "community_users", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "community_id"))
+    private Set<Community> communities;
+
     @OneToOne(optional = false)
     @JoinColumn(name = "id", insertable = false, updatable = false)
     private Score score;
@@ -113,6 +117,12 @@ public class User implements Identified<Long> {
     public Languages getLanguage() {
         return language;
     }
+
+
+    /**
+     * @return The communities the user is a part of.
+     */
+    public Set<Community> getCommunities() { return communities; }
 
     /**
      * @param language The new language of the user.

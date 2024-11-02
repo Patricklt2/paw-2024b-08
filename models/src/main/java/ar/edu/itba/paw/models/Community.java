@@ -52,10 +52,11 @@ public class Community implements Identified<Long> {
      * @param communityPicture          The picture of the community.
      * @param community                 The name of the community.
      */
-    public Community(User creator, Image communityPicture, String community) {
+    public Community(User creator, Image communityPicture, String community, Set<Tag> tags) {
         this.creator = creator;
         this.communityPicture = communityPicture;
         this.community = community;
+        this.tags = tags;
     }
 
     @Override
