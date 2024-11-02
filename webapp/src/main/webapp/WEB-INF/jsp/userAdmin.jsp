@@ -45,42 +45,46 @@
                             <c:forEach var="userMatch" items="${userMatches != null ? userMatches : usersList.content}">
                                 <div class="blocked-users-table">
                                     <a class="user-name" href="<c:out value='${pageContext.request.contextPath}/user/${userMatch.username}' />"><c:out value="${userMatch.username}"/></a>
-                                    <c:if test="${userMatch.isBlocked}">
-                                        <span class="blocked-status"><spring:message code="page.admin.blocked"/></span>
-                                    </c:if>
-                                    <c:if test="${userMatch.isAdmin}">
-                                        <span class="admin-label"><spring:message code="page.admin.admin"/> <span class="material-symbols-outlined">shield_person</span></span>
-                                    </c:if>
+                                    <span class="blocked-status ${!userMatch.isBlocked ? 'hidden' : ''}">
+                                        <spring:message code="page.admin.blocked"/>
+                                    </span>
+                                    <span class="admin-label ${!userMatch.isAdmin ? 'hidden' : ''}">
+                                        <spring:message code="page.admin.admin"/>
+                                        <span class="material-symbols-outlined">shield_person</span>
+                                    </span>
 
                                     <div class="user-status">
-                                        <c:if test="${userMatch.isBlocked}">
-                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${userMatch.id}' />" method="post" style="display: inline;">
-                                                <button type="submit" class="unblock-button"><spring:message code="page.admin.user.unblock"/></button>
-                                            </form>
+                                        <c:if test="${userMatch.username != user_data.username}">
+                                            <c:if test="${userMatch.isBlocked}">
+                                                <form action="<c:out value='${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${userMatch.id}' />" method="post" style="display: inline;">
+                                                    <button type="submit" class="unblock-button"><spring:message code="page.admin.user.unblock"/></button>
+                                                </form>
+                                            </c:if>
+                                            <c:if test="${!userMatch.isBlocked}">
+                                                <form action="<c:out value='${pageContext.request.contextPath}/admin/users/block?id=${userMatch.id}' />" method="post" style="display: inline;">
+                                                    <button type="submit" class="block-button"><spring:message code="page.admin.user.block"/></button>
+                                                </form>
+                                            </c:if>
                                         </c:if>
-                                        <c:if test="${!userMatch.isBlocked}">
-                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/users/block?id=${userMatch.id}' />" method="post" style="display: inline;">
-                                                <button type="submit" class="block-button"><spring:message code="page.admin.user.block"/></button>
-                                            </form>
-                                        </c:if>
-
                                         <div class="admin-buttons">
-                                            <c:choose>
-                                                <c:when test="${user_data.isRootAdmin}">
-                                                    <c:choose>
-                                                        <c:when test="${userMatch.isAdmin && !userMatch.isRootAdmin}">
-                                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/users/removeAdmin?id=${userMatch.id}' />" method="post" style="display: inline;">
-                                                                <button type="submit" class="remove-admin-button"><spring:message code="page.admin.admin.remove"/></button>
-                                                            </form>
-                                                        </c:when>
-                                                        <c:otherwise>
-                                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/users/makeAdmin?id=${userMatch.id}' />" method="post" style="display: inline;">
-                                                                <button type="submit" class="make-admin-button"><spring:message code="page.admin.admin.make"/></button>
-                                                            </form>
-                                                        </c:otherwise>
-                                                    </c:choose>
-                                                </c:when>
-                                            </c:choose>
+                                            <c:if test="${userMatch.username != user_data.username}">
+                                                <c:choose>
+                                                    <c:when test="${user_data.isRootAdmin}">
+                                                        <c:choose>
+                                                            <c:when test="${userMatch.isAdmin && !userMatch.isRootAdmin}">
+                                                                <form action="<c:out value='${pageContext.request.contextPath}/admin/users/removeAdmin?id=${userMatch.id}' />" method="post" style="display: inline;">
+                                                                    <button type="submit" class="remove-admin-button"><spring:message code="page.admin.admin.remove"/></button>
+                                                                </form>
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                <form action="<c:out value='${pageContext.request.contextPath}/admin/users/makeAdmin?id=${userMatch.id}' />" method="post" style="display: inline;">
+                                                                    <button type="submit" class="make-admin-button"><spring:message code="page.admin.admin.make"/></button>
+                                                                </form>
+                                                            </c:otherwise>
+                                                        </c:choose>
+                                                    </c:when>
+                                                </c:choose>
+                                            </c:if>
                                         </div>
                                     </div>
                                 </div>
@@ -99,7 +103,7 @@
                     </c:choose>
                 </div>
             </div>
-            </c:when>
+        </c:when>
 
             <c:when test="${current_view == 'blockedUsers'}">
             <div class="content-area">
@@ -116,7 +120,7 @@
                                     </span>
                                 </a>
                                 <form action="<c:out value='${pageContext.request.contextPath}/admin/blockedUsers/unblock?id=${user.id}' />" method="POST" style="display: inline;">
-                                    <button type="submit" class="unblock-button">
+                                    <button type="submit" class="unblock-button-blocked-user">
                                         <spring:message code="page.admin.blockedUsers.unblock"/>
                                     </button>
                                 </form>
