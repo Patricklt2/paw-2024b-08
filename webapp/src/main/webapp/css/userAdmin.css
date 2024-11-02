@@ -3,18 +3,6 @@
     min-height: 60vh;
 }
 
-.admin-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 17px;
-    font-weight: bold;
-}
-
-.admin-label .material-symbols-outlined {
-    font-size: 24px;
-}
-
 .profile-title {
     padding-left: 20px;
 }
@@ -74,17 +62,6 @@
     display: block;
 }
 
-.blocked-users-table {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: 5px;
-    padding-left: 10px;
-    border-bottom: 1px solid lightgrey;
-    margin-top: 6px;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
-}
 
 .blocked-users-table-busec {
     display: flex;
@@ -104,40 +81,16 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-top: 5px;
+    padding-top: 8px;
     padding-left: 10px;
     padding-bottom: 8px;
     border-bottom: 1px solid lightgrey;
-    margin-bottom: 12px;
-}
-
-
-.user-status {
-    display: flex;
-    align-items: center;
-    gap: 5px;
 }
 
 .admin-buttons {
     display: flex;
     align-items: center;
     gap: 5px;
-}
-
-.blocked-status {
-    margin-right: 10px;
-    font-weight: bold;
-    font-size: 16px;
-    color: #c51515;
-}
-
-.user-name {
-    text-decoration: none;
-    margin-right: 50px;
-    font-size: 18px;
-    font-weight: bold;
-    color: #015689;
-    width: 150px;
 }
 
 .block-button {
@@ -224,6 +177,17 @@
     cursor: pointer;
     margin-right: 10px;
     width: 110px;
+}
+
+.unblock-button-blocked-user {
+    padding: 5px 15px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 10px;
+    width: 154px;
 }
 
 .unblock-button:hover {
@@ -399,5 +363,77 @@
 p.reporting-title {
     margin-top: 10px;
 }
+
+.blocked-users-table {
+    display: flex;
+    align-items: center;
+    padding-top: 5px;
+    padding-left: 10px;
+    border-bottom: 1px solid lightgrey;
+    margin-top: 5px;
+    padding-bottom: 10px;
+}
+
+.user-name {
+    text-decoration: none;
+    margin-right: 20px; /* Ajusta según el espacio necesario */
+    font-size: 18px;
+    font-weight: bold;
+    color: #015689;
+    width: 400px;
+}
+
+.blocked-status,
+.admin-label {
+    width: 100px; /* Ajusta el ancho para el espacio reservado */
+    font-weight: bold;
+    font-size: 16px;
+    text-align: center;
+}
+
+.blocked-status {
+    color: #c51515;
+    margin-right: 180px;
+    margin-left: 20px;
+}
+
+.admin-label {
+    color: #010023;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.admin-label .material-symbols-outlined {
+    font-size: 24px;
+}
+
+.hidden {
+    visibility: hidden;
+}
+
+.user-status {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+}
+
+.unblock-button,
+.block-button,
+.remove-admin-button,
+.make-admin-button {
+    margin-left: 10px;
+}
+
+.blocked-users-table:last-of-type {
+    border-bottom: none !important;
+}
+
+
+
+
 
 
