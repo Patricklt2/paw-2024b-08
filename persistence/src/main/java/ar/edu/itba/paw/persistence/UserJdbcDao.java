@@ -95,9 +95,7 @@ public class UserJdbcDao implements UserDao {
         final List<User> users = em
                 .createQuery("""
                         FROM User
-                            JOIN Score s ON User.id = s.userId
-                        WHERE User.id IN :ids
-                        ORDER BY s.score DESC
+                        WHERE id IN :ids
                         """, User.class)
                 .setParameter("ids", userIds)
                 .getResultList();
