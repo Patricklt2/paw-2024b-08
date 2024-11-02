@@ -44,10 +44,10 @@ public class CommunityServiceImpl implements CommunityService {
         }
 
         LOGGER.debug("Creating images in DAO for Community");
-        final Image comunityPic = imageService.create(image);
+        final Image communityPic = imageService.create(image);
 
         try {
-            final Community c = communityDao.create(creator, community, comunityPic, t);
+            final Community c = communityDao.create(creator, community, communityPic, t);
             LOGGER.debug("New community {}", c);
 
             LOGGER.info("Created community {}", c.getId());
