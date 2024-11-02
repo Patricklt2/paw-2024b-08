@@ -29,7 +29,7 @@ public class CommunityServiceImpl implements CommunityService {
 
     @Override
     @Transactional
-    public Community create(final User creator, final String community, final List<byte[]> attachments, final List<String> tags){
+    public Community create(final User creator, final String community, final byte[] image, final List<String> tags){
         LOGGER.debug("Creating a community by user {}", creator);
 
         LOGGER.debug("Validating tags for community");
@@ -44,10 +44,10 @@ public class CommunityServiceImpl implements CommunityService {
         }
 
         LOGGER.debug("Creating images in DAO for Community");
-        final Image image = attachments.stream().map(imageService::create).toList().getFirst();
+        final Image comunityPic = imageService.create(image);
 
         try {
-            final Community c = communityDao.create(creator, community, image, t);
+            final Community c = communityDao.create(creator, community, comunityPic, t);
             LOGGER.debug("New community {}", c);
 
             LOGGER.info("Created community {}", c.getId());
@@ -62,5 +62,44 @@ public class CommunityServiceImpl implements CommunityService {
     @Transactional(readOnly = true)
     public Community findByName(String community){
         return communityDao.findByName(community);
+    }
+
+    @Override
+    @Transactional
+    public void setCommunityPicture(final Community community, final byte[] image){
+        LOGGER.debug("Setting community picture to community {}", community);
+
+        LOGGER.debug("Creating community picture in DAO for user {}", community);
+        final Image communityPic = imageService.create(image);
+
+        try {
+            LOGGER.debug("Setting community picture {} to community {}", communityPic, community);
+            communityDao.setCommunityPicture(community, communityPic);
+            LOGGER.info("Set community picture {} to community {}", communityPic.getId(), community.getId());
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid community picture", e);
+            throw new IllegalArgumentException("Invalid community picture");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void joinUserToCommunity(final User user, final Community community){
+        LOGGER.debug("Joining user {} to community {}", user, community);
+
+        try {
+            communityDao.joinUserToCommunity(user, community);
+            LOGGER.info("Joined user {} to community {}", user.getId(), community.getId());
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid user or community", e);
+            throw new IllegalArgumentException("Invalid user or community");
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize){
+        LOGGER.debug("Searching for all communities with page {} and page {}", pageNum, pageSize);
+        return communityDao.getAllCommunitiesPaginated(pageNum, pageSize);
     }
 }

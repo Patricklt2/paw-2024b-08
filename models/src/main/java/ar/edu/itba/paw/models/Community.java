@@ -105,6 +105,15 @@ public class Community implements Identified<Long> {
      */
     public boolean addUser(final User user) { return users.add(user); }
 
+    /**
+     * @param communityPicture The new community picture of the community.
+     * @return This community.
+     */
+    public Community setCommunityPicture(final Image communityPicture) {
+        this.communityPicture = communityPicture;
+        return this;
+    }
+
     @Override
     public String toString() {
         return String.format("%s[id=%d, community=%s, creator=%s, profilePicture=%d, tags=%s, communityThreads=%s]",

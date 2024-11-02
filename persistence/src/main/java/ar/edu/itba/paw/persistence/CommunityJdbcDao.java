@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.Community;
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.Tag;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
@@ -12,6 +9,7 @@ import javax.persistence.EntityExistsException;
 import javax.persistence.EntityManager;
 import javax.persistence.NoResultException;
 import javax.persistence.PersistenceContext;
+import java.math.BigInteger;
 import java.util.HashSet;
 import java.util.List;
 
@@ -45,5 +43,51 @@ public class CommunityJdbcDao implements CommunityDao {
         } catch (NoResultException e) {
             return null;
         }
+    }
+
+    @Override
+    public void setCommunityPicture(final Community community, final Image image){
+        em.merge(community.setCommunityPicture(image));
+        em.flush();
+    }
+
+    @Override
+    public void joinUserToCommunity(final User user, final Community community){
+        em.merge(community.addUser(user));
+        em.flush();
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize){
+        final List<Long> communityIds = em
+                .createNativeQuery("""
+                        SELECT id
+                        FROM communities
+                        ORDER BY community DESC
+                        """)
+                .setFirstResult((pageNum - 1) * pageSize)
+                .setMaxResults(pageSize)
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
+
+        final List<Community> communities = em
+                .createQuery("""
+                        FROM Community
+                        WHERE id IN :ids
+                        """, Community.class)
+                .setParameter("ids", communityIds)
+                .getResultList();
+
+        final Number total = (Number) em
+                .createQuery("""
+                        SELECT COUNT(*)
+                        FROM Community
+                        """)
+                .getSingleResult();
+
+        return new Pagination<>(communities, pageNum, pageSize, total.longValue());
     }
 }
