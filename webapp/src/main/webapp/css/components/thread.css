@@ -112,6 +112,12 @@
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+.tag:hover {
+    background-color: #2b8eb4;
+    color: white;
+    border-color: #004a69;
+}
+
 .tick-progress {
     width: 40px;
     height: 40px;

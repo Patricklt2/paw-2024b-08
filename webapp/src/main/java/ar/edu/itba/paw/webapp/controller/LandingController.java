@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.Pagination;
@@ -21,11 +22,13 @@ import java.util.function.Function;
 public class LandingController {
     private final UserService us;
     private final UserThreadService uts;
+    private final TagService ts;
 
     @Autowired
-    public LandingController(final UserService us, final UserThreadService uts) {
+    public LandingController(final UserService us, final UserThreadService uts, final TagService ts) {
         this.us = us;
         this.uts = uts;
+        this.ts = ts;
     }
 
     @RequestMapping(path = "/", method = RequestMethod.GET)
@@ -47,11 +50,13 @@ public class LandingController {
 
         User user = us.getCurrentUser();
         List<User> podium = us.getPodium();
+        List<Tag> trendingTags = ts.getTrending();
 
         mav.addObject("hasUserRole", user != null && user.isUser());
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);
         mav.addObject("podium", podium);
+        mav.addObject("trendingTags", trendingTags);
 
         return mav;
     }

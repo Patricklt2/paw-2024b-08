@@ -49,18 +49,40 @@
             <div class="landing-trending">
                 <div class="top-tags">
                     <h3 class="trend-title"><spring:message code="page.landing.trendingtags" /></h3>
+                    <div class="trending-tag-container">
+                        <c:forEach var="tags" items="${trendingTags}">
+                            <a href="<c:out value='${pageContext.request.contextPath}/tags?t=${tags.tag}' />" class="trending-tags">
+                                #<spring:message code="tags.value.${tags.tag}" htmlEscape="true" />
+                            </a>
+                        </c:forEach>
+                    </div>
                 </div>
                 <div class="top-users">
-                    <h3 class="trend-title">Top Users of the Week</h3>
+                    <h3 class="trend-title"><spring:message code="page.landing.usersoftheweek" /></h3>
                     <div class="podium-container">
                         <div class="podium-list">
-
                             <c:forEach var="users" items="${podium}">
                                 <c:if test="${users.position == 1}">
                                     <div class="podium-position">
                                         <i class="first-place">workspace_premium</i>
                                         <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
+                                        <div class="top-user-profile-picture">
+                                            <img src="<c:out value='${pageContext.request.contextPath}/resources/gold_laurel.png' />" alt="Gold Laurel" class="top-user-laurel-overlay">
+                                            <c:choose>
+                                                <c:when test="${users.profilePicture != null}">
+                                                    <img class="profile-picture-thread-resize" src="<c:out value='${pageContext.request.contextPath}/api/images/${users.profilePicture}' />"
+                                                         alt="<spring:message code='page.profile.pfp' />"
+                                                    />
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="top-user-initial" data-initial="<c:out value='${users.username.substring(0, 1).toUpperCase()}' />">
+                                                            <c:out value="${users.username.substring(0, 1).toUpperCase()}" />
+                                                    </span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </div>
                                     </div>
+                                    <hr class="divider" />
                                 </c:if>
                             </c:forEach>
 
@@ -69,7 +91,23 @@
                                     <div class="podium-position">
                                         <i class="second-place">workspace_premium</i>
                                         <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
+                                        <div class="top-user-profile-picture">
+                                            <img src="<c:out value='${pageContext.request.contextPath}/resources/silver_laurel.png' />" alt="Silver Laurel" class="top-user-laurel-overlay">
+                                            <c:choose>
+                                                <c:when test="${users.profilePicture != null}">
+                                                    <img class="profile-picture-thread-resize" src="<c:out value='${pageContext.request.contextPath}/api/images/${users.profilePicture}' />"
+                                                         alt="<spring:message code='page.profile.pfp' />"
+                                                    />
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="top-user-initial" data-initial="<c:out value='${users.username.substring(0, 1).toUpperCase()}' />">
+                                                            <c:out value="${users.username.substring(0, 1).toUpperCase()}" />
+                                                    </span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </div>
                                     </div>
+                                    <hr class="divider" />
                                 </c:if>
                             </c:forEach>
 
@@ -78,6 +116,21 @@
                                     <div class="podium-position">
                                         <i class="third-place">workspace_premium</i>
                                         <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
+                                        <div class="top-user-profile-picture">
+                                            <img src="<c:out value='${pageContext.request.contextPath}/resources/bronze_laurel.png' />" alt="Bronze Laurel" class="top-user-laurel-overlay">
+                                            <c:choose>
+                                                <c:when test="${users.profilePicture != null}">
+                                                    <img class="profile-picture-thread-resize" src="<c:out value='${pageContext.request.contextPath}/api/images/${users.profilePicture}' />"
+                                                         alt="<spring:message code='page.profile.pfp' />"
+                                                    />
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="top-user-initial" data-initial="<c:out value='${users.username.substring(0, 1).toUpperCase()}' />">
+                                                            <c:out value="${users.username.substring(0, 1).toUpperCase()}" />
+                                                    </span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </div>
                                     </div>
                                 </c:if>
                             </c:forEach>
@@ -120,3 +173,32 @@
 
 </body>
 </html>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        document.querySelectorAll(".top-user-initial").forEach(element => {
+            const initial = element.getAttribute("data-initial");
+            if (initial) {
+                element.style.backgroundColor = getColorByInitial(initial);
+                element.style.color = "#FFFFFF";
+            } else {
+                console.warn("No initial found for:", element);
+            }
+        });
+    });
+
+    function getColorByInitial(initial) {
+        const colorsByInitial = {
+            A: '#AA47BD', B: '#7D57C1', C: '#7B1FA4', D: '#79929E',
+            E: '#455A65', F: '#EC417A', G: '#C1175C', H: '#5D6AC0',
+            I: '#0388D2', J: '#0098A9', K: '#00897B', L: '#004D40',
+            M: '#68A039', N: '#34691E', O: '#8C6E63', P: '#5D4138',
+            Q: '#EF6C00', R: '#F6511E', S: '#BD360B', T: '#5D6AC0',
+            U: '#0388D2', V: '#0098A9', W: '#AA47BD', X: '#7D57C1',
+            Y: '#7B1FA4', Z: '#79929E'
+        };
+
+        return colorsByInitial[initial.toUpperCase()] || '#455A65';
+    }
+</script>
