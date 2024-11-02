@@ -49,14 +49,16 @@ CREATE TABLE IF NOT EXISTS user_roles
 
 CREATE TABLE IF NOT EXISTS threads
 (
-    id         BIGSERIAL PRIMARY KEY,
-    user_id    BIGINT       NOT NULL,
-    title      VARCHAR(255) NOT NULL,
-    body       TEXT         NOT NULL,
-    created_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
-    correct    BIGINT                         DEFAULT NULL,
+    id              BIGSERIAL PRIMARY KEY,
+    user_id         BIGINT       NOT NULL,
+    community_id    BIGINT       NULL,
+    title           VARCHAR(255) NOT NULL,
+    body            TEXT         NOT NULL,
+    created_at      TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
+    correct         BIGINT                         DEFAULT NULL,
 
-    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE SET NULL ON UPDATE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS answers
@@ -207,6 +209,35 @@ CREATE TABLE IF NOT EXISTS answer_replies
     FOREIGN KEY (reply_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
+CREATE TABLE IF NOT EXISTS communities(
+    id              BIGSERIAL PRIMARY KEY,
+    user_id         BIGINT NULL,
+    image_id        BIGINT NULL,
+    community       VARCHAR(255) UNIQUE,
+    created_at      TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
+
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL ON UPDATE RESTRICT,
+    FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE SET NULL ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS community_tags(
+     community_id   BIGINT,
+     tag_id         BIGINT,
+
+     PRIMARY KEY (community_id, tag_id),
+     FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+     FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS community_users(
+      community_id  BIGINT,
+      user_id       BIGINT,
+
+      PRIMARY KEY (community_id, user_id),
+      FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+      FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
 CREATE OR REPLACE VIEW threads_view AS
 SELECT t.id,
     t.title,
@@ -216,7 +247,8 @@ SELECT t.id,
     (tc.thread_id IS NOT NULL) AS is_closed,
     (th.thread_id IS NOT NULL) AS is_hidden,
     COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL AND a.level = 0), 0) AS answer_count,
-    (CASE WHEN cah.answer_id IS NULL THEN correct END) AS correct
+    (CASE WHEN cah.answer_id IS NULL THEN correct END) AS correct,
+    t.community_id
 FROM threads t
     LEFT JOIN thread_closed tc ON t.id = tc.thread_id
     LEFT JOIN thread_hidden th ON t.id = th.thread_id

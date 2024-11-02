@@ -71,7 +71,7 @@ public class CreateThreadController {
         }
 
         final UserThread t = userThreadService.create(user, form.getTitle(), form.getBody(), form.getTags(),
-                form.getAttachmentsBytes());
+                form.getAttachmentsBytes(), form.getCommunity());
 
         return new ModelAndView("redirect:/thread/" + t.getId());
     }

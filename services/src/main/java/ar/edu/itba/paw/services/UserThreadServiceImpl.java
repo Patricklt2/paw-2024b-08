@@ -20,24 +20,29 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     private final TagService tagService;
     private final ImageService imageService;
+    private final CommunityService communityService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(UserThreadServiceImpl.class);
 
-    public UserThreadServiceImpl(UserThreadDao userThreadDao, TagService tagService, ImageService imageService) {
+    public UserThreadServiceImpl(UserThreadDao userThreadDao, TagService tagService, ImageService imageService, CommunityService communityService) {
         this.userThreadDao = userThreadDao;
 
         this.tagService = tagService;
         this.imageService = imageService;
+        this.communityService = communityService;
     }
 
     @Override
     @Transactional
     public UserThread create(final User user, final String title, final String body,
-            final List<String> tags, final List<byte[]> attachments) {
+            final List<String> tags, final List<byte[]> attachments, final String community) {
         LOGGER.debug("Creating thread for user {}", user);
 
         LOGGER.debug("Validating tags for thread");
         final List<Tag> t = tagService.getTags(tags);
+
+        LOGGER.debug("Validating community for thread");
+        final Community c = communityService.findByName(community);
 
         if (t.size() != tags.size()) {
             LOGGER.warn("Some tags were not found");
@@ -51,7 +56,7 @@ public class UserThreadServiceImpl implements UserThreadService {
         final List<Image> images = attachments.stream().map(imageService::create).toList();
 
         try {
-            final UserThread thread = userThreadDao.create(user, title, body, t, images);
+            final UserThread thread = userThreadDao.create(user, title, body, t, images, c);
             LOGGER.debug("New thread {}", thread);
 
             LOGGER.info("Created thread {}", thread.getId());

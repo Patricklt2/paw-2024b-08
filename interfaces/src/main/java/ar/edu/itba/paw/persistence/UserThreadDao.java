@@ -21,7 +21,7 @@ public interface UserThreadDao {
      * @apiNote The attachments and tags are expected to be already stored.
      */
     UserThread create(final User user, final String title, final String body, final List<Tag> tags,
-            final List<Image> attachments);
+            final List<Image> attachments, final Community community);
 
     /**
      * Retrieve a UserThread by its id in the DB

@@ -50,6 +50,10 @@ public class UserThread extends UserContent {
     @JoinTable(name = "thread_tags", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags;
 
+    @ManyToOne( optional = true )
+    @JoinColumn(name = "community_id", referencedColumnName = "id")
+    private Community community;
+
     @SuppressWarnings("unused")
     UserThread() {
         // Happy Hibernate noises
@@ -63,11 +67,12 @@ public class UserThread extends UserContent {
      * @param tags        The tags of the thread.
      */
     public UserThread(final User user, final String title, final String body, final Set<Image> attachments,
-            final Set<Tag> tags) {
+            final Set<Tag> tags, final Community community) {
         super(user, body);
         this.title = title;
         this.attachments = attachments;
         this.tags = tags;
+        this.community = community;
     }
 
     @Override
@@ -119,6 +124,14 @@ public class UserThread extends UserContent {
     public String getOwner() {
         return getUser().getUsername();
     }
+
+    /**
+     * @return The community of the thread.
+     */
+    public Community getCommunity() {
+        return community;
+    }
+
 
     /**
      * @return The tags of the thread.
@@ -194,11 +207,15 @@ public class UserThread extends UserContent {
         @JoinTable(name = "thread_attachments", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "image_id"))
         private Set<Image> attachments;
 
+        @ManyToOne( optional = true )
+        @JoinColumn(name = "community_id", referencedColumnName = "id")
+        private Community community;
+
         Persistable() {
             // Happy Hibernate noises
         }
 
-        Persistable(final long id, final User user, final String title, final String body, final Set<Tag> tags, final Set<Image> attachments, final UserAnswer correct) {
+        Persistable(final long id, final User user, final String title, final String body, final Set<Tag> tags, final Set<Image> attachments, final UserAnswer correct, final Community community) {
             this.id = id;
             this.user = user;
             this.title = title;
@@ -206,6 +223,7 @@ public class UserThread extends UserContent {
             this.tags = tags;
             this.attachments = attachments;
             this.correct = correct;
+            this.community = community;
         }
 
         public long getId() {
@@ -228,6 +246,6 @@ public class UserThread extends UserContent {
      * @return the persistable object
      */
     public Persistable getPersistable() {
-        return new Persistable(getId(), getUser(), getTitle(), getBody(), getTags(), getImages(), getCorrect());
+        return new Persistable(getId(), getUser(), getTitle(), getBody(), getTags(), getImages(), getCorrect(), getCommunity());
     }
 }

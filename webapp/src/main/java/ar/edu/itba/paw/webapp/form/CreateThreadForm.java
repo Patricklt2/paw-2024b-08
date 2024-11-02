@@ -30,6 +30,9 @@ public class CreateThreadForm {
     @Size(max = 10, message = "{javax.validation.constraints.Size.max}")
     private List<String> tags = new ArrayList<>();
 
+    @Size(max = 10, message = "{javax.validation.constraints.Size.max}")
+    private String community;
+
     @UploadedFiles
     private List<MultipartFile> attachments = new ArrayList<>();
 
@@ -65,6 +68,8 @@ public class CreateThreadForm {
     public List<String> getTags() {
         return tags;
     }
+
+    public String getCommunity() { return community; }
 
     public List<byte[]> getAttachmentsBytes() {
         // Imaging being able to use MultipartFile::getBytes in the map

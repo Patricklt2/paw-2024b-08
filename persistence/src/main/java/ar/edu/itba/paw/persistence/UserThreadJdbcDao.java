@@ -21,8 +21,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
     private EntityManager em;
 
     @Override
-    public UserThread create(User user, String title, String body, List<Tag> tags, List<Image> attachments) {
-        final UserThread data = new UserThread(user, title, body, new HashSet<>(attachments), new HashSet<>(tags));
+    public UserThread create(User user, String title, String body, List<Tag> tags, List<Image> attachments, Community community) {
+        final UserThread data = new UserThread(user, title, body, new HashSet<>(attachments), new HashSet<>(tags), community);
         final UserThread.Persistable persistable = data.getPersistable();
 
         try {

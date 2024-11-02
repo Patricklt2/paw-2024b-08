@@ -26,7 +26,7 @@ public interface UserThreadService {
      * @return The newly created thread.
      */
     UserThread create(final User user, final String title, final String body, final List<String> tags,
-            final List<byte[]> attachments);
+            final List<byte[]> attachments, final String community);
 
     /**
      * Get the UserThread by id in the service
