@@ -44,7 +44,7 @@ public class CommunityServiceImpl implements CommunityService {
         }
 
         LOGGER.debug("Creating images in DAO for Community");
-        final Image communityPic = imageService.create(image);
+        final Image communityPic = image == null ? null : imageService.create(image);
 
         try {
             final Community c = communityDao.create(creator, community, communityPic, t, description);
