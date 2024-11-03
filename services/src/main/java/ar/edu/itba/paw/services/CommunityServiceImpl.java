@@ -29,7 +29,7 @@ public class CommunityServiceImpl implements CommunityService {
 
     @Override
     @Transactional
-    public Community create(final User creator, final String community, final byte[] image, final List<String> tags){
+    public Community create(final User creator, final String community, final byte[] image, final List<String> tags, final String description){
         LOGGER.debug("Creating a community by user {}", creator);
 
         LOGGER.debug("Validating tags for community");
@@ -47,7 +47,7 @@ public class CommunityServiceImpl implements CommunityService {
         final Image communityPic = imageService.create(image);
 
         try {
-            final Community c = communityDao.create(creator, community, communityPic, t);
+            final Community c = communityDao.create(creator, community, communityPic, t, description);
             LOGGER.debug("New community {}", c);
 
             LOGGER.info("Created community {}", c.getId());

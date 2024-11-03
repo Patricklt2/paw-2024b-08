@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface CommunityDao {
 
-    Community create(final User creator, final String community, final Image image, final List<Tag> tags);
+    Community create(final User creator, final String community, final Image image, final List<Tag> tags, final String description);
 
     Community findByName(final String community);
 
