@@ -9,7 +9,7 @@
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/createThread.css" rel="stylesheet"/>
     <meta charset="UTF-8">
-    <title><spring:message code="page.create.title" /></title>
+    <title><spring:message code="community.create.title" /></title>
     <script src="${pageContext.request.contextPath}/js/tags.js" defer></script>
     <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
 </head>
@@ -17,17 +17,17 @@
 <jsp:include page="components/navbar.jsp" />
 
 <form:form action="${pageContext.request.contextPath}/community/create" method="post" modelAttribute="createCommunity" enctype="multipart/form-data" class="create-thread">
-    <h2 class="form-title"><spring:message code="page.create.title" /></h2>
+    <h2 class="form-title"><spring:message code="community.create.title" /></h2>
 
-    <a class="field-titles"><form:label path="name"><spring:message code="page.create.form.title" />:</form:label></a>
+    <a class="field-titles"><form:label path="name"><spring:message code="community.create.form.title" />:</form:label></a>
     <form:input type="text" id="name" path="name"/>
     <form:errors path="name" element="p" cssStyle="color:red"/>
 
-    <a class="field-titles"><form:label path="description"><spring:message code="page.create.form.description" />:</form:label></a>
+    <a class="field-titles"><form:label path="description"><spring:message code="community.create.form.description" />:</form:label></a>
     <form:textarea id="description" rows="10" cols="50" path="description"/>
     <form:errors path="description" element="p" cssStyle="color:red"/>
 
-    <a class="field-titles"><label for="tag_search"><spring:message code="page.create.form.tags" />:</label></a>
+    <a class="field-titles"><label for="tag_search"><spring:message code="community.create.form.tags" />:</label></a>
     <div class="wrap">
         <div class="js-sayt sayt">
             <input type="text" id="tag_search" class="sayt__input">
@@ -46,11 +46,11 @@
 
     <form:errors path="tags" element="p" cssStyle="color:red"/>
 
-    <a class="field-titles"><form:label path="attachments"><spring:message code="page.create.form.images" /></form:label></a>
+    <a class="field-titles"><form:label path="attachments"><spring:message code="community.create.form.images" /></form:label></a>
     <form:input type="file" accept="image/png,image/jpeg" id="attachments" path="attachments" name="attachments[]" cssStyle="background:white"/>
     <form:errors path="attachments" element="p" cssStyle="color:red"/>
 
-    <button type="submit" class="submit-button"><spring:message code="page.create.form.submit" /></button>
+    <button type="submit" class="submit-button"><spring:message code="community.create.form.submit" /></button>
 </form:form>
 
 <jsp:include page="components/footer.jsp" />
