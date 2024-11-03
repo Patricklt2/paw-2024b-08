@@ -12,5 +12,11 @@ public interface CommunityDao {
 
     void setCommunityPicture(final Community community, final Image image);
 
+    void openCommunity(final Community community);
+
+    void closeCommunity(final Community community);
+
+    void deleteCommunity(final Community community);
+
     Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize);
 }

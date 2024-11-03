@@ -88,4 +88,26 @@ public class CommunityServiceImpl implements CommunityService {
         LOGGER.debug("Searching for all communities with page {} and page {}", pageNum, pageSize);
         return communityDao.getAllCommunitiesPaginated(pageNum, pageSize);
     }
+
+
+    @Override
+    @Transactional
+    public void openCommunity(final Community community){
+        LOGGER.debug("Opening community {}", community);
+        communityDao.openCommunity(community);
+    }
+
+    @Override
+    @Transactional
+    public void closeCommunity(final Community community){
+        LOGGER.debug("Closing community {}", community);
+        communityDao.closeCommunity(community);
+    }
+
+    @Override
+    @Transactional
+    public void deleteCommunity(final Community community){
+        LOGGER.debug("Deleting community {}", community);
+        communityDao.deleteCommunity(community);
+    }
 }

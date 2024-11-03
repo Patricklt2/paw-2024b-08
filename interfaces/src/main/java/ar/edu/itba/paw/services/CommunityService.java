@@ -15,4 +15,10 @@ public interface CommunityService {
     void setCommunityPicture(final Community community, final byte[] image);
 
     Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize);
+
+    void openCommunity(final Community community);
+
+    void closeCommunity(final Community community);
+
+    void deleteCommunity(final Community community);
 }

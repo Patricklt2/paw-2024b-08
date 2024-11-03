@@ -35,6 +35,9 @@ public class Community implements Identified<Long> {
     @Column(name = "created_at", nullable = false, updatable = false, insertable = false )
     private Date createdAt;
 
+    @Column(name = "is_closed", nullable = false)
+    private boolean isClosed;
+
     @ManyToMany
     @JoinTable(name = "community_tags", joinColumns = @JoinColumn(name = "community_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags;
@@ -87,6 +90,12 @@ public class Community implements Identified<Long> {
      */
     public Date getCreatedAt() { return createdAt; }
 
+
+    /**
+     * @return If the community is closed or not.
+     */
+    public boolean getIsClosed() { return isClosed; }
+
     /**
      * @return The associated tags.
      */
@@ -101,10 +110,30 @@ public class Community implements Identified<Long> {
         return this;
     }
 
+    /**
+     * Opens community
+     *
+     * @return This community.
+     */
+    public Community open() {
+        this.isClosed = false;
+        return this;
+    }
+
+    /**
+     * Closes community
+     *
+     * @return This community.
+     */
+    public Community close() {
+        this.isClosed = true;
+        return this;
+    }
+
     @Override
     public String toString() {
-        return String.format("%s[id=%d, community=%s, description=%s, creator=%s, profilePicture=%d, tags=%s]",
-                getClass().getSimpleName(), getId(), getCommunity(), getDescription(), getCreator(), getCommunityPicture(), getTags());
+        return String.format("%s[id=%d, community=%s, description=%s, creator=%s, profilePicture=%d, tags=%s, closed=%s]",
+                getClass().getSimpleName(), getId(), getCommunity(), getDescription(), getCreator(), getCommunityPicture(), getTags(), getIsClosed());
     }
 
     @Override
@@ -119,6 +148,7 @@ public class Community implements Identified<Long> {
                 Objects.equals(creator, other.getCreator()) &&
                 Objects.equals(community, other.getCommunity()) &&
                 Objects.equals(description, other.getDescription()) &&
+                Objects.equals(isClosed, other.getIsClosed()) &&
                 Objects.equals(communityPicture.getId(), other.getCommunityPicture()) &&
                 Objects.equals(tags, other.getTags()) &&
                 Objects.equals(createdAt, other.getCreatedAt());
@@ -126,6 +156,6 @@ public class Community implements Identified<Long> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, creator, community, description, communityPicture, tags, createdAt);
+        return Objects.hash(id, creator, community, description, communityPicture, tags, createdAt, isClosed);
     }
 }

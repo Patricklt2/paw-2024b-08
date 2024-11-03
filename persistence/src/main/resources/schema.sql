@@ -216,10 +216,13 @@ CREATE TABLE IF NOT EXISTS communities(
     community       VARCHAR(255) UNIQUE,
     description     TEXT NOT NULL,
     created_at      TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
+    is_closed       BOOLEAN NOT NULL DEFAULT FALSE,
 
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL ON UPDATE RESTRICT,
     FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE SET NULL ON UPDATE RESTRICT
 );
+
+ALTER TABLE communities ADD COLUMN is_closed BOOLEAN NOT NULL DEFAULT FALSE;
 
 CREATE TABLE IF NOT EXISTS community_tags(
      community_id   BIGINT,

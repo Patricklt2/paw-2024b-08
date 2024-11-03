@@ -84,4 +84,22 @@ public class CommunityJdbcDao implements CommunityDao {
 
         return new Pagination<>(communities, pageNum, pageSize, total.longValue());
     }
+
+    @Override
+    public void openCommunity(final Community community){
+        em.merge(community.open());
+        em.flush();
+    }
+
+    @Override
+    public void closeCommunity(final Community community){
+        em.merge(community.close());
+        em.flush();
+    }
+
+    @Override
+    public void deleteCommunity(final Community community){
+        em.remove(community);
+        em.flush();
+    }
 }
