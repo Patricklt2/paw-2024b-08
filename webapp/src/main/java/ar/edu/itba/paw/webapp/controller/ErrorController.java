@@ -9,7 +9,7 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 import java.net.http.HttpConnectTimeoutException;
 import java.nio.file.AccessDeniedException;
 
-@ControllerAdvice
+//@ControllerAdvice
 public class ErrorController {
     @ExceptionHandler(NoHandlerFoundException.class)
     public ModelAndView handle404Exception() {
