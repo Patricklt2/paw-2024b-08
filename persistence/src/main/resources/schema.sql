@@ -222,8 +222,6 @@ CREATE TABLE IF NOT EXISTS communities(
     FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE SET NULL ON UPDATE RESTRICT
 );
 
-ALTER TABLE communities ADD COLUMN is_closed BOOLEAN NOT NULL DEFAULT FALSE;
-
 CREATE TABLE IF NOT EXISTS community_tags(
      community_id   BIGINT,
      tag_id         BIGINT,
