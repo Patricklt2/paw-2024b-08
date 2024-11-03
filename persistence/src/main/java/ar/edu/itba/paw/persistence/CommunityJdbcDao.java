@@ -19,8 +19,8 @@ public class CommunityJdbcDao implements CommunityDao {
     private EntityManager em;
 
     @Override
-    public Community create(final User creator, final String community, final Image image, final List<Tag> tags){
-        final Community c = new Community(creator, image, community, new HashSet<Tag>(tags));
+    public Community create(final User creator, final String community, final Image image, final List<Tag> tags, final String description){
+        final Community c = new Community(creator, image, community, new HashSet<Tag>(tags), description);
 
         try {
             em.persist(c);

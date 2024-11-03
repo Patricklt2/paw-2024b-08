@@ -29,6 +29,9 @@ public class Community implements Identified<Long> {
     @Column(columnDefinition = "VARCHAR(255)", unique = true, updatable = false)
     private String community;
 
+    @Column(columnDefinition = "TEXT", nullable = false)
+    private String description;
+
     @Column(name = "created_at", nullable = false, updatable = false, insertable = false )
     private Date createdAt;
 
@@ -45,11 +48,12 @@ public class Community implements Identified<Long> {
      * @param communityPicture          The picture of the community.
      * @param community                 The name of the community.
      */
-    public Community(User creator, Image communityPicture, String community, Set<Tag> tags) {
+    public Community(User creator, Image communityPicture, String community, Set<Tag> tags, String description) {
         this.creator = creator;
         this.communityPicture = communityPicture;
         this.community = community;
         this.tags = tags;
+        this.description = description;
     }
 
     @Override
@@ -73,6 +77,12 @@ public class Community implements Identified<Long> {
     public String getCommunity() { return community; }
 
     /**
+     * @return The description of the community.
+     */
+    public String getDescription() { return description; }
+
+
+    /**
      * @return The creation date of the community.
      */
     public Date getCreatedAt() { return createdAt; }
@@ -93,8 +103,8 @@ public class Community implements Identified<Long> {
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, community=%s, creator=%s, profilePicture=%d, tags=%s]",
-                getClass().getSimpleName(), getId(), getCommunity(), getCreator(), getCommunityPicture(), getTags());
+        return String.format("%s[id=%d, community=%s, description=%s, creator=%s, profilePicture=%d, tags=%s]",
+                getClass().getSimpleName(), getId(), getCommunity(), getDescription(), getCreator(), getCommunityPicture(), getTags());
     }
 
     @Override
@@ -108,6 +118,7 @@ public class Community implements Identified<Long> {
         return Objects.equals(id, other.getId()) &&
                 Objects.equals(creator, other.getCreator()) &&
                 Objects.equals(community, other.getCommunity()) &&
+                Objects.equals(description, other.getDescription()) &&
                 Objects.equals(communityPicture.getId(), other.getCommunityPicture()) &&
                 Objects.equals(tags, other.getTags()) &&
                 Objects.equals(createdAt, other.getCreatedAt());
@@ -115,6 +126,6 @@ public class Community implements Identified<Long> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, creator, community, communityPicture, tags, createdAt);
+        return Objects.hash(id, creator, community, description, communityPicture, tags, createdAt);
     }
 }

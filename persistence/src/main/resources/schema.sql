@@ -214,6 +214,7 @@ CREATE TABLE IF NOT EXISTS communities(
     user_id         BIGINT NULL,
     image_id        BIGINT NULL,
     community       VARCHAR(255) UNIQUE,
+    description     TEXT NOT NULL,
     created_at      TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
 
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL ON UPDATE RESTRICT,
