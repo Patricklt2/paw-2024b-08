@@ -218,3 +218,7 @@ form.answer-search .sayt__suggestion {
     display: flex;
     align-items: center;
 }
+
+.landing-pagination{
+    margin-left: 25%;
+}

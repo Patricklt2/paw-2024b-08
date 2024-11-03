@@ -67,10 +67,22 @@
     </c:if>
 
     <br>
-
-    <jsp:include page="paging.jsp" >
-        <jsp:param name="urlPath" value="${param.urlPath}" />
-        <jsp:param name="totalPages" value="${param.totalPages}" />
-        <jsp:param name="searchParam" value="${param.searchParam}" />
-    </jsp:include>
+<c:choose>
+    <c:when test="${param.location == 'landing'}">
+        <div class="landing-pagination">
+            <jsp:include page="paging.jsp" >
+                <jsp:param name="urlPath" value="${param.urlPath}" />
+                <jsp:param name="totalPages" value="${param.totalPages}" />
+                <jsp:param name="searchParam" value="${param.searchParam}" />
+            </jsp:include>
+        </div>
+    </c:when>
+    <c:otherwise>
+        <jsp:include page="paging.jsp" >
+            <jsp:param name="urlPath" value="${param.urlPath}" />
+            <jsp:param name="totalPages" value="${param.totalPages}" />
+            <jsp:param name="searchParam" value="${param.searchParam}" />
+        </jsp:include>
+    </c:otherwise>
+</c:choose>
 </section>
