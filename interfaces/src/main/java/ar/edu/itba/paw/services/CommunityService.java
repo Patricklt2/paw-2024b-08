@@ -7,18 +7,64 @@ import ar.edu.itba.paw.models.User;
 import java.util.List;
 
 public interface CommunityService {
-
+    /**
+     * Creates a new community with the specified creator, name, image, tags, and description.
+     *
+     * @param creator The user creating the community.
+     * @param community The name of the community.
+     * @param image The byte array representing the community image.
+     * @param tags The list of tag names associated with the community.
+     * @param description The description of the community.
+     * @return The created Community instance.
+     * @throws IllegalArgumentException if no valid tags are provided.
+     * @throws NotFoundException if the user, tags, or image creation fails.
+     */
     Community create(final User creator, final String community, final byte[] image, final List<String> tags, final String description);
 
+    /**
+     * Finds a community by its name.
+     *
+     * @param community The name of the community to search for.
+     * @return The found Community instance, or null if no community exists with the given name.
+     */
     Community findByName(String community);
 
+    /**
+     * Sets a new picture for the specified community.
+     *
+     * @param community The community for which the picture is to be set.
+     * @param image The byte array representing the new community image.
+     * @throws IllegalArgumentException if the image is invalid.
+     */
     void setCommunityPicture(final Community community, final byte[] image);
 
+    /**
+     * Retrieves a paginated list of all communities.
+     *
+     * @param pageNum The page number to retrieve.
+     * @param pageSize The number of communities per page.
+     * @return A Pagination object containing the list of communities for the specified page and size.
+     */
     Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize);
 
+    /**
+     * Opens the specified community, making it active or accessible.
+     *
+     * @param community The community to be opened.
+     */
     void openCommunity(final Community community);
 
+    /**
+     * Closes the specified community, making it inactive or inaccessible.
+     *
+     * @param community The community to be closed.
+     */
     void closeCommunity(final Community community);
 
+    /**
+     * Deletes the specified community from the system.
+     *
+     * @param community The community to be deleted.
+     */
     void deleteCommunity(final Community community);
 }
