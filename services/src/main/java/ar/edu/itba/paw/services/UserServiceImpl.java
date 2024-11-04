@@ -179,7 +179,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<User> getAllUsersByCommunityPaginated(final int pageNum, final int pageSize, Community community) {
+    public Pagination<User> getAllUsersByCommunityPaginated(final int pageNum, final int pageSize,
+            Community community) {
         LOGGER.debug("Searching for users in community {} with page {} and page {}", community, pageNum, pageSize);
         return userDao.getAllUsersByCommunityPaginated(pageNum, pageSize, community);
     }

@@ -166,12 +166,10 @@ public interface UserService {
      */
     void setUserPicture(User user, byte[] image);
 
-
-
     /**
      * Remove a user's community in the service
      *
-     * @param user The user to set the community for.
+     * @param user      The user to set the community for.
      * @param community The community to be assigned to the user.
      */
     void removeUserCommunity(final User user, final Community community);
@@ -179,7 +177,7 @@ public interface UserService {
     /**
      * Set a user's community in the service
      *
-     * @param user The user to set the community for.
+     * @param user      The user to set the community for.
      * @param community The community to be assigned to the user.
      */
     void setUserCommunity(final User user, final Community community);
@@ -187,8 +185,8 @@ public interface UserService {
     /**
      * Get all the users in a community in the Service.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of users per page.
+     * @param pageNum   The page number to retrieve (1-indexed).
+     * @param pageSize  The number of users per page.
      * @param community The community to search.
      * @return A List of all the users in the Service ordered by their score.
      */

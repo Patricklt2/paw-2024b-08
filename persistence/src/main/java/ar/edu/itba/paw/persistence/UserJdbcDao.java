@@ -112,7 +112,8 @@ public class UserJdbcDao implements UserDao {
 
     @Override
     @SuppressWarnings("unchecked")
-    public Pagination<User> getAllUsersByCommunityPaginated(final int pageNum, final int pageSize, final Community community){
+    public Pagination<User> getAllUsersByCommunityPaginated(final int pageNum, final int pageSize,
+            final Community community) {
         final List<Long> userIds = em
                 .createNativeQuery("""
                         SELECT cu.user_id
@@ -238,16 +239,16 @@ public class UserJdbcDao implements UserDao {
     }
 
     @Override
-    public void setUserCommunity(final User user, final Community community){
-        if(user.addCommunity(community)){
+    public void setUserCommunity(final User user, final Community community) {
+        if (user.addCommunity(community)) {
             em.merge(user);
             em.flush();
         }
     }
 
     @Override
-    public void removeUserCommunity(final User user, final Community community){
-        if(user.removeCommunity(community)){
+    public void removeUserCommunity(final User user, final Community community) {
+        if (user.removeCommunity(community)) {
             em.merge(user);
             em.flush();
         }
