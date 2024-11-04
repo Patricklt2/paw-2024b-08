@@ -120,10 +120,12 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    public void removeUserCommunity(final User user, final Community community){
+    @Override
+    @Transactional
+    public void followCommunity(final User user, final Community community) {
         try {
             LOGGER.debug("Removing community {} from user {}", community, user);
-            userDao.removeUserCommunity(user, community);
+            userDao.setUserCommunity(user, community);
             LOGGER.info("Removed community {} from user {}", community, user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("User not found", e);
@@ -131,10 +133,12 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    public void setUserCommunity(final User user, final Community community){
+    @Override
+    @Transactional
+    public void unfollowCommunity(final User user, final Community community) {
         try {
             LOGGER.debug("Removing community {} from user {}", community, user);
-            userDao.setUserCommunity(user, community);
+            userDao.removeUserCommunity(user, community);
             LOGGER.info("Removed community {} from user {}", community, user.getId());
         } catch (InvalidEntryException e) {
             LOGGER.error("User not found", e);

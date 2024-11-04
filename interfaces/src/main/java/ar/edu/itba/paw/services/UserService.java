@@ -167,20 +167,20 @@ public interface UserService {
     void setUserPicture(User user, byte[] image);
 
     /**
-     * Remove a user's community in the service
+     * Follow a community in the service
      *
      * @param user      The user to set the community for.
      * @param community The community to be assigned to the user.
      */
-    void removeUserCommunity(final User user, final Community community);
+    void followCommunity(final User user, final Community community);
 
     /**
-     * Set a user's community in the service
+     * Unfollow a community in the service
      *
      * @param user      The user to set the community for.
      * @param community The community to be assigned to the user.
      */
-    void setUserCommunity(final User user, final Community community);
+    void unfollowCommunity(final User user, final Community community);
 
     /**
      * Get all the users in a community in the Service.
