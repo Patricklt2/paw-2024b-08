@@ -1,0 +1,96 @@
+.community-page-title{
+    padding-left: 20px;
+}
+
+.button-position {
+    position: absolute;
+    margin-left: 83.3%;
+    margin-top: 20px;
+}
+
+.create-community-button {
+    background-color: #015689;
+    color: white;
+    border-radius: 50px;
+    border-width: 0;
+    text-decoration: none;
+    float: right;
+    font-size: 18px;
+    font-weight: bold;
+    width: 203px;
+    padding: 10px 20px;
+    height: 42px;
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    cursor: pointer;
+}
+
+.create-community-button:not(.blocked-user):hover {
+    background-color: #ffffff;
+    color: #015689;
+}
+
+.create-community-button.blocked-user {
+    background-color: cadetblue;
+    cursor: not-allowed;
+}
+
+.community-cards-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 80%;
+}
+
+.community-card {
+    display: flex;
+    align-items: center;
+    width: 80%;
+    max-width: 600px;
+    background: linear-gradient(to bottom, #007bff 50%, #ffffff 50%);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 20px 0;
+    position: relative;
+    justify-content: space-between;
+}
+
+.community-logo {
+    width: 80px;
+    height: 80px;
+    margin: 10px;
+}
+
+.community-info {
+    flex-grow: 1;
+    padding: 10px;
+}
+
+.community-header {
+    color: #ffffff;
+    padding: 10px 0;
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+.community-description {
+    color: #333333;
+    padding: 10px 0;
+}
+
+.follow-button {
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 4px;
+    font-size: 1em;
+    cursor: pointer;
+    margin-right: 10px;
+    transition: background-color 0.3s ease;
+}
+
+.follow-button:hover {
+    background-color: #0056b3;
+}

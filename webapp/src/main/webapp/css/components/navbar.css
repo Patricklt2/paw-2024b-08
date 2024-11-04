@@ -125,7 +125,9 @@ footer {
 .search-container {
     display: flex;
     align-items: center;
-    position: relative;
+    position: absolute;
+    margin-left: -15%;
+    top: 92px;
 }
 
 .search-input {

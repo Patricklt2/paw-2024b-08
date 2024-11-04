@@ -1,0 +1,57 @@
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+
+<!DOCTYPE html>
+<html lang="<spring:message code='misc.language.code' />">
+<head>
+    <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
+    <link href="${pageContext.request.contextPath}/css/community.css" rel="stylesheet"/>
+    <meta charset="UTF-8">
+    <title><spring:message code="page.community.title" /></title>
+    <script src="${pageContext.request.contextPath}/js/tags.js" defer></script>
+    <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
+</head>
+<body>
+<jsp:include page="components/navbar.jsp" >
+    <jsp:param name="current" value="community"/>
+</jsp:include>
+
+<main>
+    <h2 class="community-page-title"><spring:message code="page.community.title" /></h2>
+    <c:if test="${user != null}">
+        <div class="button-position">
+            <c:choose>
+                <c:when test="${user.isBlocked}">
+                    <a href="${pageContext.request.contextPath}/banned">
+                        <button class="create-community-button blocked-user">
+                            <spring:message code="page.landing.ask" />
+                        </button>
+                    </a>
+                </c:when>
+                <c:when test="${hasUserRole}">
+                    <a href="${pageContext.request.contextPath}/community/create">
+                        <button class="create-community-button"><spring:message code="community.create.ask" /></button>
+                    </a>
+                </c:when>
+            </c:choose>
+        </div>
+    </c:if>
+    <div class="community-cards-container">
+        <c:forEach var="community" items="${communities.content}">
+            <div class="community-card">
+                <img src="${pageContext.request.contextPath}/api/images/${community.communityPicture}" alt="${community.community}" class="community-logo"/>
+                <div class="community-info">
+                    <div class="community-header">${community.community}</div>
+                    <div class="community-description">${community.description}</div>
+                </div>
+                <button class="follow-button">Follow +</button>
+            </div>
+        </c:forEach>
+    </div>
+</main>
+<jsp:include page="components/footer.jsp" />
+</body>
+
+</html>
