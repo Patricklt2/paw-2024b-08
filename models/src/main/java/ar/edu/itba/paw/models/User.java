@@ -124,6 +124,12 @@ public class User implements Identified<Long> {
      */
     public Set<Community> getCommunities() { return communities; }
 
+    /**
+     * @param community The community to check.
+     * @return If the user follows a given community.
+     */
+    public boolean isInCommunity(Community community) { return communities.contains(community); }
+
 
     /**
      * @param community The community to add to the user.
