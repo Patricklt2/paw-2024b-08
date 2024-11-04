@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Objects;
 
 import javax.persistence.EntityExistsException;
+import javax.persistence.PersistenceException;
 
 @Repository
 public class UserAnswerJdbcDao implements UserAnswerDao {
@@ -60,6 +61,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         parent.addReply(created);
         // em.merge(parent.getPersistable());
         em.flush();
+        em.refresh(created);
 
         return created;
     }
@@ -208,7 +210,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public void removeVote(final User user, final UserAnswer answer) {
         if (answer.removeUpvote(user)) {
-            // em.merge(answer.getPersistable());
+            em.merge(answer.getPersistable());
             em.flush();
         }
     }
@@ -269,18 +271,17 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
         try {
             em.persist(data);
+            em.flush();
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("Answer not found", e);
-        } catch (EntityExistsException e) {
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Answer already hidden", e);
         }
-
-        em.flush();
     }
 
     @Override
     public void unhideAnswer(final UserAnswer answer) {
-        final UserAnswerHidden data = em.find(UserAnswerHidden.class, answer);
+        final UserAnswerHidden data = em.find(UserAnswerHidden.class, answer.getId());
 
         try {
             em.remove(data);
@@ -412,8 +413,8 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
         final List<UserAnswerReport> reports = em.createQuery("""
                 FROM UserAnswerReport
-                WHERE id = :ids
-                ORDER BY createdAt DESC
+                WHERE id IN :ids
+                ORDER BY reportDate DESC
                 """, UserAnswerReport.class)
                 .setParameter("ids", reportIds)
                 .getResultList();

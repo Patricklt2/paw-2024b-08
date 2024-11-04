@@ -4,6 +4,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +28,7 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @ContextConfiguration(classes = TestConfig.class)
 @Sql(scripts = "classpath:roles.sql")
 @Sql(scripts = "classpath:images.sql")
+@Sql(scripts = "classpath:languages.sql")
 @Sql(scripts = "classpath:users.sql")
 public class UserJdbcDaoTest {
     @PersistenceContext
@@ -34,6 +36,12 @@ public class UserJdbcDaoTest {
 
     @Autowired
     private UserJdbcDao userDao;
+
+    @Before
+    public void setup() {
+        em.clear();
+        JdbcTestUtils.Preexisting.setup();
+    }
 
     @Test
     public void testCreate() {

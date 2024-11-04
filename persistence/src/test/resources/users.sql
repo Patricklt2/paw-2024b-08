@@ -1,4 +1,4 @@
--- Depends on roles.sql and images.sql
+-- Depends on roles.sql, images.sql and languages.sql
 
 INSERT INTO users (id, email, password, image_id)
 VALUES (

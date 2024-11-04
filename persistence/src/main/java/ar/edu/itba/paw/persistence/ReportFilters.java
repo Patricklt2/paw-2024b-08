@@ -23,8 +23,8 @@ public enum ReportFilters {
     }
 
     ReportFilters() {
-        this.query = "";
-        this.sqlQuery = "";
+        this.query = "WHERE 1=1";
+        this.sqlQuery = "WHERE 1=1";
         this.includeHidden = true;
     }
 

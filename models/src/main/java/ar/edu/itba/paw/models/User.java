@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.models;
 
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.HashSet;
 import java.util.Objects;
 
@@ -36,7 +37,7 @@ public class User implements Identified<Long> {
     @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Roles> roles;
 
-    @OneToOne(optional = false)
+    @OneToOne
     @JoinColumn(name = "id", insertable = false, updatable = false)
     private Score score;
 
@@ -218,9 +219,11 @@ public class User implements Identified<Long> {
         if (!(obj instanceof User other))
             return false;
 
+        final Long imageId = profilePicture != null ? profilePicture.getId() : null;
+
         return Objects.equals(id, other.getId()) &&
                 Objects.equals(email, other.getEmail()) &&
-                Objects.equals(profilePicture.getId(), other.getProfilePicture()) &&
+                Objects.equals(imageId, other.getProfilePicture()) &&
                 Objects.equals(roles, other.getRoles()) &&
                 Objects.equals(language, other.getLanguage());
     }
@@ -233,7 +236,8 @@ public class User implements Identified<Long> {
     @Override
     public String toString() {
         return String.format("%s[id=%d, email=%s, profilePicture=%d, roles=%s, language=%s]",
-                getClass().getSimpleName(), getId(), getEmail(), getProfilePicture(), getRoles(), getLanguage());
+                getClass().getSimpleName(), getId(), getEmail(), getProfilePicture(), new TreeSet<>(getRoles()),
+                getLanguage());
     }
 
     @Entity

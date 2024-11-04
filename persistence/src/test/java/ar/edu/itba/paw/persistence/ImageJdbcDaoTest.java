@@ -4,6 +4,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,7 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @ContextConfiguration(classes = TestConfig.class)
 @Sql(scripts = "classpath:images.sql")
 @Sql(scripts = "classpath:roles.sql")
+@Sql(scripts = "classpath:languages.sql")
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:tags.sql")
 @Sql(scripts = "classpath:reports.sql")
@@ -33,6 +35,12 @@ public class ImageJdbcDaoTest {
 
     @Autowired
     private ImageJdbcDao imageDao;
+
+    @Before
+    public void setup() {
+        em.clear();
+        JdbcTestUtils.Preexisting.setup();
+    }
 
     @Test
     public void testCreate() {
@@ -73,7 +81,7 @@ public class ImageJdbcDaoTest {
 
     @Test(expected = InvalidEntryException.class)
     public void testDeleteInUse() {
-        final Image image = JdbcTestUtils.Preexisting.Images.USED;
+        final Image image = em.find(Image.class, JdbcTestUtils.Preexisting.Images.USED.getId());
 
         imageDao.delete(image);
     }

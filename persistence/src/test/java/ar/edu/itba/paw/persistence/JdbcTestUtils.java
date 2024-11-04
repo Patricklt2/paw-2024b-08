@@ -2,6 +2,8 @@ package ar.edu.itba.paw.persistence;
 
 import java.lang.reflect.Field;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import javax.persistence.EntityManager;
@@ -10,13 +12,17 @@ import ar.edu.itba.paw.models.*;
 
 public class JdbcTestUtils {
     public static int countRowsInTableWhere(EntityManager em, String table, String where) {
-        return em.createNativeQuery(String.format("SELECT COUNT(*) FROM (SELECT * FROM %s WHERE %s)", table, where))
-                .getFirstResult();
+        return ((Number) em
+                .createNativeQuery(String.format("SELECT COUNT(*) FROM (SELECT * FROM %s WHERE %s)", table, where))
+                .getSingleResult())
+                .intValue();
     }
 
     public static int countRowsInTable(EntityManager em, String table) {
-        return em.createNativeQuery(String.format("SELECT COUNT(*) FROM (SELECT * FROM %s)", table))
-                .getFirstResult();
+        return ((Number) em
+                .createNativeQuery(String.format("SELECT COUNT(*) FROM (SELECT * FROM %s)", table))
+                .getSingleResult())
+                .intValue();
     }
 
     public class Preexisting {
@@ -68,21 +74,31 @@ public class JdbcTestUtils {
 
             public static final String PASSWORD = "123";
 
-            public static final User HUMAN = new User("user@itba.edu.ar", PASSWORD,
-                    Set.of(Roles.Type.USER.get(), Roles.Type.ADMIN.get()));
-            public static User BOT = new User("bot@itba.edu.ar", PASSWORD, Set.of(Roles.Type.BLOCKED.get()));
-            public static User BOTTI = new User("botti@itba.edu.ar", PASSWORD, Set.of());
+            private static final List<Roles> HUMAN_ROLES = List.of(Roles.Type.USER.get(), Roles.Type.ADMIN.get());
+            private static final List<Roles> BOT_ROLES = List.of(Roles.Type.BLOCKED.get());
+            private static final List<Roles> BOTTI_ROLES = List.of();
+
+            public static final User HUMAN = new User("user@itba.edu.ar", PASSWORD, new HashSet<>(HUMAN_ROLES));
+            public static User BOT = new User("bot@itba.edu.ar", PASSWORD, new HashSet<>(BOT_ROLES));
+            public static User BOTTI = new User("botti@itba.edu.ar", PASSWORD, new HashSet<>(BOTTI_ROLES));
 
             /**
              * @implNote Doesn't configure the variable `upvoted`
+             * @implNote Resets the user's roles on invocation
              */
             private static void setup() {
                 setWithReflection(User.class, HUMAN, "id", 1L);
+                setWithReflection(User.class, HUMAN, "roles", new HashSet<>(HUMAN_ROLES));
+                HUMAN.setLanguage(Languages.Type.ES.get());
                 HUMAN.setProfilePicture(IMAGE);
 
                 setWithReflection(User.class, BOT, "id", 2L);
+                setWithReflection(User.class, BOT, "roles", new HashSet<>(BOT_ROLES));
+                BOT.setLanguage(Languages.Type.ES.get());
 
                 setWithReflection(User.class, BOTTI, "id", 3L);
+                setWithReflection(User.class, BOTTI, "roles", new HashSet<>(BOTTI_ROLES));
+                BOTTI.setLanguage(Languages.Type.ES.get());
             }
         }
 
@@ -167,18 +183,19 @@ public class JdbcTestUtils {
                 setWithReflection(UserAnswer.class, OFFTOPIC, "id", 1L);
                 setWithReflection(UserContent.class, OFFTOPIC, "createdAt", EPOCH_GMT_M3);
                 setWithReflection(UserAnswer.class, OFFTOPIC, "votesCount", 1L);
-                setWithReflection(UserAnswer.class, OFFTOPIC, "upvotes", Set.of(BOTTI));
+                setWithReflection(UserAnswer.class, OFFTOPIC, "upvotes", new HashSet<>(List.of(BOTTI)));
                 setWithReflection(UserContent.class, OFFTOPIC, "isHidden", true);
 
                 setWithReflection(UserAnswer.class, WRONG, "id", 2L);
                 setWithReflection(UserContent.class, WRONG, "createdAt", EPOCH_GMT_M3);
                 setWithReflection(UserAnswer.class, WRONG, "votesCount", 1L);
-                setWithReflection(UserAnswer.class, WRONG, "upvotes", Set.of(BOTTI));
+                setWithReflection(UserAnswer.class, WRONG, "upvotes", new HashSet<>(List.of(BOTTI)));
 
                 setWithReflection(UserAnswer.class, RIGHT, "id", 3L);
                 setWithReflection(UserContent.class, RIGHT, "createdAt", new Date(EPOCH_GMT_M3.getTime() + 1000));
-                setWithReflection(UserAnswer.class, RIGHT, "votesCount", 1L);
-                setWithReflection(UserAnswer.class, RIGHT, "upvotes", Set.of(BOTTI));
+                setWithReflection(UserAnswer.class, RIGHT, "votesCount", 3L);
+                setWithReflection(UserAnswer.class, RIGHT, "upvotes", new HashSet<>(List.of(HUMAN, BOT, BOTTI)));
+                setWithReflection(UserAnswer.class, RIGHT, "replies", new HashSet<>(List.of(INCEPTION)));
 
                 setWithReflection(UserAnswer.class, INCEPTION, "id", 4L);
                 setWithReflection(UserContent.class, INCEPTION, "createdAt", new Date(EPOCH_GMT_M3.getTime() + 2000));
@@ -223,7 +240,7 @@ public class JdbcTestUtils {
 
                     setWithReflection(UserThreadReport.class, BOTTI_INTRO, "id", 2L);
                     setWithReflection(Report.class, BOTTI_INTRO, "reportDate", EPOCH_GMT_M3);
-                    setWithReflection(Report.class, BOTTI_INTRO, "reportStatus", ReportStatus.Type.OPEN.get());
+                    setWithReflection(Report.class, BOTTI_INTRO, "reportStatus", ReportStatus.Type.REJECTED.get());
 
                     setWithReflection(UserThreadReport.class, CHAOS, "id", 3L);
                     setWithReflection(Report.class, CHAOS, "reportDate", EPOCH_GMT_M3);
@@ -253,7 +270,7 @@ public class JdbcTestUtils {
 
                 public static final UserAnswerReport REAL = new UserAnswerReport(HUMAN, OFFTOPIC, "Real spam");
                 public static final UserAnswerReport PENDING_REAL = new UserAnswerReport(HUMAN, WRONG, "Also spam");
-                public static final UserAnswerReport CHAOS = new UserAnswerReport(BOTTI, RIGHT, "Im BOTTI :]");
+                public static final UserAnswerReport CHAOS = new UserAnswerReport(BOTTI, RIGHT, "Im BOTTI 😁");
 
                 private static void setup() {
                     setWithReflection(UserAnswerReport.class, REAL, "id", 1L);
@@ -266,7 +283,7 @@ public class JdbcTestUtils {
 
                     setWithReflection(UserAnswerReport.class, CHAOS, "id", 3L);
                     setWithReflection(Report.class, CHAOS, "reportDate", EPOCH_GMT_M3);
-                    setWithReflection(Report.class, PENDING_REAL, "reportStatus", ReportStatus.Type.REJECTED.get());
+                    setWithReflection(Report.class, CHAOS, "reportStatus", ReportStatus.Type.REJECTED.get());
                 }
             }
         }

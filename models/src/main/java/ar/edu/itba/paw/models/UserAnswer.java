@@ -197,8 +197,8 @@ public class UserAnswer extends UserContent {
 
         return String.format(
                 "%s[id=%d, user=%s, threadId=%d, attachments=%s, body_hash=%s, votesCount=%s, hidden=%b, level=%d, repliesCount=%d]",
-                getClass().getSimpleName(), getId(), getUser(), p, getAttachments(), getBody().hashCode(),
-                getVotesCount(), getIsHidden(), getLevel(), r);
+                getClass().getSimpleName(), getId(), getUser(), p, getAttachments(),
+                getBody().hashCode(), getVotesCount(), getIsHidden(), getLevel(), r);
     }
 
     @Entity

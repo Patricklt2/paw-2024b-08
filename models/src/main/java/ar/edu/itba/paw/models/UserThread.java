@@ -2,6 +2,7 @@ package ar.edu.itba.paw.models;
 
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 import javax.persistence.Column;
@@ -159,7 +160,7 @@ public class UserThread extends UserContent {
         return String.format(
                 "%s[id=%d, title=%s, body_hash=%s, user=%s, correctId=%d, closed=%b, tags=%s, attachments=%s, hidden=%b]",
                 getClass().getSimpleName(), getId(), getTitle(), getBody().hashCode(), getUser(), c, getIsClosed(),
-                getTags(), getAttachments(), getIsHidden());
+                getTags(), new TreeSet<>(getAttachments()), getIsHidden());
     }
 
     @Entity
@@ -198,7 +199,8 @@ public class UserThread extends UserContent {
             // Happy Hibernate noises
         }
 
-        Persistable(final long id, final User user, final String title, final String body, final Set<Tag> tags, final Set<Image> attachments, final UserAnswer correct) {
+        Persistable(final long id, final User user, final String title, final String body, final Set<Tag> tags,
+                final Set<Image> attachments, final UserAnswer correct) {
             this.id = id;
             this.user = user;
             this.title = title;
