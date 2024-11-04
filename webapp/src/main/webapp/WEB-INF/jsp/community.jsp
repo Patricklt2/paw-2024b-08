@@ -17,9 +17,8 @@
 <jsp:include page="components/navbar.jsp" >
     <jsp:param name="current" value="community"/>
 </jsp:include>
-
+<h2 class="community-page-title"><spring:message code="page.community.title" /></h2>
 <main>
-    <h2 class="community-page-title"><spring:message code="page.community.title" /></h2>
     <c:if test="${user != null}">
         <div class="button-position">
             <c:choose>
@@ -41,14 +40,22 @@
     <div class="community-cards-container">
         <c:forEach var="community" items="${communities.content}">
             <div class="community-card">
-                <img src="${pageContext.request.contextPath}/api/images/${community.communityPicture}" alt="${community.community}" class="community-logo"/>
-                <div class="community-info">
-                    <div class="community-header">${community.community}</div>
-                    <div class="community-description">${community.description}</div>
+
+                <img src="<c:out value="${pageContext.request.contextPath}/api/images/${community.communityPicture}"/>"
+                     alt="<c:out value="${community.community}"/>"
+                     class="community-logo"/>
+
+                <div class="community-card-top">
+                    <div class="community-info">
+                        <div class="community-header"><c:out value="${community.community}"/></div>
+                    </div>
+                    <button class="follow-button">Follow +</button>
                 </div>
-                <button class="follow-button">Follow +</button>
+
+                <div class="community-description"><c:out value="${community.description}"/></div>
             </div>
         </c:forEach>
+
     </div>
 </main>
 <jsp:include page="components/footer.jsp" />
