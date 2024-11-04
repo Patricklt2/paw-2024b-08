@@ -5,7 +5,7 @@
 .button-position {
     position: absolute;
     margin-left: 83.3%;
-    margin-top: 20px;
+    margin-top: -3%;
 }
 
 .create-community-button {
@@ -35,62 +35,89 @@
     cursor: not-allowed;
 }
 
+main {
+    display: flex;
+    justify-content: center; /* Centra el contenedor en la página */
+}
+
 .community-cards-container {
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 80%;
+    width: 100%;
+    max-width: 1200px;
+    padding: 20px;
+    box-sizing: border-box;
 }
 
 .community-card {
     display: flex;
-    align-items: center;
+    flex-direction: column;
     width: 80%;
-    max-width: 600px;
-    background: linear-gradient(to bottom, #007bff 50%, #ffffff 50%);
+    background: linear-gradient(to bottom, #015689 50%, #ffffff 50%);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     border-radius: 8px;
     overflow: hidden;
     margin: 20px 0;
     position: relative;
-    justify-content: space-between;
+    align-items: center;
 }
 
 .community-logo {
-    width: 80px;
-    height: 80px;
-    margin: 10px;
+    width: 120px;
+    height: 120px;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 2px solid white;
+    border-radius: 5%;
+    background-color: white;
+    margin-right: 80%;
+    object-fit: cover;
+}
+
+.community-card-top {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 20px;
+    justify-content: space-between;
 }
 
 .community-info {
     flex-grow: 1;
-    padding: 10px;
 }
 
 .community-header {
     color: #ffffff;
-    padding: 10px 0;
-    font-size: 1.2em;
+    font-size: 40px;
     font-weight: bold;
+    margin-left: 23%;
+}
+
+.follow-button {
+    background-color: #010023;
+    color: #ffffff;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 20px;
+    font-size: 1em;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-right: 3%;
+    font-weight: bold;
+}
+
+.follow-button:hover {
+    background-color: #ffffff;
+    color: #010023;
 }
 
 .community-description {
     color: #333333;
-    padding: 10px 0;
-}
-
-.follow-button {
-    background-color: #007bff;
-    color: #ffffff;
-    border: none;
-    padding: 10px 15px;
-    border-radius: 4px;
-    font-size: 1em;
-    cursor: pointer;
-    margin-right: 10px;
-    transition: background-color 0.3s ease;
-}
-
-.follow-button:hover {
-    background-color: #0056b3;
+    padding: 20px;
+    text-align: justify;
+    width: 70%;
+    margin-left: 10%;
+    margin-bottom: 1%;
 }
