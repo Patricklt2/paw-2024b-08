@@ -44,15 +44,19 @@
                 <img src="<c:out value="${pageContext.request.contextPath}/api/images/${community.communityPicture}"/>"
                      alt="<c:out value="${community.community}"/>"
                      class="community-logo"/>
-
-                <div class="community-card-top">
-                    <div class="community-info">
-                        <div class="community-header"><c:out value="${community.community}"/></div>
+                <div class="community-details">
+                    <div class="community-card-top">
+                        <div class="community-info">
+                            <div class="${community.community.length() > 46 ?  'extra-large-community-header' :
+                            (community.community.length() > 38 ?  'bigger-community-header' :
+                            (community.community.length() > 26 ? 'big-community-header' : 'normal-community-header'))}">
+                                <c:out value="${community.community}"/>
+                            </div>
+                        </div>
+                        <button class="follow-button">Follow +</button>
                     </div>
-                    <button class="follow-button">Follow +</button>
+                    <div class="community-description"><c:out value="${community.description}"/></div>
                 </div>
-
-                <div class="community-description"><c:out value="${community.description}"/></div>
             </div>
         </c:forEach>
 

@@ -1,5 +1,6 @@
 .community-page-title{
     padding-left: 20px;
+    font-size: 32px;
 }
 
 .button-position {
@@ -46,8 +47,8 @@ main {
     align-items: center;
     width: 100%;
     max-width: 1200px;
-    padding: 20px;
     box-sizing: border-box;
+    padding: 0 20px 20px;
 }
 
 .community-card {
@@ -60,7 +61,10 @@ main {
     overflow: hidden;
     margin: 20px 0;
     position: relative;
-    align-items: center;
+    padding-top: 2%;
+    padding-bottom: 2%;
+    height: 120px;
+    max-height: 120px;
 }
 
 .community-logo {
@@ -69,42 +73,69 @@ main {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    border: 2px solid white;
+    border: 5px solid white;
     border-radius: 5%;
     background-color: white;
     margin-right: 80%;
     object-fit: cover;
+    margin-left: 2%;
 }
 
 .community-card-top {
     display: flex;
     align-items: center;
-    width: 100%;
-    padding: 20px;
+    width: 85%;
+    height: 50%;
     justify-content: space-between;
+    margin-left: 5%;
 }
 
 .community-info {
     flex-grow: 1;
 }
 
-.community-header {
+.normal-community-header {
     color: #ffffff;
     font-size: 40px;
     font-weight: bold;
-    margin-left: 23%;
+    margin-left: 15%;
+}
+
+.big-community-header {
+    color: #ffffff;
+    font-size: 30px;
+    font-weight: bold;
+    margin-left: 15%;
+    margin-bottom: -1%;
+}
+
+.bigger-community-header {
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: bold;
+    margin-left: 15%;
+    margin-bottom: -1.5%;
+}
+
+.extra-large-community-header {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: bold;
+    margin-left: 15%;
+    margin-bottom: -2%;
 }
 
 .follow-button {
     background-color: #010023;
     color: #ffffff;
     border: none;
-    padding: 10px 15px;
+    padding: 0 15px;
     border-radius: 20px;
-    font-size: 1em;
+    height: 45%;
+    font-size: 14px;
     cursor: pointer;
     transition: background-color 0.3s ease;
-    margin-right: 3%;
+    margin-right: -5%;
     font-weight: bold;
 }
 
@@ -113,11 +144,33 @@ main {
     color: #010023;
 }
 
+.following-button {
+    background-color: #ffffff;
+    color: #010023;
+    border: none;
+    padding: 0 15px;
+    border-radius: 20px;
+    height: 45%;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-right: -5%;
+    font-weight: bold;
+}
+
+.following-button:hover {
+    background-color: #010023;
+    color: #ffffff;
+}
+
 .community-description {
     color: #333333;
-    padding: 20px;
     text-align: justify;
-    width: 70%;
-    margin-left: 10%;
-    margin-bottom: 1%;
+    height: 50%;
+    margin: 1% 3% 2% 17.1%;
+    position: static;
+}
+
+.community-details{
+    height: 100%;
 }
