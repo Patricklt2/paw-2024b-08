@@ -128,4 +128,32 @@ public class CommunityController {
         final ModelAndView mav = new ModelAndView("redirect:/createThread/" + name);
         return mav;
     }
+
+    @RequestMapping(path = "/{name}/follow", method = RequestMethod.POST)
+    public ModelAndView followCommunity(@PathVariable String name) {
+        User user = userService.getCurrentUser();
+
+        Community community = communityService.findByName(name);
+        if (community == null) {
+            return new ModelAndView("redirect:/community");
+        }
+
+        userService.followCommunity(user, community);
+
+        return new ModelAndView("redirect:/community/" + name);
+    }
+
+    @RequestMapping(path = "/{name}/unfollow", method = RequestMethod.POST)
+    public ModelAndView unfollowCommunity(@PathVariable String name) {
+        User user = userService.getCurrentUser();
+
+        Community community = communityService.findByName(name);
+        if (community == null) {
+            return new ModelAndView("redirect:/community");
+        }
+
+        userService.unfollowCommunity(user, community);
+
+        return new ModelAndView("redirect:/community/" + name);
+    }
 }
