@@ -42,7 +42,7 @@ public class CommunityController {
         this.threadService = threadService;
     }
 
-    @RequestMapping(path = "/", method = RequestMethod.GET)
+    @RequestMapping(path = { "", "/" }, method = RequestMethod.GET)
     public ModelAndView allCommunities(@RequestParam(defaultValue = "1") Integer page) {
         final ModelAndView mav = new ModelAndView("community");
 
