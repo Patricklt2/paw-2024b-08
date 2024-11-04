@@ -23,6 +23,10 @@
     <form:input type="text" id="name" path="name"/>
     <form:errors path="name" element="p" cssStyle="color:red"/>
 
+    <a class="field-titles"><form:label path="attachments"><spring:message code="community.create.form.images" /></form:label></a>
+    <form:input type="file" accept="image/png,image/jpeg" id="attachments" path="attachments" name="attachments[]" cssStyle="background:white"/>
+    <form:errors path="attachments" element="p" cssStyle="color:red"/>
+
     <a class="field-titles"><form:label path="description"><spring:message code="community.create.form.description" />:</form:label></a>
     <form:textarea id="description" rows="10" cols="50" path="description"/>
     <form:errors path="description" element="p" cssStyle="color:red"/>
@@ -45,10 +49,6 @@
     </div>
 
     <form:errors path="tags" element="p" cssStyle="color:red"/>
-
-    <a class="field-titles"><form:label path="attachments"><spring:message code="community.create.form.images" /></form:label></a>
-    <form:input type="file" accept="image/png,image/jpeg" id="attachments" path="attachments" name="attachments[]" cssStyle="background:white"/>
-    <form:errors path="attachments" element="p" cssStyle="color:red"/>
 
     <button type="submit" class="submit-button"><spring:message code="community.create.form.submit" /></button>
 </form:form>
