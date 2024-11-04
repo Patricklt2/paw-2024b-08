@@ -19,8 +19,9 @@ public class CommunityJdbcDao implements CommunityDao {
     private EntityManager em;
 
     @Override
-    public Community create(final User creator, final String community, final Image image, final List<Tag> tags, final String description){
-        final Community c = new Community(creator, image, community, new HashSet<Tag>(tags), description);
+    public Community create(final User creator, final String community, final Image image, final List<Tag> tags,
+            final String description) {
+        final Community c = new Community(creator, image, community, new HashSet<>(tags), description);
 
         try {
             em.persist(c);
@@ -35,7 +36,7 @@ public class CommunityJdbcDao implements CommunityDao {
     }
 
     @Override
-    public Community findByName(String community){
+    public Community findByName(String community) {
         try {
             return em.createQuery("FROM Community WHERE community = :community", Community.class)
                     .setParameter("community", community)
@@ -46,14 +47,14 @@ public class CommunityJdbcDao implements CommunityDao {
     }
 
     @Override
-    public void setCommunityPicture(final Community community, final Image image){
+    public void setCommunityPicture(final Community community, final Image image) {
         em.merge(community.setCommunityPicture(image));
         em.flush();
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize){
+    public Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize) {
         final List<Long> communityIds = em
                 .createNativeQuery("""
                         SELECT id
@@ -86,19 +87,19 @@ public class CommunityJdbcDao implements CommunityDao {
     }
 
     @Override
-    public void openCommunity(final Community community){
+    public void openCommunity(final Community community) {
         em.merge(community.open());
         em.flush();
     }
 
     @Override
-    public void closeCommunity(final Community community){
+    public void closeCommunity(final Community community) {
         em.merge(community.close());
         em.flush();
     }
 
     @Override
-    public void deleteCommunity(final Community community){
+    public void deleteCommunity(final Community community) {
         em.remove(community);
         em.flush();
     }
