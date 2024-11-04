@@ -23,7 +23,7 @@ public class Community implements Identified<Long> {
     private User creator;
 
     @ManyToOne(optional = true)
-    @JoinColumn(name = "image_id", insertable = false)
+    @JoinColumn(name = "image_id")
     private Image communityPicture;
 
     @Column(columnDefinition = "VARCHAR(255)", unique = true, updatable = false)

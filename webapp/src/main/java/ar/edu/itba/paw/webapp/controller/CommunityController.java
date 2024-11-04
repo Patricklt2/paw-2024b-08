@@ -68,7 +68,7 @@ public class CommunityController {
             return new ModelAndView("redirect:/login");
         }
 
-        communityService.create(user, form.getName(), form.getAttachmentsBytes().getFirst(), form.getTags(), form.getDescription());
+        communityService.create(user, form.getName(), form.getAttachmentsBytes().isEmpty() ? null : form.getAttachmentsBytes().getFirst(), form.getTags(), form.getDescription());
         return new ModelAndView("redirect:/admin/");
     }
 
