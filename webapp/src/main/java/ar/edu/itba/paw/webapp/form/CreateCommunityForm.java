@@ -5,6 +5,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ public class CreateCommunityForm {
     @NotEmpty
     @NotNull
     @Size(max = 256, message = "{javax.validation.constraints.Size.max}")
+    @Pattern(regexp = "^[a-zA-Z0-9_]+$", message = "{javax.validation.constraints.Pattern.community.name}")
     private String name;
 
     @NotEmpty

@@ -24,7 +24,8 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(UserThreadServiceImpl.class);
 
-    public UserThreadServiceImpl(UserThreadDao userThreadDao, TagService tagService, ImageService imageService, CommunityService communityService) {
+    public UserThreadServiceImpl(UserThreadDao userThreadDao, TagService tagService, ImageService imageService,
+            CommunityService communityService) {
         this.userThreadDao = userThreadDao;
 
         this.tagService = tagService;
@@ -41,8 +42,11 @@ public class UserThreadServiceImpl implements UserThreadService {
         LOGGER.debug("Validating tags for thread");
         final List<Tag> t = tagService.getTags(tags);
 
-        LOGGER.debug("Validating community for thread");
-        final Community c = communityService.findByName(community);
+        Community c = null;
+        if (community != null && !community.isBlank()) {
+            LOGGER.debug("Validating community for thread");
+            c = communityService.findByName(community);
+        }
 
         if (t.size() != tags.size()) {
             LOGGER.warn("Some tags were not found");
@@ -220,46 +224,51 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> getByCommunityPaginatedCreatedAtAsc(final int pageNum, final int pageSize, Community community) {
+    public Pagination<UserThread> getByCommunityPaginatedCreatedAtAsc(final int pageNum, final int pageSize,
+            Community community) {
         LOGGER.debug("Getting all threads paginated in community > order createdAt ASC");
         return userThreadDao.getByCommunityPaginatedCreatedAtAsc(pageNum, pageSize, community);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> getByCommunityPaginatedCreatedAtDesc(final int pageNum, final int pageSize, Community community) {
+    public Pagination<UserThread> getByCommunityPaginatedCreatedAtDesc(final int pageNum, final int pageSize,
+            Community community) {
         LOGGER.debug("Getting all threads paginated in community > order createdAt DESC");
         return userThreadDao.getByCommunityPaginatedCreatedAtDesc(pageNum, pageSize, community);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> getByCommunityPaginatedAnswerCountAsc(final int pageNum, final int pageSize, Community community) {
+    public Pagination<UserThread> getByCommunityPaginatedAnswerCountAsc(final int pageNum, final int pageSize,
+            Community community) {
         LOGGER.debug("Getting all threads paginated in community > order answerCount ASC");
         return userThreadDao.getByCommunityPaginatedAnswerCountAsc(pageNum, pageSize, community);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> getByCommunityPaginatedAnswerCountDesc(final int pageNum, final int pageSize, Community community) {
+    public Pagination<UserThread> getByCommunityPaginatedAnswerCountDesc(final int pageNum, final int pageSize,
+            Community community) {
         LOGGER.debug("Getting all threads paginated in community > order answerCount DESC");
         return userThreadDao.getByCommunityPaginatedAnswerCountDesc(pageNum, pageSize, community);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> getByCommunityPaginatedHasSolutionAsc(final int pageNum, final int pageSize, Community community) {
+    public Pagination<UserThread> getByCommunityPaginatedHasSolutionAsc(final int pageNum, final int pageSize,
+            Community community) {
         LOGGER.debug("Getting all threads paginated in community > order correct answer ASC");
         return userThreadDao.getByCommunityPaginatedHasSolutionAsc(pageNum, pageSize, community);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThread> getByCommunityPaginatedHasSolutionDesc(final int pageNum, final int pageSize, Community community) {
+    public Pagination<UserThread> getByCommunityPaginatedHasSolutionDesc(final int pageNum, final int pageSize,
+            Community community) {
         LOGGER.debug("Getting all threads paginated in community > order correct answer DESC");
         return userThreadDao.getByCommunityPaginatedHasSolutionDesc(pageNum, pageSize, community);
     }
-
 
     @Override
     @Transactional(readOnly = true)
@@ -296,7 +305,7 @@ public class UserThreadServiceImpl implements UserThreadService {
     @Override
     @Transactional(readOnly = true)
     public Pagination<UserThread> findByUserPaginatedHasSolutionAsc(final User user, final int pageNum,
-                                                                    final int pageSize) {
+            final int pageSize) {
         LOGGER.debug("Searching for threads by user {} > order correct answer ASC", user);
         return userThreadDao.findByUserPaginatedHasSolutionAsc(user, pageNum, pageSize);
     }
@@ -304,7 +313,7 @@ public class UserThreadServiceImpl implements UserThreadService {
     @Override
     @Transactional(readOnly = true)
     public Pagination<UserThread> findByUserPaginatedHasSolutionDesc(final User user, final int pageNum,
-                                                                     final int pageSize) {
+            final int pageSize) {
         LOGGER.debug("Searching for threads by user {} > order correct answer DESC", user);
         return userThreadDao.findByUserPaginatedHasSolutionDesc(user, pageNum, pageSize);
     }
@@ -348,7 +357,7 @@ public class UserThreadServiceImpl implements UserThreadService {
     @Override
     @Transactional(readOnly = true)
     public Pagination<UserThread> findByTagsPaginatedHasSolutionAsc(final List<Tag> tags, final int pageNum,
-                                                                    final int pageSize) {
+            final int pageSize) {
         LOGGER.debug("Searching for threads with tags {} > order correct answer ASC", tags);
         return userThreadDao.findByTagsIdsPaginatedHasSolutionAsc(tags.stream().map(Tag::getId)
                 .toList(), pageNum, pageSize);
@@ -357,7 +366,7 @@ public class UserThreadServiceImpl implements UserThreadService {
     @Override
     @Transactional(readOnly = true)
     public Pagination<UserThread> findByTagsPaginatedHasSolutionDesc(final List<Tag> tags, final int pageNum,
-                                                                     final int pageSize) {
+            final int pageSize) {
         LOGGER.debug("Searching for threads with tags {} > order correct answer DESC", tags);
         return userThreadDao.findByTagsIdsPaginatedHasSolutionDesc(tags.stream().map(Tag::getId).toList(), pageNum,
                 pageSize);
