@@ -53,7 +53,14 @@
                                 <c:out value="${community.community}"/>
                             </div>
                         </div>
-                        <button class="follow-button">Follow +</button>
+                        <c:choose>
+                            <c:when test="${user.isInCommunity(community)}">
+                                <button class="following-button" onclick="window.location.href='${pageContext.request.contextPath}/community/${community.community}/unfollow';">Following &#10003;</button>
+                            </c:when>
+                            <c:otherwise>
+                                <button class="follow-button" onclick="window.location.href='${pageContext.request.contextPath}/community/${community.community}/follow';">Follow &#43;</button>
+                            </c:otherwise>
+                        </c:choose>
                     </div>
                     <div class="community-description"><c:out value="${community.description}"/></div>
                 </div>
