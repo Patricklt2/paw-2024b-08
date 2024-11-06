@@ -42,6 +42,12 @@ public class Community implements Identified<Long> {
     @JoinTable(name = "community_tags", joinColumns = @JoinColumn(name = "community_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags;
 
+    @OneToMany(mappedBy = "community")
+    private Set<UserThread> threads;
+
+    @ManyToMany(mappedBy = "communities")
+    private Set<User> users;
+
     Community() {
         // Happy Hibernate noises
     }
@@ -84,6 +90,15 @@ public class Community implements Identified<Long> {
      */
     public String getDescription() { return description; }
 
+    /**
+     * @return The users of the community.
+     */
+    public Set<User> getUsers() { return users; }
+
+    /**
+     * @return The threads of the community.
+     */
+    public Set<UserThread> getThreads() { return threads; }
 
     /**
      * @return The creation date of the community.
