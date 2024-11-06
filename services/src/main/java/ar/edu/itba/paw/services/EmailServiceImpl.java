@@ -136,50 +136,54 @@ public class EmailServiceImpl implements EmailService {
         LOGGER.info("Sending weekly email summary");
 
         LOGGER.debug("Getting all users");
-        final List<User> users = userService.getAllUsersPaginatedScore(1, 1_000_000_000).getContent();
 
         LOGGER.debug("Getting latest thread per community");
         final Map<Community, UserThread> latest = communityService.getOneWeeklyThreadPerCommunity();
 
-        for (User user : users) {
-            LOGGER.debug("Sending weekly email to {}", user);
-
-            final Locale locale = Locale.forLanguageTag(user.getLanguage().toString());
-            final Set<Community> communities = user.getCommunities();
-
-            final List<Map<String, String>> threads = new ArrayList<>();
-
-            for (Community c : communities) {
-                LOGGER.debug("Checking community {}", c);
-
-                UserThread t = latest.get(c);
-
-                if (t != null) {
-                    threads.add(Map.of(
-                            "community", c.getCommunity(),
-                            "title", t.getTitle(),
-                            "pfp", getThreadPfpUrl(t),
-                            "url", getThreadUrl(t)));
-                }
-
-                if (threads.size() >= 5) {
-                    break;
-                }
-            }
-
-            if (!threads.isEmpty()) {
+        int page = 1;
+        List<User> users;
+        do {
+            users = userService.getAllUsersPaginated(page++, 50).getContent();
+            for (User user : users) {
                 LOGGER.debug("Sending weekly email to {}", user);
 
-                this.sendTemplate(
-                        user.getEmail(),
-                        messageSource.getMessage("email.weekly.subject", null, locale),
-                        Map.of(
-                                "threads", threads,
-                                "url", getCommunitiesUrl()),
-                        "weeklySummaryEmailTemplate",
-                        locale);
+                final Locale locale = Locale.forLanguageTag(user.getLanguage().toString());
+                final Set<Community> communities = user.getCommunities();
+
+                final List<Map<String, String>> threads = new ArrayList<>();
+
+                for (Community c : communities) {
+                    LOGGER.debug("Checking community {}", c);
+
+                    UserThread t = latest.get(c);
+
+                    if (t != null) {
+                        threads.add(Map.of(
+                                "community", c.getCommunity(),
+                                "title", t.getTitle(),
+                                "pfp", getThreadPfpUrl(t),
+                                "url", getThreadUrl(t)));
+                    }
+
+                    if (threads.size() >= 5) {
+                        break;
+                    }
+                }
+
+                if (!threads.isEmpty()) {
+                    LOGGER.debug("Sending weekly email to {}", user);
+
+                    this.sendTemplate(
+                            user.getEmail(),
+                            messageSource.getMessage("email.weekly.subject", null, locale),
+                            Map.of(
+                                    "threads", threads,
+                                    "url", getCommunitiesUrl()),
+                            "weeklySummaryEmailTemplate",
+                            locale);
+                }
             }
-        }
+        } while (!users.isEmpty());
     }
 
     private String getVerificationUrl(final EmailValidation v) {
