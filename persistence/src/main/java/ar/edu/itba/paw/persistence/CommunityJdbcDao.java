@@ -97,7 +97,6 @@ public class CommunityJdbcDao implements CommunityDao {
                         FROM threads
                         WHERE community_id IS NOT NULL
                             AND created_at >= NOW() - INTERVAL '1 week'
-                        ORDER BY created_at DESC
                         """)
                 .getResultList()
                 .stream()
