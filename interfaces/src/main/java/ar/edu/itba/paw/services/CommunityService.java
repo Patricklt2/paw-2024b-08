@@ -5,27 +5,33 @@ import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.User;
 
 import java.util.List;
+import java.util.Map;
+
+import ar.edu.itba.paw.models.UserThread;
 
 public interface CommunityService {
     /**
-     * Creates a new community with the specified creator, name, image, tags, and description.
+     * Creates a new community with the specified creator, name, image, tags, and
+     * description.
      *
-     * @param creator The user creating the community.
-     * @param community The name of the community.
-     * @param image The byte array representing the community image.
-     * @param tags The list of tag names associated with the community.
+     * @param creator     The user creating the community.
+     * @param community   The name of the community.
+     * @param image       The byte array representing the community image.
+     * @param tags        The list of tag names associated with the community.
      * @param description The description of the community.
      * @return The created Community instance.
      * @throws IllegalArgumentException if no valid tags are provided.
-     * @throws NotFoundException if the user, tags, or image creation fails.
+     * @throws NotFoundException        if the user, tags, or image creation fails.
      */
-    Community create(final User creator, final String community, final byte[] image, final List<String> tags, final String description);
+    Community create(final User creator, final String community, final byte[] image, final List<String> tags,
+            final String description);
 
     /**
      * Finds a community by its name.
      *
      * @param community The name of the community to search for.
-     * @return The found Community instance, or null if no community exists with the given name.
+     * @return The found Community instance, or null if no community exists with the
+     *         given name.
      */
     Community findByName(String community);
 
@@ -33,7 +39,7 @@ public interface CommunityService {
      * Sets a new picture for the specified community.
      *
      * @param community The community for which the picture is to be set.
-     * @param image The byte array representing the new community image.
+     * @param image     The byte array representing the new community image.
      * @throws IllegalArgumentException if the image is invalid.
      */
     void setCommunityPicture(final Community community, final byte[] image);
@@ -41,11 +47,19 @@ public interface CommunityService {
     /**
      * Retrieves a paginated list of all communities.
      *
-     * @param pageNum The page number to retrieve.
+     * @param pageNum  The page number to retrieve.
      * @param pageSize The number of communities per page.
-     * @return A Pagination object containing the list of communities for the specified page and size.
+     * @return A Pagination object containing the list of communities for the
+     *         specified page and size.
      */
     Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves the latest thread of each community.
+     *
+     * @return A map of Community : UserThread
+     */
+    Map<Community, UserThread> getOneWeeklyThreadPerCommunity();
 
     /**
      * Opens the specified community, making it active or accessible.

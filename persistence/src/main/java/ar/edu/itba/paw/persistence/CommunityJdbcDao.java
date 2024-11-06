@@ -12,6 +12,8 @@ import javax.persistence.PersistenceContext;
 import java.math.BigInteger;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Repository
 public class CommunityJdbcDao implements CommunityDao {
@@ -84,6 +86,33 @@ public class CommunityJdbcDao implements CommunityDao {
                 .getSingleResult();
 
         return new Pagination<>(communities, pageNum, pageSize, total.longValue());
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public Map<Community, UserThread> getOneWeeklyThreadPerCommunity() {
+        final List<Long> threadIds = em
+                .createNativeQuery("""
+                        SELECT DISTINCT ON(community_id) id
+                        FROM threads
+                        WHERE community_id IS NOT NULL
+                            AND created_at >= NOW() - INTERVAL '1 week'
+                        ORDER BY created_at DESC
+                        """)
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
+
+        final List<UserThread> threads = em
+                .createQuery("""
+                        FROM UserThread
+                        WHERE id IN :ids
+                        """, UserThread.class)
+                .setParameter("ids", threadIds)
+                .getResultList();
+
+        return threads.stream().collect(Collectors.toMap(UserThread::getCommunity, t -> t));
     }
 
     @Override

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class CommunityServiceImpl implements CommunityService {
@@ -29,7 +30,8 @@ public class CommunityServiceImpl implements CommunityService {
 
     @Override
     @Transactional
-    public Community create(final User creator, final String community, final byte[] image, final List<String> tags, final String description){
+    public Community create(final User creator, final String community, final byte[] image, final List<String> tags,
+            final String description) {
         LOGGER.debug("Creating a community by user {}", creator);
 
         LOGGER.debug("Validating tags for community");
@@ -60,13 +62,14 @@ public class CommunityServiceImpl implements CommunityService {
 
     @Override
     @Transactional(readOnly = true)
-    public Community findByName(String community){
+    public Community findByName(String community) {
+        LOGGER.debug("Searching for community {}", community);
         return communityDao.findByName(community);
     }
 
     @Override
     @Transactional
-    public void setCommunityPicture(final Community community, final byte[] image){
+    public void setCommunityPicture(final Community community, final byte[] image) {
         LOGGER.debug("Setting community picture to community {}", community);
 
         LOGGER.debug("Creating community picture in DAO for user {}", community);
@@ -84,29 +87,34 @@ public class CommunityServiceImpl implements CommunityService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize){
+    public Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize) {
         LOGGER.debug("Searching for all communities with page {} and page {}", pageNum, pageSize);
         return communityDao.getAllCommunitiesPaginated(pageNum, pageSize);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Community, UserThread> getOneWeeklyThreadPerCommunity() {
+        return communityDao.getOneWeeklyThreadPerCommunity();
+    }
 
     @Override
     @Transactional
-    public void openCommunity(final Community community){
+    public void openCommunity(final Community community) {
         LOGGER.debug("Opening community {}", community);
         communityDao.openCommunity(community);
     }
 
     @Override
     @Transactional
-    public void closeCommunity(final Community community){
+    public void closeCommunity(final Community community) {
         LOGGER.debug("Closing community {}", community);
         communityDao.closeCommunity(community);
     }
 
     @Override
     @Transactional
-    public void deleteCommunity(final Community community){
+    public void deleteCommunity(final Community community) {
         LOGGER.debug("Deleting community {}", community);
         communityDao.deleteCommunity(community);
     }

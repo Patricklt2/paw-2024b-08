@@ -30,8 +30,13 @@ public interface EmailService {
      * Sends an email to the owner of the thread when a new answer is posted
      *
      * @param answer the answer that is being replied to
-     * @param reply the answer that is being sent
+     * @param reply  the answer that is being sent
      * @param locale the locale to use for the email
      */
     void sendAnswerReplyNotification(final UserAnswer answer, final UserAnswer reply, final Locale locale);
+
+    /**
+     * Sends an email in a schedule
+     */
+    void sendWeeklySummary();
 }

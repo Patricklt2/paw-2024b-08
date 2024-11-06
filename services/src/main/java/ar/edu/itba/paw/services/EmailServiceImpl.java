@@ -1,7 +1,10 @@
 package ar.edu.itba.paw.services;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
@@ -23,7 +26,10 @@ import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.User;
 
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+
+import ar.edu.itba.paw.models.Community;
 
 @Service
 @PropertySource({ "classpath:mail.properties" })
@@ -43,13 +49,19 @@ public class EmailServiceImpl implements EmailService {
     @Autowired
     private MessageSource messageSource;
 
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private CommunityService communityService;
+
     private final static Logger LOGGER = LoggerFactory.getLogger(EmailServiceImpl.class);
 
     private void sendTemplate(final String to, final String subject, final Map<String, Object> templateModel,
             final String templateName, final Locale locale) {
         Context context = new Context(locale);
         context.setVariables(templateModel);
-        context.setVariable("baseurl",baseurl);
+        context.setVariable("baseurl", baseurl);
         context.setVariable("lang", locale.getLanguage());
         String body = templateEngine.process(templateName, context);
 
@@ -117,6 +129,59 @@ public class EmailServiceImpl implements EmailService {
                 locale);
     }
 
+    @Async
+    @Override
+    @Scheduled(cron = "* 18 * * fri")
+    public void sendWeeklySummary() {
+        LOGGER.info("Sending weekly email summary");
+
+        LOGGER.debug("Getting all users");
+        final List<User> users = userService.getAllUsersPaginatedScore(1, 1_000_000_000).getContent();
+
+        LOGGER.debug("Getting latest thread per community");
+        final Map<Community, UserThread> latest = communityService.getOneWeeklyThreadPerCommunity();
+
+        for (User user : users) {
+            LOGGER.debug("Sending weekly email to {}", user);
+
+            final Locale locale = Locale.forLanguageTag(user.getLanguage().toString());
+            final Set<Community> communities = user.getCommunities();
+
+            final List<Map<String, String>> threads = new ArrayList<>();
+
+            for (Community c : communities) {
+                LOGGER.debug("Checking community {}", c);
+
+                UserThread t = latest.get(c);
+
+                if (t != null) {
+                    threads.add(Map.of(
+                            "community", c.getCommunity(),
+                            "title", t.getTitle(),
+                            "pfp", getThreadPfpUrl(t),
+                            "url", getThreadUrl(t)));
+                }
+
+                if (threads.size() >= 5) {
+                    break;
+                }
+            }
+
+            if (!threads.isEmpty()) {
+                LOGGER.debug("Sending weekly email to {}", user);
+
+                this.sendTemplate(
+                        user.getEmail(),
+                        messageSource.getMessage("email.weekly.subject", null, locale),
+                        Map.of(
+                                "threads", threads,
+                                "url", getCommunitiesUrl()),
+                        "weeklySummaryEmailTemplate",
+                        locale);
+            }
+        }
+    }
+
     private String getVerificationUrl(final EmailValidation v) {
         return String.format("%s/verify/%s", baseurl, v.getToken());
     }
@@ -127,5 +192,14 @@ public class EmailServiceImpl implements EmailService {
 
     private String getThreadAnswerUrl(final UserThread t, final UserAnswer a) {
         return String.format("%s/thread/%d/answer/%d", baseurl, t.getId(), a.getId());
+    }
+
+    private String getThreadPfpUrl(final UserThread t) {
+        final Long pfp = t.getUser().getProfilePicture();
+        return String.format("%s/image/%d", baseurl, pfp != null ? pfp : 10);
+    }
+
+    private String getCommunitiesUrl() {
+        return String.format("%s/community", baseurl);
     }
 }
