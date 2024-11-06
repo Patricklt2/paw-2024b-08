@@ -18,11 +18,6 @@
 
 <h1 class="profile-title"><spring:message code="page.admin.profile.title" /></h1>
 <main>
-
-    <a href="${pageContext.request.contextPath}/community/create">
-        <button class="create-community-button"><spring:message code="community.create.ask" /></button>
-    </a>
-
     <div class="admin-container">
         <div class="admin-menu">
             <ul>

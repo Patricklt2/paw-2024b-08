@@ -44,7 +44,7 @@ public class CommunityController {
 
     @RequestMapping(path = { "", "/" }, method = RequestMethod.GET)
     public ModelAndView allCommunities(@RequestParam(defaultValue = "1") Integer page) {
-        final ModelAndView mav = new ModelAndView("community");
+        final ModelAndView mav = new ModelAndView("communityTab");
 
         User user = userService.getCurrentUser();
 
@@ -93,7 +93,7 @@ public class CommunityController {
     public ModelAndView community(@PathVariable String name,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "newest") String order) {
-        final ModelAndView mav = new ModelAndView("landing");
+        final ModelAndView mav = new ModelAndView("community");
 
         if (page <= 0) {
             page = 1;
@@ -111,14 +111,13 @@ public class CommunityController {
 
         User user = userService.getCurrentUser();
         // TODO: Remove once communities have a landing page
-        List<User> podium = userService.getPodium();
-        List<Tag> trendingTags = tagService.getTrending();
+
 
         mav.addObject("hasUserRole", user != null && user.isUser());
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);
-        mav.addObject("podium", podium);
-        mav.addObject("trendingTags", trendingTags);
+        mav.addObject("community", community);
+        mav.addObject("user", user);
 
         return mav;
     }

@@ -126,6 +126,17 @@ public class Community implements Identified<Long> {
     }
 
     /**
+     * @return follower count
+     */
+
+    public long getFollowerCount() { return users.size(); }
+
+    /**
+     * @return post count
+     */
+    public long getPostsCount() { return threads.size(); }
+
+    /**
      * Opens community
      *
      * @return This community.
