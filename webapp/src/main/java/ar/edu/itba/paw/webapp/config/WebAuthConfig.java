@@ -90,7 +90,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .access((authentication, context) -> ad.ownsProfile(authentication.get(),
                                 context.getVariables().get("username")))
                         .requestMatchers("/logout").authenticated()
-                        .requestMatchers("/community/*").hasAuthority(Roles.Type.ADMIN.toString())
                         .requestMatchers("/admin/**").hasAuthority(Roles.Type.ADMIN.toString())
                         .requestMatchers("/admin/users/makeAdmin").hasAuthority(Roles.Type.ROOT_ADMIN.toString())
                         .requestMatchers("/admin/users/removeAdmin").hasAuthority(Roles.Type.ROOT_ADMIN.toString())
