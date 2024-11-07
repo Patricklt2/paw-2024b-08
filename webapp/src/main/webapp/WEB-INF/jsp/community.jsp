@@ -8,7 +8,7 @@
 <head>
     <link rel="icon" href="${pageContext.request.contextPath}/resources/favicon.ico" type="image/x-icon"/>
     <link href="${pageContext.request.contextPath}/css/community.css" rel="stylesheet"/>
-    <title><spring:message code="page.profile.title" /></title>
+    <title><c:out value="${community.community}"/></title>
     <script src="${pageContext.request.contextPath}/js/forms.js" defer></script>
 </head>
 <body>
@@ -31,7 +31,7 @@
                         href="${pageContext.request.contextPath}/community/${community.community}">
                         <c:out value="${community.community}"/>
                     </a>
-                    <div class="follow-count">
+                    <div class="follow-count" onclick="openFollowersModal()">
                         <span>${community.followerCount} followers</span>
                     </div>
                     <div class="post-count">
@@ -57,7 +57,7 @@
                 <c:when test="${user.isBlocked}">
                     <a href="${pageContext.request.contextPath}/banned">
                         <button class="community-question-button blocked-user">
-                            <spring:message code="page.landing.ask" />
+                            <spring:message code="community.create.article" />
                         </button>
                     </a>
                 </c:when>
@@ -70,6 +70,92 @@
         </div>
     </c:if>
 
+    <div id="followersModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 class="modal-title"><spring:message code="community.followers.list" /></h2>
+            <ul id="followersList">
+                <c:forEach var="follower" items="${community.users}">
+                    <a class="community-followers" href="<c:out value='${pageContext.request.contextPath}/user/${follower.username}' />">
+                        <div class="profile-picture">
+                            <c:choose>
+                                <c:when test="${follower.position == 1}">
+                                    <img src="<c:out value='${pageContext.request.contextPath}/resources/gold_laurel.png' />" alt="Gold Laurel" class="laurel-overlay">
+                                </c:when>
+                                <c:when test="${follower.position == 2}">
+                                    <img src="<c:out value='${pageContext.request.contextPath}/resources/silver_laurel.png' />" alt="Silver Laurel" class="laurel-overlay">
+                                </c:when>
+                                <c:when test="${follower.position == 3}">
+                                    <img src="<c:out value='${pageContext.request.contextPath}/resources/bronze_laurel.png' />" alt="Bronze Laurel" class="laurel-overlay">
+                                </c:when>
+                            </c:choose>
+                            <c:choose>
+                                <c:when test="${follower.profilePicture != null}">
+                                    <img class="profile-picture-thread-resize" src="<c:out value='${pageContext.request.contextPath}/api/images/${follower.profilePicture}' />"
+                                         alt="<spring:message code='page.profile.pfp' />"
+                                    />
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="initial" data-initial="<c:out value='${follower.username.substring(0, 1).toUpperCase()}' />">
+                                            <c:out value="${follower.username.substring(0, 1).toUpperCase()}" />
+                                    </span>
+                                </c:otherwise>
+                            </c:choose>
+                        </div>
+                        <c:out value="${follower.username}"/>
+                    </a>
+                </c:forEach>
+            </ul>
+        </div>
+    </div>
+
 </main>
 </body>
 </html>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const modal = document.getElementById("followersModal");
+        const closeModal = document.querySelector(".modal .close");
+
+        function openFollowersModal() {
+            modal.style.display = "block";
+        }
+
+        closeModal.addEventListener("click", function () {
+            modal.style.display = "none";
+        });
+
+        window.addEventListener("click", function (event) {
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        });
+
+        window.openFollowersModal = openFollowersModal;
+
+        document.querySelectorAll(".initial").forEach(element => {
+        const initial = element.getAttribute("data-initial");
+        if (initial) {
+        element.style.backgroundColor = getColorByInitial(initial);
+        element.style.color = "#FFFFFF";
+        } else {
+        console.warn("No initial found for:", element);
+    }
+    });
+    });
+
+        function getColorByInitial(initial) {
+        const colorsByInitial = {
+        A: '#AA47BD', B: '#7D57C1', C: '#7B1FA4', D: '#79929E',
+        E: '#455A65', F: '#EC417A', G: '#C1175C', H: '#5D6AC0',
+        I: '#0388D2', J: '#0098A9', K: '#00897B', L: '#004D40',
+        M: '#68A039', N: '#34691E', O: '#8C6E63', P: '#5D4138',
+        Q: '#EF6C00', R: '#F6511E', S: '#BD360B', T: '#5D6AC0',
+        U: '#0388D2', V: '#0098A9', W: '#AA47BD', X: '#7D57C1',
+        Y: '#7B1FA4', Z: '#79929E'
+    };
+
+        return colorsByInitial[initial.toUpperCase()] || '#455A65';
+    }
+</script>
+
