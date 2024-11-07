@@ -15,7 +15,7 @@
     <div style="margin: 0 5%;">
         <h2 style="text-align: center;" th:text="#{email.weekly.message.title}"></h2>
         <div th:each="thread: ${threads}" style="width: 100%; display: flex; flex-direction: row;">
-            <img src="${thread.pfp}" />
+            <img th:src="${thread.pfp}" />
             <div>
                 <a th:href="${thread.url}" th:text="${thread.title}"></a>
                 <p th:text="${thread.community}"></p>

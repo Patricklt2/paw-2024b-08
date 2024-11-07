@@ -18,6 +18,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.transaction.annotation.Transactional;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
@@ -134,7 +135,8 @@ public class EmailServiceImpl implements EmailService {
 
     @Async
     @Override
-    @Scheduled(cron = "* 18 * * fri")
+    @Transactional(readOnly = true)
+    @Scheduled(cron = "00 23 20 * * wed")
     public void sendWeeklySummary() {
         LOGGER.info("Sending weekly email summary");
 
@@ -182,7 +184,7 @@ public class EmailServiceImpl implements EmailService {
                             Map.of(
                                     "threads", threads,
                                     "url", getCommunitiesUrl()),
-                            "weeklySummaryEmailTemplate",
+                            "weeklyEmailTemplate",
                             locale);
                 }
             }
@@ -203,7 +205,7 @@ public class EmailServiceImpl implements EmailService {
 
     private String getThreadPfpUrl(final UserThread t) {
         final Long pfp = t.getUser().getProfilePicture();
-        return String.format("%s/image/%d", baseurl, pfp != null ? pfp : 10);
+        return String.format("%s/api/images/%d", baseurl, pfp != null ? 5 : 5);
     }
 
     private String getCommunitiesUrl() {
