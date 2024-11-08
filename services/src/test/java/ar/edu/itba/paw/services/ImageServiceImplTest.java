@@ -60,6 +60,8 @@ public class ImageServiceImplTest {
 
     @Test
     public void testDelete() {
+        Mockito.when(imageDaoMock.find(Mockito.eq(ID))).thenReturn(IMG);
+
         imageService.delete(ID);
     }
 

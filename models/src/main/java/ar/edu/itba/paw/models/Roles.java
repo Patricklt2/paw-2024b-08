@@ -12,7 +12,7 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "roles")
-public class Roles implements Identified<Long>{
+public class Roles implements Identified<Long>, Comparable<Roles> {
     @Id
     @Column(insertable = false, updatable = false)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "roles_id_seq")
@@ -34,7 +34,9 @@ public class Roles implements Identified<Long>{
     }
 
     @Override
-    public Long getId() {return id;}
+    public Long getId() {
+        return id;
+    }
 
     @Override
     public String toString() {
@@ -57,6 +59,11 @@ public class Roles implements Identified<Long>{
         return Objects.equals(role, other.role);
     }
 
+    @Override
+    public int compareTo(Roles o) {
+        return Long.compare(id, o.getId());
+    }
+
     public enum Type {
         USER(1, "USER"),
         ADMIN(2, "ADMIN"),
@@ -66,7 +73,7 @@ public class Roles implements Identified<Long>{
         private final Roles rol;
 
         Type(final long id, final String role) {
-            this.rol = new Roles(id ,role);
+            this.rol = new Roles(id, role);
         }
 
         public Roles get() {

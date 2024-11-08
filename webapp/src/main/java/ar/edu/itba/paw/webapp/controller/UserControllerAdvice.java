@@ -8,11 +8,11 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.services.UserService;
 
 @ControllerAdvice
-public class UserController {
+public class UserControllerAdvice {
     private final UserService us;
 
     @Autowired
-    public UserController(final UserService us) {
+    public UserControllerAdvice(final UserService us) {
         this.us = us;
     }
 

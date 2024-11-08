@@ -6,6 +6,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +30,12 @@ public class TagJdbcDaoTest {
 
     @Autowired
     private TagJdbcDao tagDao;
+
+    @Before
+    public void setup() {
+        em.clear();
+        JdbcTestUtils.Preexisting.setup();
+    }
 
     @Test
     public void testGetAll() {

@@ -2,14 +2,17 @@ package ar.edu.itba.paw.persistence;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -28,6 +31,7 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @ContextConfiguration(classes = TestConfig.class)
 @Sql(scripts = "classpath:roles.sql")
 @Sql(scripts = "classpath:images.sql")
+@Sql(scripts = "classpath:languages.sql")
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:tags.sql")
 @Sql(scripts = "classpath:reports.sql")
@@ -42,6 +46,12 @@ public class UserThreadJdbcDaoTest {
 
     private final String NEW_TITLE = "title";
     private final String NEW_BODY = "body";
+
+    @Before
+    public void setup() {
+        em.clear();
+        JdbcTestUtils.Preexisting.setup();
+    }
 
     @Test
     public void testCreateSimple() throws SQLException {
@@ -130,11 +140,12 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testDeleteByThreadId() {
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final UserThread full = em.find(UserThread.class, JdbcTestUtils.Preexisting.Threads.FULL.getId());
 
         threadDao.delete(full);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "threads", "id = " + full.getId()));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "threads_view",
+                "id = " + full.getId() + " AND is_hidden = true"));
     }
 
     @Test
@@ -268,7 +279,7 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testHideThreadById() {
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+        final UserThread thread = em.find(UserThread.class, JdbcTestUtils.Preexisting.Threads.FULL.getId());
 
         threadDao.hide(thread);
 
@@ -278,7 +289,7 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testUnhideThreadById() {
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.SPAM;
+        final UserThread thread = em.find(UserThread.class, JdbcTestUtils.Preexisting.Threads.SPAM.getId());
 
         threadDao.unhide(thread);
 
@@ -288,7 +299,7 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testCloseThreadById() {
-        final UserThread open = JdbcTestUtils.Preexisting.Threads.FULL;
+        final UserThread open = em.find(UserThread.class, JdbcTestUtils.Preexisting.Threads.FULL.getId());
 
         threadDao.close(open);
 
@@ -296,14 +307,11 @@ public class UserThreadJdbcDaoTest {
                 JdbcTestUtils.countRowsInTableWhere(em, "thread_closed", "thread_id = " + open.getId()));
     }
 
-    @Test
+    @Test(expected = InvalidEntryException.class)
     public void testOpenThreadById() {
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.SPAM;
+        final UserThread thread = em.find(UserThread.class, JdbcTestUtils.Preexisting.Threads.SPAM.getId());
 
         threadDao.open(thread);
-
-        Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(em, "thread_hidden", "thread_id = " + thread.getId()));
     }
 
     @Test
@@ -366,12 +374,19 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testGetRejectedThreadReportsPaginated() {
-        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.DESTROY;
+        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.BOTTI_INTRO;
+        final UserThreadReport r2 = JdbcTestUtils.Preexisting.Reports.Threads.CHAOS;
+        final UserThreadReport r3 = JdbcTestUtils.Preexisting.Reports.Threads.DESTROY;
 
         final Pagination<UserThreadReport> reports = threadDao.getRejectedThreadReportsPaginated(1, 10);
 
         Assert.assertEquals(3, reports.getTotal());
-        Assert.assertEquals(report, reports.getContent().getFirst());
+        Assert.assertEquals(report,
+                reports.getContent().stream().filter(e -> Objects.equals(report.getId(), e.getId())).findFirst().get());
+        Assert.assertEquals(r2,
+                reports.getContent().stream().filter(e -> Objects.equals(r2.getId(), e.getId())).findFirst().get());
+        Assert.assertEquals(r3,
+                reports.getContent().stream().filter(e -> Objects.equals(r3.getId(), e.getId())).findFirst().get());
     }
 
     @Test

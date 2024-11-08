@@ -6,10 +6,10 @@ import java.util.List;
 import javax.persistence.EntityManager;
 import javax.persistence.NoResultException;
 import javax.persistence.PersistenceContext;
+import javax.persistence.PersistenceException;
 
 import ar.edu.itba.paw.models.*;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
@@ -27,7 +27,7 @@ public class UserJdbcDao implements UserDao {
             em.persist(data);
             em.flush();
             em.refresh(data);
-        } catch (DataIntegrityViolationException e) {
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Email already in use", e);
         }
 
@@ -268,10 +268,6 @@ public class UserJdbcDao implements UserDao {
 
     @Override
     public List<Languages> getSupportedLanguages() {
-        try {
-            return em.createQuery("FROM Languages", Languages.class).getResultList();
-        } catch (NoResultException e) {
-            return null;
-        }
+        return em.createQuery("FROM Languages", Languages.class).getResultList();
     }
 }
