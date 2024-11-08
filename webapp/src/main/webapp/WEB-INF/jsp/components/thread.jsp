@@ -102,9 +102,23 @@
                             &#x22EE;
                         </button>
                         <div class="options-menu">
-                            <button class="report-thread-button" onclick="openReportModal(`<c:out value='${pageContext.request.contextPath}/thread/${param.id}/reportThread' />`)">
+                            <button class="options-menu-button" onclick="openReportModal(`<c:out value='${pageContext.request.contextPath}/thread/${param.id}/reportThread' />`)">
                                 <spring:message code="page.thread.report"/>
                             </button>
+                        <c:choose>
+                            <c:when test="${param.ownsThread and !param.hidden}">
+                                <button class="options-menu-button" onclick="openDeletePopup()">
+                                    <spring:message code="page.thread.delete"/>
+                                </button>
+                                <c:choose>
+                                    <c:when test="${!param.closed}">
+                                        <button class="options-menu-button" onclick="openClosePopup()">
+                                            <spring:message code="page.thread.close"/>
+                                        </button>
+                                    </c:when>
+                                </c:choose>
+                            </c:when>
+                        </c:choose>
                         </div>
                     </div>
                 </div>

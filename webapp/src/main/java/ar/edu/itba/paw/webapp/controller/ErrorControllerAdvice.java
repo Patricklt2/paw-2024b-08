@@ -9,37 +9,55 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 import java.net.http.HttpConnectTimeoutException;
 import java.nio.file.AccessDeniedException;
 
+import ar.edu.itba.paw.models.exceptions.*;
+
 @ControllerAdvice
 public class ErrorControllerAdvice {
-    @ExceptionHandler(NoHandlerFoundException.class)
-    public ModelAndView handle404Exception() {
-        ModelAndView mav = new ModelAndView("404");
-        return mav;
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler({
+            IllegalArgumentException.class,
+            InvalidAttachmentTypeException.class,
+            TagExistsException.class,
+            TagHierarchyException.class,
+            UserAlreadyRepliedException.class,
+            UserAlreadyVotedException.class,
+            UserExistsException.class
+    })
+    public ModelAndView badRequest() {
+        // return new ModelAndView("400");
+        return new ModelAndView("500");
     }
 
+    @ResponseStatus(HttpStatus.FORBIDDEN)
     @ExceptionHandler(AccessDeniedException.class)
-    public ModelAndView handle403Exception() {
-        ModelAndView mav = new ModelAndView("403");
-        return mav;
+    public ModelAndView forbidden() {
+        return new ModelAndView("403");
+    }
+
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ExceptionHandler({
+            NoHandlerFoundException.class,
+            NotFoundException.class
+    })
+    public ModelAndView notFound() {
+        return new ModelAndView("404");
     }
 
     @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ModelAndView handle405Exception() {
-        ModelAndView mav = new ModelAndView("405");
-        return mav;
+    public ModelAndView notAllowed() {
+        return new ModelAndView("405");
     }
 
+    @ResponseStatus(HttpStatus.REQUEST_TIMEOUT)
     @ExceptionHandler(HttpConnectTimeoutException.class)
-    public ModelAndView handle408Exception() {
-        ModelAndView mav = new ModelAndView("408");
-        return mav;
+    public ModelAndView timeout() {
+        return new ModelAndView("408");
     }
 
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler(Exception.class)
-    public ModelAndView handle500Exception() {
-        ModelAndView mav = new ModelAndView("500");
-        return mav;
+    public ModelAndView unhandledException() {
+        return new ModelAndView("500");
     }
 }

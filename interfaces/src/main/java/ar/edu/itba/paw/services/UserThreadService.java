@@ -26,7 +26,7 @@ public interface UserThreadService {
      * @return The newly created thread.
      */
     UserThread create(final User user, final String title, final String body, final List<String> tags,
-            final List<byte[]> attachments);
+            final List<byte[]> attachments, final String community);
 
     /**
      * Get the UserThread by id in the service
@@ -189,6 +189,73 @@ public interface UserThreadService {
      * @return A list of paginated threads in the specified page.
      */
     Pagination<UserThread> getPaginatedHasSolutionDesc(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves a page of community threads in the Service, ordered by creation date ascending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param community The community to search for.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginatedCreatedAtAsc(final int pageNum, final int pageSize,
+                                                               Community community);
+
+
+    /**
+     * Retrieves a page of community threads in the Service, ordered by creation date descending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param community The community to search for.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginatedCreatedAtDesc(final int pageNum, final int pageSize,
+                                                                Community community);
+
+    /**
+     * Retrieves a page of community threads in the Service, ordered by answer amount ascending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param community The community to search for.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginatedAnswerCountAsc(final int pageNum, final int pageSize,
+                                                                 Community community);
+
+    /**
+     * Retrieves a page of community threads in the Service, ordered by answer amount descending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param community The community to search for.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginatedAnswerCountDesc(final int pageNum, final int pageSize,
+                                                                  Community community);
+
+    /**
+     * Retrieves a page of community threads in the Service, ordered by correct answer ascending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param community The community to search for.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginatedHasSolutionAsc(final int pageNum, final int pageSize,
+                                                                 Community community);
+
+    /**
+     * Retrieves a page of community threads in the Service, ordered by correct answer descending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param community The community to search for.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginatedHasSolutionDesc(final int pageNum, final int pageSize,
+                                                                  Community community);
 
     /**
      * Retrieve the threads by a user in the service, ordered by creation date

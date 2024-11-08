@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html th:lang="|${lang}|">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html charset=UTF-8" />
+</head>
+
+<body style="font-family: 'Calibri'; font-size: large;">
+    <header style="width: 100%; padding: 5vh 0; background-color: #015689;">
+        <img th:src="|${baseurl}/resources/logo-blanco.png|" alt="ITBA Exchange Logo"
+            style="margin-left: 2.5%; height: 5vh;" />
+    </header>
+
+    <div style="margin: 0 5%;">
+        <h2 style="text-align: center;" th:text="#{email.weekly.message.title}"></h2>
+        <div th:each="thread: ${threads}" style="width: 100%; display: flex; flex-direction: row;">
+            <img th:src="${thread.pfp}" />
+            <div>
+                <a th:href="${thread.url}" th:text="${thread.title}"></a>
+                <p th:text="${thread.community}"></p>
+            </div>
+        </div>
+        <div style="width: 100%; display: flex; text-align: center;">
+            <a th:href="${url}"
+                th:text="#{email.weekly.cta}"
+                style="width: 30%; padding: 0.75rem; margin: 0 auto; font-size: large; text-decoration: none; border-radius: 2rem; color: white; background-color: #015689;">
+            </a>
+        </div>
+    </div>
+
+    <footer style="width: 100%;">
+        <p style="text-align: center;" th:text="#{email.weekly.footer}"></p>
+    </footer>
+</body>
+
+</html>

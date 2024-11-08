@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
@@ -41,8 +42,10 @@ public class CreateThreadController {
         return tagService.getAll();
     }
 
-    @RequestMapping(path = "/createThread", method = RequestMethod.GET)
-    public ModelAndView openThread(@ModelAttribute("createThread") CreateThreadForm form, BindingResult errors) {
+    @RequestMapping(path = { "/createThread", "/createThread/{community}" }, method = RequestMethod.GET)
+    public ModelAndView openThread(@PathVariable(required = false) String community,
+            @ModelAttribute("createThread") CreateThreadForm form,
+            BindingResult errors) {
         if (userService.getCurrentUser() == null) {
             return new ModelAndView("redirect:/login");
         }
@@ -53,12 +56,13 @@ public class CreateThreadController {
         return mav;
     }
 
-    @RequestMapping(path = "/createThread", method = RequestMethod.POST)
-    public ModelAndView createThreadPost(@Valid @ModelAttribute("createThread") CreateThreadForm form,
+    @RequestMapping(path = { "/createThread", "/createThread/{community}" }, method = RequestMethod.POST)
+    public ModelAndView createThreadPost(@PathVariable(required = false) String community,
+            @Valid @ModelAttribute("createThread") CreateThreadForm form,
             BindingResult errors) {
 
         if (errors.hasErrors()) {
-            return openThread(form, errors);
+            return openThread(community, form, errors);
         }
 
         if (form.getTags() == null) {
@@ -71,7 +75,7 @@ public class CreateThreadController {
         }
 
         final UserThread t = userThreadService.create(user, form.getTitle(), form.getBody(), form.getTags(),
-                form.getAttachmentsBytes());
+                form.getAttachmentsBytes(), community);
 
         return new ModelAndView("redirect:/thread/" + t.getId());
     }

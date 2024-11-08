@@ -9,7 +9,7 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/navbar.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/components/navbar.css">
 
 <header class="header">
     <a href="${pageContext.request.contextPath}/">
@@ -18,8 +18,8 @@
     <nav class="nav">
         <ul>
             <li><a href="${pageContext.request.contextPath}/" class="${param.current == 'home' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.home" /></a></li>
-            <%--<li><a href="${pageContext.request.contextPath}/questions" class="${param.current == 'thread' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.questions" /></a></li>--%>
             <li><a href="${pageContext.request.contextPath}/tags" class="${param.current == 'tags-search' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.tags" /></a></li>
+            <li><a href="${pageContext.request.contextPath}/community" class="${param.current == 'community' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.community" /></a></li>
             <c:choose>
                 <c:when test="${isAdmin}">
                     <li><a href="${pageContext.request.contextPath}/admin/" class="${param.current == 'admin' ? 'selected' : 'not-selected'}"><spring:message code="components.navbar.admin" /></a></li>

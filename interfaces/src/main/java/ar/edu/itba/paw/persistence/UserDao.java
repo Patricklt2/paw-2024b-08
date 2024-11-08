@@ -61,6 +61,17 @@ public interface UserDao {
      */
     Pagination<User> getAllBlockedUsersPaginated(final int pageNum, final int pageSize);
 
+
+    /**
+     * Get all the users in a community in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of users per page.
+     * @return A List of all the users in a community in the db.
+     */
+    Pagination<User> getAllUsersByCommunityPaginated(final int pageNum, final int pageSize, final Community community);
+
+
     /**
      * Set a user's profile picture in the DB
      *
@@ -86,12 +97,28 @@ public interface UserDao {
     void setUserRole(final User user, final Roles role);
 
     /**
+     * Set a user's community in the DB
+     *
+     * @param user The user to set the community for.
+     * @param community The community to be assigned to the user.
+     */
+    void setUserCommunity(final User user, final Community community);
+
+    /**
      * Set a user's language in the DB
      *
      * @param user     The user to set the language for.
      * @param language The language to be set to.
      */
     void setPreferredLanguage(final User user, final Languages language);
+
+    /**
+     * Remove a user's community in the DB
+     *
+     * @param user The user to set the community for.
+     * @param community The community to be assigned to the user.
+     */
+    void removeUserCommunity(final User user, final Community community);
 
     /**
      * Remove a user's role in the DB

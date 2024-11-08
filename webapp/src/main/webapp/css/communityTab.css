@@ -1,0 +1,180 @@
+.community-page-title{
+    padding-left: 20px;
+    font-size: 32px;
+}
+
+.button-position {
+    position: absolute;
+    margin-left: 83.3%;
+    margin-top: -3%;
+}
+
+.create-community-button {
+    background-color: #015689;
+    color: white;
+    border-radius: 50px;
+    border-width: 0;
+    text-decoration: none;
+    float: right;
+    font-size: 18px;
+    font-weight: bold;
+    width: 203px;
+    padding: 10px 20px;
+    height: 42px;
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    cursor: pointer;
+}
+
+.create-community-button:not(.blocked-user):hover {
+    background-color: #ffffff;
+    color: #015689;
+}
+
+.create-community-button.blocked-user {
+    background-color: cadetblue;
+    cursor: not-allowed;
+}
+
+main {
+    display: flex;
+    justify-content: center; /* Centra el contenedor en la página */
+}
+
+.community-cards-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 1200px;
+    box-sizing: border-box;
+    padding: 0 20px 20px;
+}
+
+.community-card {
+    display: flex;
+    flex-direction: column;
+    width: 80%;
+    background: linear-gradient(to bottom, #015689 50%, #ffffff 50%);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 20px 0;
+    position: relative;
+    padding-top: 2%;
+    padding-bottom: 2%;
+    height: 120px;
+    max-height: 120px;
+}
+
+.community-logo {
+    width: 120px;
+    height: 120px;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 5px solid white;
+    border-radius: 5%;
+    background-color: white;
+    margin-right: 80%;
+    object-fit: cover;
+    margin-left: 2%;
+}
+
+.community-card-top {
+    display: flex;
+    align-items: center;
+    width: 85%;
+    height: 50%;
+    justify-content: space-between;
+    margin-left: 5%;
+}
+
+.community-info {
+    flex-grow: 1;
+}
+
+.normal-community-header {
+    color: #ffffff;
+    font-size: 36px;
+    font-weight: bold;
+    margin-left: 15%;
+    text-decoration: none;
+}
+
+.big-community-header {
+    color: #ffffff;
+    font-size: 30px;
+    font-weight: bold;
+    margin-left: 15%;
+    margin-bottom: -1%;
+    text-decoration: none;
+}
+
+.bigger-community-header {
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: bold;
+    margin-left: 15%;
+    margin-bottom: -1.5%;
+    text-decoration: none;
+}
+
+.extra-large-community-header {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: bold;
+    margin-left: 15%;
+    margin-bottom: -2%;
+    text-decoration: none;
+}
+
+.follow-button {
+    background-color: #010023;
+    color: #ffffff;
+    border: none;
+    padding: 0 15px;
+    border-radius: 20px;
+    height: 45%;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-right: -5%;
+    font-weight: bold;
+}
+
+.follow-button:hover {
+    background-color: #ffffff;
+    color: #010023;
+}
+
+.following-button {
+    background-color: #ffffff;
+    color: #010023;
+    border: none;
+    padding: 0 15px;
+    border-radius: 20px;
+    height: 45%;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-right: -8%;
+    font-weight: bold;
+}
+
+.following-button:hover {
+    background-color: #010023;
+    color: #ffffff;
+}
+
+.community-description {
+    color: #333333;
+    text-align: justify;
+    height: 50%;
+    margin: 1% 3% 2% 17.1%;
+    position: static;
+}
+
+.community-details{
+    height: 100%;
+}

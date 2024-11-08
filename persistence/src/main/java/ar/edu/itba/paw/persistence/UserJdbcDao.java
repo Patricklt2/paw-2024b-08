@@ -112,6 +112,45 @@ public class UserJdbcDao implements UserDao {
 
     @Override
     @SuppressWarnings("unchecked")
+    public Pagination<User> getAllUsersByCommunityPaginated(final int pageNum, final int pageSize,
+            final Community community) {
+        final List<Long> userIds = em
+                .createNativeQuery("""
+                        SELECT cu.user_id
+                        FROM community_users cu
+                            JOIN user_roles ur ON cu.user_id = ur.user_id
+                            JOIN roles r ON r.id = ur.role_id
+                        WHERE r.role != 'BLOCKED' AND community_id = :communityId
+                        ORDER BY user_id DESC
+                        """)
+                .setParameter("communityId", community.getId())
+                .setFirstResult((pageNum - 1) * pageSize)
+                .setMaxResults(pageSize)
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
+
+        final List<User> users = em
+                .createQuery("""
+                        FROM User
+                        WHERE id IN :ids
+                        """, User.class)
+                .setParameter("ids", userIds)
+                .getResultList();
+
+        final Number total = (Number) em
+                .createQuery("""
+                        SELECT COUNT(*)
+                        FROM User
+                        """)
+                .getSingleResult();
+
+        return new Pagination<>(users, pageNum, pageSize, total.longValue());
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
     public Pagination<User> getAllUsersPaginatedScore(final int pageNum, final int pageSize) {
         final List<Long> userIds = em
                 .createNativeQuery("""
@@ -194,6 +233,22 @@ public class UserJdbcDao implements UserDao {
     @Override
     public void removeUserRole(final User user, final Roles role) {
         if (user.removeRole(role)) {
+            em.merge(user);
+            em.flush();
+        }
+    }
+
+    @Override
+    public void setUserCommunity(final User user, final Community community) {
+        if (user.addCommunity(community)) {
+            em.merge(user);
+            em.flush();
+        }
+    }
+
+    @Override
+    public void removeUserCommunity(final User user, final Community community) {
+        if (user.removeCommunity(community)) {
             em.merge(user);
             em.flush();
         }

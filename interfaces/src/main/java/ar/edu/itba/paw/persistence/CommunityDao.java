@@ -1,0 +1,80 @@
+package ar.edu.itba.paw.persistence;
+
+import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+
+import java.util.List;
+import java.util.Map;
+
+public interface CommunityDao {
+    /**
+     * Creates a new community with the specified creator, name, image, tags, and
+     * description.
+     *
+     * @param creator     The user creating the community.
+     * @param community   The name of the community.
+     * @param image       The image representing the community.
+     * @param tags        The list of tags associated with the community.
+     * @param description The description of the community.
+     * @return The created Community instance.
+     * @throws InvalidEntryException if the creator is not found or if the community
+     *                               already exists.
+     */
+    Community create(final User creator, final String community, final Image image, final List<Tag> tags,
+            final String description);
+
+    /**
+     * Finds a community by its name.
+     *
+     * @param community The name of the community to search for.
+     * @return The found Community instance, or null if no community exists with the
+     *         given name.
+     */
+    Community findByName(final String community);
+
+    /**
+     * Updates the image of the specified community.
+     *
+     * @param community The community to update.
+     * @param image     The new image for the community.
+     */
+    void setCommunityPicture(final Community community, final Image image);
+
+    /**
+     * Opens a community, making it publicly accessible or available.
+     *
+     * @param community The community to open.
+     */
+    void openCommunity(final Community community);
+
+    /**
+     * Closes a community, restricting its accessibility or availability.
+     *
+     * @param community The community to close.
+     */
+    void closeCommunity(final Community community);
+
+    /**
+     * Deletes the specified community from the database.
+     *
+     * @param community The community to delete.
+     */
+    void deleteCommunity(final Community community);
+
+    /**
+     * Retrieves all communities in a paginated format.
+     *
+     * @param pageNum  The page number to retrieve.
+     * @param pageSize The number of communities per page.
+     * @return A Pagination object containing the list of communities for the
+     *         specified page and other pagination data.
+     */
+    Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves the latest thread of each community.
+     *
+     * @return A map of Community : UserThread
+     */
+    Map<Community, UserThread> getOneWeeklyThreadPerCommunity();
+}

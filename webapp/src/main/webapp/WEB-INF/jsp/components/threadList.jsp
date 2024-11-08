@@ -42,7 +42,9 @@
                 <jsp:param name="title" value="${thread.title}" />
                 <jsp:param name="body" value="${thread.body}" />
                 <jsp:param name="username" value="${thread.user.username}" />
+                <jsp:param name="ownsThread" value="false" />
                 <jsp:param name="closed" value="${thread.isClosed}" />
+                <jsp:param name="hidden" value="${thread.isHidden}" />
                 <jsp:param name="answerCount" value="${thread.answerCount}" />
                 <jsp:param name="createdAt" value="${thread.createdAt}" />
                 <jsp:param name="answered" value="${thread.correct != null}" />
@@ -67,10 +69,22 @@
     </c:if>
 
     <br>
-
-    <jsp:include page="paging.jsp" >
-        <jsp:param name="urlPath" value="${param.urlPath}" />
-        <jsp:param name="totalPages" value="${param.totalPages}" />
-        <jsp:param name="searchParam" value="${param.searchParam}" />
-    </jsp:include>
+<c:choose>
+    <c:when test="${param.location == 'landing'}">
+        <div class="landing-pagination">
+            <jsp:include page="paging.jsp" >
+                <jsp:param name="urlPath" value="${param.urlPath}" />
+                <jsp:param name="totalPages" value="${param.totalPages}" />
+                <jsp:param name="searchParam" value="${param.searchParam}" />
+            </jsp:include>
+        </div>
+    </c:when>
+    <c:otherwise>
+        <jsp:include page="paging.jsp" >
+            <jsp:param name="urlPath" value="${param.urlPath}" />
+            <jsp:param name="totalPages" value="${param.totalPages}" />
+            <jsp:param name="searchParam" value="${param.searchParam}" />
+        </jsp:include>
+    </c:otherwise>
+</c:choose>
 </section>

@@ -21,8 +21,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
     private EntityManager em;
 
     @Override
-    public UserThread create(User user, String title, String body, List<Tag> tags, List<Image> attachments) {
-        final UserThread data = new UserThread(user, title, body, new HashSet<>(attachments), new HashSet<>(tags));
+    public UserThread create(User user, String title, String body, List<Tag> tags, List<Image> attachments, Community community) {
+        final UserThread data = new UserThread(user, title, body, new HashSet<>(attachments), new HashSet<>(tags), community);
         final UserThread.Persistable persistable = data.getPersistable();
 
         try {
@@ -117,6 +117,89 @@ public class UserThreadJdbcDao implements UserThreadDao {
     @Override
     public Pagination<UserThread> getPaginatedHasSolutionDesc(final int pageNum, final int pageSize) {
         return getPaginatedSorted(pageNum, pageSize, Orders.HasSolutionDesc);
+    }
+
+    /**
+     * Retrieves a page of threads for a community
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param order    Order to be sorted by.
+     * @return A list of paginated threads in the specified page.
+     */
+    @SuppressWarnings("unchecked")
+    private Pagination<UserThread> getByCommunityPaginatedSorted(final int pageNum, final int pageSize, Orders order, Community community) {
+        final String query = String
+                .format("""
+                        SELECT id
+                        FROM threads_view
+                        WHERE is_hidden = FALSE AND community_id = :communityId
+                        GROUP BY id, created_at, answer_count
+                        %s, created_at DESC
+                        """, order.sql());
+
+        final List<Long> threadIds = em.createNativeQuery(query)
+                .setParameter("communityId", community.getId())
+                .setFirstResult((pageNum - 1) * pageSize)
+                .setMaxResults(pageSize)
+                .getResultList()
+                .stream()
+                .map(e -> ((BigInteger) e).longValue())
+                .toList();
+
+        final String query2 = String
+                .format("""
+                        FROM UserThread
+                        WHERE id IN :ids
+                        %s, createdAt DESC
+                        """, order);
+
+        final List<UserThread> threads = em.createQuery(query2, UserThread.class)
+                .setParameter("ids", threadIds)
+                .getResultList();
+
+        final long total = ((Number) Objects
+                .requireNonNull(em.createNativeQuery("""
+                        SELECT COUNT(*)
+                        FROM (
+                            SELECT id
+                            FROM threads_view
+                            WHERE is_hidden = FALSE
+                            GROUP BY id
+                        ) AS useless
+                        """).getSingleResult())).longValue();
+
+        return new Pagination<>(threads, pageNum, pageSize, total);
+    }
+
+    @Override
+    public Pagination<UserThread> getByCommunityPaginatedCreatedAtAsc(final int pageNum, final int pageSize, Community community) {
+        return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.CreatedAtAsc, community);
+    }
+
+    @Override
+    public Pagination<UserThread> getByCommunityPaginatedCreatedAtDesc(final int pageNum, final int pageSize, Community community) {
+        return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.CreatedAtDesc, community);
+    }
+
+    @Override
+    public Pagination<UserThread> getByCommunityPaginatedAnswerCountAsc(final int pageNum, final int pageSize, Community community) {
+        return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.AnswerCountAsc, community);
+    }
+
+    @Override
+    public Pagination<UserThread> getByCommunityPaginatedAnswerCountDesc(final int pageNum, final int pageSize, Community community) {
+        return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.AnswerCountDesc, community);
+    }
+
+    @Override
+    public Pagination<UserThread> getByCommunityPaginatedHasSolutionAsc(final int pageNum, final int pageSize, Community community) {
+        return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.HasSolutionAsc, community);
+    }
+
+    @Override
+    public Pagination<UserThread> getByCommunityPaginatedHasSolutionDesc(final int pageNum, final int pageSize, Community community) {
+        return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.HasSolutionDesc, community);
     }
 
     @Override

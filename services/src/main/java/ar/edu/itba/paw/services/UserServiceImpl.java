@@ -121,6 +121,32 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
+    public void followCommunity(final User user, final Community community) {
+        try {
+            LOGGER.debug("Removing community {} from user {}", community, user);
+            userDao.setUserCommunity(user, community);
+            LOGGER.info("Removed community {} from user {}", community, user.getId());
+        } catch (InvalidEntryException e) {
+            LOGGER.error("User not found", e);
+            throw new NotFoundException("User", e);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void unfollowCommunity(final User user, final Community community) {
+        try {
+            LOGGER.debug("Removing community {} from user {}", community, user);
+            userDao.removeUserCommunity(user, community);
+            LOGGER.info("Removed community {} from user {}", community, user.getId());
+        } catch (InvalidEntryException e) {
+            LOGGER.error("User not found", e);
+            throw new NotFoundException("User", e);
+        }
+    }
+
+    @Override
     public User getCurrentUser() {
         Authentication session = SecurityContextHolder.getContext().getAuthentication();
         LOGGER.debug("Session: {}", session);
@@ -153,6 +179,14 @@ public class UserServiceImpl implements UserService {
     public Pagination<User> getAllUsersPaginatedScore(final int pageNum, final int pageSize) {
         LOGGER.debug("Searching for users with page {} and page {} > ordering by score", pageNum, pageSize);
         return userDao.getAllUsersPaginatedScore(pageNum, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<User> getAllUsersByCommunityPaginated(final int pageNum, final int pageSize,
+            Community community) {
+        LOGGER.debug("Searching for users in community {} with page {} and page {}", community, pageNum, pageSize);
+        return userDao.getAllUsersByCommunityPaginated(pageNum, pageSize, community);
     }
 
     @Override

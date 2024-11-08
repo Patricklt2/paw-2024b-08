@@ -66,7 +66,7 @@
                                     <div class="podium-position">
                                         <i class="first-place">workspace_premium</i>
                                         <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
-                                        <div class="top-user-profile-picture">
+                                        <a class="top-user-profile-picture" href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">
                                             <img src="<c:out value='${pageContext.request.contextPath}/resources/gold_laurel.png' />" alt="Gold Laurel" class="top-user-laurel-overlay">
                                             <c:choose>
                                                 <c:when test="${users.profilePicture != null}">
@@ -80,7 +80,7 @@
                                                     </span>
                                                 </c:otherwise>
                                             </c:choose>
-                                        </div>
+                                        </a>
                                     </div>
                                     <hr class="divider" />
                                 </c:if>
@@ -91,7 +91,7 @@
                                     <div class="podium-position">
                                         <i class="second-place">workspace_premium</i>
                                         <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
-                                        <div class="top-user-profile-picture">
+                                        <a class="top-user-profile-picture" href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">
                                             <img src="<c:out value='${pageContext.request.contextPath}/resources/silver_laurel.png' />" alt="Silver Laurel" class="top-user-laurel-overlay">
                                             <c:choose>
                                                 <c:when test="${users.profilePicture != null}">
@@ -105,7 +105,7 @@
                                                     </span>
                                                 </c:otherwise>
                                             </c:choose>
-                                        </div>
+                                        </a>
                                     </div>
                                     <hr class="divider" />
                                 </c:if>
@@ -116,7 +116,7 @@
                                     <div class="podium-position">
                                         <i class="third-place">workspace_premium</i>
                                         <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
-                                        <div class="top-user-profile-picture">
+                                        <a class="top-user-profile-picture" href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">
                                             <img src="<c:out value='${pageContext.request.contextPath}/resources/bronze_laurel.png' />" alt="Bronze Laurel" class="top-user-laurel-overlay">
                                             <c:choose>
                                                 <c:when test="${users.profilePicture != null}">
@@ -130,7 +130,7 @@
                                                     </span>
                                                 </c:otherwise>
                                             </c:choose>
-                                        </div>
+                                        </a>
                                     </div>
                                 </c:if>
                             </c:forEach>

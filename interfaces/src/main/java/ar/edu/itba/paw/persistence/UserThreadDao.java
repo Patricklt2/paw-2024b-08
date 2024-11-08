@@ -21,7 +21,7 @@ public interface UserThreadDao {
      * @apiNote The attachments and tags are expected to be already stored.
      */
     UserThread create(final User user, final String title, final String body, final List<Tag> tags,
-            final List<Image> attachments);
+            final List<Image> attachments, final Community community);
 
     /**
      * Retrieve a UserThread by its id in the DB
@@ -179,6 +179,73 @@ public interface UserThreadDao {
      * @return A list of paginated threads in the specified page.
      */
     Pagination<UserThread> getPaginatedHasSolutionDesc(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieves a page of community threads in the DB, ordered by creation date ascending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param community The community to search for.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginatedCreatedAtAsc(final int pageNum, final int pageSize,
+                                                                      Community community);
+
+
+    /**
+     * Retrieves a page of community threads in the DB, ordered by creation date descending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param community The community to search for.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginatedCreatedAtDesc(final int pageNum, final int pageSize,
+                                                                       Community community);
+
+    /**
+     * Retrieves a page of community threads in the DB, ordered by answer amount ascending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param community The community to search for.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginatedAnswerCountAsc(final int pageNum, final int pageSize,
+                                                                        Community community);
+
+    /**
+     * Retrieves a page of community threads in the DB, ordered by answer amount descending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param community The community to search for.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginatedAnswerCountDesc(final int pageNum, final int pageSize,
+                                                                         Community community);
+
+    /**
+     * Retrieves a page of community threads in the DB, ordered by correct answer ascending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param community The community to search for.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginatedHasSolutionAsc(final int pageNum, final int pageSize,
+                                                                        Community community);
+
+    /**
+     * Retrieves a page of community threads in the DB, ordered by correct answer descending.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @param community The community to search for.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginatedHasSolutionDesc(final int pageNum, final int pageSize,
+                                                                  Community community);
 
     /**
      * Retrieve the threads by the user's id in the DB, ordered by creation date

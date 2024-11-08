@@ -37,6 +37,10 @@ public class User implements Identified<Long> {
     @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Roles> roles;
 
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "community_users", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "community_id"))
+    private Set<Community> communities;
+
     @OneToOne
     @JoinColumn(name = "id", insertable = false, updatable = false)
     private Score score;
@@ -114,6 +118,33 @@ public class User implements Identified<Long> {
     public Languages getLanguage() {
         return language;
     }
+
+
+    /**
+     * @return The communities the user is a part of.
+     */
+    public Set<Community> getCommunities() { return communities; }
+
+    /**
+     * @param community The community to check.
+     * @return If the user follows a given community.
+     */
+    public boolean isInCommunity(Community community) { return communities.contains(community); }
+
+
+    /**
+     * @param community The community to add to the user.
+     * @return If the community was added.
+     */
+    public boolean addCommunity(Community community) { return communities.add(community); }
+
+
+    /**
+     * @param community The community to remove from the user.
+     * @return If the community was removed.
+     */
+    public boolean removeCommunity(Community community) { return communities.remove(community); }
+
 
     /**
      * @param language The new language of the user.
