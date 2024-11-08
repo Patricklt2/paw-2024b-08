@@ -271,6 +271,30 @@ public class AdminPanelController {
         return new ModelAndView("redirect:/success");
     }
 
+    @RequestMapping(path="blocked/threads", method = RequestMethod.GET)
+    public ModelAndView adminPanelBlockedThreads(@RequestParam(defaultValue = "1") Integer page) {
+        ModelAndView mav = new ModelAndView("userAdmin");
+
+        final int bp = getSanitizedPage(page);
+        Pagination<UserThreadReport> reports = userThreadService.getApprovedThreadReportsPaginated(bp, PAGE_SIZE);
+        mav.addObject("current_view", "blockedThreads");
+        mav.addObject("thread_reports", reports.getContent());
+        mav.addObject("pagination", reports);
+        return mav;
+    }
+
+    @RequestMapping(path="blocked/answers", method = RequestMethod.GET)
+    public ModelAndView adminPanelBlockedAnswers(@RequestParam(defaultValue = "1") Integer page) {
+        ModelAndView mav = new ModelAndView("userAdmin");
+
+        final int bp = getSanitizedPage(page);
+        Pagination<UserAnswerReport> reports = userAnswerService.getApprovedAnswerReportsPaginated(bp, PAGE_SIZE);
+        mav.addObject("current_view", "blockedAnswers");
+        mav.addObject("answer_reports", reports.getContent());
+        mav.addObject("pagination", reports);
+        return mav;
+    }
+
     // #endregion
 
     // #region Utilities
