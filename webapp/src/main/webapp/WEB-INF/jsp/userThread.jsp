@@ -79,6 +79,10 @@
         </jsp:include>
         </div>
 
+        <div class="thread-info">
+            <spring:message code="page.thread.closed.info" />
+        </div>
+
         <div class="button-and-sort-container">
             <div class="button-position">
             <c:if test="${!user_replied and !thread.isHidden and !thread.isClosed and !user_data.isBlocked}">

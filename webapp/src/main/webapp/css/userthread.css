@@ -422,3 +422,11 @@ form.answer-search .sayt__suggestion {
     display: flex; /* Asegúrate de que el contenedor del botón de ordenación esté en flex */
     align-items: center; /* Alinea verticalmente */
 }
+
+.thread-info {
+    text-align: center;
+    color: grey;
+    font-size: 1.2em;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
