@@ -10,7 +10,7 @@ import java.util.Set;
  * Represents a community.
  */
 @Entity
-@Table(name = "communities")
+@Table(name = "communities_view")
 public class Community implements Identified<Long> {
     @Id
     @Column
@@ -38,15 +38,16 @@ public class Community implements Identified<Long> {
     @Column(name = "is_closed", nullable = false)
     private boolean isClosed;
 
+    @Column(name = "follower_count", nullable = false, insertable = false)
+    private long followerCount;
+
+    @Column(name = "thread_count", nullable = false, insertable = false)
+    private long threadCount;
+
     @ManyToMany
     @JoinTable(name = "community_tags", joinColumns = @JoinColumn(name = "community_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags;
 
-    @OneToMany(mappedBy = "community")
-    private Set<UserThread> threads;
-
-    @ManyToMany(mappedBy = "communities")
-    private Set<User> users;
 
     Community() {
         // Happy Hibernate noises
@@ -80,6 +81,13 @@ public class Community implements Identified<Long> {
      */
     public Long getCommunityPicture() { return communityPicture != null ? communityPicture.getId() : null; }
 
+
+    /**
+     * @return The community Image.
+     */
+    public Image getCommunityImage() { return communityPicture; }
+
+
     /**
      * @return The name of the community.
      */
@@ -91,20 +99,19 @@ public class Community implements Identified<Long> {
     public String getDescription() { return description; }
 
     /**
-     * @return The users of the community.
-     */
-    public Set<User> getUsers() { return users; }
-
-    /**
-     * @return The threads of the community.
-     */
-    public Set<UserThread> getThreads() { return threads; }
-
-    /**
      * @return The creation date of the community.
      */
     public Date getCreatedAt() { return createdAt; }
 
+    /**
+     * @return The follower count of the community
+     */
+    public long getFollowerCount() { return followerCount; }
+
+    /**
+     * @return The thread count of the community
+     */
+    public long getPostsCount() { return threadCount; }
 
     /**
      * @return If the community is closed or not.
@@ -115,46 +122,6 @@ public class Community implements Identified<Long> {
      * @return The associated tags.
      */
     public Set<Tag> getTags() { return tags; }
-
-    /**
-     * @param communityPicture The new community picture of the community.
-     * @return This community.
-     */
-    public Community setCommunityPicture(final Image communityPicture) {
-        this.communityPicture = communityPicture;
-        return this;
-    }
-
-    /**
-     * @return follower count
-     */
-
-    public long getFollowerCount() { return users.size(); }
-
-    /**
-     * @return post count
-     */
-    public long getPostsCount() { return threads.size(); }
-
-    /**
-     * Opens community
-     *
-     * @return This community.
-     */
-    public Community open() {
-        this.isClosed = false;
-        return this;
-    }
-
-    /**
-     * Closes community
-     *
-     * @return This community.
-     */
-    public Community close() {
-        this.isClosed = true;
-        return this;
-    }
 
     @Override
     public String toString() {
@@ -183,5 +150,97 @@ public class Community implements Identified<Long> {
     @Override
     public int hashCode() {
         return Objects.hash(id, creator, community, description, communityPicture, tags, createdAt, isClosed);
+    }
+
+    @Entity
+    @Table(name = "communities")
+    @SuppressWarnings({ "FieldMayBeFinal", "unused" })
+    public static class Persistable {
+        @Id
+        @Column
+        @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "communities_id_seq")
+        @SequenceGenerator(sequenceName = "communities_id_seq", name = "communities_id_seq", allocationSize = 1)
+        private long id;
+
+        @ManyToOne(optional = false)
+        @JoinColumn(name = "user_id")
+        private User creator;
+
+        @ManyToOne(optional = true)
+        @JoinColumn(name = "image_id")
+        private Image communityPicture;
+
+        @Column(columnDefinition = "VARCHAR(255)", unique = true, updatable = false)
+        private String community;
+
+        @Column(columnDefinition = "TEXT", nullable = false)
+        private String description;
+
+        @Column(name = "created_at", nullable = false, updatable = false, insertable = false )
+        private Date createdAt;
+
+        @Column(name = "is_closed", nullable = false)
+        private boolean isClosed;
+
+        @ManyToMany
+        @JoinTable(name = "community_tags", joinColumns = @JoinColumn(name = "community_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
+        private Set<Tag> tags;
+
+        Persistable() {
+            // Happy Hibernate noises
+        }
+
+        Persistable(long id, User creator, Image communityPicture, String community, Set<Tag> tags, String description, boolean isClosed) {
+            this.id = id;
+            this.creator = creator;
+            this.communityPicture = communityPicture;
+            this.community = community;
+            this.tags = tags;
+            this.description = description;
+            this.isClosed = isClosed;
+        }
+
+        public long getId() {
+            return id;
+        }
+
+        /**
+         * @param communityPicture The new community picture of the community.
+         * @return This community.
+         */
+        public Community.Persistable setCommunityPicture(final Image communityPicture) {
+            this.communityPicture = communityPicture;
+            return this;
+        }
+
+        /**
+         * Opens community
+         *
+         * @return This community.
+         */
+        public Community.Persistable open() {
+            this.isClosed = false;
+            return this;
+        }
+
+        /**
+         * Closes community
+         *
+         * @return This community.
+         */
+        public Community.Persistable close() {
+            this.isClosed = true;
+            return this;
+        }
+    }
+
+    /**
+     * Generate a persist() compatible object for UserAnswer
+     *
+     * @return the persistable object
+     */
+    public Community.Persistable getPersistable() {
+        return new Community.Persistable(getId(), getCreator(), getCommunityImage(),
+                getCommunity(), getTags(), getDescription(), getIsClosed());
     }
 }

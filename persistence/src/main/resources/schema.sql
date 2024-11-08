@@ -276,6 +276,15 @@ GROUP BY a.id,
     ah.answer_id,
     ar.parent_id;
 
+CREATE OR REPLACE VIEW communities_view AS
+SELECT c.*,
+       COALESCE(COUNT(cu.user_id), 0) AS follower_count,
+       (SELECT COUNT(*) FROM threads WHERE community_id = c.id) AS thread_count
+FROM communities c
+         LEFT JOIN community_users cu ON cu.community_id = c.id
+GROUP BY c.id;
+
+
 CREATE OR REPLACE VIEW user_scores AS
 WITH evaluated_score AS (
     SELECT u.id AS user_id,

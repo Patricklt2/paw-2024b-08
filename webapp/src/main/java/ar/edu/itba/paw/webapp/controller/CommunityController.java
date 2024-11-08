@@ -108,11 +108,12 @@ public class CommunityController {
                 "least_answers", (p) -> threadService.getByCommunityPaginatedAnswerCountAsc(p, 15, community));
 
         Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
+        Pagination<User> communityUsers = userService.getAllUsersByCommunityPaginated(1,100, community);
 
         User user = userService.getCurrentUser();
         // TODO: Remove once communities have a landing page
 
-
+        mav.addObject("communityUsers", communityUsers.getContent());
         mav.addObject("hasUserRole", user != null && user.isUser());
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);

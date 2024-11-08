@@ -50,7 +50,7 @@ public class CommunityJdbcDao implements CommunityDao {
 
     @Override
     public void setCommunityPicture(final Community community, final Image image) {
-        em.merge(community.setCommunityPicture(image));
+        em.merge(community.getPersistable().setCommunityPicture(image));
         em.flush();
     }
 
@@ -116,13 +116,13 @@ public class CommunityJdbcDao implements CommunityDao {
 
     @Override
     public void openCommunity(final Community community) {
-        em.merge(community.open());
+        em.merge(community.getPersistable().open());
         em.flush();
     }
 
     @Override
     public void closeCommunity(final Community community) {
-        em.merge(community.close());
+        em.merge(community.getPersistable().close());
         em.flush();
     }
 
