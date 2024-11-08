@@ -23,9 +23,6 @@
                 <c:choose>
                     <c:when test="${ownsThread and !thread.isHidden}">
                         <div>
-                            <a href="javascript:void(0);" class="delete-thread-button" onclick="openDeletePopup()">
-                                <spring:message code="page.thread.delete" />
-                            </a>
                             <div id="deletePopup" class="modal">
                                 <div class="modal-content">
                                     <span class="close" onclick="closeDeletePopup()">&times;</span>
@@ -41,9 +38,6 @@
                         <c:choose>
                             <c:when test="${!thread.isClosed}">
                                 <div>
-                                    <a href="javascript:void(0);" class="delete-thread-button" onclick="openClosePopup()">
-                                        <spring:message code="page.thread.close" />
-                                    </a>
                                     <div id="closePopup" class="modal">
                                         <div class="modal-content">
                                             <span class="close" onclick="closeClosePopup()">&times;</span>
@@ -70,6 +64,9 @@
             <jsp:param name="title" value="${thread.title}" />
             <jsp:param name="body" value="${thread.body}" />
             <jsp:param name="username" value="${thread.user.username}" />
+            <jsp:param name="ownsThread" value="${ownsThread}" />
+            <jsp:param name="closed" value="${thread.isClosed}" />
+            <jsp:param name="hidden" value="${thread.isHidden}" />
             <jsp:param name="isClosed" value="${thread.isClosed}" />
             <jsp:param name="answerCount" value="${thread.answerCount}" />
             <jsp:param name="hidden" value="${thread.isHidden}" />
