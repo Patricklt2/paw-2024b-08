@@ -11,7 +11,7 @@ import java.nio.file.AccessDeniedException;
 
 import ar.edu.itba.paw.models.exceptions.*;
 
-//@ControllerAdvice
+@ControllerAdvice
 public class ErrorControllerAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler({
