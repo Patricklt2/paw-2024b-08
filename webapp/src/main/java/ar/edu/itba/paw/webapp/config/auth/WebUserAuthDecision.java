@@ -95,7 +95,7 @@ public class WebUserAuthDecision {
         }
 
         return new AuthorizationDecision(
-                Objects.equals(thread.getUser(), user)
+                (Objects.equals(thread.getUser(), user) || user.isAdmin())
                         && user.isUser()
                         && !user.isBlocked()
                         && !thread.getIsHidden());
