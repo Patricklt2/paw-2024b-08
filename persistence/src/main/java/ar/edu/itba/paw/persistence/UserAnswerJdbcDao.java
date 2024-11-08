@@ -413,7 +413,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         final List<UserAnswerReport> reports = em.createQuery("""
                 FROM UserAnswerReport
                 WHERE id = :ids
-                ORDER BY createdAt DESC
+                ORDER BY reportDate DESC
                 """, UserAnswerReport.class)
                 .setParameter("ids", reportIds)
                 .getResultList();
