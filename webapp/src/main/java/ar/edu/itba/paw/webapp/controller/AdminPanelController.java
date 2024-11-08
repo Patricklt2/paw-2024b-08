@@ -7,6 +7,7 @@ import ar.edu.itba.paw.services.UserThreadService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -116,6 +117,23 @@ public class AdminPanelController {
 
     // #region Thread
 
+    @RequestMapping(path = "{username}/reports/threads", method = RequestMethod.GET)
+    public ModelAndView adminPanelReportHistoryThreads(@RequestParam(defaultValue = "1") Integer page, @PathVariable String username) {
+        ModelAndView mav = new ModelAndView("userAdmin");
+        User user = userService.findByUsername(username);
+        if (user == null) {
+            return new ModelAndView("redirect:/admin/users");
+        }
+        final int tp = getSanitizedPage(page);
+        mav.addObject("current_view", "threadsHistory");
+        mav.addObject("tp", getSanitizedPage(tp));
+        mav.addObject("user", user);
+        Pagination<UserThreadReport> pagination = userThreadService.getThreadReportsToUserPaginated(user, tp, PAGE_SIZE);
+        mav.addObject("answer_reports", pagination.getContent());
+        mav.addObject("pagination", pagination);
+        return mav;
+    }
+
     @RequestMapping(path = "/reports/threads", method = RequestMethod.GET)
     public ModelAndView adminPanelThreadReports(@RequestParam(defaultValue = "1") Integer page) {
         ModelAndView mav = new ModelAndView("userAdmin");
@@ -176,6 +194,23 @@ public class AdminPanelController {
     // #endregion
 
     // #region Answer
+
+    @RequestMapping(path = "{username}/reports/answers", method = RequestMethod.GET)
+    public ModelAndView adminPanelUserReportHistoryAnswer(@RequestParam(defaultValue = "1") Integer page, @PathVariable String username) {
+        ModelAndView mav = new ModelAndView("userAdmin");
+        User user = userService.findByUsername(username);
+        if (user == null) {
+            return new ModelAndView("redirect:/admin/users");
+        }
+        final int ap = getSanitizedPage(page);
+        mav.addObject("current_view", "answersHistory");
+        mav.addObject("ap", getSanitizedPage(ap));
+        mav.addObject("user", user);
+        Pagination<UserAnswerReport> pagination = userAnswerService.getAnswerReportsToUserPaginated(user, ap, PAGE_SIZE);
+        mav.addObject("answer_reports", pagination.getContent());
+        mav.addObject("pagination", pagination);
+        return mav;
+    }
 
     @RequestMapping(path = "/reports/answers", method = RequestMethod.GET)
     public ModelAndView adminPanelAnswerReports(@RequestParam(defaultValue = "1") Integer page) {
