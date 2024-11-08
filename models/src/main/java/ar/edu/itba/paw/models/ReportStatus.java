@@ -27,6 +27,10 @@ public class ReportStatus implements Identified<Long> {
         this.status = status;
     }
 
+    public String getStatus() {
+        return status;
+    }
+
     @Override
     public String toString() {
         return status;

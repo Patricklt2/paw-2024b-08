@@ -312,27 +312,17 @@
                                                         <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${answer_report.reportReason}"/></p>
 
                                                         <div class="ar-footer">
-                                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/answers/accept?id=${answer_report.id}' />" method="POST" style="display: inline;">
-                                                                <spring:message code="page.admin.accept.confirm" var="acceptConfirm"/>
-                                                                <input type="hidden" name="itemId" value="1" />
-                                                                <button type="button" onclick="openConfirmationModal(this.form, '${acceptConfirm}')"
-                                                                        class="unblock-button"><spring:message code="page.admin.reports.accept"/></button>
-                                                            </form>
-
-                                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/answers/acceptAndBlock?id=${answer_report.id}' />" method="POST" style="display: inline;">
-                                                                <spring:message code="page.admin.accept.block.confirm" var="acceptAndBlockConfirm"/>
-                                                                <input type="hidden" name="itemId" value="1" />
-                                                                <button type="button" onclick="openConfirmationModal(this.form, '${acceptAndBlockConfirm}')"
-                                                                        class="accept-block-button"><spring:message code="page.admin.reports.accept.block"/></button>
-                                                            </form>
-
-                                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/answers/reject?id=${answer_report.id}' />" method="POST" style="display: inline;">
-                                                                <spring:message code="page.admin.reject.confirm" var="rejectConfirm" />
-                                                                <input type="hidden" name="itemId" value="1" />
-                                                                <button type="button" onclick="openConfirmationModal(this.form, '${rejectConfirm}')"
-                                                                        class="block-button" ><spring:message code="page.admin.reports.reject"/></button>
-                                                            </form>
-
+                                                            <c:choose>
+                                                                <c:when test="${answer_report.reportStatus.status == 'OPEN'} ">
+                                                                    <spring:message code="page.admin.reports.status.open"/>
+                                                                </c:when>
+                                                                <c:when test="${answer_report.reportStatus.status == 'APPROVED'} ">
+                                                                    <spring:message code="page.admin.reports.status.approved"/>
+                                                                </c:when>
+                                                                <c:when test="${answer_report.reportStatus.status == 'REJECTED'} ">
+                                                                    <spring:message code="page.admin.reports.status.rejected"/>
+                                                                </c:when>
+                                                            </c:choose>
                                                         </div>
                                                     </div>
                                                 </div>
