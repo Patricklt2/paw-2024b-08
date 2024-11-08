@@ -246,10 +246,10 @@
                     <c:when test="${current_view == 'threadsHistory' || current_view == 'answersHistory'}">
                     <div class="content-area">
                         <div id="reports-list" class="content-block" style="display: block;">
-                            <h3 class="admin-section-titles"><spring:message code="page.admin.reports"/></h3>
+                            <h3 class="admin-section-titles"><spring:message code="page.admin.reports.user" arguments="${user.username}"/></h3>
                             <div class="report-buttons">
-                                <button onclick="location.href='${pageContext.request.contextPath}/admin/{user}/reports/threads';"><a><spring:message code="page.admin.reports.threads"/></a></button>
-                                <button onclick="location.href='${pageContext.request.contextPath}/admin/{user}/reports/answers';"><a><spring:message code="page.admin.reports.answers"/></a></button>
+                                <button onclick="location.href='${pageContext.request.contextPath}/admin/${user.username}/reports/threads';"><a><spring:message code="page.admin.reports.threads"/></a></button>
+                                <button onclick="location.href='${pageContext.request.contextPath}/admin/${user.username}/reports/answers';"><a><spring:message code="page.admin.reports.answers"/></a></button>
                             </div>
                             <c:choose>
                                 <c:when test="${current_view == 'threadsHistory'}">
