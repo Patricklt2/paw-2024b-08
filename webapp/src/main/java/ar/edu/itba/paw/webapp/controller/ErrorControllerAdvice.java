@@ -10,7 +10,7 @@ import java.net.http.HttpConnectTimeoutException;
 import java.nio.file.AccessDeniedException;
 
 @ControllerAdvice
-public class ErrorController {
+public class ErrorControllerAdvice {
     @ExceptionHandler(NoHandlerFoundException.class)
     public ModelAndView handle404Exception() {
         ModelAndView mav = new ModelAndView("404");
