@@ -75,7 +75,7 @@
             <span class="close">&times;</span>
             <h2 class="modal-title"><spring:message code="community.followers.list" /></h2>
             <ul id="followersList">
-                <c:forEach var="follower" items="${community.users}">
+                <c:forEach var="follower" items="${communityUsers}">
                     <a class="community-followers" href="<c:out value='${pageContext.request.contextPath}/user/${follower.username}' />">
                         <div class="profile-picture">
                             <c:choose>

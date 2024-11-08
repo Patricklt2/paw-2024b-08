@@ -2,8 +2,8 @@ package ar.edu.itba.paw.persistence;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.PersistenceException;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
 import ar.edu.itba.paw.models.Image;
@@ -31,7 +31,8 @@ public class ImageJdbcDao implements ImageDao {
     public void delete(final Image image) {
         try {
             em.remove(em.contains(image) ? image : em.merge(image));
-        } catch (final DataIntegrityViolationException e) {
+            em.flush();
+        } catch (final PersistenceException e) {
             throw new InvalidEntryException("Image is still in use", e);
         }
     }

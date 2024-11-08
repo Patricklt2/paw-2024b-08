@@ -8,6 +8,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 @ContextConfiguration(classes = TestConfig.class)
 @Sql(scripts = "classpath:roles.sql")
 @Sql(scripts = "classpath:images.sql")
+@Sql(scripts = "classpath:languages.sql")
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:email_validation.sql")
 public class EmailValidationJdbcDaoTest {
@@ -34,15 +36,21 @@ public class EmailValidationJdbcDaoTest {
     @Autowired
     private EmailValidationDao emailValidationDao;
 
+    @Before
+    public void setup() {
+        em.clear();
+        JdbcTestUtils.Preexisting.setup();
+    }
+
     @Test
     public void testCreate() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
+        final User user = em.find(User.class, JdbcTestUtils.Preexisting.Users.BOTTI.getId());
+
         final EmailValidation emailValidation = emailValidationDao.create(user, "testToken");
 
         Assert.assertNotNull(emailValidation);
         Assert.assertEquals("testToken", emailValidation.getToken());
         Assert.assertEquals(user, emailValidation.getUser());
-
         Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "email_validation", "user_id = 3"));
     }
 

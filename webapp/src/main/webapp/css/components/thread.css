@@ -257,7 +257,7 @@
     min-width: 150px;
 }
 
-.options-menu .report-thread-button {
+.options-menu .options-menu-button {
     width: 100%;
     padding: 8px 16px;
     border: none;
@@ -271,7 +271,7 @@
     white-space: nowrap;
 }
 
-.options-menu .report-thread-button:hover {
+.options-menu .options-menu-button:hover {
     background-color: #f0f0f0;
 }
 

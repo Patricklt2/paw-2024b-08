@@ -24,13 +24,7 @@ INSERT INTO answer_attachments (answer_id, image_id)
 VALUES (3, 1);
 
 INSERT INTO answer_reports (id, user_id, answer_id, report_reason, report_status, created_at)
-VALUES (3, 3, 3, 'Im BOTTI :]', 3, '1970-01-01 00:00:00');
-
-INSERT INTO answer_upvotes (user_id, answer_id)
-VALUES (1, 3);
-
-INSERT INTO answer_upvotes (user_id, answer_id)
-VALUES (2, 3);
+VALUES (3, 3, 3, 'Im BOTTI 😁', 3, '1970-01-01 00:00:00');
 
 INSERT INTO answers (id, user_id, thread_id, body, created_at, level)
 VALUES (4, 2, 3, 'Yay!', '1970-01-01 00:00:02', 1);

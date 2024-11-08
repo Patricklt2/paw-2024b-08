@@ -1,6 +1,14 @@
+CREATE SEQUENCE images_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
+CREATE SEQUENCE users_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
+CREATE SEQUENCE tags_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
+CREATE SEQUENCE threads_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
+CREATE SEQUENCE answers_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
+CREATE SEQUENCE thread_reports_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
+CREATE SEQUENCE answer_reports_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
+
 CREATE TABLE IF NOT EXISTS images
 (
-    id      BIGSERIAL PRIMARY KEY,
+    id      BIGINT PRIMARY KEY DEFAULT NEXTVAL('images_id_seq'),
     content bytea NOT NULL
 );
 
@@ -12,7 +20,7 @@ CREATE TABLE IF NOT EXISTS languages
 
 CREATE TABLE IF NOT EXISTS users
 (
-    id          BIGSERIAL PRIMARY KEY,
+    id          BIGINT PRIMARY KEY DEFAULT NEXTVAL('users_id_seq'),
     email       VARCHAR(255) UNIQUE NOT NULL,
     password    VARCHAR(255)        NOT NULL,
     image_id    BIGINT              NULL,
@@ -49,7 +57,7 @@ CREATE TABLE IF NOT EXISTS user_roles
 
 CREATE TABLE IF NOT EXISTS threads
 (
-    id         BIGSERIAL PRIMARY KEY,
+    id         BIGINT PRIMARY KEY DEFAULT NEXTVAL('threads_id_seq'),
     user_id    BIGINT       NOT NULL,
     title      VARCHAR(255) NOT NULL,
     body       TEXT         NOT NULL,
@@ -61,7 +69,7 @@ CREATE TABLE IF NOT EXISTS threads
 
 CREATE TABLE IF NOT EXISTS answers
 (
-    id         BIGSERIAL PRIMARY KEY,
+    id         BIGINT PRIMARY KEY DEFAULT NEXTVAL('answers_id_seq'),
     user_id    BIGINT NOT NULL,
     thread_id  BIGINT NOT NULL,
     body       TEXT   NOT NULL,
@@ -82,7 +90,7 @@ ALTER TABLE threads
 
 CREATE TABLE IF NOT EXISTS tags
 (
-    id  BIGSERIAL PRIMARY KEY,
+    id  BIGINT PRIMARY KEY DEFAULT NEXTVAL('tags_id_seq'),
     tag VARCHAR(255) UNIQUE NOT NULL
 );
 
@@ -141,7 +149,7 @@ CREATE TABLE IF NOT EXISTS report_status
 
 CREATE TABLE IF NOT EXISTS thread_reports
 (
-    id            BIGSERIAL PRIMARY KEY,
+    id            BIGINT PRIMARY KEY DEFAULT NEXTVAL('thread_reports_id_seq'),
     user_id       BIGINT,
     thread_id     BIGINT,
     report_reason VARCHAR(255) NOT NULL,
@@ -155,7 +163,7 @@ CREATE TABLE IF NOT EXISTS thread_reports
 
 CREATE TABLE IF NOT EXISTS answer_reports
 (
-    id            BIGSERIAL PRIMARY KEY,
+    id            BIGINT PRIMARY KEY DEFAULT NEXTVAL('answer_reports_id_seq'),
     user_id       BIGINT,
     answer_id     BIGINT,
     report_reason VARCHAR(255) NOT NULL,
@@ -226,7 +234,7 @@ GROUP BY a.id,
     ah.answer_id,
     ar.parent_id;
 
-CREATE OR REPLACE VIEW user_scores AS
+CREATE VIEW user_scores AS
 WITH evaluated_score AS (
     SELECT u.id AS user_id,
         COALESCE(SUM(a.votes_count) - 1 + (
@@ -241,7 +249,7 @@ WITH evaluated_score AS (
 )
 SELECT u.id AS user_id,
     s.score AS score,
-    ROW_NUMBER() OVER (ORDER BY s.score DESC) AS position
+    ROW_NUMBER() OVER () AS position
 FROM users u
     JOIN evaluated_score s ON s.user_id = u.id
 GROUP BY u.id,

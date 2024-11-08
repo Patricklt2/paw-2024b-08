@@ -42,7 +42,9 @@
                 <jsp:param name="title" value="${thread.title}" />
                 <jsp:param name="body" value="${thread.body}" />
                 <jsp:param name="username" value="${thread.user.username}" />
+                <jsp:param name="ownsThread" value="false" />
                 <jsp:param name="closed" value="${thread.isClosed}" />
+                <jsp:param name="hidden" value="${thread.isHidden}" />
                 <jsp:param name="answerCount" value="${thread.answerCount}" />
                 <jsp:param name="createdAt" value="${thread.createdAt}" />
                 <jsp:param name="answered" value="${thread.correct != null}" />

@@ -79,7 +79,7 @@ public abstract class Report implements Identified<Long> {
         if (this == o)
             return true;
 
-        if (!(super.equals(o) && o instanceof Report other))
+        if (!(o instanceof Report other))
             return false;
 
         return Objects.equals(this.getId(), other.getId())
