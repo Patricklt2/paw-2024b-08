@@ -47,6 +47,40 @@ CREATE TABLE IF NOT EXISTS user_roles
     FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
+CREATE TABLE IF NOT EXISTS communities
+(
+    id              BIGSERIAL PRIMARY KEY,
+    user_id         BIGINT NULL,
+    image_id        BIGINT NULL,
+    community       VARCHAR(255) UNIQUE,
+    description     TEXT NOT NULL,
+    created_at      TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
+    is_closed       BOOLEAN NOT NULL DEFAULT FALSE,
+
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL ON UPDATE RESTRICT,
+    FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE SET NULL ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS community_tags
+(
+    community_id   BIGINT NOT NULL,
+    tag_id         BIGINT NOT NULL,
+
+    PRIMARY KEY (community_id, tag_id),
+    FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS community_users
+(
+    community_id  BIGINT NOT NULL,
+    user_id       BIGINT NOT NULL,
+
+    PRIMARY KEY (community_id, user_id),
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
 CREATE TABLE IF NOT EXISTS threads
 (
     id              BIGSERIAL PRIMARY KEY,
@@ -209,37 +243,6 @@ CREATE TABLE IF NOT EXISTS answer_replies
     FOREIGN KEY (reply_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
-CREATE TABLE IF NOT EXISTS communities(
-    id              BIGSERIAL PRIMARY KEY,
-    user_id         BIGINT NULL,
-    image_id        BIGINT NULL,
-    community       VARCHAR(255) UNIQUE,
-    description     TEXT NOT NULL,
-    created_at      TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
-    is_closed       BOOLEAN NOT NULL DEFAULT FALSE,
-
-    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL ON UPDATE RESTRICT,
-    FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE SET NULL ON UPDATE RESTRICT
-);
-
-CREATE TABLE IF NOT EXISTS community_tags(
-    community_id   BIGINT,
-    tag_id         BIGINT,
-
-    PRIMARY KEY (community_id, tag_id),
-    FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT,
-    FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE RESTRICT
-);
-
-CREATE TABLE IF NOT EXISTS community_users(
-    community_id  BIGINT,
-    user_id       BIGINT,
-
-    PRIMARY KEY (community_id, user_id),
-    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
-    FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT
-);
-
 CREATE OR REPLACE VIEW threads_view AS
 SELECT t.id,
     t.title,
@@ -283,7 +286,6 @@ SELECT c.*,
 FROM communities c
          LEFT JOIN community_users cu ON cu.community_id = c.id
 GROUP BY c.id;
-
 
 CREATE OR REPLACE VIEW user_scores AS
 WITH evaluated_score AS (
@@ -356,3 +358,6 @@ ANALYZE thread_reports;
 ANALYZE thread_closed;
 ANALYZE thread_attachments;
 ANALYZE thread_tags;
+ANALYZE communities;
+ANALYZE community_tags;
+ANALYZE community_users;
