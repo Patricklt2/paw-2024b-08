@@ -156,10 +156,7 @@ public class AdminPanelController {
 
         UserThreadReport report = userReportsService.getThreadReportById(id);
         if (Objects.nonNull(report)) {
-            UserThread thread = report.getReportedThread();
-            userThreadService.hideThread(thread);
-            userService.blockUser(thread.getUser());
-            userReportsService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
+            userReportsService.acceptHideAndBlockUserThreadReport(report);
         }
 
         return new ModelAndView("redirect:/success");
@@ -172,9 +169,7 @@ public class AdminPanelController {
 
         UserThreadReport report = userReportsService.getThreadReportById(id);
         if (Objects.nonNull(report)) {
-            UserThread thread = report.getReportedThread();
-            userThreadService.hideThread(thread);
-            userReportsService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
+            userReportsService.acceptAndHideUserThreadReport(report);
         }
 
         return new ModelAndView("redirect:/success");
@@ -187,8 +182,7 @@ public class AdminPanelController {
 
         UserThreadReport report = userReportsService.getThreadReportById(id);
         if (Objects.nonNull(report)) {
-            // UserThread thread = report.getReportedThread();
-            userReportsService.setReportStatus(report, ReportStatus.Type.REJECTED.get());
+            userReportsService.rejectUserThreadReport(report);
         }
 
         return new ModelAndView("redirect:/success");
@@ -234,10 +228,7 @@ public class AdminPanelController {
 
         UserAnswerReport report = userReportsService.getAnswerReportById(id);
         if (Objects.nonNull(report)) {
-            UserAnswer answer = report.getReportedAnswer();
-            userAnswerService.hideAnswer(answer);
-            userService.blockUser(answer.getUser());
-            userReportsService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
+            userReportsService.acceptAndHideUserAnswerReport(report);
         }
 
         return new ModelAndView("redirect:/success");
@@ -251,9 +242,7 @@ public class AdminPanelController {
         UserAnswerReport report = userReportsService.getAnswerReportById(id);
 
         if (Objects.nonNull(report)) {
-            UserAnswer answer = report.getReportedAnswer();
-            userAnswerService.hideAnswer(answer);
-            userReportsService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
+            userReportsService.acceptAndHideUserAnswerReport(report);
         }
 
         return new ModelAndView("redirect:/success");
@@ -267,8 +256,7 @@ public class AdminPanelController {
         UserAnswerReport report = userReportsService.getAnswerReportById(id);
 
         if (Objects.nonNull(report)) {
-            // UserAnswer answer = report.getReportedAnswer();
-            userReportsService.setReportStatus(report, ReportStatus.Type.REJECTED.get());
+            userReportsService.rejectUserAnswerReport(report);
         }
 
         return new ModelAndView("redirect:/success");

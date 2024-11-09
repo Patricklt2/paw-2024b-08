@@ -15,13 +15,16 @@ public class UserReportsServiceImpl implements UserReportsService {
     private final UserAnswerService userAnswerService;
     private final UserThreadService userThreadService;
     private final UserArticleService userArticleService;
+    private final UserService userService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(UserReportsServiceImpl.class);
 
     public UserReportsServiceImpl(UserReportsDao userReportsDao, UserAnswerService userAnswerService,
-                                  UserThreadService userThreadService, UserArticleService userArticleService) {
+                                  UserThreadService userThreadService, UserArticleService userArticleService,
+                                    UserService userService) {
         this.userReportsDao = userReportsDao;
 
+        this.userService = userService;
         this.userAnswerService = userAnswerService;
         this.userThreadService = userThreadService;
         this.userArticleService = userArticleService;
@@ -52,20 +55,6 @@ public class UserReportsServiceImpl implements UserReportsService {
         LOGGER.debug("Searching for thread report with id {}", reportId);
         return userReportsDao.findThreadReport(reportId);
     }
-
-    @Override
-    @Transactional
-    public void setReportStatus(UserThreadReport userThreadReport, ReportStatus status) {
-        try {
-            LOGGER.debug("Setting thread report {} status to {}", userThreadReport, status);
-            userReportsDao.setReportStatus(userThreadReport, status);
-            LOGGER.info("Set report {} to user {}", userThreadReport.getId(), status);
-        } catch (InvalidEntryException e) {
-            LOGGER.error("Invalid report status", e);
-            throw new IllegalArgumentException("Invalid report status");
-        }
-    }
-
 
     @Override
     @Transactional(readOnly = true)
@@ -122,20 +111,6 @@ public class UserReportsServiceImpl implements UserReportsService {
     }
 
     @Override
-    @Transactional
-    public void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status) {
-        try {
-            LOGGER.debug("Setting answer report {} status to {}", userAnswerReport, status);
-            userReportsDao.setReportStatus(userAnswerReport, status);
-            LOGGER.info("Set report {} to user {}", userAnswerReport.getId(), status);
-        } catch (InvalidEntryException e) {
-            LOGGER.error("Invalid report status", e);
-            throw new IllegalArgumentException("Invalid report status");
-        }
-    }
-
-
-    @Override
     @Transactional(readOnly = true)
     public Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final int pageNum, final int pageSize) {
         LOGGER.debug("Searching for all open answer reports.");
@@ -170,5 +145,95 @@ public class UserReportsServiceImpl implements UserReportsService {
         final UserArticleReport uar = userReportsDao.report(user, article, reason);
         LOGGER.info("Reported article {} with id {}", article.getId(), uar.getId());
         return uar;
+    }
+
+    /**
+     * Set an AnswerReport's status.
+     *
+     * @param userAnswerReport  AnswerReport to set the status for.
+     * @param status Status for the report to be set to.
+     */
+    private void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status) {
+        try {
+            LOGGER.debug("Setting answer report {} status to {}", userAnswerReport, status);
+            userReportsDao.setReportStatus(userAnswerReport, status);
+            LOGGER.info("Set report {} to user {}", userAnswerReport.getId(), status);
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid report status", e);
+            throw new IllegalArgumentException("Invalid report status");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void acceptAndHideUserAnswerReport(final UserAnswerReport userAnswerReport){
+        setReportStatus(userAnswerReport, ReportStatus.Type.APPROVED.get());
+        userAnswerService.hideAnswer(userAnswerReport.getReportedAnswer());
+    }
+
+    @Override
+    @Transactional
+    public void acceptHideAndBlockUserAnswerReport(final UserAnswerReport userAnswerReport){
+        setReportStatus(userAnswerReport, ReportStatus.Type.APPROVED.get());
+        userAnswerService.hideAnswer(userAnswerReport.getReportedAnswer());
+        userService.blockUser(userAnswerReport.getReportedAnswer().getUser());
+    }
+
+    @Override
+    @Transactional
+    public void rejectUserAnswerReport(final UserAnswerReport userAnswerReport){
+        setReportStatus(userAnswerReport, ReportStatus.Type.REJECTED.get());
+    }
+
+    @Override
+    @Transactional
+    public void rejectAndUnhideUserAnswerReport(final UserAnswerReport userAnswerReport){
+        setReportStatus(userAnswerReport, ReportStatus.Type.REJECTED.get());
+        userAnswerService.unhideAnswer(userAnswerReport.getReportedAnswer());
+    }
+
+    /**
+     * Set a ThreadReport's status.
+     *
+     * @param userThreadReport  ThreadReport to set the status for.
+     * @param status Status for the report to be set to.
+     */
+    private void setReportStatus(UserThreadReport userThreadReport, ReportStatus status) {
+        try {
+            LOGGER.debug("Setting thread report {} status to {}", userThreadReport, status);
+            userReportsDao.setReportStatus(userThreadReport, status);
+            LOGGER.info("Set report {} to user {}", userThreadReport.getId(), status);
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid report status", e);
+            throw new IllegalArgumentException("Invalid report status");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void acceptAndHideUserThreadReport(final UserThreadReport userThreadReport){
+        setReportStatus(userThreadReport, ReportStatus.Type.APPROVED.get());
+        userThreadService.hideThread(userThreadReport.getReportedThread());
+    }
+
+    @Override
+    @Transactional
+    public void acceptHideAndBlockUserThreadReport(final UserThreadReport userThreadReport){
+        setReportStatus(userThreadReport, ReportStatus.Type.APPROVED.get());
+        userThreadService.hideThread(userThreadReport.getReportedThread());
+        userService.blockUser(userThreadReport.getReportedThread().getUser());
+    }
+
+    @Override
+    @Transactional
+    public void rejectUserThreadReport(final UserThreadReport userThreadReport){
+        setReportStatus(userThreadReport, ReportStatus.Type.REJECTED.get());
+    }
+
+    @Override
+    @Transactional
+    public void rejectAndUnhideUserThreadReport(final UserThreadReport userThreadReport){
+        setReportStatus(userThreadReport, ReportStatus.Type.REJECTED.get());
+        userThreadService.unhideThread(userThreadReport.getReportedThread());
     }
 }

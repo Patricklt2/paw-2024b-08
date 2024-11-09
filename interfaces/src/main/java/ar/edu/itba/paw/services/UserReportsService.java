@@ -33,15 +33,6 @@ public interface UserReportsService {
                                                                  final int pageSize);
 
     /**
-     * Set the status of an answer report in the service.
-     *
-     * @param userAnswerReport The report to set the status for.
-     * @param status           The status to set.
-     */
-    void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status);
-
-
-    /**
      * Retrieve all the open answer reports in the Service.
      *
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -120,15 +111,6 @@ public interface UserReportsService {
                                                                  final int pageSize);
 
     /**
-     * Set the status of a thread report in the service.
-     *
-     * @param userThreadReport The report to set the status for.
-     * @param status           The status to set.
-     */
-    void setReportStatus(UserThreadReport userThreadReport, ReportStatus status);
-
-
-    /**
      * Retrieve all the open thread reports in the Service.
      *
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -163,4 +145,60 @@ public interface UserReportsService {
      * @return A list of paginated thread reports
      */
     Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Accepts a user answer report and hides the associated answer in the service.
+     *
+     * @param userAnswerReport The report to be accepted.
+     */
+    void acceptAndHideUserAnswerReport(final UserAnswerReport userAnswerReport);
+
+    /**
+     * Accepts a user answer report, hides the associated answer, and blocks the user who posted it in the service.
+     *
+     * @param userAnswerReport The report to be accepted.
+     */
+    void acceptHideAndBlockUserAnswerReport(final UserAnswerReport userAnswerReport);
+
+    /**
+     * Rejects a user answer report without taking further action on the answer or the user in the service.
+     *
+     * @param userAnswerReport The report to be rejected.
+     */
+    void rejectUserAnswerReport(final UserAnswerReport userAnswerReport);
+
+    /**
+     * Rejects a user answer report and unhides the associated answer if it was hidden in the service.
+     *
+     * @param userAnswerReport The report to be rejected.
+     */
+    void rejectAndUnhideUserAnswerReport(final UserAnswerReport userAnswerReport);
+
+    /**
+     * Accepts a user thread report and hides the associated thread in the service.
+     *
+     * @param userThreadReport The report to be accepted.
+     */
+    void acceptAndHideUserThreadReport(final UserThreadReport userThreadReport);
+
+    /**
+     * Accepts a user thread report, hides the associated thread, and blocks the user who posted it in the service.
+     *
+     * @param userThreadReport The report to be accepted.
+     */
+    void acceptHideAndBlockUserThreadReport(final UserThreadReport userThreadReport);
+
+    /**
+     * Rejects a user thread report without taking further action on the thread or the user in the service.
+     *
+     * @param userThreadReport The report to be rejected.
+     */
+    void rejectUserThreadReport(final UserThreadReport userThreadReport);
+
+    /**
+     * Rejects a user thread report and unhides the associated thread if it was hidden in the service.
+     *
+     * @param userThreadReport The report to be rejected.
+     */
+    void rejectAndUnhideUserThreadReport(final UserThreadReport userThreadReport);
 }
