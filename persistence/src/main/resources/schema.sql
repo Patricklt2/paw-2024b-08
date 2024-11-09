@@ -116,6 +116,19 @@ ALTER TABLE threads
         SET NULL ON UPDATE RESTRICT;
 COMMIT;
 
+CREATE TABLE IF NOT EXISTS articles
+(
+    id           BIGSERIAL PRIMARY KEY,
+    user_id      BIGINT       NOT NULL,
+    title        VARCHAR(255) NOT NULL,
+    body         TEXT         NOT NULL,
+    community_id BIGINT       NOT NULL,
+    created_at   TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
+
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
 CREATE TABLE IF NOT EXISTS tags
 (
     id  BIGSERIAL PRIMARY KEY,
@@ -149,6 +162,26 @@ CREATE TABLE IF NOT EXISTS answer_attachments
 
     PRIMARY KEY (answer_id, image_id),
     FOREIGN KEY (answer_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE RESTRICT ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS article_tags
+(
+    article_id BIGINT NOT NULL,
+    tag_id     BIGINT NOT NULL,
+
+    PRIMARY KEY (article_id, tag_id),
+    FOREIGN KEY (article_id) REFERENCES articles (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS article_attachments
+(
+    article_id BIGINT NOT NULL,
+    image_id   BIGINT NOT NULL,
+
+    PRIMARY KEY (article_id, image_id),
+    FOREIGN KEY (article_id) REFERENCES articles (id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE RESTRICT ON UPDATE RESTRICT
 );
 
@@ -219,6 +252,20 @@ CREATE TABLE IF NOT EXISTS answer_reports
     FOREIGN KEY (answer_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
+CREATE TABLE IF NOT EXISTS article_reports
+(
+    id            BIGSERIAL PRIMARY KEY,
+    user_id       BIGINT,
+    article_id    BIGINT,
+    report_reason VARCHAR(255) NOT NULL,
+    report_status BIGINT,
+    created_at    TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
+
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (report_status) REFERENCES report_status (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (article_id) REFERENCES articles (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
 CREATE TABLE IF NOT EXISTS answer_hidden
 (
     answer_id BIGINT PRIMARY KEY,
@@ -231,6 +278,13 @@ CREATE TABLE IF NOT EXISTS thread_hidden
     thread_id BIGINT PRIMARY KEY,
 
     FOREIGN KEY (thread_id) REFERENCES threads (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS article_hidden
+(
+    article_id BIGINT PRIMARY KEY,
+
+    FOREIGN KEY (article_id) REFERENCES articles (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS answer_replies
@@ -309,6 +363,14 @@ GROUP BY u.id,
     s.score
 ORDER BY score DESC;
 
+CREATE OR REPLACE VIEW articles_view AS
+SELECT a.*,
+    (ah.article_id IS NOT NULL) AS is_hidden
+FROM articles a
+    LEFT JOIN article_hidden ah ON a.id = ah.thread_id
+GROUP BY a.id,
+    ah.thread_id;
+
 CREATE INDEX IF NOT EXISTS idx_thread_reports_report_status ON thread_reports (report_status);
 
 CREATE INDEX IF NOT EXISTS idx_threads_user_created_at ON threads (user_id, created_at);
@@ -361,3 +423,8 @@ ANALYZE thread_tags;
 ANALYZE communities;
 ANALYZE community_tags;
 ANALYZE community_users;
+ANALYZE articles;
+ANALYZE article_tags;
+ANALYZE article_attachments;
+ANALYZE article_hidden;
+ANALYZE article_reports;
