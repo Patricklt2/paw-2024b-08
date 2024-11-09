@@ -3,6 +3,10 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
+import java.math.BigInteger;
+import java.util.List;
+import java.util.Objects;
+
 public interface UserReportsDao {
 
     /**
@@ -163,4 +167,66 @@ public interface UserReportsDao {
      * @throws InvalidEntryException If the report already exists in the DB.
      */
     UserArticleReport report(final User user, final UserArticle article, final String reason);
+
+    /**
+     * Set the status of an article report in the DB.
+     *
+     * @param report The article report to set the status for.
+     * @param status The status to set.
+     */
+    void setReportStatus(UserArticleReport report, ReportStatus status);
+
+    /**
+     * Retrieve all the open article reports in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of articles per page.
+     * @return A list of paginated article reports.
+     */
+    Pagination<UserArticleReport> getOpenArticleReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve all the approved article reports in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of articles per page.
+     * @return A list of paginated article reports.
+     */
+    Pagination<UserArticleReport> getApprovedArticleReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve all the rejected article reports in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of articles per page.
+     * @return A list of paginated article reports.
+     */
+    Pagination<UserArticleReport> getRejectedArticleReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve all the article reports in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of articles per page.
+     * @return A list of paginated article reports.
+     */
+    Pagination<UserArticleReport> getAllArticleReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve an article report by its id in the DB.
+     *
+     * @param id The report's id to search for.
+     * @return The report if found.
+     */
+    UserArticleReport findArticleReport(final long id);
+
+    /**
+     * Retrieve paginated reports of articles associated with a specific user in the DB.
+     *
+     * @param user     The user whose article reports to retrieve.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of reports per page.
+     * @return A list of paginated article reports for the user.
+     */
+    Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int pageNum, final int pageSize);
 }

@@ -236,4 +236,99 @@ public class UserReportsServiceImpl implements UserReportsService {
         setReportStatus(userThreadReport, ReportStatus.Type.REJECTED.get());
         userThreadService.unhideThread(userThreadReport.getReportedThread());
     }
+
+    /**
+     * Set an ArticleReport's status.
+     *
+     * @param userArticleReport  ArticleReport to set the status for.
+     * @param status Status for the report to be set to.
+     */
+    private void setReportStatus(UserArticleReport userArticleReport, ReportStatus status) {
+        try {
+            LOGGER.debug("Setting thread report {} status to {}", userArticleReport, status);
+            userReportsDao.setReportStatus(userArticleReport, status);
+            LOGGER.info("Set report {} to user {}", userArticleReport.getId(), status);
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid report status", e);
+            throw new IllegalArgumentException("Invalid report status");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void acceptAndHideUserArticleReport(final UserArticleReport userArticleReport){
+        setReportStatus(userArticleReport, ReportStatus.Type.APPROVED.get());
+        userArticleService.hide(userArticleReport.getReportedArticle());
+    }
+
+    @Override
+    @Transactional
+    public void acceptHideAndBlockUserArticleReport(final UserArticleReport userArticleReport){
+        setReportStatus(userArticleReport, ReportStatus.Type.APPROVED.get());
+        userArticleService.hide(userArticleReport.getReportedArticle());
+        userService.blockUser(userArticleReport.getReportedArticle().getUser());
+    }
+
+
+    @Override
+    @Transactional
+    public void rejectUserArticleReport(final UserArticleReport userArticleReport){
+        setReportStatus(userArticleReport, ReportStatus.Type.REJECTED.get());
+    }
+
+
+    @Override
+    @Transactional
+    public void rejectAndUnhideUserArticleReport(final UserArticleReport userArticleReport){
+        setReportStatus(userArticleReport, ReportStatus.Type.REJECTED.get());
+        userArticleService.unhide(userArticleReport.getReportedArticle());
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserArticleReport> getOpenArticleReportsPaginated(final int pageNum, final int pageSize){
+        LOGGER.debug("Searching for all open article reports.");
+        return userReportsDao.getOpenArticleReportsPaginated(pageNum, pageSize);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserArticleReport> getApprovedArticleReportsPaginated(final int pageNum, final int pageSize){
+        LOGGER.debug("Searching for all approved article reports.");
+        return userReportsDao.getApprovedArticleReportsPaginated(pageNum, pageSize);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserArticleReport> getRejectedArticleReportsPaginated(final int pageNum, final int pageSize){
+        LOGGER.debug("Searching for all rejected article reports.");
+        return userReportsDao.getRejectedArticleReportsPaginated(pageNum, pageSize);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserArticleReport> getAllArticleReportsPaginated(final int pageNum, final int pageSize){
+        LOGGER.debug("Searching for all article reports.");
+        return userReportsDao.getAllArticleReportsPaginated(pageNum, pageSize);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserArticleReport getArticleReportById(final long articleId){
+        LOGGER.debug("Searching for article report with id {}", articleId);
+        return userReportsDao.findArticleReport(articleId);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int pageNum, final int pageSize){
+        LOGGER.debug("Searching for all article reports with user {}.", user.getId());
+        return userReportsDao.getArticleReportsToUserPaginated(user, pageNum, pageSize);
+    }
 }

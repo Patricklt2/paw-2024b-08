@@ -201,4 +201,86 @@ public interface UserReportsService {
      * @param userThreadReport The report to be rejected.
      */
     void rejectAndUnhideUserThreadReport(final UserThreadReport userThreadReport);
+
+    /**
+     * Accepts a user article report and hides the associated article in the service.
+     *
+     * @param userArticleReport The report to be accepted.
+     */
+    void acceptAndHideUserArticleReport(final UserArticleReport userArticleReport);
+
+    /**
+     * Accepts a user article report, hides the associated article, and blocks the user who posted it in the service.
+     *
+     * @param userArticleReport The report to be accepted.
+     */
+    void acceptHideAndBlockUserArticleReport(final UserArticleReport userArticleReport);
+
+    /**
+     * Rejects a user article report without taking further action on the article or the user in the service.
+     *
+     * @param userArticleReport The report to be rejected.
+     */
+    void rejectUserArticleReport(final UserArticleReport userArticleReport);
+
+    /**
+     * Rejects a user article report and unhides the associated article if it was hidden in the service.
+     *
+     * @param userArticleReport The report to be rejected.
+     */
+    void rejectAndUnhideUserArticleReport(final UserArticleReport userArticleReport);
+
+    /**
+     * Retrieve all the open article reports in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of articles per page.
+     * @return A list of paginated article reports.
+     */
+    Pagination<UserArticleReport> getOpenArticleReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve all the approved article reports in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of articles per page.
+     * @return A list of paginated article reports.
+     */
+    Pagination<UserArticleReport> getApprovedArticleReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve all the rejected article reports in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of articles per page.
+     * @return A list of paginated article reports.
+     */
+    Pagination<UserArticleReport> getRejectedArticleReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve all the article reports in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of articles per page.
+     * @return A list of paginated article reports.
+     */
+    Pagination<UserArticleReport> getAllArticleReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve an article report by its id in the DB.
+     *
+     * @param articleId The report's id to search for.
+     * @return The report if found.
+     */
+    UserArticleReport getArticleReportById(final long articleId);
+
+    /**
+     * Retrieve paginated reports of articles associated with a specific user in the DB.
+     *
+     * @param user     The user whose article reports to retrieve.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of reports per page.
+     * @return A list of paginated article reports for the user.
+     */
+    Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int pageNum, final int pageSize);
 }
