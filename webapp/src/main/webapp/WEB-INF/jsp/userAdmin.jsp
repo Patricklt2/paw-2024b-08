@@ -243,6 +243,80 @@
                         </c:choose>
                     </div>
                     </c:when>
+                    <c:when test="${current_view == 'blockedThreads' || current_view == 'blockedAnswers'}">
+                    <div class="content-area">
+                        <div id="reports-list" class="content-block" style="display: block;">
+                            <h3 class="admin-section-titles"><spring:message code="page.admin.reports.accepted"/></h3>
+                            <div class="report-buttons">
+                                <button onclick="location.href='${pageContext.request.contextPath}/admin/blocked/threads';"><a><spring:message code="page.admin.reports.threads"/></a></button>
+                                <button onclick="location.href='${pageContext.request.contextPath}/admin/blocked/answers';"><a><spring:message code="page.admin.reports.answers"/></a></button>
+                            </div>
+                            <c:choose>
+                                <c:when test="${current_view == 'blockedThreads'}">
+                                    <div id="reported-threads-list">
+                                        <h4><spring:message code="page.admin.reports.threads.accepted"/></h4>
+                                        <div class="scrollable-container">
+                                            <c:forEach var="thread_report" items="${thread_reports}">
+                                                <div class="answer-report" id="<c:out value='${thread_report.id}' />">
+                                                    <div class="ar-body">
+                                                        <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${thread_report.reportedThread.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.threads.title"/>:</strong> <c:out value="${thread_report.reportedThread.title}"/></a></p>
+                                                        <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${thread_report.reportedThread.owner}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.threads.author"/>:</strong> <c:out value="${thread_report.reportedThread.owner}"/></a></p>
+                                                        <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${thread_report.reportReason}"/></p>
+
+                                                        <div class="ar-footer">
+                                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/blocked/threads/unblock?id=${thread_report.id}' />" method="POST" style="display: inline;">
+                                                                <spring:message code="page.admin.unblock.thread.confirm" var="unblockAnswer"/>
+                                                                <input type="hidden" name="itemId" value="1" />
+                                                                <button type="button" onclick="openConfirmationModal(this.form, '${acceptAndBlockConfirm}')"
+                                                                        class="accept-block-button"><spring:message code="page.admin.blocked.unblock"/></button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </c:forEach>
+                                        </div>
+                                        <jsp:include page="components/paging.jsp" >
+                                            <jsp:param name="urlPath" value="admin/reports/threads" />
+                                            <jsp:param name="totalPages" value="${pagination.totalPages}" />
+                                            <jsp:param name="searchParam" value="page" />
+                                        </jsp:include>
+                                    </div>
+                                </c:when>
+                                <c:when test="${current_view == 'blockedAnswers'}">
+                                    <div id="reported-answers-list" style="display: block;">
+                                        <h4><spring:message code="page.admin.reports.answers.accepted"/></h4>
+                                        <div class="scrollable-container">
+                                            <c:forEach var="answer_report" items="${answer_reports}">
+                                                <div class="answer-report" id="<c:out value='${answer_report.id}' />">
+                                                    <div class="ar-body">
+                                                        <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${answer_report.reportedAnswer.thread.id}/answer/${answer_report.reportedAnswer.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.body"/>:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></a></p>
+                                                        <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${answer_report.reportedAnswer.user.username}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.user.username}"/></a></p>
+                                                        <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${answer_report.reportReason}"/></p>
+
+                                                        <div class="ar-footer">
+                                                            <div class="ar-footer">
+                                                                <form action="<c:out value='${pageContext.request.contextPath}/admin/blocked/answers/unblock?id=${thread_report.id}' />" method="POST" style="display: inline;">
+                                                                    <spring:message code="page.admin.unblock.answer.confirm" var="unblockAnswer"/>
+                                                                    <input type="hidden" name="itemId" value="1" />
+                                                                    <button type="button" onclick="openConfirmationModal(this.form, '${acceptAndBlockConfirm}')"
+                                                                            class="accept-block-button"><spring:message code="page.admin.blocked.unblock"/></button>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </c:forEach>
+                                        </div>
+                                    </div>
+                                    <jsp:include page="components/paging.jsp" >
+                                        <jsp:param name="urlPath" value="admin/reports/answers" />
+                                        <jsp:param name="totalPages" value="${pagination.totalPages}" />
+                                        <jsp:param name="searchParam" value="page" />
+                                    </jsp:include>
+                                </c:when>
+                            </c:choose>
+                        </div>
+                        </c:when>
                     <c:when test="${current_view == 'threadsHistory' || current_view == 'answersHistory'}">
                     <div class="content-area">
                         <div id="reports-list" class="content-block" style="display: block;">
