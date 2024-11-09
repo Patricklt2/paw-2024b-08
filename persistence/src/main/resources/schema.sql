@@ -223,21 +223,21 @@ CREATE TABLE IF NOT EXISTS communities(
 );
 
 CREATE TABLE IF NOT EXISTS community_tags(
-     community_id   BIGINT,
-     tag_id         BIGINT,
+    community_id   BIGINT,
+    tag_id         BIGINT,
 
-     PRIMARY KEY (community_id, tag_id),
-     FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT,
-     FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE RESTRICT
+    PRIMARY KEY (community_id, tag_id),
+    FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS community_users(
-      community_id  BIGINT,
-      user_id       BIGINT,
+    community_id  BIGINT,
+    user_id       BIGINT,
 
-      PRIMARY KEY (community_id, user_id),
-      FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
-      FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT
+    PRIMARY KEY (community_id, user_id),
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
 CREATE OR REPLACE VIEW threads_view AS
