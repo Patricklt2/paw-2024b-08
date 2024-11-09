@@ -262,6 +262,46 @@ public class AdminPanelController {
         return new ModelAndView("redirect:/success");
     }
 
+    @RequestMapping(path="blocked/threads", method = RequestMethod.GET)
+    public ModelAndView adminPanelBlockedThreads(@RequestParam(defaultValue = "1") Integer page) {
+        ModelAndView mav = new ModelAndView("userAdmin");
+
+        final int bp = getSanitizedPage(page);
+        Pagination<UserThreadReport> reports = userReportsService.getApprovedThreadReportsPaginated(bp, PAGE_SIZE);
+        mav.addObject("current_view", "blockedThreads");
+        mav.addObject("thread_reports", reports.getContent());
+        mav.addObject("pagination", reports);
+        return mav;
+    }
+
+    @RequestMapping(path="blocked/answers", method = RequestMethod.GET)
+    public ModelAndView adminPanelBlockedAnswers(@RequestParam(defaultValue = "1") Integer page) {
+        ModelAndView mav = new ModelAndView("userAdmin");
+
+        final int bp = getSanitizedPage(page);
+        Pagination<UserAnswerReport> reports = userReportsService.getApprovedAnswerReportsPaginated(bp, PAGE_SIZE);
+        mav.addObject("current_view", "blockedAnswers");
+        mav.addObject("answer_reports", reports.getContent());
+        mav.addObject("pagination", reports);
+        return mav;
+    }
+
+    @RequestMapping(path="blocked/threads/unblock", method = RequestMethod.POST)
+    public ModelAndView adminPanelBlockedThreadsUnblock(@RequestParam("id") Integer id) {
+        UserThreadReport report = userReportsService.getThreadReportById(id);
+        userReportsService.rejectAndUnhideUserThreadReport(report);
+
+        return new ModelAndView("redirect:/success");
+    }
+
+    @RequestMapping(path="blocked/answers/unblock", method = RequestMethod.POST)
+    public ModelAndView adminPanelBlockedAnswersUnblock(@RequestParam("id") Integer id) {
+        UserAnswerReport report = userReportsService.getAnswerReportById(id);
+        userReportsService.rejectAndUnhideUserAnswerReport(report);
+
+        return new ModelAndView("redirect:/success");
+    }
+
     // #endregion
 
     // #region Utilities
