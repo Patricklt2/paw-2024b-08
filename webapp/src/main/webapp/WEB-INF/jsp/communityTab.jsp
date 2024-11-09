@@ -64,7 +64,9 @@
                             </c:otherwise>
                         </c:choose>
                     </div>
-                    <div class="community-description"><c:out value="${community.description}"/></div>
+                    <div class="community-description truncate-multiline">
+                        <c:out value="${community.description}" />
+                    </div>
                 </div>
             </div>
         </c:forEach>
@@ -75,3 +77,6 @@
 </body>
 
 </html>
+
+
+
