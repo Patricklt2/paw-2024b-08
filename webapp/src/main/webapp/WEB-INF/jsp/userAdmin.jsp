@@ -268,7 +268,7 @@
                                                             <form action="<c:out value='${pageContext.request.contextPath}/admin/blocked/threads/unblock?id=${thread_report.id}' />" method="POST" style="display: inline;">
                                                                 <spring:message code="page.admin.unblock.thread.confirm" var="unblockAnswer"/>
                                                                 <input type="hidden" name="itemId" value="1" />
-                                                                <button type="button" onclick="openConfirmationModal(this.form, '${acceptAndBlockConfirm}')"
+                                                                <button type="button" onclick="openConfirmationModal(this.form, '${unblockAnswer}')"
                                                                         class="accept-block-button"><spring:message code="page.admin.blocked.unblock"/></button>
                                                             </form>
                                                         </div>
@@ -299,7 +299,7 @@
                                                                 <form action="<c:out value='${pageContext.request.contextPath}/admin/blocked/answers/unblock?id=${thread_report.id}' />" method="POST" style="display: inline;">
                                                                     <spring:message code="page.admin.unblock.answer.confirm" var="unblockAnswer"/>
                                                                     <input type="hidden" name="itemId" value="1" />
-                                                                    <button type="button" onclick="openConfirmationModal(this.form, '${acceptAndBlockConfirm}')"
+                                                                    <button type="button" onclick="openConfirmationModal(this.form, '${unblockAnswer}')"
                                                                             class="accept-block-button"><spring:message code="page.admin.blocked.unblock"/></button>
                                                                 </form>
                                                             </div>
