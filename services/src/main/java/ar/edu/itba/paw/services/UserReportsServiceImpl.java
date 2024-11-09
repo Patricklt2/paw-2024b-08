@@ -245,7 +245,7 @@ public class UserReportsServiceImpl implements UserReportsService {
      */
     private void setReportStatus(UserArticleReport userArticleReport, ReportStatus status) {
         try {
-            LOGGER.debug("Setting thread report {} status to {}", userArticleReport, status);
+            LOGGER.debug("Setting article report {} status to {}", userArticleReport, status);
             userReportsDao.setReportStatus(userArticleReport, status);
             LOGGER.info("Set report {} to user {}", userArticleReport.getId(), status);
         } catch (InvalidEntryException e) {
@@ -269,13 +269,11 @@ public class UserReportsServiceImpl implements UserReportsService {
         userService.blockUser(userArticleReport.getReportedArticle().getUser());
     }
 
-
     @Override
     @Transactional
     public void rejectUserArticleReport(final UserArticleReport userArticleReport){
         setReportStatus(userArticleReport, ReportStatus.Type.REJECTED.get());
     }
-
 
     @Override
     @Transactional
@@ -284,14 +282,12 @@ public class UserReportsServiceImpl implements UserReportsService {
         userArticleService.unhide(userArticleReport.getReportedArticle());
     }
 
-
     @Override
     @Transactional(readOnly = true)
     public Pagination<UserArticleReport> getOpenArticleReportsPaginated(final int pageNum, final int pageSize){
         LOGGER.debug("Searching for all open article reports.");
         return userReportsDao.getOpenArticleReportsPaginated(pageNum, pageSize);
     }
-
 
     @Override
     @Transactional(readOnly = true)
@@ -300,14 +296,12 @@ public class UserReportsServiceImpl implements UserReportsService {
         return userReportsDao.getApprovedArticleReportsPaginated(pageNum, pageSize);
     }
 
-
     @Override
     @Transactional(readOnly = true)
     public Pagination<UserArticleReport> getRejectedArticleReportsPaginated(final int pageNum, final int pageSize){
         LOGGER.debug("Searching for all rejected article reports.");
         return userReportsDao.getRejectedArticleReportsPaginated(pageNum, pageSize);
     }
-
 
     @Override
     @Transactional(readOnly = true)
@@ -316,14 +310,12 @@ public class UserReportsServiceImpl implements UserReportsService {
         return userReportsDao.getAllArticleReportsPaginated(pageNum, pageSize);
     }
 
-
     @Override
     @Transactional(readOnly = true)
     public UserArticleReport getArticleReportById(final long articleId){
         LOGGER.debug("Searching for article report with id {}", articleId);
         return userReportsDao.findArticleReport(articleId);
     }
-
 
     @Override
     @Transactional(readOnly = true)

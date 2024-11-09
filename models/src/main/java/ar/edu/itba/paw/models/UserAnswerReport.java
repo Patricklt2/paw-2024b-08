@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models;
 
+import java.util.Date;
 import java.util.Objects;
 
 import javax.persistence.Column;
@@ -38,6 +39,22 @@ public class UserAnswerReport extends Report {
     public UserAnswerReport(final User user, final UserAnswer reportedAnswer, final String reportReason) {
         super(user, reportReason);
         this.reportedContent = reportedAnswer;
+    }
+
+    /**
+     * For testing Purposes
+     *
+     * @param id                Test Id
+     * @param user              Test user
+     * @param reportReason      Test reason
+     * @param reportDate        Test date
+     * @param reportStatus      Test status
+     * @param reportedContent   Test content
+     */
+    public UserAnswerReport(final long id, final User user, final String reportReason, final Date reportDate, final ReportStatus reportStatus, final UserAnswer reportedContent) {
+        super(user, reportReason, reportDate, reportStatus);
+        this.id = id;
+        this.reportedContent = reportedContent;
     }
 
     @Override

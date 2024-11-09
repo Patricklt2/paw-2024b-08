@@ -84,6 +84,26 @@ public class User implements Identified<Long> {
         this.language = language;
     }
 
+    /**
+     * For testing purposes
+     *
+     * @param email             Test email
+     * @param password          Test passwrd
+     * @param roles             Test roles
+     * @param profilePicture    Test pic
+     * @param communities       Test communities
+     * @param score             Test score
+     * @param upvoted           Test votes
+     */
+    public User(final String email, final String password, final Set<Roles> roles, final Image profilePicture,
+                final Set<Community> communities, final Score score, final Set<UserAnswer> upvoted) {
+        this(email, password, roles);
+        this.profilePicture = profilePicture;
+        this.communities = communities;
+        this.score = score;
+        this.upvoted = upvoted;
+    }
+
     @Override
     public Long getId() {
         return id;

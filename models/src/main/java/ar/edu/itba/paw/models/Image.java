@@ -40,6 +40,17 @@ public class Image implements Identified<Long> {
         this.content = content;
     }
 
+    /**
+     * For testing purposes
+     *
+     * @param id        Test id
+     * @param content   Test content
+     */
+    public Image(final long id, final byte[] content) {
+        this.id = id;
+        this.content = content;
+    }
+
     @Override
     public Long getId() {
         return id;

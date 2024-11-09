@@ -41,6 +41,21 @@ public class EmailValidation {
     }
 
     /**
+     * For testing purposes
+     *
+     * @param userId        Test uid
+     * @param user          Test user
+     * @param token         Test token
+     * @param createdAt     Test creation date
+     */
+    public EmailValidation(long userId, User user, String token, Date createdAt) {
+        this.userId = userId;
+        this.user = user;
+        this.token = token;
+        this.createdAt = createdAt;
+    }
+
+    /**
      * @return The identifier of the user to validate.
      */
     public long getUserId() {
