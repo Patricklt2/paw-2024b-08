@@ -79,9 +79,11 @@
         </jsp:include>
         </div>
 
-        <div class="thread-info">
-            <spring:message code="page.thread.closed.info" />
-        </div>
+        <c:if test="${thread.isClosed}">
+            <div class="thread-info">
+                <spring:message code="page.thread.closed.info" />
+            </div>
+        </c:if>
 
         <div class="button-and-sort-container">
             <div class="button-position">
