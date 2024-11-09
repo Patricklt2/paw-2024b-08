@@ -16,7 +16,7 @@ public class CreateCommunityForm {
 
     @NotEmpty
     @NotNull
-    @Size(max = 256, message = "{javax.validation.constraints.Size.max}")
+    @Size(max = 32, message = "{javax.validation.constraints.Size.max}")
     @Pattern(regexp = "^[a-zA-Z0-9_]+$", message = "{javax.validation.constraints.Pattern.community.name}")
     private String name;
 
