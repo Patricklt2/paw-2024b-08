@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.services.UserAnswerService;
+import ar.edu.itba.paw.services.UserReportsService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.form.AnswerForm;
@@ -29,6 +30,7 @@ public class UserThreadController {
     private final UserThreadService userThreadService;
     private final UserAnswerService userAnswerService;
     private final UserService userService;
+    private final UserReportsService userReportsService;
 
     private Pagination<UserAnswer> getThreadAnswers(final String order, final UserThread thread, final int page) {
         final Map<String, Supplier<Pagination<UserAnswer>>> ORDERS = Map.of(
@@ -42,10 +44,11 @@ public class UserThreadController {
 
     @Autowired
     public UserThreadController(UserAnswerService userAnswerService, UserThreadService userThreadService,
-            UserService userService) {
+            UserService userService, UserReportsService userReportsService) {
         this.userAnswerService = userAnswerService;
         this.userThreadService = userThreadService;
         this.userService = userService;
+        this.userReportsService = userReportsService;
     }
 
     @RequestMapping(path = "/thread/{threadId:\\d+}/postAnswer", method = RequestMethod.POST)
@@ -108,7 +111,7 @@ public class UserThreadController {
         if (user != null) {
             UserThread thread = userThreadService.findById(threadId);
             if (thread != null) {
-                userThreadService.reportUserThread(user, thread, reportForm.getReportBody());
+                userReportsService.reportUserThread(user, thread, reportForm.getReportBody());
             }
         }
         return new ModelAndView("redirect:/success");
@@ -130,7 +133,7 @@ public class UserThreadController {
         if (user != null) {
             UserAnswer answer = userAnswerService.findById(answerId);
             if (answer != null) {
-                userAnswerService.reportUserAnswer(user, answer, reportForm.getReportBody());
+                userReportsService.reportUserAnswer(user, answer, reportForm.getReportBody());
             }
         }
         return new ModelAndView("redirect:/success");

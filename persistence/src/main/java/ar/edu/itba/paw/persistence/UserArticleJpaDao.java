@@ -19,7 +19,6 @@ import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserArticle;
 import ar.edu.itba.paw.models.UserArticleHidden;
-import ar.edu.itba.paw.models.UserArticleReport;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 @Repository
@@ -74,20 +73,6 @@ public class UserArticleJpaDao implements UserArticleDao {
         } catch (IllegalArgumentException e) {
             throw new InvalidEntryException("Failed to unhide article", e);
         }
-    }
-
-    @Override
-    public UserArticleReport report(final User user, final UserArticle article, final String reason) {
-        final UserArticleReport data = new UserArticleReport(user, article, reason);
-
-        try {
-            em.persist(data);
-            em.flush();
-        } catch (PersistenceException e) {
-            throw new InvalidEntryException("Report already exists", e);
-        }
-
-        return data;
     }
 
     @Override

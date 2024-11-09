@@ -15,7 +15,10 @@ import ar.edu.itba.paw.models.UserArticleReport;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.persistence.UserArticleDao;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+@Service
 public class UserArticleServiceImpl implements UserArticleService {
     private final UserArticleDao userArticleDao;
 
@@ -35,6 +38,7 @@ public class UserArticleServiceImpl implements UserArticleService {
     }
 
     @Override
+    @Transactional
     public UserArticle create(final User user, final String title, final String body, final List<String> tags,
             final List<byte[]> attachments, final String community) {
         LOGGER.debug("Creating article for user {}", user);
@@ -84,12 +88,14 @@ public class UserArticleServiceImpl implements UserArticleService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public UserArticle find(final long id) {
         LOGGER.debug("Finding article with id {}", id);
         return userArticleDao.find(id);
     }
 
     @Override
+    @Transactional
     public void hide(final UserArticle article) {
         LOGGER.debug("Hiding article {}", article);
 
@@ -102,6 +108,7 @@ public class UserArticleServiceImpl implements UserArticleService {
     }
 
     @Override
+    @Transactional
     public void unhide(final UserArticle article) {
         LOGGER.debug("Unhiding article {}", article);
 
@@ -114,14 +121,7 @@ public class UserArticleServiceImpl implements UserArticleService {
     }
 
     @Override
-    public UserArticleReport report(final User user, final UserArticle article, final String reason) {
-        LOGGER.debug("Reporting article {} for user {}", article, user);
-        final UserArticleReport uar = userArticleDao.report(user, article, reason);
-        LOGGER.info("Reported article {} with id {}", article.getId(), uar.getId());
-        return uar;
-    }
-
-    @Override
+    @Transactional(readOnly = true)
     public Pagination<UserArticle> getByCommunityPaginatedCreatedAtAsc(final Community community, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Getting articles for community {} in page {} > order created at asc", community, pageNum);
@@ -129,6 +129,7 @@ public class UserArticleServiceImpl implements UserArticleService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Pagination<UserArticle> getByCommunityPaginatedCreatedAtDesc(final Community community, final int pageNum,
             final int pageSize) {
         LOGGER.debug("Getting articles for community {} in page {} > order created at desc", community, pageNum);

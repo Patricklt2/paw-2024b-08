@@ -90,43 +90,6 @@ public interface UserThreadDao {
     void unhide(final UserThread thread);
 
     /**
-     * Reports a thread in the DB.
-     *
-     * @param user           The user that is reporting the thread.
-     * @param reportedThread The thread that is being reported.
-     * @param reportReason   The reason for the report.
-     * @return The newly created report.
-     */
-    UserThreadReport reportUserThread(final User user, final UserThread reportedThread, final String reportReason);
-
-    /**
-     * Retrieves a thread report by its id in the DB.
-     *
-     * @param id The report's id to search for.
-     * @return The report if found.
-     */
-    UserThreadReport findThreadReport(final long id);
-
-    /**
-     * Retrieves the reports of a user's threads by its id in the DB.
-     *
-     * @param user  The user to search for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
-     * @return A list of paginated threads' reports.
-     */
-    Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize);
-
-    /**
-     * Set the status of a thread report in the DB.
-     *
-     * @param userThreadReport The report to set the status for.
-     * @param status           The status to set.
-     */
-    void setReportStatus(UserThreadReport userThreadReport, ReportStatus status);
-
-    /**
      * Retrieves a page of threads in the DB, ordered by creation date ascending.
      *
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -388,42 +351,6 @@ public interface UserThreadDao {
      * @throws IllegalArgumentException If the tags list is empty.
      */
     Pagination<UserThread> findByTagsIdsPaginatedHasSolutionDesc(final List<Long> tags, final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the open thread reports in the DB.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated thread reports
-     */
-    Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the approved thread reports in the DB.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated thread reports
-     */
-    Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the rejected thread reports in the DB.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated thread reports
-     */
-    Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the thread reports in the DB.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated thread reports
-     */
-    Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize);
 
     /**
      * Retrieve a random thread with potential to new answers in the DB.

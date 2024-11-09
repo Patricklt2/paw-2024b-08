@@ -143,44 +143,6 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional
-    public UserAnswerReport reportUserAnswer(final User user, final UserAnswer reportedAnswer,
-            final String reportReason) {
-        LOGGER.debug("Creating report by user {} to {}", user, reportedAnswer);
-        UserAnswerReport r = userAnswerDao.reportUserAnswer(user, reportedAnswer, reportReason);
-        LOGGER.info("Reported answer {}", r.getId());
-        return r;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public UserAnswerReport getAnswerReportById(final long id) {
-        LOGGER.debug("Searching for answer report with id {}", id);
-        return userAnswerDao.findAnswerReport(id);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize) {
-        LOGGER.debug("Searching for all answer reports with user {}.", user.getId());
-        return userAnswerDao.getAnswerReportsToUserPaginated(user, pageNum, pageSize);
-    }
-
-    @Override
-    @Transactional
-    public void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status) {
-        try {
-            LOGGER.debug("Setting answer report {} status to {}", userAnswerReport, status);
-            userAnswerDao.setReportStatus(userAnswerReport, status);
-            LOGGER.info("Set report {} to user {}", userAnswerReport.getId(), status);
-        } catch (InvalidEntryException e) {
-            LOGGER.error("Invalid report status", e);
-            throw new IllegalArgumentException("Invalid report status");
-        }
-    }
-
-    @Override
-    @Transactional
     public void hideAnswer(final UserAnswer answer) {
         try {
             userAnswerDao.hideAnswer(answer);
@@ -236,33 +198,5 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             final int pageSize) {
         LOGGER.debug("Searching for answers of answer {}", answer);
         return userAnswerDao.findByAnswerPaginated(answer, pageNum, pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for all open answer reports.");
-        return userAnswerDao.getOpenAnswerReportsPaginated(pageNum, pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for all approved answer reports.");
-        return userAnswerDao.getApprovedAnswerReportsPaginated(pageNum, pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for all rejected answer reports.");
-        return userAnswerDao.getRejectedAnswerReportsPaginated(pageNum, pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for all answer reports.");
-        return userAnswerDao.getAllAnswerReportsPaginated(pageNum, pageSize);
     }
 }

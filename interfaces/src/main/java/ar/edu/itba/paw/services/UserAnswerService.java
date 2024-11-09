@@ -90,43 +90,6 @@ public interface UserAnswerService {
     List<Long> getUpvotedAnswersIds(final User user, final UserThread thread);
 
     /**
-     * Adds a new report to the answer in the service.
-     *
-     * @param user           The user that is reporting.
-     * @param reportedAnswer The answer to report.
-     * @param reportReason   The reason for the report.
-     * @return The newly created report.
-     */
-    UserAnswerReport reportUserAnswer(final User user, final UserAnswer reportedAnswer, final String reportReason);
-
-    /**
-     * Get an answer report by id in the service.
-     *
-     * @param id The answer report's id to search for.
-     * @return The answer report if found.
-     */
-    UserAnswerReport getAnswerReportById(final long id);
-
-    /**
-     * Get all the answers' reports to a user in the service.
-     *
-     * @param user     The user to search for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
-     * @return A list of paginated answers' reports.
-     */
-    Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize);
-
-    /**
-     * Set the status of an answer report in the service.
-     *
-     * @param userAnswerReport The report to set the status for.
-     * @param status           The status to set.
-     */
-    void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status);
-
-    /**
      * Hide an answer in the service.
      *
      * @param answer The answer to be hidden.
@@ -199,40 +162,4 @@ public interface UserAnswerService {
      * @return The Paginated answers to the answer if found.
      */
     Pagination<UserAnswer> findByAnswerPaginated(final UserAnswer answer, final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the open answer reports in the Service.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of answers per page.
-     * @return A list of paginated answer reports
-     */
-    Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the approved answer reports in the Service.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of answers per page.
-     * @return A list of paginated answer reports
-     */
-    Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the rejected answer reports in the Service.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of answers per page.
-     * @return A list of paginated answer reports
-     */
-    Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the answer reports in the Service.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of answers per page.
-     * @return A list of paginated answer reports
-     */
-    Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int pageNum, final int pageSize);
 }

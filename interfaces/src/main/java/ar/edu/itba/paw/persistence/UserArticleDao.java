@@ -53,17 +53,6 @@ public interface UserArticleDao {
     void unhide(final UserArticle article);
 
     /**
-     * Report an article in the DB.
-     *
-     * @param user    The user that is reporting the article.
-     * @param article The article to report.
-     * @param reason  The reason for the report.
-     * @return The newly created UserArticleReport.
-     * @throws InvalidEntryException If the report already exists in the DB.
-     */
-    UserArticleReport report(final User user, final UserArticle article, final String reason);
-
-    /**
      * Retrieves a page of community articles in the DB, ordered by creation date
      * ascending.
      *

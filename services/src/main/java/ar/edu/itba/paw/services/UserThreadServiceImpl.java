@@ -143,44 +143,6 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
-    @Transactional
-    public UserThreadReport reportUserThread(final User user, final UserThread reportedThread,
-            final String reportReason) {
-        LOGGER.debug("Creating report by user {} to {}", user, reportedThread);
-        UserThreadReport r = userThreadDao.reportUserThread(user, reportedThread, reportReason);
-        LOGGER.info("Reported thread {}", r.getId());
-        return r;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize) {
-        LOGGER.debug("Searching for all thread reports for user {}.", user);
-        return userThreadDao.getThreadReportsToUserPaginated(user, pageNum, pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public UserThreadReport getThreadReportById(final long reportId) {
-        LOGGER.debug("Searching for thread report with id {}", reportId);
-        return userThreadDao.findThreadReport(reportId);
-    }
-
-    @Override
-    @Transactional
-    public void setReportStatus(UserThreadReport userThreadReport, ReportStatus status) {
-        try {
-            LOGGER.debug("Setting thread report {} status to {}", userThreadReport, status);
-            userThreadDao.setReportStatus(userThreadReport, status);
-            LOGGER.info("Set report {} to user {}", userThreadReport.getId(), status);
-        } catch (InvalidEntryException e) {
-            LOGGER.error("Invalid report status", e);
-            throw new IllegalArgumentException("Invalid report status");
-        }
-    }
-
-    @Override
     @Transactional(readOnly = true)
     public Pagination<UserThread> getPaginatedCreatedAtAsc(final int pageNum, final int pageSize) {
         LOGGER.debug("Getting all threads paginated > order createdAt ASC");
@@ -370,34 +332,6 @@ public class UserThreadServiceImpl implements UserThreadService {
         LOGGER.debug("Searching for threads with tags {} > order correct answer DESC", tags);
         return userThreadDao.findByTagsIdsPaginatedHasSolutionDesc(tags.stream().map(Tag::getId).toList(), pageNum,
                 pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for all open thread reports.");
-        return userThreadDao.getOpenThreadReportsPaginated(pageNum, pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for all approved thread reports.");
-        return userThreadDao.getApprovedThreadReportsPaginated(pageNum, pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for all rejected thread reports.");
-        return userThreadDao.getRejectedThreadReportsPaginated(pageNum, pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for all thread reports.");
-        return userThreadDao.getAllThreadReportsPaginated(pageNum, pageSize);
     }
 
     @Override

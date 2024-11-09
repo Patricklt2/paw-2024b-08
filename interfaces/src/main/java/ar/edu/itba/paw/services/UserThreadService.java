@@ -94,43 +94,6 @@ public interface UserThreadService {
     void markCorrect(final UserThread thread, final UserAnswer answer);
 
     /**
-     * Reports a thread in the service.
-     *
-     * @param user           The user that is reporting the thread.
-     * @param reportedThread The thread that is being reported.
-     * @param reportReason   The reason for the report.
-     * @return The newly created report.
-     */
-    UserThreadReport reportUserThread(final User user, final UserThread reportedThread, final String reportReason);
-
-    /**
-     * Get a thread report by its id in the service.
-     * 
-     * @param reportId The report's id to search for.
-     * @return The report if found.
-     */
-    UserThreadReport getThreadReportById(final long reportId);
-
-    /**
-     * Get all the user's thread with reports in the service.
-     *
-     * @param user   The user to search for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
-     * @return
-     */
-    Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize);
-
-    /**
-     * Set the status of a thread report in the service.
-     *
-     * @param userThreadReport The report to set the status for.
-     * @param status           The status to set.
-     */
-    void setReportStatus(UserThreadReport userThreadReport, ReportStatus status);
-
-    /**
      * Retrieves a page of threads in the Service, ordered by creation date
      * ascending.
      *
@@ -397,42 +360,6 @@ public interface UserThreadService {
      * @throws IllegalArgumentException If the tags list is empty.
      */
     Pagination<UserThread> findByTagsPaginatedHasSolutionDesc(final List<Tag> tags, final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the open thread reports in the Service.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated thread reports
-     */
-    Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the approved thread reports in the Service.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated thread reports
-     */
-    Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the rejected thread reports in the Service.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated thread reports
-     */
-    Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the thread reports in the Service.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated thread reports
-     */
-    Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize);
 
     /**
      * Retrieve a random thread with potential to new answers in the service.

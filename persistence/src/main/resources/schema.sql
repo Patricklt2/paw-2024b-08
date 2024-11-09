@@ -367,9 +367,9 @@ CREATE OR REPLACE VIEW articles_view AS
 SELECT a.*,
     (ah.article_id IS NOT NULL) AS is_hidden
 FROM articles a
-    LEFT JOIN article_hidden ah ON a.id = ah.thread_id
+    LEFT JOIN article_hidden ah ON a.id = ah.article_id
 GROUP BY a.id,
-    ah.thread_id;
+    ah.article_id;
 
 CREATE INDEX IF NOT EXISTS idx_thread_reports_report_status ON thread_reports (report_status);
 

@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.services.UserAnswerService;
+import ar.edu.itba.paw.services.UserReportsService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 
@@ -22,13 +23,15 @@ public class AdminPanelController {
     private final UserService userService;
     private final UserAnswerService userAnswerService;
     private final UserThreadService userThreadService;
+    private final UserReportsService userReportsService;
 
     @Autowired
     public AdminPanelController(UserService userService, UserAnswerService userAnswerService,
-            UserThreadService userThreadService) {
+            UserThreadService userThreadService, UserReportsService userReportsService) {
         this.userService = userService;
         this.userAnswerService = userAnswerService;
         this.userThreadService = userThreadService;
+        this.userReportsService = userReportsService;
     }
 
     private static final int PAGE_SIZE = 15;
@@ -128,7 +131,7 @@ public class AdminPanelController {
         mav.addObject("current_view", "threadsHistory");
         mav.addObject("tp", getSanitizedPage(tp));
         mav.addObject("user", user);
-        Pagination<UserThreadReport> pagination = userThreadService.getThreadReportsToUserPaginated(user, tp, PAGE_SIZE);
+        Pagination<UserThreadReport> pagination = userReportsService.getThreadReportsToUserPaginated(user, tp, PAGE_SIZE);
         mav.addObject("answer_reports", pagination.getContent());
         mav.addObject("pagination", pagination);
         return mav;
@@ -140,7 +143,7 @@ public class AdminPanelController {
         final int tp = getSanitizedPage(page);
         mav.addObject("current_view", "threads");
         mav.addObject("tp", getSanitizedPage(tp));
-        Pagination<UserThreadReport> pagination = userThreadService.getOpenThreadReportsPaginated(tp, PAGE_SIZE);
+        Pagination<UserThreadReport> pagination = userReportsService.getOpenThreadReportsPaginated(tp, PAGE_SIZE);
         mav.addObject("thread_reports", pagination.getContent());
         mav.addObject("pagination", pagination);
         return mav;
@@ -151,12 +154,12 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        UserThreadReport report = userThreadService.getThreadReportById(id);
+        UserThreadReport report = userReportsService.getThreadReportById(id);
         if (Objects.nonNull(report)) {
             UserThread thread = report.getReportedThread();
             userThreadService.hideThread(thread);
             userService.blockUser(thread.getUser());
-            userThreadService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
+            userReportsService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
         }
 
         return new ModelAndView("redirect:/success");
@@ -167,11 +170,11 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        UserThreadReport report = userThreadService.getThreadReportById(id);
+        UserThreadReport report = userReportsService.getThreadReportById(id);
         if (Objects.nonNull(report)) {
             UserThread thread = report.getReportedThread();
             userThreadService.hideThread(thread);
-            userThreadService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
+            userReportsService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
         }
 
         return new ModelAndView("redirect:/success");
@@ -182,10 +185,10 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        UserThreadReport report = userThreadService.getThreadReportById(id);
+        UserThreadReport report = userReportsService.getThreadReportById(id);
         if (Objects.nonNull(report)) {
             // UserThread thread = report.getReportedThread();
-            userThreadService.setReportStatus(report, ReportStatus.Type.REJECTED.get());
+            userReportsService.setReportStatus(report, ReportStatus.Type.REJECTED.get());
         }
 
         return new ModelAndView("redirect:/success");
@@ -206,7 +209,7 @@ public class AdminPanelController {
         mav.addObject("current_view", "answersHistory");
         mav.addObject("ap", getSanitizedPage(ap));
         mav.addObject("user", user);
-        Pagination<UserAnswerReport> pagination = userAnswerService.getAnswerReportsToUserPaginated(user, ap, PAGE_SIZE);
+        Pagination<UserAnswerReport> pagination = userReportsService.getAnswerReportsToUserPaginated(user, ap, PAGE_SIZE);
         mav.addObject("answer_reports", pagination.getContent());
         mav.addObject("pagination", pagination);
         return mav;
@@ -218,7 +221,7 @@ public class AdminPanelController {
         final int ap = getSanitizedPage(page);
         mav.addObject("current_view", "answers");
         mav.addObject("ap", getSanitizedPage(ap));
-        Pagination<UserAnswerReport> pagination = userAnswerService.getOpenAnswerReportsPaginated(ap, PAGE_SIZE);
+        Pagination<UserAnswerReport> pagination = userReportsService.getOpenAnswerReportsPaginated(ap, PAGE_SIZE);
         mav.addObject("answer_reports", pagination.getContent());
         mav.addObject("pagination", pagination);
         return mav;
@@ -229,12 +232,12 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        UserAnswerReport report = userAnswerService.getAnswerReportById(id);
+        UserAnswerReport report = userReportsService.getAnswerReportById(id);
         if (Objects.nonNull(report)) {
             UserAnswer answer = report.getReportedAnswer();
             userAnswerService.hideAnswer(answer);
             userService.blockUser(answer.getUser());
-            userAnswerService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
+            userReportsService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
         }
 
         return new ModelAndView("redirect:/success");
@@ -245,12 +248,12 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        UserAnswerReport report = userAnswerService.getAnswerReportById(id);
+        UserAnswerReport report = userReportsService.getAnswerReportById(id);
 
         if (Objects.nonNull(report)) {
             UserAnswer answer = report.getReportedAnswer();
             userAnswerService.hideAnswer(answer);
-            userAnswerService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
+            userReportsService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
         }
 
         return new ModelAndView("redirect:/success");
@@ -261,11 +264,11 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        UserAnswerReport report = userAnswerService.getAnswerReportById(id);
+        UserAnswerReport report = userReportsService.getAnswerReportById(id);
 
         if (Objects.nonNull(report)) {
             // UserAnswer answer = report.getReportedAnswer();
-            userAnswerService.setReportStatus(report, ReportStatus.Type.REJECTED.get());
+            userReportsService.setReportStatus(report, ReportStatus.Type.REJECTED.get());
         }
 
         return new ModelAndView("redirect:/success");
