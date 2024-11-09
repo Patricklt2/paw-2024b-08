@@ -24,6 +24,7 @@
                 <li id="users" onclick="location.href='${pageContext.request.contextPath}/admin/users';" style="cursor: pointer;" class="${current_view == 'users' ? 'menu-item selected' : 'menu-item not-selected'}"><a class="admin-menu-options" ><spring:message code="page.admin.users"/></a></li>
                 <li id="blocked-users" onclick="location.href='${pageContext.request.contextPath}/admin/blockedUsers';" class="${current_view == 'blockedUsers' ? 'menu-item selected' : 'menu-item not-selected'}"><a class="admin-menu-options"><spring:message code="page.admin.blockedUsers"/></a></li>
                 <li id="reports" onclick="location.href='${pageContext.request.contextPath}/admin/reports/threads';" class="${(current_view == 'threads' || current_view == 'answers') ? 'menu-item selected' : 'menu-item not-selected'}"><a class="admin-menu-options"><spring:message code="page.admin.reports"/></a></li>
+                <li id="blocked" onclick="location.href='${pageContext.request.contextPath}/admin/blocked/threads';" class="${(current_view == 'blockedThreads' || current_view == 'blockedAnswers') ? 'menu-item selected' : 'menu-item not-selected'}"><a class="admin-menu-options"><spring:message code="page.admin.reports.accepted"/></a></li>
             </ul>
         </div>
 

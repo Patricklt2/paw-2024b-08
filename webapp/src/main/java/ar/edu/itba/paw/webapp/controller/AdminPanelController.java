@@ -289,7 +289,15 @@ public class AdminPanelController {
     @RequestMapping(path="blocked/threads/unblock", method = RequestMethod.POST)
     public ModelAndView adminPanelBlockedThreadsUnblock(@RequestParam("id") Integer id) {
         UserThreadReport report = userReportsService.getThreadReportById(id);
-        userReportsService.rejectUserThreadReport(report);
+        userReportsService.rejectAndUnhideUserThreadReport(report);
+
+        return new ModelAndView("redirect:/success");
+    }
+
+    @RequestMapping(path="blocked/answers/unblock", method = RequestMethod.POST)
+    public ModelAndView adminPanelBlockedAnswersUnblock(@RequestParam("id") Integer id) {
+        UserAnswerReport report = userReportsService.getAnswerReportById(id);
+        userReportsService.rejectAndUnhideUserAnswerReport(report);
 
         return new ModelAndView("redirect:/success");
     }
