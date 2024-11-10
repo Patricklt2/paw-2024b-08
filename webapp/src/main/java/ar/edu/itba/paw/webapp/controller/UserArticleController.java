@@ -41,7 +41,7 @@ public class UserArticleController {
 
     @RequestMapping(path="/community/{community}/articles/create", method = RequestMethod.GET)
     public ModelAndView createArticle(@PathVariable("community") String community,
-                                      @Valid @ModelAttribute("createArticle") CreateArticleForm form,
+                                      @ModelAttribute("createArticle") CreateArticleForm form,
                                       BindingResult errors) {
         if (userService.getCurrentUser() == null) {
             return new ModelAndView("redirect:/login");
@@ -54,7 +54,7 @@ public class UserArticleController {
         return mav;
     }
 
-    @RequestMapping(path = "/community/{community}/articles/create/{community}" , method = RequestMethod.POST)
+    @RequestMapping(path = "/community/{community}/articles/create" , method = RequestMethod.POST)
     public ModelAndView createArticlePost(@PathVariable String community,
                                          @Valid @ModelAttribute("createArticle") CreateArticleForm form,
                                          BindingResult errors) {
