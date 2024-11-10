@@ -66,11 +66,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers(HttpMethod.GET, "/thread/{id}")
                         .access((authentication, context) -> ad.canSeeThread(
                                 Long.parseLong(context.getVariables().get("id"))))
-                        // Probably to be removed
-                        .requestMatchers(HttpMethod.POST, "/thread/{id}/selectAnswer")
-                        .access((authentication, context) -> ad.ownsThread(authentication.get(),
-                                Long.parseLong(context.getVariables().get("id"))))
-                        .requestMatchers(HttpMethod.POST, "/thread/{threadId}/answer/{answerId}/selectAnswer")
+                        .requestMatchers(HttpMethod.POST, "/thread/{threadId}/answer/{answerId}")
                         .access((authentication, context) -> ad.canSelectAnswer(authentication.get(),
                                 Long.parseLong(context.getVariables().get("threadId")),
                                 Long.parseLong(context.getVariables().get("answerId"))))

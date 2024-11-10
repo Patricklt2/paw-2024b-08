@@ -171,25 +171,7 @@ public class UserThreadController {
         return new ModelAndView("redirect:/?deleted");
     }
 
-    @Deprecated(forRemoval = true)
-    @RequestMapping(path = "/thread/{threadId:\\d+}/selectAnswer", method = RequestMethod.POST)
-    public ModelAndView threadViewPost(@PathVariable long threadId,
-            @RequestParam("selectedAnswer") long selectedAnswer,
-            @ModelAttribute("postAnswer") AnswerForm answerForm,
-            BindingResult errors) {
-
-        UserThread thread = userThreadService.findById(threadId);
-        UserAnswer answer = userAnswerService.findById(selectedAnswer);
-
-        if (answer != null && thread != null && Objects.equals(answer.getThread(), thread)
-                && answer.getLevel() == 0) {
-            userThreadService.markCorrect(thread, answer);
-        }
-
-        return new ModelAndView("redirect:/success");
-    }
-
-    @RequestMapping(path = "/thread/{threadId:\\d+}/answer/{answerId:\\d+}/selectAnswer", method = RequestMethod.POST)
+    @RequestMapping(path = "/thread/{threadId:\\d+}/answer/{answerId:\\d+}", method = RequestMethod.POST)
     public ModelAndView threadSelectAnswer(@PathVariable long threadId, @PathVariable long answerId) {
         UserThread thread = userThreadService.findById(threadId);
         UserAnswer answer = userAnswerService.findById(answerId);
