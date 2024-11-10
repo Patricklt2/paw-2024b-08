@@ -68,7 +68,7 @@ public class UserArticleController {
         final UserArticle t = userArticleService.create(user, form.getTitle(), form.getBody(), form.getTags(),
                 form.getAttachmentsBytes(), community);
 
-        return new ModelAndView("redirect:/articles/" + t.getId());
+        return new ModelAndView("redirect:/community/{community}/articles/" + t.getId());
     }
 
     @RequestMapping(path = "/community/{community}/articles/{articleId:\\d+}", method = RequestMethod.GET)
@@ -85,7 +85,6 @@ public class UserArticleController {
 
         boolean ownsArticle = article.getUser() == userService.getCurrentUser();
         mav.addObject("ownsArticle", ownsArticle);
-
         mav.addObject("community", com);
 
         return mav;
@@ -95,19 +94,30 @@ public class UserArticleController {
     public ModelAndView articles(@PathVariable String community,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "newest") String order) {
+
+        if (page <= 0) {
+            page = 1;
+        }
+
         Community com = communityService.findByName(community);
 
+        int p = page;
         Map<String, Function<Integer, Pagination<UserArticle>>> orderBy = Map.of(
-                "newest", (p) -> userArticleService.getByCommunityPaginatedCreatedAtDesc(com, 15, PAGE_SIZE),
-                "oldest", (p) -> userArticleService.getByCommunityPaginatedCreatedAtAsc(com, 15, PAGE_SIZE));
+                "newest", (a) -> userArticleService.getByCommunityPaginatedCreatedAtDesc(com, p, PAGE_SIZE),
+                "oldest", (a) -> userArticleService.getByCommunityPaginatedCreatedAtAsc(com, p, PAGE_SIZE));
 
         Pagination<UserArticle> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
+        Pagination<User> communityUsers = userService.getAllUsersByCommunityPaginated(1, 100, com);
+        User user = userService.getCurrentUser();
 
         ModelAndView mav = new ModelAndView("communityArticles");
 
+        mav.addObject("communityUsers", communityUsers.getContent());
+        mav.addObject("hasUserRole", user != null && user.isUser());
         mav.addObject("pagination", pagination);
         mav.addObject("articles", pagination.getContent());
         mav.addObject("community", com);
+        mav.addObject("user", user);
 
         return mav;
     }

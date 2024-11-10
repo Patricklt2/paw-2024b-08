@@ -1,25 +1,3 @@
-<%-- Usage --%>
-<%--
-<c:set var="thread_tags" value="${thread.tags}" scope="request" />
-<!-- Optional if showBody is false -->
-<c:set var="thread_attachments" value="${thread.attachments}" scope="request" />
-<jsp:include page="components/thread.jsp" >
-    <jsp:param name="id" value="123" />
-    <jsp:param name="title" value="La pregunta del año" />
-    <jsp:param name="body" value="Necesito saber cuál es la pregunta del año" />
-    <jsp:param name="username" value="ITBA" />
-    <jsp:param name="answerCount" value="3" />
-    <jsp:param name="createdAt" value="300000000" />
-    <!-- Optional if showBody is false -->
-    <jsp:param name="hidden" value="true" />
-
-    <jsp:param name="showBody" value="false" />
-    <jsp:param name="linked" value="true" />
-    <!-- ${thread.complete != null} -->
-    <jsp:param name="answered" value="false" />
-</jsp:include>
---%>
-
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 

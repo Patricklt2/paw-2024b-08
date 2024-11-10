@@ -14,7 +14,7 @@
 </head>
 <body>
 <jsp:include page="components/navbar.jsp">
-    <jsp:param name="current" value="thread"/>
+    <jsp:param name="current" value="article"/>
 </jsp:include>
 <main>
     <section class="questions-list">
@@ -40,8 +40,8 @@
             </div>
 
 
-        <c:set var="thread_tags" value="${article.tags}" scope="request" />
-        <c:set var="thread_attachments" value="${article.attachments}" scope="request" />
+        <c:set var="article_tags" value="${article.tags}" scope="request" />
+        <c:set var="article_attachments" value="${article.attachments}" scope="request" />
         <jsp:include page="components/article.jsp" >
             <jsp:param name="title" value="${article.title}" />
             <jsp:param name="body" value="${article.body}" />

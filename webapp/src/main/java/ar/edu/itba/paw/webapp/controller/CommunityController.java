@@ -105,7 +105,6 @@ public class CommunityController {
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);
         mav.addObject("community", community);
-        mav.addObject("articles", articles.getContent());
         mav.addObject("user", user);
 
         return mav;
