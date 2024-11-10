@@ -81,8 +81,8 @@ public class UserArticleJpaDao implements UserArticleDao {
             final int pageSize) {
         final List<Long> ids = em.createNativeQuery("""
                         SELECT a.id
-                        FROM articles_view
-                        WHERE community = :community
+                        FROM articles_view a
+                        WHERE a.community_id = :community
                             AND is_hidden = FALSE
                         ORDER BY created_at ASC
                 """)
@@ -107,7 +107,7 @@ public class UserArticleJpaDao implements UserArticleDao {
                 FROM (
                     SELECT id
                     FROM articles_view
-                    WHERE community = :community
+                    WHERE community_id = :community
                         AND is_hidden = FALSE
                     GROUP BY id
                 ) AS useless
@@ -125,8 +125,8 @@ public class UserArticleJpaDao implements UserArticleDao {
             final int pageSize) {
         final List<Long> ids = em.createNativeQuery("""
                         SELECT a.id
-                        FROM articles_view
-                        WHERE community = :community
+                        FROM articles_view a
+                        WHERE community_id = :community
                             AND is_hidden = FALSE
                         ORDER BY created_at DESC
                 """)
@@ -151,7 +151,7 @@ public class UserArticleJpaDao implements UserArticleDao {
                 FROM (
                     SELECT id
                     FROM articles_view
-                    WHERE community = :community
+                    WHERE community_id = :community
                         AND is_hidden = FALSE
                     GROUP BY id
                 ) AS useless
