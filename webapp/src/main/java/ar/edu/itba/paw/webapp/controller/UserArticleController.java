@@ -80,7 +80,9 @@ public class UserArticleController {
     }
 
     @RequestMapping(path = "/community/{community}/articles/{articleId:\\d+}", method = RequestMethod.GET)
-    public ModelAndView articleView(@PathVariable String community, @PathVariable long articleId) {
+    public ModelAndView articleView(@PathVariable String community, @PathVariable long articleId,
+            @ModelAttribute("reportForm") ReportForm reportForm,
+            BindingResult reportErrors) {
         Community com = communityService.findByName(community);
 
         if (com == null) {
