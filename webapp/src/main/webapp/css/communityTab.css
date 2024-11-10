@@ -38,7 +38,7 @@
 
 main {
     display: flex;
-    justify-content: center; /* Centra el contenedor en la página */
+    justify-content: center;
 }
 
 .community-cards-container {

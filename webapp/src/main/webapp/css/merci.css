@@ -29,14 +29,12 @@ section p {
 section a {
     text-align: center;
     font-size: 18px;
-    margin-top: 2px;
-
+    margin: 2px 0 20px;
     color: #F6F6F6;
     padding: 10px 20px;
     background: #015689;
     border: 1px solid #015689;
     border-radius: 50px;
-    margin: 20px 0;
     display: inline-block;
     font-weight: bold;
     text-decoration: none;
