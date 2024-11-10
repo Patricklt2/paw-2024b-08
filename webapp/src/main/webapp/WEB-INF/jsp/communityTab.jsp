@@ -41,14 +41,14 @@
         <c:forEach var="community" items="${communities.content}">
             <div class="community-card">
                 <a href="${pageContext.request.contextPath}/community/${community.community}">
-                <img src="<c:out value="${pageContext.request.contextPath}/api/images/${community.communityPicture}"/>"
-                     alt="<c:out value="${community.community}"/>"
+                <img src="<c:out value='${pageContext.request.contextPath}/api/images/${community.communityPicture}'/>"
+                     alt="<c:out value='${community.community}'/>"
                      class="community-logo"/>
                 </a>
                 <div class="community-details">
                     <div class="community-card-top">
                         <div class="community-info">
-                            <a href="${pageContext.request.contextPath}/community/${community.community}"
+                            <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}' />"
                                class="${community.community.length() > 46 ?  'extra-large-community-header' :
                                (community.community.length() > 38 ?  'bigger-community-header' :
                                (community.community.length() > 26 ? 'big-community-header' : 'normal-community-header'))}">

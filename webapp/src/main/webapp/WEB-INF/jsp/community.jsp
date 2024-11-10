@@ -17,9 +17,9 @@
 </jsp:include>
 <main>
     <div class="community-card">
-        <a href="${pageContext.request.contextPath}/community/${community.community}">
-            <img src="<c:out value="${pageContext.request.contextPath}/api/images/${community.communityPicture}"/>"
-                 alt="<c:out value="${community.community}"/>"
+        <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}' />">
+            <img src="<c:out value='${pageContext.request.contextPath}/api/images/${community.communityPicture}' />"
+                 alt="<c:out value='${community.community}' />"
                  class="community-logo"/>
         </a>
         <div class="community-details">
@@ -28,14 +28,14 @@
                     <a class="${community.community.length() > 46 ?  'extra-large-community-header' :
                         (community.community.length() > 38 ?  'bigger-community-header' :
                         (community.community.length() > 26 ? 'big-community-header' : 'normal-community-header'))}"
-                        href="${pageContext.request.contextPath}/community/${community.community}">
+                        href="<c:out value='${pageContext.request.contextPath}/community/${community.community}' />">
                         <c:out value="${community.community}"/>
                     </a>
                     <div class="follow-count" onclick="openFollowersModal()">
-                        <span><spring:message code="community.followers" arguments="${community.followerCount}"/></span>
+                        <span><spring:message code="community.followers" arguments="${community.followerCount}" htmlEscape="true" /></span>
                     </div>
                     <div class="post-count">
-                        <span><spring:message code="community.posts" arguments="${community.postsCount}"/></span>
+                        <span><spring:message code="community.posts" arguments="${community.postsCount}" htmlEscape="true" /></span>
                     </div>
                 </div>
 
@@ -66,10 +66,10 @@
                     </a>
                 </c:when>
                 <c:when test="${hasUserRole}">
-                    <a href="${pageContext.request.contextPath}/community/${community.community}/articles/create">
+                    <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}/articles/create' />">
                         <button class="community-question-button"><spring:message code="community.create.article" /></button>
                     </a>
-                    <a href="${pageContext.request.contextPath}/community/${community.community}/create">
+                    <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}/create' />">
                         <button class="community-question-button"><spring:message code="community.create.thread" /></button>
                     </a>
                 </c:when>
@@ -102,13 +102,13 @@
                         <div class="profile-picture">
                             <c:choose>
                                 <c:when test="${follower.position == 1}">
-                                    <img src="<c:out value='${pageContext.request.contextPath}/resources/gold_laurel.png' />" alt="Gold Laurel" class="laurel-overlay">
+                                    <img src="${pageContext.request.contextPath}/resources/gold_laurel.png" alt="Gold Laurel" class="laurel-overlay">
                                 </c:when>
                                 <c:when test="${follower.position == 2}">
-                                    <img src="<c:out value='${pageContext.request.contextPath}/resources/silver_laurel.png' />" alt="Silver Laurel" class="laurel-overlay">
+                                    <img src="${pageContext.request.contextPath}/resources/silver_laurel.png" alt="Silver Laurel" class="laurel-overlay">
                                 </c:when>
                                 <c:when test="${follower.position == 3}">
-                                    <img src="<c:out value='${pageContext.request.contextPath}/resources/bronze_laurel.png' />" alt="Bronze Laurel" class="laurel-overlay">
+                                    <img src="${pageContext.request.contextPath}/resources/bronze_laurel.png" alt="Bronze Laurel" class="laurel-overlay">
                                 </c:when>
                             </c:choose>
                             <c:choose>
