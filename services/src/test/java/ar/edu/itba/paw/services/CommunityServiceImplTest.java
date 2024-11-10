@@ -94,4 +94,35 @@ public class CommunityServiceImplTest {
         Assert.assertNotNull(community);
         Assert.assertEquals(COMMUNITY, community);
     }
+
+    @Test
+    public void testSetCommunityPicture(){
+        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
+
+        communityService.setCommunityPicture(COMMUNITY, BYTES);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testSetCommunityPictureInvalid(){
+        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
+
+        Mockito.doThrow(IllegalArgumentException.class).when(communityJdbcDaoMock).setCommunityPicture(COMMUNITY, IMG);
+
+        communityService.setCommunityPicture(COMMUNITY, BYTES);
+    }
+
+    @Test
+    public void testOpen(){
+        communityService.openCommunity(COMMUNITY);
+    }
+
+    @Test
+    public void testClose(){
+        communityService.closeCommunity(COMMUNITY);
+    }
+
+    @Test
+    public void testDelete(){
+        communityService.deleteCommunity(COMMUNITY);
+    }
 }

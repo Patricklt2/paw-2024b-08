@@ -128,6 +128,32 @@ public class UserThreadServiceImplTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void testMarkCorrectInvalid() {
+        Mockito.doThrow(IllegalArgumentException.class).when(userThreadDaoMock).markCorrect(THREAD, OTHER_ANSWER);
+
         userThreadService.markCorrect(THREAD, OTHER_ANSWER);
+    }
+
+    @Test
+    public void testHide() {
+        userThreadService.hideThread(THREAD);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testHideInvalid() {
+        Mockito.doThrow(IllegalArgumentException.class).when(userThreadDaoMock).hide(THREAD);
+
+        userThreadService.hideThread(THREAD);
+    }
+
+    @Test
+    public void testClose() {
+        userThreadService.closeThread(THREAD);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testCloseInvalid() {
+        Mockito.doThrow(IllegalArgumentException.class).when(userThreadDaoMock).close(THREAD);
+
+        userThreadService.closeThread(THREAD);
     }
 }

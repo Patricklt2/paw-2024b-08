@@ -8,6 +8,7 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import org.mockito.Answers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -142,5 +143,17 @@ public class UserAnswerServiceImplTest {
 
         UserAnswer userAnswer = userAnswerService.findById(ID);
         Assert.assertNull(userAnswer);
+    }
+
+    @Test
+    public void testHide() {
+        userAnswerService.hideAnswer(answer);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testHideInvalid() {
+        Mockito.doThrow(IllegalArgumentException.class).when(userAnswerDaoMock).hideAnswer(answer);
+
+        userAnswerService.hideAnswer(answer);
     }
 }
