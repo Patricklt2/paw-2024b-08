@@ -2,6 +2,8 @@ package ar.edu.itba.paw.services;
 
 import java.util.Set;
 
+import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -11,9 +13,6 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import ar.edu.itba.paw.models.Languages;
-import ar.edu.itba.paw.models.Roles;
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
 import ar.edu.itba.paw.persistence.UserJdbcDao;
@@ -25,8 +24,20 @@ public class UserServiceImplTest {
     private static final String PASSWORD = "123";
     private static final String HASHED = "321";
     private static final Languages LANG = Languages.Type.EN.get();
+    private static final String TITLE = "testing";
+    private static final String BODY = "testing BODY";
+
+    private static final byte[] BYTES = { (byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47, (byte) 0x40 };
+
+    private static final Image IMG = new Image(BYTES);
 
     private static final User USER = new User(EMAIL, HASHED, Set.of(Roles.Type.USER.get()));
+
+    private final static Community COMMUNITY = new Community(USER, IMG, TITLE, Set.of(), BODY);
+
+    private final static Roles ROLES_USER = Roles.Type.USER.get();
+    private final static Roles ROLES_ADMIN = Roles.Type.ADMIN.get();
+    private final static Roles ROLES_BLOCKED = Roles.Type.BLOCKED.get();
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -39,6 +50,9 @@ public class UserServiceImplTest {
 
     @Mock
     private PasswordEncoder encoderMock;
+
+    @Mock
+    private ImageService imageServiceMock;
 
     @Test
     public void testCreate() {
@@ -115,5 +129,107 @@ public class UserServiceImplTest {
 
         Assert.assertNotNull(hash);
         Assert.assertEquals(HASHED, hash);
+    }
+
+    @Test
+    public void testSetProfilePicture() {
+        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
+        userService.setUserPicture(USER, BYTES);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testSetProfilePictureInvalid() {
+        Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
+        Mockito.doThrow(InvalidEntryException.class).when(userDaoMock).setUserPicture(USER, IMG);
+
+        userService.setUserPicture(USER, BYTES);
+    }
+
+    @Test
+    public void testSetPreferredLanguage() {
+        userService.setPreferredLanguage(USER, LANG.toString());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testSetPreferredLanguageInvalid() {
+        Mockito.doThrow(InvalidEntryException.class).when(userDaoMock).setPreferredLanguage(USER, LANG);
+
+        userService.setPreferredLanguage(USER, LANG.toString());
+    }
+
+    @Test
+    public void testUnfollowCommunity() {
+        userService.unfollowCommunity(USER, COMMUNITY);
+    }
+
+    @Test(expected = NotFoundException.class)
+    public void testUnfollowCommunityInvalid() {
+        Mockito.doThrow(InvalidEntryException.class).when(userDaoMock).removeUserCommunity(USER, COMMUNITY);
+
+        userService.unfollowCommunity(USER, COMMUNITY);
+    }
+
+    @Test
+    public void testFollowCommunity() {
+        userService.followCommunity(USER, COMMUNITY);
+    }
+
+    @Test(expected = NotFoundException.class)
+    public void testFollowCommunityInvalid() {
+        Mockito.doThrow(InvalidEntryException.class).when(userDaoMock).setUserCommunity(USER, COMMUNITY);
+
+        userService.followCommunity(USER, COMMUNITY);
+    }
+
+
+    @Test
+    public void testBlock() {
+        userService.blockUser(USER);
+    }
+
+    @Test(expected = NotFoundException.class)
+    public void testBlockInvalid() {
+        Mockito.doThrow(InvalidEntryException.class).when(userDaoMock).setUserRole(USER, ROLES_BLOCKED);
+
+        userService.blockUser(USER);
+    }
+
+
+    @Test
+    public void testUnblock() {
+        userService.unblockUser(USER);
+    }
+
+    @Test(expected = NotFoundException.class)
+    public void testUnblockInvalid() {
+        Mockito.doThrow(InvalidEntryException.class).when(userDaoMock).removeUserRole(USER, ROLES_BLOCKED);
+
+        userService.unblockUser(USER);
+    }
+
+
+    @Test
+    public void testMakeAdmin() {
+        userService.makeAdmin(USER);
+    }
+
+    @Test(expected = NotFoundException.class)
+    public void testMakeAdminInvalid() {
+        Mockito.doThrow(InvalidEntryException.class).when(userDaoMock).setUserRole(USER, ROLES_ADMIN);
+
+        userService.makeAdmin(USER);
+    }
+
+
+    @Test
+    public void testRemoveAdmin() {
+        userService.removeAdmin(USER);
+    }
+
+    @Test(expected = NotFoundException.class)
+    public void testRemoveAdminInvalid() {
+        Mockito.doThrow(InvalidEntryException.class).when(userDaoMock).removeUserRole(USER, ROLES_ADMIN);
+
+        userService.removeAdmin(USER);
     }
 }

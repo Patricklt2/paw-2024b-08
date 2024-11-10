@@ -284,6 +284,34 @@ public class WebUserAuthDecision {
     }
 
     /**
+     * Checks if the user can report an article
+     *
+     * @implNote
+     *           1. The user must be logged in<br>
+     *           2. The user must be a validated and non-blocked user<br>
+     *           3. The article must exist<br>
+     *           4. The article must not be hidden<br>
+     *
+     * @param auth     The authentication object
+     * @param articleId The thread id to check
+     * @return The decision
+     */
+    public AuthorizationDecision canReportArticle(Authentication auth, long articleId) {
+        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
+            return new AuthorizationDecision(false);
+        }
+
+        User user = details.getUser();
+        UserArticle article = ars.find(articleId);
+
+        if (article == null) {
+            throw new NotFoundException("Article");
+        }
+
+        return new AuthorizationDecision(user.isUser() && !user.isBlocked() && !article.isHidden());
+    }
+
+    /**
      * Checks if the user can reply to an answer
      * 
      * @implNote
@@ -551,6 +579,19 @@ public class WebUserAuthDecision {
                 && user.isInCommunity(community));
     }
 
+    /**
+     * Checks if the user can close a community
+     *
+     * @implNote
+     *           1. The user must be logged in<br>
+     *           2. The user must be an admin<br>
+     *           3. The community must exist<br>
+     *           4. The community must be open<br>
+     *
+     * @param auth The authentication object
+     * @param name The community name to check
+     * @return The decision
+     */
     public AuthorizationDecision canCloseCommunity(Authentication auth, String name) {
         if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
             return new AuthorizationDecision(false);

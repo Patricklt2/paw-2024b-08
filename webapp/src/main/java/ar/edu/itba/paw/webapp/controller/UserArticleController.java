@@ -128,7 +128,7 @@ public class UserArticleController {
         return mav;
     }
 
-    @RequestMapping(path = "/community/{community}/articles/{articleId:\\d+/report}", method = RequestMethod.POST)
+    @RequestMapping(path = "/community/{community}/articles/{articleId:\\d+}/report", method = RequestMethod.POST)
     public ModelAndView reportArticle(@PathVariable String community, @PathVariable long articleId,
                                       @RequestParam(defaultValue = "1") Integer page,
                                       @RequestParam(defaultValue = "desc") String order,

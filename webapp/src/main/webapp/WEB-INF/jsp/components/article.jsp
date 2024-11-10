@@ -21,7 +21,7 @@
             <div class="article-options">
                 <button class="options-button" aria-label="Options">&#x22EE;</button>
                 <div class="options-menu">
-                    <button class="options-menu-button" onclick="openReportModal('<c:out value='${pageContext.request.contextPath}/community/${param.community}//articles/${param.id}/report' />')">
+                    <button class="options-menu-button" onclick="openReportModal('<c:out value='${pageContext.request.contextPath}/community/${param.community}/articles/${param.id}/report' />')">
                         <spring:message code="community.thread.report"/>
                     </button>
                     <c:choose>
