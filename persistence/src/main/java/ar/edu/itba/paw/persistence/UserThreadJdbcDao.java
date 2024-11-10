@@ -536,7 +536,42 @@ public class UserThreadJdbcDao implements UserThreadDao {
         } catch (NoResultException e) {
             return null;
         }
-    };
+    }
+
+    @Override
+    public UserThread getRandomThreadInCommunity(final Community community){
+        final long total = (long) Objects
+                .requireNonNull(em.createQuery("""
+                        SELECT COUNT(*)
+                        FROM UserThread
+                        WHERE isHidden = FALSE
+                            AND correct IS NULL
+                            AND UserThread.community = :community
+                        """, Long.class)
+                        .setParameter("community", community)
+                        .getSingleResult());
+
+        if (total == 0) {
+            return null;
+        }
+
+        final long offset = (long) (Math.random() * total);
+
+        try {
+            return em.createQuery("""
+                    FROM UserThread
+                    WHERE isHidden = FALSE
+                        AND correct IS NULL
+                        AND UserThread.community = :community
+                    """, UserThread.class)
+                    .setParameter("community", community)
+                    .setFirstResult((int) offset)
+                    .setMaxResults(1)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        }
+    }
 
     private enum Orders {
         CreatedAtAsc("createdAt", "created_at"),

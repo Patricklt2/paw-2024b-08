@@ -339,4 +339,10 @@ public class UserThreadServiceImpl implements UserThreadService {
         LOGGER.debug("Searching for a random thread.");
         return userThreadDao.getRandomThread();
     }
+
+    @Override
+    public UserThread getRandomThreadInCommunity(final Community community){
+        LOGGER.debug("Searching for a random thread in community {}", community);
+        return userThreadDao.getRandomThreadInCommunity(community);
+    }
 }
