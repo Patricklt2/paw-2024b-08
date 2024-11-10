@@ -25,9 +25,7 @@
         <div class="community-details">
             <div class="community-card-top">
                 <div class="community-info">
-                    <a class="${community.community.length() > 46 ?  'extra-large-community-header' :
-                        (community.community.length() > 38 ?  'bigger-community-header' :
-                        (community.community.length() > 26 ? 'big-community-header' : 'normal-community-header'))}"
+                    <a class="normal-community-header"
                        href="<c:out value='${pageContext.request.contextPath}/community/${community.community}' />">
                         <c:out value="${community.community}"/>
                     </a>
@@ -36,6 +34,9 @@
                     </div>
                     <div class="post-count">
                         <span><spring:message code="community.posts" arguments="${community.postsCount}" htmlEscape="true" /></span>
+                    </div>
+                    <div class="post-count">
+                        <span><spring:message code="community.articles" arguments="${community.articleCount}" htmlEscape="true" /></span>
                     </div>
                 </div>
 
@@ -128,6 +129,7 @@
     </div>
 
 </main>
+<jsp:include page="components/footer.jsp" />
 </body>
 </html>
 <script>

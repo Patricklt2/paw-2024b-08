@@ -4,8 +4,8 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/components/article.css">
 
 <article class="article-container">
-    <div class="article-header">
-            <h2 class="article-title">
+    <div class="${articleLocation == "articleList" ? 'article-header' : 'article-header-view'}">
+            <h2 class="${articleLocation == "articleList" ? 'article-title' : 'article-headline'}">
                 <c:choose>
                     <c:when test="${param.linked}">
                         <a href="<c:out value='${pageContext.request.contextPath}/community/${param.community}/articles/${param.id}' />" class="title-link">
@@ -20,8 +20,23 @@
         </a>
     </div>
 
-    <p class="article-content"><c:out value="${param.body}" /></p>
-
+    <p class="${articleLocation == "articleList" ? 'article-content' : 'article-text'}"><c:out value="${param.body}" /></p>
+    <c:if test="${articleLocation == 'articleView'}">
+        <div class="attachments">
+            <c:if test="${!param.hidden}">
+                <c:forEach var="id" items="${requestScope.article_attachments}">
+                    <img src="<c:out value='${pageContext.request.contextPath}/api/images/${id}' />" alt="attachment" class="attachment" />
+                </c:forEach>
+            </c:if>
+        </div>
+    </c:if>
+    <div class="thread-tags-container">
+        <c:forEach var="tag" items="${requestScope.article_tags}">
+            <a href="<c:out value='${pageContext.request.contextPath}/tags?t=${tag.tag}' />" class="tag">
+                #<spring:message code="tags.value.${tag.tag}" htmlEscape="true" />
+            </a>
+        </c:forEach>
+    </div>
     <div class="article-footer">
         <a class="name-profile-pic" href="<c:out value='${pageContext.request.contextPath}/user/${param.username}' />">
             <c:out value="${param.username}"/>
@@ -40,10 +55,11 @@
                 </c:choose>
                 <c:choose>
                     <c:when test="${param.profilePicture != 0}">
-                        <img class="profile-picture-thread-resize" src="<c:out value='${pageContext.request.contextPath}/api/images/${param.profilePicture}' />" alt="Profile Picture" />
+                        <img class="${articleLocation == "articleList" ? 'profile-picture-thread-resize' : 'profile-picture-thread-resize-article'}"
+                             src="<c:out value='${pageContext.request.contextPath}/api/images/${param.profilePicture}' />" alt="Profile Picture" />
                     </c:when>
                     <c:otherwise>
-                        <span class="initial" data-initial="<c:out value='${param.username.substring(0, 1).toUpperCase()}' />">
+                        <span class="${articleLocation == "articleList" ? 'initial' : 'initial-article'}" data-initial="<c:out value='${param.username.substring(0, 1).toUpperCase()}' />">
                             <c:out value="${param.username.substring(0, 1).toUpperCase()}" />
                         </span>
                     </c:otherwise>
@@ -69,6 +85,14 @@
         });
 
         document.querySelectorAll(".initial").forEach(element => {
+            const initial = element.getAttribute("data-initial");
+            if (initial) {
+                element.style.backgroundColor = getColorByInitial(initial);
+                element.style.color = "#FFFFFF";
+            }
+        });
+
+        document.querySelectorAll(".initial-article").forEach(element => {
             const initial = element.getAttribute("data-initial");
             if (initial) {
                 element.style.backgroundColor = getColorByInitial(initial);

@@ -47,6 +47,7 @@
         <jsp:param name="profilePicture" value="${article.user.profilePicture}" />
         <jsp:param name="linked" value="true" />
         <jsp:param name="community" value="${param.community}" />
+        <jsp:param name="attachment" value="${article.attachments}"/>
       </jsp:include>
     </c:forEach>
   </c:if>

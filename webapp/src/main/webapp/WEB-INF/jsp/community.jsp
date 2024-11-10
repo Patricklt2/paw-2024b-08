@@ -35,6 +35,9 @@
                     <div class="post-count">
                         <span><spring:message code="community.posts" arguments="${community.postsCount}" htmlEscape="true" /></span>
                     </div>
+                    <div class="post-count">
+                        <span><spring:message code="community.articles" arguments="${community.articleCount}" htmlEscape="true" /></span>
+                    </div>
                 </div>
 
                 <c:choose>
@@ -127,6 +130,7 @@
     </div>
 
 </main>
+<jsp:include page="components/footer.jsp" />
 </body>
 </html>
 <script>
