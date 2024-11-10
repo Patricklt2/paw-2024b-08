@@ -113,16 +113,26 @@ public class UserArticleServiceImplTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void testHide() {
+    public void testHideInvalid() {
         Mockito.doThrow(IllegalArgumentException.class).when(userArticleDaoMock).hide(ARTICLE);
 
         userArticleService.hide(ARTICLE);
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void testUnhide() {
+    public void testUnhideInvalid() {
         Mockito.doThrow(IllegalArgumentException.class).when(userArticleDaoMock).unhide(ARTICLE);
 
+        userArticleService.unhide(ARTICLE);
+    }
+
+    @Test
+    public void testHide() {
+        userArticleService.hide(ARTICLE);
+    }
+
+    @Test
+    public void testUnhide() {
         userArticleService.unhide(ARTICLE);
     }
 }

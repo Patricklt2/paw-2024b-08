@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.Tag;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
+import ar.edu.itba.paw.models.exceptions.TagExistsException;
 import ar.edu.itba.paw.persistence.TagJdbcDao;
 import org.junit.Assert;
 import org.junit.Test;
@@ -107,5 +110,21 @@ public class TagServiceImplTest {
         List<Tag> tags = tagService.getTags(List.of());
 
         Assert.assertTrue(tags.isEmpty());
+    }
+
+    @Test
+    public void testCreate() {
+        Mockito.when(tagDaoMock.create(TAG_NAME1)).thenReturn(TAG1);
+        Tag tag = tagService.create(TAG_NAME1);
+
+        Assert.assertNotNull(tag);
+        Assert.assertEquals(TAG1, tag);
+    }
+
+    @Test(expected = TagExistsException.class)
+    public void testInvalidCreate() {
+        Mockito.doThrow(InvalidEntryException.class).when(tagDaoMock).create(TAG_NAME1);
+
+        tagService.create(TAG_NAME1);
     }
 }
