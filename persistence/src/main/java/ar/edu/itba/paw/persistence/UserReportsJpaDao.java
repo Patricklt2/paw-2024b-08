@@ -149,7 +149,7 @@ public class UserReportsJpaDao implements UserReportsDao {
 
         final List<UserAnswerReport> reports = em.createQuery("""
                 FROM UserAnswerReport
-                WHERE id = :ids
+                WHERE id IN :ids
                 ORDER BY reportDate DESC
                 """, UserAnswerReport.class)
                 .setParameter("ids", reportIds)
