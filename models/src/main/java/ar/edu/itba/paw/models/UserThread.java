@@ -140,6 +140,10 @@ public class UserThread extends UserContent {
         return isClosed;
     }
 
+    public boolean isClosed() {
+        return getIsClosed();
+    }
+
     /**
      * @return The correct answer to the thread, or null if there
      *         is no correct answer.

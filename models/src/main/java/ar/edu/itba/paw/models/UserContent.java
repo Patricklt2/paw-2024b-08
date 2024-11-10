@@ -84,6 +84,10 @@ public abstract class UserContent implements Identified<Long>, WithAttachments {
         return isHidden;
     }
 
+    public boolean isHidden() {
+        return getIsHidden();
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj)

@@ -174,6 +174,10 @@ public class Community implements Identified<Long> {
         return isClosed;
     }
 
+    public boolean isClosed() {
+        return getIsClosed();
+    }
+
     /**
      * @return The associated tags.
      */
