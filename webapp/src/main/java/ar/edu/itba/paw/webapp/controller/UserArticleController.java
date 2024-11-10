@@ -39,7 +39,7 @@ public class UserArticleController {
         return tagService.getAll();
     }
 
-    @RequestMapping(path="/{community}/articles/create", method = RequestMethod.GET)
+    @RequestMapping(path="/community/{community}/articles/create", method = RequestMethod.GET)
     public ModelAndView createArticle(@PathVariable("community") String community,
                                       @Valid @ModelAttribute("createArticle") CreateArticleForm form,
                                       BindingResult errors) {
@@ -50,10 +50,11 @@ public class UserArticleController {
         final ModelAndView mav = new ModelAndView("createArticle");
 
         mav.addObject("tagList", tagList());
+        mav.addObject("community", community);
         return mav;
     }
 
-    @RequestMapping(path = "/{community}/articles/create/{community}" , method = RequestMethod.POST)
+    @RequestMapping(path = "/community/{community}/articles/create/{community}" , method = RequestMethod.POST)
     public ModelAndView createArticlePost(@PathVariable String community,
                                          @Valid @ModelAttribute("createArticle") CreateArticleForm form,
                                          BindingResult errors) {
@@ -77,7 +78,7 @@ public class UserArticleController {
         return new ModelAndView("redirect:/article/" + t.getId());
     }
 
-    @RequestMapping(path = "/{community}/articles/{articleId:\\d+}", method = RequestMethod.GET)
+    @RequestMapping(path = "/community/{community}/articles/{articleId:\\d+}", method = RequestMethod.GET)
     public ModelAndView articleView(@PathVariable String community, @PathVariable long articleId) {
         Community com = communityService.findByName(community);
 
@@ -96,7 +97,7 @@ public class UserArticleController {
         return mav;
     }
 
-    @RequestMapping(path = "/{community}/articles", method = RequestMethod.GET)
+    @RequestMapping(path = "/community/{community}/articles", method = RequestMethod.GET)
     public ModelAndView articles(@PathVariable String community,
                                  @RequestParam(defaultValue = "1") Integer page,
                                  @RequestParam(defaultValue = "newest") String order) {

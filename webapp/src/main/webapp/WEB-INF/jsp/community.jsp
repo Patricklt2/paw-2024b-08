@@ -62,8 +62,11 @@
                     </a>
                 </c:when>
                 <c:when test="${hasUserRole}">
-                    <a href="${pageContext.request.contextPath}/community/${community.community}/create">
+                    <a href="${pageContext.request.contextPath}/community/${community.community}/articles/create">
                         <button class="community-question-button"><spring:message code="community.create.article" /></button>
+                    </a>
+                    <a href="${pageContext.request.contextPath}/community/${community.community}/create">
+                        <button class="community-question-button"><spring:message code="community.create.thread" /></button>
                     </a>
                 </c:when>
             </c:choose>

@@ -88,6 +88,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers(HttpMethod.POST, "/user/{username}/**")
                         .access((authentication, context) -> ad.ownsProfile(authentication.get(),
                                 context.getVariables().get("username")))
+                        .requestMatchers("/community/{community}/articles/create").hasAuthority(Roles.Type.USER.toString())
                         .requestMatchers("/logout").authenticated()
                         .requestMatchers("/admin/**").hasAuthority(Roles.Type.ADMIN.toString())
                         .requestMatchers("/admin/users/makeAdmin").hasAuthority(Roles.Type.ROOT_ADMIN.toString())
