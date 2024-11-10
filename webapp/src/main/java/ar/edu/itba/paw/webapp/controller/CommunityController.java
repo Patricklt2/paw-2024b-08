@@ -98,8 +98,6 @@ public class CommunityController {
 
         User user = userService.getCurrentUser();
 
-        Pagination<UserArticle> articles = articleService.getByCommunityPaginatedCreatedAtAsc(community, page, 15);
-
         mav.addObject("communityUsers", communityUsers.getContent());
         mav.addObject("hasUserRole", user != null && user.isUser());
         mav.addObject("userthread", pagination.getContent());

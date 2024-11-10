@@ -25,9 +25,7 @@
         <div class="community-details">
             <div class="community-card-top">
                 <div class="community-info">
-                    <a class="${community.community.length() > 46 ?  'extra-large-community-header' :
-                        (community.community.length() > 38 ?  'bigger-community-header' :
-                        (community.community.length() > 26 ? 'big-community-header' : 'normal-community-header'))}"
+                    <a class="normal-community-header"
                         href="<c:out value='${pageContext.request.contextPath}/community/${community.community}' />">
                         <c:out value="${community.community}"/>
                     </a>
@@ -66,9 +64,6 @@
                     </a>
                 </c:when>
                 <c:when test="${hasUserRole}">
-                    <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}/articles/create' />">
-                        <button class="community-question-button"><spring:message code="community.create.article" /></button>
-                    </a>
                     <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}/create' />">
                         <button class="community-question-button"><spring:message code="community.create.thread" /></button>
                     </a>
@@ -76,9 +71,12 @@
             </c:choose>
         </div>
     </c:if>
-
+    <div class="section-buttons">
+        <button class="section-clicked"><a><spring:message code="community.landing.threads"/></a></button>
+        <button class="section-unclicked" onclick="location.href='${pageContext.request.contextPath}/community/${community.community}/articles';"><a><spring:message code="community.landing.articles"/></a></button>
+    </div>
     <div class="articles-container">
-        <spring:message code="page.landing.featured" var="title" />
+        <spring:message code="community.landing.featured.threads" var="title" htmlEscape="true" />
         <c:set var="threads" value="${userthread}" scope="request" />
         <jsp:include page="components/threadList.jsp">
             <jsp:param name="title" value="${title}" />
