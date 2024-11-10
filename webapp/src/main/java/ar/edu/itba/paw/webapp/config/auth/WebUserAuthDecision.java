@@ -550,4 +550,19 @@ public class WebUserAuthDecision {
         return new AuthorizationDecision(!community.isClosed() && user.isUser() && !user.isBlocked()
                 && user.isInCommunity(community));
     }
+
+    public AuthorizationDecision canCloseCommunity(Authentication auth, String name) {
+        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
+            return new AuthorizationDecision(false);
+        }
+
+        User user = details.getUser();
+        Community community = cs.findByName(name);
+
+        if (community == null) {
+            throw new NotFoundException("Community");
+        }
+
+        return new AuthorizationDecision(!community.isClosed() && user.isAdmin());
+    }
 }

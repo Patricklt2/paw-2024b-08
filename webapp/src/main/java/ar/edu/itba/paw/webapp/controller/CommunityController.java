@@ -134,4 +134,13 @@ public class CommunityController {
 
         return new ModelAndView("redirect:/community/" + name);
     }
+
+    @RequestMapping(path = "/{name}/close", method = RequestMethod.POST)
+    public ModelAndView closeCommunity(@PathVariable String name) {
+        Community community = communityService.findByName(name);
+
+        communityService.closeCommunity(community);
+
+        return new ModelAndView("redirect:/community");
+    }
 }
