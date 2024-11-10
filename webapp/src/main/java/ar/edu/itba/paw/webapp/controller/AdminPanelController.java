@@ -1,10 +1,8 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserReportsService;
 import ar.edu.itba.paw.services.UserService;
-import ar.edu.itba.paw.services.UserThreadService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -21,16 +19,11 @@ import java.util.Objects;
 @RequestMapping("/admin")
 public class AdminPanelController {
     private final UserService userService;
-    private final UserAnswerService userAnswerService;
-    private final UserThreadService userThreadService;
     private final UserReportsService userReportsService;
 
     @Autowired
-    public AdminPanelController(UserService userService, UserAnswerService userAnswerService,
-            UserThreadService userThreadService, UserReportsService userReportsService) {
+    public AdminPanelController(UserService userService, UserReportsService userReportsService) {
         this.userService = userService;
-        this.userAnswerService = userAnswerService;
-        this.userThreadService = userThreadService;
         this.userReportsService = userReportsService;
     }
 
@@ -121,7 +114,8 @@ public class AdminPanelController {
     // #region Thread
 
     @RequestMapping(path = "{username}/reports/threads", method = RequestMethod.GET)
-    public ModelAndView adminPanelReportHistoryThreads(@RequestParam(defaultValue = "1") Integer page, @PathVariable String username) {
+    public ModelAndView adminPanelReportHistoryThreads(@RequestParam(defaultValue = "1") Integer page,
+            @PathVariable String username) {
         ModelAndView mav = new ModelAndView("userAdmin");
         User user = userService.findByUsername(username);
         if (user == null) {
@@ -131,7 +125,8 @@ public class AdminPanelController {
         mav.addObject("current_view", "threadsHistory");
         mav.addObject("tp", getSanitizedPage(tp));
         mav.addObject("user", user);
-        Pagination<UserThreadReport> pagination = userReportsService.getThreadReportsToUserPaginated(user, tp, PAGE_SIZE);
+        Pagination<UserThreadReport> pagination = userReportsService.getThreadReportsToUserPaginated(user, tp,
+                PAGE_SIZE);
         mav.addObject("answer_reports", pagination.getContent());
         mav.addObject("pagination", pagination);
         return mav;
@@ -193,7 +188,8 @@ public class AdminPanelController {
     // #region Answer
 
     @RequestMapping(path = "{username}/reports/answers", method = RequestMethod.GET)
-    public ModelAndView adminPanelUserReportHistoryAnswer(@RequestParam(defaultValue = "1") Integer page, @PathVariable String username) {
+    public ModelAndView adminPanelUserReportHistoryAnswer(@RequestParam(defaultValue = "1") Integer page,
+            @PathVariable String username) {
         ModelAndView mav = new ModelAndView("userAdmin");
         User user = userService.findByUsername(username);
         if (user == null) {
@@ -203,7 +199,8 @@ public class AdminPanelController {
         mav.addObject("current_view", "answersHistory");
         mav.addObject("ap", getSanitizedPage(ap));
         mav.addObject("user", user);
-        Pagination<UserAnswerReport> pagination = userReportsService.getAnswerReportsToUserPaginated(user, ap, PAGE_SIZE);
+        Pagination<UserAnswerReport> pagination = userReportsService.getAnswerReportsToUserPaginated(user, ap,
+                PAGE_SIZE);
         mav.addObject("answer_reports", pagination.getContent());
         mav.addObject("pagination", pagination);
         return mav;
@@ -262,7 +259,7 @@ public class AdminPanelController {
         return new ModelAndView("redirect:/success");
     }
 
-    @RequestMapping(path="blocked/threads", method = RequestMethod.GET)
+    @RequestMapping(path = "blocked/threads", method = RequestMethod.GET)
     public ModelAndView adminPanelBlockedThreads(@RequestParam(defaultValue = "1") Integer page) {
         ModelAndView mav = new ModelAndView("userAdmin");
 
@@ -274,7 +271,7 @@ public class AdminPanelController {
         return mav;
     }
 
-    @RequestMapping(path="blocked/answers", method = RequestMethod.GET)
+    @RequestMapping(path = "blocked/answers", method = RequestMethod.GET)
     public ModelAndView adminPanelBlockedAnswers(@RequestParam(defaultValue = "1") Integer page) {
         ModelAndView mav = new ModelAndView("userAdmin");
 
@@ -286,7 +283,7 @@ public class AdminPanelController {
         return mav;
     }
 
-    @RequestMapping(path="blocked/threads/unblock", method = RequestMethod.POST)
+    @RequestMapping(path = "blocked/threads/unblock", method = RequestMethod.POST)
     public ModelAndView adminPanelBlockedThreadsUnblock(@RequestParam("id") Integer id) {
         UserThreadReport report = userReportsService.getThreadReportById(id);
         userReportsService.rejectAndUnhideUserThreadReport(report);
@@ -294,7 +291,7 @@ public class AdminPanelController {
         return new ModelAndView("redirect:/success");
     }
 
-    @RequestMapping(path="blocked/answers/unblock", method = RequestMethod.POST)
+    @RequestMapping(path = "blocked/answers/unblock", method = RequestMethod.POST)
     public ModelAndView adminPanelBlockedAnswersUnblock(@RequestParam("id") Integer id) {
         UserAnswerReport report = userReportsService.getAnswerReportById(id);
         userReportsService.rejectAndUnhideUserAnswerReport(report);

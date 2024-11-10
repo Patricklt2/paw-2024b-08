@@ -4,7 +4,6 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.services.*;
 import ar.edu.itba.paw.webapp.form.CreateCommunityForm;
 
-import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -29,7 +28,7 @@ public class CommunityController {
 
     @Autowired
     public CommunityController(CommunityService communityService, UserService userService, TagService tagService,
-                               UserThreadService threadService, UserArticleService articleService) {
+            UserThreadService threadService, UserArticleService articleService) {
         this.communityService = communityService;
         this.userService = userService;
         this.tagService = tagService;
@@ -103,7 +102,7 @@ public class CommunityController {
                 "least_answers", (p) -> threadService.getByCommunityPaginatedAnswerCountAsc(p, 15, community));
 
         Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
-        Pagination<User> communityUsers = userService.getAllUsersByCommunityPaginated(1,100, community);
+        Pagination<User> communityUsers = userService.getAllUsersByCommunityPaginated(1, 100, community);
 
         User user = userService.getCurrentUser();
 
