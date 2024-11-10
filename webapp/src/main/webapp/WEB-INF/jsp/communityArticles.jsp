@@ -79,7 +79,7 @@
     <div class="articles-container">
         <spring:message code="community.landing.featured" var="title" htmlEscape="true" />
         <c:set var="articles" value="${articles}" scope="request" />
-        <jsp:include page="components/threadList.jsp">
+        <jsp:include page="components/articleList.jsp">
             <jsp:param name="title" value="${title}" />
             <jsp:param name="urlPath" value="community/${community.community}/articles" />
             <jsp:param name="totalPages" value="${pagination.totalPages}" />

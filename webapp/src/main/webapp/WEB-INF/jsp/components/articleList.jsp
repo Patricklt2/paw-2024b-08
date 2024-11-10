@@ -34,8 +34,8 @@
     </form>
   </c:if>
 
-  <c:if test="${!empty param.articles}">
-    <c:forEach var="article" items="${param.articles}">
+  <c:if test="${!empty articles}">
+    <c:forEach var="article" items="${articles}">
       <c:set var="article_tags" value="${article.tags}" scope="request" />
       <jsp:include page="article.jsp">
         <jsp:param name="title" value="${article.title}" />
@@ -50,7 +50,7 @@
       </jsp:include>
     </c:forEach>
   </c:if>
-  <c:if test="${empty param.articles}">
+  <c:if test="${empty articles}">
     <div class="error">
       <h1>
         <spring:message code="components.articleList.empty" />
