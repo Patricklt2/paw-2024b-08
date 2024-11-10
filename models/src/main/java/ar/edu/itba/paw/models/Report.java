@@ -39,6 +39,21 @@ public abstract class Report implements Identified<Long> {
         this.reportReason = reportReason;
     }
 
+    /**
+     * Constructor for testing purposes
+     *
+     * @param user          Test user
+     * @param reportReason  Test reason
+     * @param reportDate    Test date
+     * @param reportStatus  Test status
+     */
+    public Report(final User user, final String reportReason, final Date reportDate, final ReportStatus reportStatus) {
+        this.user = user;
+        this.reportReason = reportReason;
+        this.reportDate = reportDate;
+        this.reportStatus = reportStatus;
+    }
+
     public User getUser() {
         return user;
     }

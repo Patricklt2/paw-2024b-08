@@ -76,6 +76,35 @@ public class UserThread extends UserContent {
         this.community = community;
     }
 
+
+    /**
+     * For testing purposes
+     *
+     * @param id                Test id
+     * @param user              Test user
+     * @param title             Test title
+     * @param body              Test body
+     * @param attachments       Test attachments
+     * @param tags              Test tags
+     * @param community         Test community
+     * @param correct           Test correct
+     * @param answerCount       Test count
+     * @param isClosed          Test closed
+     */
+    public UserThread(final long id, final User user, final String title, final String body, final Set<Image> attachments,
+                      final Set<Tag> tags, final Community community, final UserAnswer correct, final long answerCount,
+                      final boolean isClosed) {
+        super(user, body);
+        this.id = id;
+        this.title = title;
+        this.attachments = attachments;
+        this.tags = tags;
+        this.community = community;
+        this.correct = correct;
+        this.answerCount = answerCount;
+        this.isClosed = isClosed;
+    }
+
     @Override
     public Long getId() {
         return id;

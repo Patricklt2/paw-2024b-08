@@ -4,6 +4,16 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 public interface UserReportsDao {
+    /**
+     * Set the status of a report in the DB.
+     *
+     * @param report The report to set the status for.
+     * @param status The status to set.
+     * @throws InvalidEntryException If the report is not found in the DB.
+     */
+    void setReportStatus(Report report, ReportStatus status);
+
+    // #region UserAnswer
 
     /**
      * Retrieve all the open answer reports in the DB.
@@ -42,14 +52,6 @@ public interface UserReportsDao {
     Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int pageNum, final int pageSize);
 
     /**
-     * Set the status of an answer report in the DB.
-     *
-     * @param userAnswerReport The report to set the status for.
-     * @param status           The status to set.
-     */
-    void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status);
-
-    /**
      * Reports an answer in the DB.
      *
      * @param user           The user that is reporting the answer.
@@ -76,8 +78,11 @@ public interface UserReportsDao {
      * @return A list of paginated answers' reports.
      */
     Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
-                                                                 final int pageSize);
+            final int pageSize);
 
+    // #endregion
+
+    // #region UserThread
 
     /**
      * Retrieve all the open thread reports in the DB.
@@ -115,7 +120,6 @@ public interface UserReportsDao {
      */
     Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize);
 
-
     /**
      * Reports a thread in the DB.
      *
@@ -137,21 +141,17 @@ public interface UserReportsDao {
     /**
      * Retrieves the reports of a user's threads by its id in the DB.
      *
-     * @param user  The user to search for.
+     * @param user     The user to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of reports per page.
      * @return A list of paginated threads' reports.
      */
     Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
-                                                                 final int pageSize);
+            final int pageSize);
 
-    /**
-     * Set the status of a thread report in the DB.
-     *
-     * @param userThreadReport The report to set the status for.
-     * @param status           The status to set.
-     */
-    void setReportStatus(UserThreadReport userThreadReport, ReportStatus status);
+    // #endregion
+
+    // #region UserArticle
 
     /**
      * Report an article in the DB.
@@ -163,4 +163,62 @@ public interface UserReportsDao {
      * @throws InvalidEntryException If the report already exists in the DB.
      */
     UserArticleReport report(final User user, final UserArticle article, final String reason);
+
+    /**
+     * Retrieve all the open article reports in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of articles per page.
+     * @return A list of paginated article reports.
+     */
+    Pagination<UserArticleReport> getOpenArticleReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve all the approved article reports in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of articles per page.
+     * @return A list of paginated article reports.
+     */
+    Pagination<UserArticleReport> getApprovedArticleReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve all the rejected article reports in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of articles per page.
+     * @return A list of paginated article reports.
+     */
+    Pagination<UserArticleReport> getRejectedArticleReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve all the article reports in the DB.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of articles per page.
+     * @return A list of paginated article reports.
+     */
+    Pagination<UserArticleReport> getAllArticleReportsPaginated(final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve an article report by its id in the DB.
+     *
+     * @param id The report's id to search for.
+     * @return The report if found.
+     */
+    UserArticleReport findArticleReport(final long id);
+
+    /**
+     * Retrieve paginated reports of articles associated with a specific user in the
+     * DB.
+     *
+     * @param user     The user whose article reports to retrieve.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of reports per page.
+     * @return A list of paginated article reports for the user.
+     */
+    Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int pageNum,
+            final int pageSize);
+
+    // #endregion
 }

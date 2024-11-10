@@ -31,6 +31,17 @@ public class UserArticleHidden {
         this.article = article;
     }
 
+    /**
+     * For testing purposes
+     *
+     * @param id        Test id
+     * @param article   Test article
+     */
+    public UserArticleHidden(final long id, final UserArticle article) {
+        this.id = id;
+        this.article = article;
+    }
+
     public UserArticle getArticle() {
         return article;
     }

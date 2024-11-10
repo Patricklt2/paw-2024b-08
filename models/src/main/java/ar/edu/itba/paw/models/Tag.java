@@ -37,6 +37,17 @@ public class Tag implements Identified<Long> {
         this.tag = tag;
     }
 
+    /**
+     * For testing purposes
+     *
+     * @param tag   Test tag
+     * @param id    Test id
+     */
+    public Tag(final String tag, final long id) {
+        this.tag = tag;
+        this.id = id;
+    }
+
     @Override
     public Long getId() {
         return id;

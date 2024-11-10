@@ -88,6 +88,35 @@ public class UserAnswer extends UserContent {
         this.level = parent.getLevel() + 1;
     }
 
+
+    /**
+     * For testing purposes
+     *
+     * @param id                Test id
+     * @param user              Test user
+     * @param thread            Test thread
+     * @param parent            Test parent
+     * @param body              Test body
+     * @param attachments       Test attachments
+     * @param level             Test level
+     * @param votesCount        Test count
+     * @param upvotes           Test votes
+     * @param replies           Test replies
+     */
+    public UserAnswer(final long id, final User user, final UserThread thread, final UserAnswer parent,
+                      final String body, final Set<Image> attachments, final long level, final long votesCount,
+                      final Set<User> upvotes, final Set<UserAnswer> replies) {
+        super(user, body);
+        this.id = id;
+        this.thread = thread;
+        this.level = level;
+        this.votesCount = votesCount;
+        this.upvotes = upvotes;
+        this.replies = replies;
+        this.parent = parent;
+        this.attachments = attachments;
+    }
+
     @Override
     public Long getId() {
         return id;
