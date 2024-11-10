@@ -49,9 +49,7 @@
                     <div class="community-card-top">
                         <div class="community-info">
                             <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}' />"
-                               class="${community.community.length() > 46 ?  'extra-large-community-header' :
-                               (community.community.length() > 38 ?  'bigger-community-header' :
-                               (community.community.length() > 26 ? 'big-community-header' : 'normal-community-header'))}">
+                               class="normal-community-header">
                                 <c:out value="${community.community}"/>
                             </a>
                         </div>

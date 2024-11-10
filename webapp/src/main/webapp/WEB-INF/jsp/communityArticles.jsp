@@ -69,15 +69,16 @@
                     <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}/articles/create' />">
                         <button class="community-question-button"><spring:message code="community.create.article" /></button>
                     </a>
-                    <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}/create' />">
-                        <button class="community-question-button"><spring:message code="community.create.thread" /></button>
-                    </a>
                 </c:when>
             </c:choose>
         </div>
     </c:if>
+    <div class="section-buttons">
+        <button class="section-unclicked" onclick="location.href='${pageContext.request.contextPath}/community/${community.community}';"><a><spring:message code="community.landing.threads"/></a></button>
+        <button class="section-clicked"><a><spring:message code="community.landing.articles"/></a></button>
+    </div>
     <div class="articles-container">
-        <spring:message code="community.landing.featured" var="title" htmlEscape="true" />
+        <spring:message code="community.landing.featured.articles" var="title" htmlEscape="true" />
         <c:set var="articles" value="${articles}" scope="request" />
         <jsp:include page="components/articleList.jsp">
             <jsp:param name="title" value="${title}" />
