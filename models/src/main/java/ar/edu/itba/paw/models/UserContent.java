@@ -64,6 +64,13 @@ public abstract class UserContent implements Identified<Long>, WithAttachments {
     }
 
     /**
+     * @return The username of the owner.
+     */
+    public String getOwner() {
+        return getUser().getUsername();
+    }
+
+    /**
      * @return The body of the content.
      */
     public String getBody() {
