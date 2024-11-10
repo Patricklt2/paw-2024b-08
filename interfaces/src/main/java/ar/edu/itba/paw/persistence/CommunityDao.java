@@ -37,6 +37,7 @@ public interface CommunityDao {
      *
      * @param community The community to update.
      * @param image     The new image for the community.
+     * @throws InvalidEntryException if the community does not exist.
      */
     void setCommunityPicture(final Community community, final Image image);
 
@@ -44,6 +45,7 @@ public interface CommunityDao {
      * Opens a community, making it publicly accessible or available.
      *
      * @param community The community to open.
+     * @throws InvalidEntryException if the community is already open.
      */
     void openCommunity(final Community community);
 
@@ -51,6 +53,7 @@ public interface CommunityDao {
      * Closes a community, restricting its accessibility or availability.
      *
      * @param community The community to close.
+     * @throws InvalidEntryException if the community is already closed.
      */
     void closeCommunity(final Community community);
 
@@ -58,6 +61,7 @@ public interface CommunityDao {
      * Deletes the specified community from the database.
      *
      * @param community The community to delete.
+     * @throws InvalidEntryException if the community does not exist.
      */
     void deleteCommunity(final Community community);
 
@@ -73,6 +77,8 @@ public interface CommunityDao {
 
     /**
      * Retrieves the latest thread of each community.
+     * 
+     * @apiNote The thread must have been created in the last week.
      *
      * @return A map of Community : UserThread
      */

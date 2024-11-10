@@ -80,8 +80,8 @@ public class CommunityServiceImpl implements CommunityService {
             communityDao.setCommunityPicture(community, communityPic);
             LOGGER.info("Set community picture {} to community {}", communityPic.getId(), community.getId());
         } catch (InvalidEntryException e) {
-            LOGGER.error("Invalid community picture", e);
-            throw new IllegalArgumentException("Invalid community picture");
+            LOGGER.error("Invalid community", e);
+            throw new IllegalArgumentException("Invalid community");
         }
     }
 
@@ -102,20 +102,35 @@ public class CommunityServiceImpl implements CommunityService {
     @Transactional
     public void openCommunity(final Community community) {
         LOGGER.debug("Opening community {}", community);
-        communityDao.openCommunity(community);
+
+        try {
+            communityDao.openCommunity(community);
+        } catch (InvalidEntryException e) {
+            LOGGER.warn("Community {} already open, gracefully ignoring", community.getId());
+        }
     }
 
     @Override
     @Transactional
     public void closeCommunity(final Community community) {
         LOGGER.debug("Closing community {}", community);
-        communityDao.closeCommunity(community);
+
+        try {
+            communityDao.closeCommunity(community);
+        } catch (InvalidEntryException e) {
+            LOGGER.warn("Community {} already closed, gracefully ignoring", community.getId());
+        }
     }
 
     @Override
     @Transactional
     public void deleteCommunity(final Community community) {
         LOGGER.debug("Deleting community {}", community);
-        communityDao.deleteCommunity(community);
+
+        try {
+            communityDao.deleteCommunity(community);
+        } catch (InvalidEntryException e) {
+            LOGGER.warn("Community {} does not exist, gracefully ignoring", community.getId());
+        }
     }
 }
