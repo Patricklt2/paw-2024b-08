@@ -298,9 +298,9 @@
                         <div id="reports-list" class="content-block" style="display: block;">
                             <h3 class="admin-section-titles"><spring:message code="page.admin.reports.accepted"/></h3>
                             <div class="report-buttons">
-                                <button onclick="location.href='${pageContext.request.contextPath}/admin/blocked/threads';"><a><spring:message code="page.admin.reports.threads"/></a></button>
-                                <button onclick="location.href='${pageContext.request.contextPath}/admin/blocked/answers';"><a><spring:message code="page.admin.reports.answers"/></a></button>
-                                <button onclick="location.href='${pageContext.request.contextPath}/admin/blocked/articles';"><a><spring:message code="page.admin.reports.articles"/></a></button>
+                                <button onclick="location.href='${pageContext.request.contextPath}/admin/blocked/threads';"><a><spring:message code="page.admin.blocked.threads"/></a></button>
+                                <button onclick="location.href='${pageContext.request.contextPath}/admin/blocked/answers';"><a><spring:message code="page.admin.blocked.answers"/></a></button>
+                                <button onclick="location.href='${pageContext.request.contextPath}/admin/blocked/articles';"><a><spring:message code="page.admin.blocked.articles"/></a></button>
                             </div>
                             <c:choose>
                                 <c:when test="${current_view == 'blockedThreads'}">
