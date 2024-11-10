@@ -128,6 +128,7 @@ footer {
 .meta-info {
     font-size: 14px;
     color: #777;
+    padding-top: 10px;
 }
 
 .meta-info-padded {
@@ -407,20 +408,20 @@ form.answer-search .sayt__suggestion {
 
 .button-and-sort-container {
     display: flex;
-    justify-content: space-between; /* Espacio entre los elementos */
-    align-items: center; /* Alinea verticalmente en el centro */
-    margin-bottom: 15px; /* Espaciado inferior */
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
     width: 60%;
     margin-left: 20%;
 }
 
 .button-position {
-    margin-right: auto; /* Permite que el botón se mantenga a la izquierda */
+    margin-right: auto;
 }
 
 .sort-button-container {
-    display: flex; /* Asegúrate de que el contenedor del botón de ordenación esté en flex */
-    align-items: center; /* Alinea verticalmente */
+    display: flex;
+    align-items: center;
 }
 
 .thread-info {
