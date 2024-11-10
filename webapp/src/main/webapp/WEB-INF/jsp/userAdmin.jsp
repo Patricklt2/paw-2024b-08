@@ -317,7 +317,7 @@
                                 </c:when>
                             </c:choose>
                         </div>
-                        </c:when>
+                    </c:when>
                     <c:when test="${current_view == 'threadsHistory' || current_view == 'answersHistory'}">
                     <div class="content-area">
                         <div id="reports-list" class="content-block" style="display: block;">
