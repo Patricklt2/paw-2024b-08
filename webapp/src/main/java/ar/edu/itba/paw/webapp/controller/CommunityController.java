@@ -103,6 +103,7 @@ public class CommunityController {
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);
         mav.addObject("community", community);
+        mav.addObject("following", user != null && user.isInCommunity(community));
         mav.addObject("user", user);
 
         return mav;
