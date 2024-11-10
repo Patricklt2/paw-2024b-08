@@ -44,10 +44,6 @@ public class AuthController {
 
     @RequestMapping(path = "/register", method = RequestMethod.GET)
     public ModelAndView registerUser(@ModelAttribute("register") RegisterForm form, BindingResult errors) {
-        if (us.getCurrentUser() != null) {
-            return new ModelAndView("redirect:/");
-        }
-
         return new ModelAndView("register");
     }
 
@@ -98,10 +94,6 @@ public class AuthController {
 
     @RequestMapping(path = "/login", method = RequestMethod.GET)
     public ModelAndView loginUser(@ModelAttribute("login") LoginForm form, BindingResult errors) {
-        if (us.getCurrentUser() != null) {
-            return new ModelAndView("redirect:/");
-        }
-
         return new ModelAndView("login");
     }
 

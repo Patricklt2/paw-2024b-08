@@ -22,7 +22,7 @@ public class SearchController {
     @RequestMapping(path = "/search", method = RequestMethod.GET)
     public ModelAndView threadView(@RequestParam("query") String query) {
         if (query == null || query.isEmpty()) {
-            return new ModelAndView("redirect:/");
+            return new ModelAndView("redirect:/search");
         }
         ModelAndView mav = new ModelAndView("search");
         List<UserThread> threads = userThreadService.searchByText(query, false);

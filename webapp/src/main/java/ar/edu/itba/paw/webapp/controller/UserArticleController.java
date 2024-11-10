@@ -44,12 +44,7 @@ public class UserArticleController {
     public ModelAndView createArticle(@PathVariable("community") String community,
             @ModelAttribute("createArticle") CreateArticleForm form,
             BindingResult errors) {
-        if (userService.getCurrentUser() == null) {
-            return new ModelAndView("redirect:/login");
-        }
-
         final ModelAndView mav = new ModelAndView("createArticle");
-
         mav.addObject("tagList", tagList());
         mav.addObject("community", community);
         return mav;
@@ -69,9 +64,6 @@ public class UserArticleController {
         }
 
         User user = userService.getCurrentUser();
-        if (user == null) {
-            return new ModelAndView("redirect:/login");
-        }
 
         final UserArticle t = userArticleService.create(user, form.getTitle(), form.getBody(), form.getTags(),
                 form.getAttachmentsBytes(), community);
@@ -85,14 +77,7 @@ public class UserArticleController {
             BindingResult reportErrors) {
         Community com = communityService.findByName(community);
 
-        if (com == null) {
-            return new ModelAndView("redirect:/");
-        }
-
         UserArticle article = userArticleService.find(articleId);
-        if (article == null) {
-            return new ModelAndView("redirect:/{community}");
-        }
 
         ModelAndView mav = new ModelAndView("userArticle");
 
@@ -111,10 +96,6 @@ public class UserArticleController {
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "newest") String order) {
         Community com = communityService.findByName(community);
-
-        if (com == null) {
-            return new ModelAndView("redirect:/");
-        }
 
         Map<String, Function<Integer, Pagination<UserArticle>>> orderBy = Map.of(
                 "newest", (p) -> userArticleService.getByCommunityPaginatedCreatedAtDesc(com, 15, PAGE_SIZE),

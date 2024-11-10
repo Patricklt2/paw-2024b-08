@@ -113,14 +113,12 @@ public class AdminPanelController {
 
     // #region Thread
 
-    @RequestMapping(path = "{username}/reports/threads", method = RequestMethod.GET)
+    @RequestMapping(path = "/{username}/reports/threads", method = RequestMethod.GET)
     public ModelAndView adminPanelReportHistoryThreads(@RequestParam(defaultValue = "1") Integer page,
             @PathVariable String username) {
         ModelAndView mav = new ModelAndView("userAdmin");
         User user = userService.findByUsername(username);
-        if (user == null) {
-            return new ModelAndView("redirect:/admin/users");
-        }
+
         final int tp = getSanitizedPage(page);
         mav.addObject("current_view", "threadsHistory");
         mav.addObject("tp", getSanitizedPage(tp));
@@ -187,14 +185,12 @@ public class AdminPanelController {
 
     // #region Answer
 
-    @RequestMapping(path = "{username}/reports/answers", method = RequestMethod.GET)
+    @RequestMapping(path = "/{username}/reports/answers", method = RequestMethod.GET)
     public ModelAndView adminPanelUserReportHistoryAnswer(@RequestParam(defaultValue = "1") Integer page,
             @PathVariable String username) {
         ModelAndView mav = new ModelAndView("userAdmin");
         User user = userService.findByUsername(username);
-        if (user == null) {
-            return new ModelAndView("redirect:/admin/users");
-        }
+
         final int ap = getSanitizedPage(page);
         mav.addObject("current_view", "answersHistory");
         mav.addObject("ap", getSanitizedPage(ap));
@@ -225,7 +221,7 @@ public class AdminPanelController {
 
         UserAnswerReport report = userReportsService.getAnswerReportById(id);
         if (Objects.nonNull(report)) {
-            userReportsService.acceptAndHideUserAnswerReport(report);
+            userReportsService.acceptHideAndBlockUserAnswerReport(report);
         }
 
         return new ModelAndView("redirect:/success");

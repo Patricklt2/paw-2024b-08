@@ -4,7 +4,6 @@ import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.models.exceptions.UserAlreadyRepliedException;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserReportsService;
 import ar.edu.itba.paw.services.UserService;
@@ -66,31 +65,8 @@ public class UserThreadController {
         }
 
         User user = userService.getCurrentUser();
-        if (user == null) {
-            ModelAndView mav = new ModelAndView("redirect:/login");
-            mav.addObject("error", "You must be logged in to post an answer.");
-            return mav;
-        }
-
         UserThread thread = userThreadService.findById(threadId);
-        if (thread == null) {
-            ModelAndView mav = new ModelAndView("redirect:/");
-            mav.addObject("error", "Thread not found.");
-            return mav;
-        }
-
-        if (thread.getIsClosed()) {
-            ModelAndView mav = threadView(threadId, page, order, reportForm, reportErrors, form, errors);
-            mav.addObject("showModal", true);
-            mav.addObject("error", "This thread is already closed.");
-            return mav;
-        }
-
-        try {
-            userAnswerService.create(user, thread, form.getBody(), form.getAttachmentsBytes());
-        } catch (UserAlreadyRepliedException e) {
-            return new ModelAndView("redirect:/success");
-        }
+        userAnswerService.create(user, thread, form.getBody(), form.getAttachmentsBytes());
 
         return new ModelAndView("redirect:/success");
     }
@@ -108,12 +84,9 @@ public class UserThreadController {
         }
 
         User user = userService.getCurrentUser();
-        if (user != null) {
-            UserThread thread = userThreadService.findById(threadId);
-            if (thread != null) {
-                userReportsService.reportUserThread(user, thread, reportForm.getReportBody());
-            }
-        }
+        UserThread thread = userThreadService.findById(threadId);
+        userReportsService.reportUserThread(user, thread, reportForm.getReportBody());
+
         return new ModelAndView("redirect:/success");
     }
 
@@ -130,12 +103,9 @@ public class UserThreadController {
         }
 
         User user = userService.getCurrentUser();
-        if (user != null) {
-            UserAnswer answer = userAnswerService.findById(answerId);
-            if (answer != null) {
-                userReportsService.reportUserAnswer(user, answer, reportForm.getReportBody());
-            }
-        }
+        UserAnswer answer = userAnswerService.findById(answerId);
+        userReportsService.reportUserAnswer(user, answer, reportForm.getReportBody());
+
         return new ModelAndView("redirect:/success");
     }
 
@@ -154,10 +124,6 @@ public class UserThreadController {
 
         ModelAndView mav = new ModelAndView("userThread");
         UserThread thread = userThreadService.findById(threadId);
-
-        if (thread == null) {
-            return new ModelAndView("redirect:/");
-        }
 
         Pagination<UserAnswer> pagination = getThreadAnswers(order, thread, page);
 
@@ -205,6 +171,7 @@ public class UserThreadController {
         return new ModelAndView("redirect:/?deleted");
     }
 
+    @Deprecated(forRemoval = true)
     @RequestMapping(path = "/thread/{threadId:\\d+}/selectAnswer", method = RequestMethod.POST)
     public ModelAndView threadViewPost(@PathVariable long threadId,
             @RequestParam("selectedAnswer") long selectedAnswer,
@@ -222,6 +189,16 @@ public class UserThreadController {
         return new ModelAndView("redirect:/success");
     }
 
+    @RequestMapping(path = "/thread/{threadId:\\d+}/answer/{answerId:\\d+}/selectAnswer", method = RequestMethod.POST)
+    public ModelAndView threadSelectAnswer(@PathVariable long threadId, @PathVariable long answerId) {
+        UserThread thread = userThreadService.findById(threadId);
+        UserAnswer answer = userAnswerService.findById(answerId);
+
+        userThreadService.markCorrect(thread, answer);
+
+        return new ModelAndView("redirect:/success");
+    }
+
     // GET prevents throwing a 405 error after login (method = {} didn't work)
     @RequestMapping(path = "/thread/{threadId:\\d+}/upvote/{answerId:\\d+}", method = RequestMethod.GET)
     public ModelAndView threadViewUpvote(@PathVariable long threadId, @PathVariable long answerId) {
@@ -231,20 +208,10 @@ public class UserThreadController {
     @RequestMapping(path = "/thread/{threadId:\\d+}/upvote/{answerId:\\d+}", method = RequestMethod.POST)
     public ModelAndView threadViewUpvotePost(@PathVariable long threadId,
             @PathVariable("answerId") long upvotedAnswer) {
-        if (upvotedAnswer == -1) {
-            return new ModelAndView("redirect:/success");
-        }
-
         UserAnswer answer = userAnswerService.findById(upvotedAnswer);
         User user = userService.getCurrentUser();
 
-        if (answer != null && user != null) {
-            try {
-                userAnswerService.upVote(user, answer);
-            } catch (Exception e) {
-                return new ModelAndView("redirect:/success");
-            }
-        }
+        userAnswerService.upVote(user, answer);
 
         return new ModelAndView("redirect:/success");
     }
@@ -252,20 +219,11 @@ public class UserThreadController {
     @RequestMapping(path = "/thread/{threadId:\\d+}/remove-upvote/{answerId:\\d+}", method = RequestMethod.POST)
     public ModelAndView threadViewRemoveUpvotePost(@PathVariable long threadId,
             @PathVariable("answerId") long upvotedAnswer) {
-        if (upvotedAnswer == -1) {
-            return new ModelAndView("redirect:/success");
-        }
 
         UserAnswer answer = userAnswerService.findById(upvotedAnswer);
         User user = userService.getCurrentUser();
 
-        if (answer != null && user != null) {
-            try {
-                userAnswerService.removeVote(user, answer);
-            } catch (Exception e) {
-                return new ModelAndView("redirect:/success");
-            }
-        }
+        userAnswerService.removeVote(user, answer);
 
         return new ModelAndView("redirect:/success");
     }

@@ -53,10 +53,6 @@ public class CommunityController {
     @RequestMapping(path = "/create", method = RequestMethod.GET)
     public ModelAndView createCommunity(@ModelAttribute("createCommunity") CreateCommunityForm form,
             BindingResult errors) {
-        if (userService.getCurrentUser() == null) {
-            return new ModelAndView("redirect:/login");
-        }
-
         final ModelAndView mav = new ModelAndView("createCommunity");
 
         mav.addObject("tagList", tagService.getAll());
@@ -71,10 +67,6 @@ public class CommunityController {
         }
 
         User user = userService.getCurrentUser();
-
-        if (user == null) {
-            return new ModelAndView("redirect:/login");
-        }
 
         Community community = communityService.create(user, form.getName(),
                 form.getAttachmentsBytes().isEmpty() ? null : form.getAttachmentsBytes().getFirst(), form.getTags(),
@@ -130,10 +122,6 @@ public class CommunityController {
         User user = userService.getCurrentUser();
 
         Community community = communityService.findByName(name);
-        if (community == null) {
-            return new ModelAndView("redirect:/community");
-        }
-
         userService.followCommunity(user, community);
 
         return new ModelAndView("redirect:/community/" + name);
@@ -144,10 +132,6 @@ public class CommunityController {
         User user = userService.getCurrentUser();
 
         Community community = communityService.findByName(name);
-        if (community == null) {
-            return new ModelAndView("redirect:/community");
-        }
-
         userService.unfollowCommunity(user, community);
 
         return new ModelAndView("redirect:/community/" + name);

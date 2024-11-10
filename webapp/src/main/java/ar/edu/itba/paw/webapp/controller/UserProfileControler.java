@@ -36,10 +36,6 @@ public class UserProfileControler {
     public ModelAndView getCurrentUserProfile() {
         User user = uS.getCurrentUser();
 
-        if (user == null) {
-            return new ModelAndView("redirect:/login");
-        }
-
         final String username = user.getUsername();
         return new ModelAndView("redirect:/user/" + username);
     }
@@ -52,14 +48,9 @@ public class UserProfileControler {
             BindingResult langError) {
         User user = uS.findByUsername(username);
 
-        if (user == null) {
-            return new ModelAndView("404");
-        }
-
         User currentUser = uS.getCurrentUser();
 
         boolean isCurrentUsersProfile = false;
-
         if (currentUser != null) {
             isCurrentUsersProfile = currentUser.equals(user);
         }
@@ -82,11 +73,6 @@ public class UserProfileControler {
         }
 
         User user = uS.getCurrentUser();
-
-        if (user == null) {
-            return new ModelAndView("redirect:/login");
-        }
-
         uS.setUserPicture(user, form.getAttachmentsBytes().getFirst());
 
         return new ModelAndView("redirect:/success");
@@ -95,10 +81,6 @@ public class UserProfileControler {
     @RequestMapping(path = "/user/{username}/threads", method = RequestMethod.GET)
     public ModelAndView getUserThreads(@PathVariable String username, @RequestParam(defaultValue = "1") Integer page) {
         User user = uS.findByUsername(username);
-
-        if (user == null) {
-            return new ModelAndView("404");
-        }
 
         final Pagination<UserThread> pagination = uTS.findByUserPaginatedCreatedAtDesc(user, page, 25);
 
@@ -123,12 +105,9 @@ public class UserProfileControler {
 
         User user = uS.getCurrentUser();
 
-        if (user == null) {
-            return new ModelAndView("redirect:/login");
-        }
-
         uS.setPreferredLanguage(user, languageForm.getLanguage());
-        // Doesn't use success as it interfered with the language form if the user wanted to change their language again
+        // Doesn't use success as it interfered with the language form if the user
+        // wanted to change their language again
         return new ModelAndView("redirect:/user/{username}");
     }
 }

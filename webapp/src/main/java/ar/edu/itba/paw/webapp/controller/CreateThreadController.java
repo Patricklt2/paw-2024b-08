@@ -46,10 +46,6 @@ public class CreateThreadController {
     public ModelAndView openThread(@PathVariable(required = false) String community,
             @ModelAttribute("createThread") CreateThreadForm form,
             BindingResult errors) {
-        if (userService.getCurrentUser() == null) {
-            return new ModelAndView("redirect:/login");
-        }
-
         final ModelAndView mav = new ModelAndView("createThread");
 
         mav.addObject("tagList", tagList());
@@ -70,10 +66,6 @@ public class CreateThreadController {
         }
 
         User user = userService.getCurrentUser();
-        if (user == null) {
-            return new ModelAndView("redirect:/login");
-        }
-
         final UserThread t = userThreadService.create(user, form.getTitle(), form.getBody(), form.getTags(),
                 form.getAttachmentsBytes(), community);
 
