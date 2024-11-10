@@ -1,4 +1,4 @@
-.article-container {
+/* .article-container {
     font-family: "Calibri", sans-serif;
     background-color: #ffffff;
     border-radius: 20px;
@@ -10,6 +10,7 @@
     overflow: hidden;
     position: relative;
 }
+*/
 
 .article-title {
     font-size: 26px;
@@ -264,5 +265,78 @@
     color: white;
     border-color: #004a69;
 }
+
+.article-container {
+    font-family: "Calibri", sans-serif;
+    background-color: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    width: 70%;
+    margin: 20px auto;
+    padding: 20px;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.article-options {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin-top: 5px;
+}
+
+.options-button {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #015689;
+    padding: 8px;
+    border-radius: 50%;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.options-button:hover,
+.options-button:focus {
+    background-color: #cbd1d5;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.options-menu {
+    display: none;
+    position: absolute;
+    top: 30px;
+    right: 0;
+    background: #ffffff;
+    border: 1px solid #d3d3d3;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    padding: 8px 0;
+    z-index: 1000;
+    min-width: 150px;
+}
+
+.options-menu-button {
+    width: 100%;
+    padding: 8px 16px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    text-align: left;
+    color: #2846a4;
+    font-weight: bold;
+    font-size: 14px;
+    transition: background-color 0.2s ease;
+}
+
+.options-menu-button:hover {
+    background-color: #f0f0f0;
+}
+
+.options-button:focus + .options-menu,
+.options-menu:hover {
+    display: block;
+}
+
 
 

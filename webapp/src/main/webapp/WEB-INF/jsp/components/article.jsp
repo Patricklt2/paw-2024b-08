@@ -5,19 +5,35 @@
 
 <article class="article-container">
     <div class="${articleLocation == "articleList" ? 'article-header' : 'article-header-view'}">
-            <h2 class="${articleLocation == "articleList" ? 'article-title' : 'article-headline'}">
-                <c:choose>
-                    <c:when test="${param.linked}">
-                        <a href="<c:out value='${pageContext.request.contextPath}/community/${param.community}/articles/${param.id}' />" class="title-link">
-                            <c:out value="${param.title}" />
-                        </a>
-                    </c:when>
-                    <c:otherwise>
-                        <span><c:out value="${param.title}" /></span>
-                    </c:otherwise>
-                </c:choose>
-            </h2>
-        </a>
+        <h2 class="${articleLocation == "articleList" ? 'article-title' : 'article-headline'}">
+            <c:choose>
+                <c:when test="${param.linked}">
+                    <a href="<c:out value='${pageContext.request.contextPath}/community/${param.community}/articles/${param.id}' />" class="title-link">
+                        <c:out value="${param.title}" />
+                    </a>
+                </c:when>
+                <c:otherwise>
+                    <span><c:out value="${param.title}" /></span>
+                </c:otherwise>
+            </c:choose>
+        </h2>
+        <c:if test="${articleLocation == 'articleView'}">
+            <div class="article-options">
+                <button class="options-button" aria-label="Options">&#x22EE;</button>
+                <div class="options-menu">
+                    <button class="options-menu-button" onclick="openReportModal('<c:out value='${pageContext.request.contextPath}/community/${param.community}//articles/${param.id}/report' />')">
+                        <spring:message code="community.thread.report"/>
+                    </button>
+                    <c:choose>
+                        <c:when test="${param.owner}">
+                            <button class="options-menu-button" onclick="openDeletePopup()">
+                                <spring:message code="community.thread.delete"/>
+                            </button>
+                        </c:when>
+                    </c:choose>
+                </div>
+            </div>
+        </c:if>
     </div>
 
     <p class="${articleLocation == "articleList" ? 'article-content' : 'article-text'}"><c:out value="${param.body}" /></p>
@@ -100,6 +116,21 @@
             }
         });
     });
+
+    function openReportModal(postPath) {
+        const reportModal = document.getElementById('reportModal');
+
+        const form = reportModal.querySelector('form');
+        form.action = postPath;
+
+        reportModal.style.display = 'block';
+    }
+
+    function closeReportModal() {
+        const reportModal = document.getElementById('reportModal');
+
+        reportModal.style.display = 'none';
+    }
 
     function getColorByInitial(initial) {
         const colorsByInitial = {
