@@ -94,14 +94,19 @@ public class User implements Identified<Long> {
      * @param communities    Test communities
      * @param score          Test score
      * @param upvoted        Test votes
+     * @param language       Test language
      */
     public User(final String email, final String password, final Set<Roles> roles, final Image profilePicture,
-                final Set<Community> communities, final Score score, final Set<UserAnswer> upvoted) {
-        this(email, password, roles);
+            final Set<Community> communities, final Score score, final Set<UserAnswer> upvoted,
+            final Languages language) {
+        this.email = email;
+        this.password = password;
+        this.roles = roles;
         this.profilePicture = profilePicture;
         this.communities = communities;
         this.score = score;
         this.upvoted = upvoted;
+        this.language = language;
     }
 
     @Override
