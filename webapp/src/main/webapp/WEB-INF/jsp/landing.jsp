@@ -65,9 +65,9 @@
                                 <c:if test="${users.position == 1}">
                                     <div class="podium-position">
                                         <i class="first-place">workspace_premium</i>
-                                        <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
+                                        <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />"><c:out value="${users.username}" /></a>
                                         <a class="top-user-profile-picture" href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">
-                                            <img src="<c:out value='${pageContext.request.contextPath}/resources/gold_laurel.png' />" alt="Gold Laurel" class="top-user-laurel-overlay">
+                                            <img src="${pageContext.request.contextPath}/resources/gold_laurel.png" alt="Gold Laurel" class="top-user-laurel-overlay">
                                             <c:choose>
                                                 <c:when test="${users.profilePicture != null}">
                                                     <img class="profile-picture-thread-resize" src="<c:out value='${pageContext.request.contextPath}/api/images/${users.profilePicture}' />"
@@ -90,9 +90,9 @@
                                 <c:if test="${users.position == 2}">
                                     <div class="podium-position">
                                         <i class="second-place">workspace_premium</i>
-                                        <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
+                                        <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />"><c:out value="${users.username}" /></a>
                                         <a class="top-user-profile-picture" href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">
-                                            <img src="<c:out value='${pageContext.request.contextPath}/resources/silver_laurel.png' />" alt="Silver Laurel" class="top-user-laurel-overlay">
+                                            <img src="${pageContext.request.contextPath}/resources/silver_laurel.png" alt="Silver Laurel" class="top-user-laurel-overlay">
                                             <c:choose>
                                                 <c:when test="${users.profilePicture != null}">
                                                     <img class="profile-picture-thread-resize" src="<c:out value='${pageContext.request.contextPath}/api/images/${users.profilePicture}' />"
@@ -115,9 +115,9 @@
                                 <c:if test="${users.position == 3}">
                                     <div class="podium-position">
                                         <i class="third-place">workspace_premium</i>
-                                        <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">${users.username}</a>
+                                        <a href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />"><c:out value="${users.username}" /></a>
                                         <a class="top-user-profile-picture" href="<c:out value='${pageContext.request.contextPath}/user/${users.username}' />">
-                                            <img src="<c:out value='${pageContext.request.contextPath}/resources/bronze_laurel.png' />" alt="Bronze Laurel" class="top-user-laurel-overlay">
+                                            <img src="${pageContext.request.contextPath}/resources/bronze_laurel.png" alt="Bronze Laurel" class="top-user-laurel-overlay">
                                             <c:choose>
                                                 <c:when test="${users.profilePicture != null}">
                                                     <img class="profile-picture-thread-resize" src="<c:out value='${pageContext.request.contextPath}/api/images/${users.profilePicture}' />"
