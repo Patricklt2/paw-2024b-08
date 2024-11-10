@@ -44,10 +44,10 @@ public abstract class UserContent implements Identified<Long>, WithAttachments {
     /**
      * For testing purposes
      *
-     * @param user          Test user
-     * @param body          Test body
-     * @param createdAt     Test date
-     * @param isHidden      Test hidden
+     * @param user      Test user
+     * @param body      Test body
+     * @param createdAt Test date
+     * @param isHidden  Test hidden
      */
     public UserContent(User user, String body, Date createdAt, boolean isHidden) {
         this.user = user;

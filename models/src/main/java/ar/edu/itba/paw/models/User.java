@@ -87,13 +87,13 @@ public class User implements Identified<Long> {
     /**
      * For testing purposes
      *
-     * @param email             Test email
-     * @param password          Test passwrd
-     * @param roles             Test roles
-     * @param profilePicture    Test pic
-     * @param communities       Test communities
-     * @param score             Test score
-     * @param upvoted           Test votes
+     * @param email          Test email
+     * @param password       Test passwrd
+     * @param roles          Test roles
+     * @param profilePicture Test pic
+     * @param communities    Test communities
+     * @param score          Test score
+     * @param upvoted        Test votes
      */
     public User(final String email, final String password, final Set<Roles> roles, final Image profilePicture,
                 final Set<Community> communities, final Score score, final Set<UserAnswer> upvoted) {
@@ -139,32 +139,36 @@ public class User implements Identified<Long> {
         return language;
     }
 
-
     /**
      * @return The communities the user is a part of.
      */
-    public Set<Community> getCommunities() { return communities; }
+    public Set<Community> getCommunities() {
+        return communities;
+    }
 
     /**
      * @param community The community to check.
      * @return If the user follows a given community.
      */
-    public boolean isInCommunity(Community community) { return communities.contains(community); }
-
+    public boolean isInCommunity(Community community) {
+        return communities.contains(community);
+    }
 
     /**
      * @param community The community to add to the user.
      * @return If the community was added.
      */
-    public boolean addCommunity(Community community) { return communities.add(community); }
-
+    public boolean addCommunity(Community community) {
+        return communities.add(community);
+    }
 
     /**
      * @param community The community to remove from the user.
      * @return If the community was removed.
      */
-    public boolean removeCommunity(Community community) { return communities.remove(community); }
-
+    public boolean removeCommunity(Community community) {
+        return communities.remove(community);
+    }
 
     /**
      * @param language The new language of the user.

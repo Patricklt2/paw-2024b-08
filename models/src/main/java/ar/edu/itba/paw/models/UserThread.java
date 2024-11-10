@@ -51,7 +51,7 @@ public class UserThread extends UserContent {
     @JoinTable(name = "thread_tags", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags;
 
-    @ManyToOne( optional = true )
+    @ManyToOne(optional = true)
     @JoinColumn(name = "community_id", referencedColumnName = "id")
     private Community community;
 
@@ -76,24 +76,24 @@ public class UserThread extends UserContent {
         this.community = community;
     }
 
-
     /**
      * For testing purposes
      *
-     * @param id                Test id
-     * @param user              Test user
-     * @param title             Test title
-     * @param body              Test body
-     * @param attachments       Test attachments
-     * @param tags              Test tags
-     * @param community         Test community
-     * @param correct           Test correct
-     * @param answerCount       Test count
-     * @param isClosed          Test closed
+     * @param id          Test id
+     * @param user        Test user
+     * @param title       Test title
+     * @param body        Test body
+     * @param attachments Test attachments
+     * @param tags        Test tags
+     * @param community   Test community
+     * @param correct     Test correct
+     * @param answerCount Test count
+     * @param isClosed    Test closed
      */
-    public UserThread(final long id, final User user, final String title, final String body, final Set<Image> attachments,
-                      final Set<Tag> tags, final Community community, final UserAnswer correct, final long answerCount,
-                      final boolean isClosed) {
+    public UserThread(final long id, final User user, final String title, final String body,
+            final Set<Image> attachments,
+            final Set<Tag> tags, final Community community, final UserAnswer correct, final long answerCount,
+            final boolean isClosed) {
         super(user, body);
         this.id = id;
         this.title = title;
@@ -161,7 +161,6 @@ public class UserThread extends UserContent {
     public Community getCommunity() {
         return community;
     }
-
 
     /**
      * @return The tags of the thread.
@@ -237,7 +236,7 @@ public class UserThread extends UserContent {
         @JoinTable(name = "thread_attachments", joinColumns = @JoinColumn(name = "thread_id"), inverseJoinColumns = @JoinColumn(name = "image_id"))
         private Set<Image> attachments;
 
-        @ManyToOne( optional = true )
+        @ManyToOne(optional = true)
         @JoinColumn(name = "community_id", referencedColumnName = "id")
         private Community community;
 
@@ -245,8 +244,9 @@ public class UserThread extends UserContent {
             // Happy Hibernate noises
         }
 
-        Persistable(final long id, final User user, final String title, final String body, final Set<Tag> tags, final Set<Image> attachments,
-                    final UserAnswer correct, final Community community) {
+        Persistable(final long id, final User user, final String title, final String body, final Set<Tag> tags,
+                final Set<Image> attachments,
+                final UserAnswer correct, final Community community) {
             this.id = id;
             this.user = user;
             this.title = title;
@@ -277,6 +277,7 @@ public class UserThread extends UserContent {
      * @return the persistable object
      */
     public Persistable getPersistable() {
-        return new Persistable(getId(), getUser(), getTitle(), getBody(), getTags(), getImages(), getCorrect(), getCommunity());
+        return new Persistable(getId(), getUser(), getTitle(), getBody(), getTags(), getImages(), getCorrect(),
+                getCommunity());
     }
 }

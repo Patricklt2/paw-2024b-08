@@ -71,21 +71,21 @@ public class Community implements Identified<Long> {
     /**
      * For testing purposes
      *
-     * @param id                    Test id
-     * @param creator               Test creator
-     * @param communityPicture      Test pic
-     * @param community             Test name
-     * @param tags                  Test tags
-     * @param description           Test description
-     * @param createdAt             Test date
-     * @param isClosed              Test closed
-     * @param followerCount         Test followers
-     * @param threadCount           Test threads
-     * @param articleCount          Test article count
+     * @param id               Test id
+     * @param creator          Test creator
+     * @param communityPicture Test pic
+     * @param community        Test name
+     * @param tags             Test tags
+     * @param description      Test description
+     * @param createdAt        Test date
+     * @param isClosed         Test closed
+     * @param followerCount    Test followers
+     * @param threadCount      Test threads
+     * @param articleCount     Test article count
      */
     public Community(long id, User creator, Image communityPicture, String community, Set<Tag> tags,
-                     String description, Date createdAt, boolean isClosed, long followerCount, long threadCount,
-                     long articleCount) {
+            String description, Date createdAt, boolean isClosed, long followerCount, long threadCount,
+            long articleCount) {
         this.id = id;
         this.creator = creator;
         this.communityPicture = communityPicture;
