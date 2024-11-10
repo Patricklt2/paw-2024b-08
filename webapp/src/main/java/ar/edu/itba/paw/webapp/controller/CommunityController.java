@@ -1,14 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.models.Community;
-import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.Tag;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.services.CommunityService;
-import ar.edu.itba.paw.services.TagService;
-import ar.edu.itba.paw.services.UserService;
-import ar.edu.itba.paw.services.UserThreadService;
+import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.services.*;
 import ar.edu.itba.paw.webapp.form.CreateCommunityForm;
 
 import java.util.List;
@@ -32,14 +25,16 @@ public class CommunityController {
     private final UserService userService;
     private final TagService tagService;
     private final UserThreadService threadService;
+    private final UserArticleService articleService;
 
     @Autowired
     public CommunityController(CommunityService communityService, UserService userService, TagService tagService,
-            UserThreadService threadService) {
+                               UserThreadService threadService, UserArticleService articleService) {
         this.communityService = communityService;
         this.userService = userService;
         this.tagService = tagService;
         this.threadService = threadService;
+        this.articleService = articleService;
     }
 
     @RequestMapping(path = { "", "/" }, method = RequestMethod.GET)
@@ -111,13 +106,15 @@ public class CommunityController {
         Pagination<User> communityUsers = userService.getAllUsersByCommunityPaginated(1,100, community);
 
         User user = userService.getCurrentUser();
-        // TODO: Remove once communities have a landing page
+
+        Pagination<UserArticle> articles = articleService.getByCommunityPaginatedCreatedAtAsc(community, page, 15);
 
         mav.addObject("communityUsers", communityUsers.getContent());
         mav.addObject("hasUserRole", user != null && user.isUser());
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);
         mav.addObject("community", community);
+        mav.addObject("articles", articles.getContent());
         mav.addObject("user", user);
 
         return mav;

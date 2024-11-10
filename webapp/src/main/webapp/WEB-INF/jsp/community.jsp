@@ -72,7 +72,22 @@
             </c:choose>
         </div>
     </c:if>
-
+    <div class="articles-container">
+        <c:forEach var="article" items="${articles}">
+            <c:set var="thread_tags" value="${article.tags}" scope="request" />
+            <jsp:include page="components/article.jsp">
+                <jsp:param name="title" value="${article.title}" />
+                <jsp:param name="body" value="${article.body}" />
+                <jsp:param name="username" value="${article.user.username}" />
+                <jsp:param name="ranking" value="${article.user.position}" />
+                <jsp:param name="createdAt" value="${article.createdAt}" />
+                <jsp:param name="id" value="${article.id}" />
+                <jsp:param name="profilePicture" value="${article.user.profilePicture}" />
+                <jsp:param name="linked" value="true" />
+                <jsp:param name="community" value="${community.community}" />
+            </jsp:include>
+        </c:forEach>
+    </div>
     <div id="followersModal" class="modal">
         <div class="modal-content">
             <span class="close">&times;</span>

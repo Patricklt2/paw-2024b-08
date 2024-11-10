@@ -75,7 +75,7 @@ public class UserArticleController {
         final UserArticle t = userArticleService.create(user, form.getTitle(), form.getBody(), form.getTags(),
                 form.getAttachmentsBytes(), community);
 
-        return new ModelAndView("redirect:/article/" + t.getId());
+        return new ModelAndView("redirect:/articles/" + t.getId());
     }
 
     @RequestMapping(path = "/community/{community}/articles/{articleId:\\d+}", method = RequestMethod.GET)
@@ -94,6 +94,12 @@ public class UserArticleController {
         ModelAndView mav = new ModelAndView("userArticle");
 
         mav.addObject("article", article);
+
+        boolean ownsArticle = article.getUser() == userService.getCurrentUser();
+        mav.addObject("ownsArticle", ownsArticle);
+
+        mav.addObject("community", com);
+
         return mav;
     }
 
