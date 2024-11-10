@@ -16,13 +16,13 @@
     <jsp:param name="current" value="community"/>
 </jsp:include>
 <main>
-
     <c:if test="${user.isAdmin && !community.isClosed}">
-        <button class="community-question-button" onclick="openClosePopup()">
-            <spring:message code="community.close"/>
-        </button>
+        <div class="close-button-position">
+            <button class="close-community-button" onclick="openClosePopup()">
+                <spring:message code="community.close"/>
+            </button>
+        </div>
     </c:if>
-
     <div class="community-card">
         <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}' />">
             <img src="<c:out value='${pageContext.request.contextPath}/api/images/${community.communityPicture}' />"
@@ -64,27 +64,28 @@
         </div>
     </div>
     <c:if test="${user != null}">
-        <div class="button-position">
-            <c:choose>
-                <c:when test="${user.isBlocked}">
-                    <a href="${pageContext.request.contextPath}/banned">
-                        <button class="community-question-button blocked-user">
-                            <spring:message code="community.create.article" />
-                        </button>
-                    </a>
-                </c:when>
-                <c:when test="${hasUserRole}">
-                    <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}/create' />">
-                        <button class="community-question-button"><spring:message code="community.create.thread" /></button>
-                    </a>
-                </c:when>
-            </c:choose>
-        </div>
+            <div class="button-position">
+                <c:choose>
+                    <c:when test="${user.isBlocked}">
+                        <a href="${pageContext.request.contextPath}/banned">
+                            <button class="community-question-button blocked-user">
+                                <spring:message code="community.create.article" />
+                            </button>
+                        </a>
+                    </c:when>
+                    <c:when test="${hasUserRole}">
+                        <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}/create' />">
+                            <button class="community-question-button"><spring:message code="community.create.thread" /></button>
+                        </a>
+                    </c:when>
+                </c:choose>
+            </div>
     </c:if>
     <div class="section-buttons">
         <button class="section-clicked"><a><spring:message code="community.landing.threads"/></a></button>
         <button class="section-unclicked" onclick="location.href='${pageContext.request.contextPath}/community/${community.community}/articles';"><a><spring:message code="community.landing.articles"/></a></button>
     </div>
+
     <div class="articles-container">
         <spring:message code="community.landing.featured.threads" var="title" htmlEscape="true" />
         <c:set var="threads" value="${userthread}" scope="request" />

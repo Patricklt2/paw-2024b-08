@@ -16,6 +16,13 @@
     <jsp:param name="current" value="community"/>
 </jsp:include>
 <main>
+    <c:if test="${user.isAdmin && !community.isClosed}">
+        <div class="close-button-position">
+            <button class="close-community-button" onclick="openClosePopup()">
+                <spring:message code="community.close"/>
+            </button>
+        </div>
+    </c:if>
     <div class="community-card">
         <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}' />">
             <img src="<c:out value='${pageContext.request.contextPath}/api/images/${community.communityPicture}' />"

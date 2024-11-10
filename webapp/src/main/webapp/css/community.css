@@ -2,7 +2,7 @@
 .button-position {
     position: absolute;
     margin-left: 77%;
-    margin-top: 23.6%;
+    margin-top: 25.7%;
 }
 
 .community-question-button {
@@ -54,7 +54,7 @@ main {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     border-radius: 8px;
     overflow: hidden;
-    margin: 20px 0;
+    margin: 52px 0 20px;
     position: relative;
     padding-top: 2%;
     padding-bottom: 2%;
@@ -328,4 +328,23 @@ main {
     width: 50%;
     font-size: 16px;
     font-weight: bold;
+}
+
+.close-button-position {
+    position: absolute;
+    right: 0;
+    margin: 10px 76px 10px 10px;
+}
+
+.close-community-button {
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 5px 12px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    color: #2846a4;
+    background-color: #b9ebff;
+    border: 2px solid #2846a4;
 }
