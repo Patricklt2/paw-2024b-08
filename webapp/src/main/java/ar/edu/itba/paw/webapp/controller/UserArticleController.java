@@ -1,10 +1,8 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.services.CommunityService;
-import ar.edu.itba.paw.services.TagService;
-import ar.edu.itba.paw.services.UserArticleService;
-import ar.edu.itba.paw.services.UserService;
+import ar.edu.itba.paw.services.*;
+import ar.edu.itba.paw.webapp.form.AnswerForm;
 import ar.edu.itba.paw.webapp.form.CreateArticleForm;
 import ar.edu.itba.paw.webapp.form.ReportForm;
 
@@ -25,14 +23,16 @@ public class UserArticleController {
     private final UserService userService;
     private final TagService tagService;
     private final CommunityService communityService;
+    private final UserReportsService userReportsService;
     private final int PAGE_SIZE = 15;
 
     public UserArticleController(UserArticleService userArticleService, UserService userService, TagService tagService,
-            CommunityService communityService) {
+                                 CommunityService communityService, UserReportsService userReportsService) {
         this.userArticleService = userArticleService;
         this.userService = userService;
         this.tagService = tagService;
         this.communityService = communityService;
+        this.userReportsService = userReportsService;
     }
 
     @ModelAttribute("tagList")
@@ -126,5 +126,22 @@ public class UserArticleController {
         mav.addObject("articleLocation", articleLocation);
 
         return mav;
+    }
+
+    @RequestMapping(path = "/community/{community}/articles/{articleId:\\d+}", method = RequestMethod.POST)
+    public ModelAndView reportArticle(@PathVariable String community, @PathVariable long articleId,
+                                      @RequestParam(defaultValue = "1") Integer page,
+                                      @RequestParam(defaultValue = "desc") String order,
+                                      @ModelAttribute("reportForm") ReportForm reportForm,
+                                      BindingResult reportErrors) {
+        if (reportErrors.hasErrors()) {
+            return articleView(community, articleId, reportForm, reportErrors);
+        }
+
+        User user = userService.getCurrentUser();
+        UserArticle article = userArticleService.find(articleId);
+        userReportsService.report(user, article, reportForm.getReportBody());
+
+        return new ModelAndView("redirect:/success");
     }
 }

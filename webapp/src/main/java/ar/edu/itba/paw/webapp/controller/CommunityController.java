@@ -103,12 +103,13 @@ public class CommunityController {
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);
         mav.addObject("community", community);
+        mav.addObject("following", user != null && user.isInCommunity(community));
         mav.addObject("user", user);
 
         return mav;
     }
 
-    @RequestMapping(path = "/{name}/create", method = RequestMethod.GET)
+    @RequestMapping(path = "/{name}/createThread", method = RequestMethod.GET)
     public ModelAndView createCommunityThread(@PathVariable String name) {
         final ModelAndView mav = new ModelAndView("redirect:/createThread/" + name);
         return mav;

@@ -153,13 +153,6 @@ public class UserThread extends UserContent {
     }
 
     /**
-     * @return The username of the owner of the thread.
-     */
-    public String getOwner() {
-        return getUser().getUsername();
-    }
-
-    /**
      * @return The community of the thread.
      */
     public Community getCommunity() {
