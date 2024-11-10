@@ -35,6 +35,16 @@ public class UserReportsJpaDao implements UserReportsDao {
         return data;
     }
 
+    @Override
+    public void setReportStatus(Report report, ReportStatus status) {
+        try {
+            em.merge(report.setReportStatus(status));
+            em.flush();
+        } catch (IllegalArgumentException | PersistenceException e) {
+            throw new InvalidEntryException("Report not found", e);
+        }
+    }
+
     /**
      * Retrieves a page of answer reports in the DB.
      *
@@ -158,12 +168,6 @@ public class UserReportsJpaDao implements UserReportsDao {
                 .getSingleResult();
 
         return new Pagination<>(reports, pageNum, pageSize, total.longValue());
-    }
-
-    @Override
-    public void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status) {
-        em.merge(userAnswerReport.setReportStatus(status));
-        em.flush();
     }
 
     @Override
@@ -307,12 +311,6 @@ public class UserReportsJpaDao implements UserReportsDao {
     }
 
     @Override
-    public void setReportStatus(UserThreadReport report, ReportStatus status) {
-        em.merge(report.setReportStatus(status));
-        em.flush();
-    }
-
-    @Override
     public UserArticleReport report(final User user, final UserArticle article, final String reason) {
         final UserArticleReport data = new UserArticleReport(user, article, reason);
 
@@ -324,12 +322,6 @@ public class UserReportsJpaDao implements UserReportsDao {
         }
 
         return data;
-    }
-
-    @Override
-    public void setReportStatus(UserArticleReport report, ReportStatus status) {
-        em.merge(report.setReportStatus(status));
-        em.flush();
     }
 
     /**

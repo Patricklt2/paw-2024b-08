@@ -4,6 +4,15 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 public interface UserReportsDao {
+    /**
+     * Set the status of a report in the DB.
+     *
+     * @param report The report to set the status for.
+     * @param status The status to set.
+     * @throws InvalidEntryException If the report is not found in the DB.
+     */
+    void setReportStatus(Report report, ReportStatus status);
+
     // #region UserAnswer
 
     /**
@@ -41,14 +50,6 @@ public interface UserReportsDao {
      * @return A list of paginated answer reports
      */
     Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int pageNum, final int pageSize);
-
-    /**
-     * Set the status of an answer report in the DB.
-     *
-     * @param userAnswerReport The report to set the status for.
-     * @param status           The status to set.
-     */
-    void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status);
 
     /**
      * Reports an answer in the DB.
@@ -148,14 +149,6 @@ public interface UserReportsDao {
     Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
             final int pageSize);
 
-    /**
-     * Set the status of a thread report in the DB.
-     *
-     * @param userThreadReport The report to set the status for.
-     * @param status           The status to set.
-     */
-    void setReportStatus(UserThreadReport userThreadReport, ReportStatus status);
-
     // #endregion
 
     // #region UserArticle
@@ -170,14 +163,6 @@ public interface UserReportsDao {
      * @throws InvalidEntryException If the report already exists in the DB.
      */
     UserArticleReport report(final User user, final UserArticle article, final String reason);
-
-    /**
-     * Set the status of an article report in the DB.
-     *
-     * @param report The article report to set the status for.
-     * @param status The status to set.
-     */
-    void setReportStatus(UserArticleReport report, ReportStatus status);
 
     /**
      * Retrieve all the open article reports in the DB.
