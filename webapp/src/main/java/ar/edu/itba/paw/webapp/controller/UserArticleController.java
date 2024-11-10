@@ -6,6 +6,8 @@ import ar.edu.itba.paw.services.TagService;
 import ar.edu.itba.paw.services.UserArticleService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.form.CreateArticleForm;
+import ar.edu.itba.paw.webapp.form.ReportForm;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -17,17 +19,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-
 @Controller
 public class UserArticleController {
-
     private final UserArticleService userArticleService;
     private final UserService userService;
     private final TagService tagService;
     private final CommunityService communityService;
     private final int PAGE_SIZE = 15;
 
-    public UserArticleController(UserArticleService userArticleService, UserService userService, TagService tagService, CommunityService communityService) {
+    public UserArticleController(UserArticleService userArticleService, UserService userService, TagService tagService,
+            CommunityService communityService) {
         this.userArticleService = userArticleService;
         this.userService = userService;
         this.tagService = tagService;
@@ -39,10 +40,10 @@ public class UserArticleController {
         return tagService.getAll();
     }
 
-    @RequestMapping(path="/community/{community}/articles/create", method = RequestMethod.GET)
+    @RequestMapping(path = "/community/{community}/articles/create", method = RequestMethod.GET)
     public ModelAndView createArticle(@PathVariable("community") String community,
-                                      @ModelAttribute("createArticle") CreateArticleForm form,
-                                      BindingResult errors) {
+            @ModelAttribute("createArticle") CreateArticleForm form,
+            BindingResult errors) {
         if (userService.getCurrentUser() == null) {
             return new ModelAndView("redirect:/login");
         }
@@ -54,10 +55,10 @@ public class UserArticleController {
         return mav;
     }
 
-    @RequestMapping(path = "/community/{community}/articles/create" , method = RequestMethod.POST)
+    @RequestMapping(path = "/community/{community}/articles/create", method = RequestMethod.POST)
     public ModelAndView createArticlePost(@PathVariable String community,
-                                         @Valid @ModelAttribute("createArticle") CreateArticleForm form,
-                                         BindingResult errors) {
+            @Valid @ModelAttribute("createArticle") CreateArticleForm form,
+            BindingResult errors) {
 
         if (errors.hasErrors()) {
             return createArticle(community, form, errors);
@@ -105,8 +106,8 @@ public class UserArticleController {
 
     @RequestMapping(path = "/community/{community}/articles", method = RequestMethod.GET)
     public ModelAndView articles(@PathVariable String community,
-                                 @RequestParam(defaultValue = "1") Integer page,
-                                 @RequestParam(defaultValue = "newest") String order) {
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "newest") String order) {
         Community com = communityService.findByName(community);
 
         if (com == null) {
@@ -115,8 +116,7 @@ public class UserArticleController {
 
         Map<String, Function<Integer, Pagination<UserArticle>>> orderBy = Map.of(
                 "newest", (p) -> userArticleService.getByCommunityPaginatedCreatedAtDesc(com, 15, PAGE_SIZE),
-                "oldest", (p) -> userArticleService.getByCommunityPaginatedCreatedAtAsc(com, 15, PAGE_SIZE)
-                );
+                "oldest", (p) -> userArticleService.getByCommunityPaginatedCreatedAtAsc(com, 15, PAGE_SIZE));
 
         Pagination<UserArticle> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
 
@@ -128,6 +128,4 @@ public class UserArticleController {
 
         return mav;
     }
-
-
 }
