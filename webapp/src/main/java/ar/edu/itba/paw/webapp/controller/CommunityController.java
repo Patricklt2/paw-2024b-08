@@ -110,7 +110,7 @@ public class CommunityController {
         return mav;
     }
 
-    @RequestMapping(path = "/{name}/create", method = RequestMethod.GET)
+    @RequestMapping(path = "/{name}/createThread", method = RequestMethod.GET)
     public ModelAndView createCommunityThread(@PathVariable String name) {
         final ModelAndView mav = new ModelAndView("redirect:/createThread/" + name);
         return mav;

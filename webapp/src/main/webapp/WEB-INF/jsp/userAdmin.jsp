@@ -337,33 +337,7 @@
                                                         <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${thread_report.reportedThread.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.threads.title"/>:</strong> <c:out value="${thread_report.reportedThread.title}"/></a></p>
                                                         <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${thread_report.reportedThread.owner}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.threads.author"/>:</strong> <c:out value="${thread_report.reportedThread.owner}"/></a></p>
                                                         <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${thread_report.reportReason}"/></p>
-
-                                                        <div class="ar-footer">
-                                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/threads/accept?id=${thread_report.id}' />" method="POST" style="display: inline;">
-                                                                <spring:message code="page.admin.accept.confirm" var="acceptConfirm"/>
-                                                                <input type="hidden" name="itemId" value="1" />
-                                                                <button type="button" onclick="openConfirmationModal(this.form, '${acceptConfirm}')"
-                                                                        class="unblock-button">
-                                                                    <spring:message code="page.admin.reports.accept"/>
-                                                                </button>
-                                                            </form>
-
-                                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/threads/acceptAndBlock?id=${thread_report.id}' />" method="POST" style="display: inline;">
-                                                                <spring:message code="page.admin.accept.block.confirm" var="acceptAndBlockConfirm"/>
-                                                                <input type="hidden" name="itemId" value="1" />
-                                                                <button type="button" onclick="openConfirmationModal(this.form, '${acceptAndBlockConfirm}')"
-                                                                        class="accept-block-button"><spring:message code="page.admin.reports.accept.block"/></button>
-                                                            </form>
-
-                                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/threads/reject?id=${thread_report.id}' />" method="POST" style="display: inline;">
-                                                                <spring:message code="page.admin.reject.confirm" var="rejectConfirm"/>
-                                                                <input type="hidden" name="itemId" value="1" />
-                                                                <button type="button" onclick="openConfirmationModal(this.form, '${rejectConfirm}')"
-                                                                        class="block-button"><spring:message
-                                                                        code="page.admin.reports.reject"/></button>
-                                                            </form>
-
-                                                        </div>
+                                                        <p><strong class="reports-titles"><spring:message code="page.admin.reports.status"/>:</strong> <c:out value="${thread_report.reportStatus.status}"/></p>
                                                     </div>
                                                 </div>
                                             </c:forEach>
@@ -385,20 +359,7 @@
                                                         <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${answer_report.reportedAnswer.thread.id}/answer/${answer_report.reportedAnswer.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.body"/>:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></a></p>
                                                         <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${answer_report.reportedAnswer.user.username}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.user.username}"/></a></p>
                                                         <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${answer_report.reportReason}"/></p>
-
-                                                        <div class="ar-footer">
-                                                            <c:choose>
-                                                                <c:when test="${answer_report.reportStatus.status == 'OPEN'} ">
-                                                                    <spring:message code="page.admin.reports.status.open"/>
-                                                                </c:when>
-                                                                <c:when test="${answer_report.reportStatus.status == 'APPROVED'} ">
-                                                                    <spring:message code="page.admin.reports.status.approved"/>
-                                                                </c:when>
-                                                                <c:when test="${answer_report.reportStatus.status == 'REJECTED'} ">
-                                                                    <spring:message code="page.admin.reports.status.rejected"/>
-                                                                </c:when>
-                                                            </c:choose>
-                                                        </div>
+                                                        <p><strong class="reports-titles"><spring:message code="page.admin.reports.status"/>:</strong> <c:out value="${answer_report.reportStatus.status}"/></p>
                                                     </div>
                                                 </div>
                                             </c:forEach>

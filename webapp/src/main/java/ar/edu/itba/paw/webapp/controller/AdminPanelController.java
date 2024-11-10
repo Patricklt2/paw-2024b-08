@@ -125,7 +125,7 @@ public class AdminPanelController {
         mav.addObject("user", user);
         Pagination<UserThreadReport> pagination = userReportsService.getThreadReportsToUserPaginated(user, tp,
                 PAGE_SIZE);
-        mav.addObject("answer_reports", pagination.getContent());
+        mav.addObject("thread_reports", pagination.getContent());
         mav.addObject("pagination", pagination);
         return mav;
     }
