@@ -24,8 +24,7 @@ public class ErrorControllerAdvice {
             UserExistsException.class
     })
     public ModelAndView badRequest() {
-        // return new ModelAndView("400");
-        return new ModelAndView("500");
+        return new ModelAndView("400");
     }
 
     @ResponseStatus(HttpStatus.FORBIDDEN)
