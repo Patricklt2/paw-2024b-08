@@ -300,6 +300,7 @@
                             <div class="report-buttons">
                                 <button onclick="location.href='${pageContext.request.contextPath}/admin/blocked/threads';"><a><spring:message code="page.admin.reports.threads"/></a></button>
                                 <button onclick="location.href='${pageContext.request.contextPath}/admin/blocked/answers';"><a><spring:message code="page.admin.reports.answers"/></a></button>
+                                <button onclick="location.href='${pageContext.request.contextPath}/admin/blocked/articles';"><a><spring:message code="page.admin.reports.articles"/></a></button>
                             </div>
                             <c:choose>
                                 <c:when test="${current_view == 'blockedThreads'}">
