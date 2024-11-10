@@ -23,8 +23,8 @@
             <ul>
                 <li id="users" onclick="location.href='${pageContext.request.contextPath}/admin/users';" style="cursor: pointer;" class="${current_view == 'users' ? 'menu-item selected' : 'menu-item not-selected'}"><a class="admin-menu-options" ><spring:message code="page.admin.users"/></a></li>
                 <li id="blocked-users" onclick="location.href='${pageContext.request.contextPath}/admin/blockedUsers';" class="${current_view == 'blockedUsers' ? 'menu-item selected' : 'menu-item not-selected'}"><a class="admin-menu-options"><spring:message code="page.admin.blockedUsers"/></a></li>
-                <li id="reports" onclick="location.href='${pageContext.request.contextPath}/admin/reports/threads';" class="${(current_view == 'threads' || current_view == 'answers') ? 'menu-item selected' : 'menu-item not-selected'}"><a class="admin-menu-options"><spring:message code="page.admin.reports"/></a></li>
-                <li id="blocked" onclick="location.href='${pageContext.request.contextPath}/admin/blocked/threads';" class="${(current_view == 'blockedThreads' || current_view == 'blockedAnswers') ? 'menu-item selected' : 'menu-item not-selected'}"><a class="admin-menu-options"><spring:message code="page.admin.reports.accepted"/></a></li>
+                <li id="reports" onclick="location.href='${pageContext.request.contextPath}/admin/reports/threads';" class="${(current_view == 'threads' || current_view == 'answers' || current_view == 'articles') ? 'menu-item selected' : 'menu-item not-selected'}"><a class="admin-menu-options"><spring:message code="page.admin.reports"/></a></li>
+                <li id="blocked" onclick="location.href='${pageContext.request.contextPath}/admin/blocked/threads';" class="${(current_view == 'blockedThreads' || current_view == 'blockedAnswers' || current_view == 'blockedArticles') ? 'menu-item selected' : 'menu-item not-selected'}"><a class="admin-menu-options"><spring:message code="page.admin.reports.accepted"/></a></li>
             </ul>
         </div>
 
@@ -139,7 +139,7 @@
                     <jsp:param name="searchParam" value="page" />
                 </jsp:include>
                 </c:when>
-                <c:when test="${current_view == 'threads' || current_view == 'answers'}">
+                <c:when test="${current_view == 'threads' || current_view == 'answers' || current_view == 'articles'}">
                 <div class="content-area">
                     <div id="reports-list" class="content-block" style="display: block;">
                         <h3 class="admin-section-titles"><spring:message code="page.admin.reports"/></h3>
@@ -205,7 +205,7 @@
                                         <div class="answer-report" id="<c:out value='${answer_report.id}' />">
                                             <div class="ar-body">
                                                 <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${answer_report.reportedAnswer.thread.id}/answer/${answer_report.reportedAnswer.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.body"/>:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></a></p>
-                                                <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${answer_report.reportedAnswer.user.username}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.user.username}"/></a></p>
+                                                <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${answer_report.reportedAnswer.owner}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.owner}"/></a></p>
                                                 <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${answer_report.reportReason}"/></p>
 
                                                 <div class="ar-footer">
@@ -250,7 +250,7 @@
                                             <div class="answer-report" id="<c:out value='${article_report.id}' />">
                                                 <div class="ar-body">
                                                     <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/community/${article_report.reportedArticle.community.community}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.articles.title"/>:</strong> <c:out value="${article_report.reportedArticle.title}"/></a></p>
-                                                    <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${article_report.reportedArticle.user}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.threads.author"/>:</strong> <c:out value="${article_report.reportedArticle.user}"/></a></p>
+                                                    <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${article_report.reportedArticle.owner}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.threads.author"/>:</strong> <c:out value="${article_report.reportedArticle.owner}"/></a></p>
                                                     <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${article_report.reportReason}"/></p>
 
                                                     <div class="ar-footer">
@@ -263,14 +263,14 @@
                                                             </button>
                                                         </form>
 
-                                                        <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/articles/acceptAndBlock?id=${thread_report.id}' />" method="POST" style="display: inline;">
+                                                        <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/articles/acceptAndBlock?id=${article_report.id}' />" method="POST" style="display: inline;">
                                                             <spring:message code="page.admin.accept.block.confirm" var="acceptAndBlockConfirm"/>
                                                             <input type="hidden" name="itemId" value="1" />
                                                             <button type="button" onclick="openConfirmationModal(this.form, '${acceptAndBlockConfirm}')"
                                                                     class="accept-block-button"><spring:message code="page.admin.reports.accept.block"/></button>
                                                         </form>
 
-                                                        <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/articles/reject?id=${thread_report.id}' />" method="POST" style="display: inline;">
+                                                        <form action="<c:out value='${pageContext.request.contextPath}/admin/reports/articles/reject?id=${article_report.id}' />" method="POST" style="display: inline;">
                                                             <spring:message code="page.admin.reject.confirm" var="rejectConfirm"/>
                                                             <input type="hidden" name="itemId" value="1" />
                                                             <button type="button" onclick="openConfirmationModal(this.form, '${rejectConfirm}')"
@@ -284,7 +284,7 @@
                                         </c:forEach>
                                     </div>
                                     <jsp:include page="components/paging.jsp" >
-                                        <jsp:param name="urlPath" value="admin/reports/threads" />
+                                        <jsp:param name="urlPath" value="admin/reports/articles" />
                                         <jsp:param name="totalPages" value="${pagination.totalPages}" />
                                         <jsp:param name="searchParam" value="page" />
                                     </jsp:include>
@@ -293,7 +293,7 @@
                         </c:choose>
                     </div>
                     </c:when>
-                    <c:when test="${current_view == 'blockedThreads' || current_view == 'blockedAnswers'}">
+                    <c:when test="${current_view == 'blockedThreads' || current_view == 'blockedAnswers' || current_view == 'blockedArticles'}">
                     <div class="content-area">
                         <div id="reports-list" class="content-block" style="display: block;">
                             <h3 class="admin-section-titles"><spring:message code="page.admin.reports.accepted"/></h3>
@@ -340,7 +340,7 @@
                                                 <div class="answer-report" id="<c:out value='${answer_report.id}' />">
                                                     <div class="ar-body">
                                                         <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${answer_report.reportedAnswer.thread.id}/answer/${answer_report.reportedAnswer.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.body"/>:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></a></p>
-                                                        <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${answer_report.reportedAnswer.user.username}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.user.username}"/></a></p>
+                                                        <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${answer_report.reportedAnswer.owner}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.owner}"/></a></p>
                                                         <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${answer_report.reportReason}"/></p>
 
                                                         <div class="ar-footer">
@@ -363,6 +363,36 @@
                                         <jsp:param name="totalPages" value="${pagination.totalPages}" />
                                         <jsp:param name="searchParam" value="page" />
                                     </jsp:include>
+                                </c:when>
+                                <c:when test="${current_view == 'blockedArticles'}">
+                                    <div id="reported-threads-list">
+                                        <h4><spring:message code="page.admin.reports.articles.accepted"/></h4>
+                                        <div class="scrollable-container">
+                                            <c:forEach var="article_report" items="${article_reports}">
+                                                <div class="answer-report" id="<c:out value='${article_report.id}' />">
+                                                    <div class="ar-body">
+                                                        <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/community/${article_report.reportedArticle.community.community}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.articles.title"/>:</strong> <c:out value="${article_report.reportedArticle.title}"/></a></p>
+                                                        <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${article_report.reportedArticle.owner}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.articles.author"/>:</strong> <c:out value="${article_report.reportedArticle.owner}"/></a></p>
+                                                        <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${thread_report.reportReason}"/></p>
+
+                                                        <div class="ar-footer">
+                                                            <form action="<c:out value='${pageContext.request.contextPath}/admin/blocked/articles/unblock?id=${article_report.id}' />" method="POST" style="display: inline;">
+                                                                <spring:message code="page.admin.unblock.thread.confirm" var="unblockAnswer"/>
+                                                                <input type="hidden" name="itemId" value="1" />
+                                                                <button type="button" onclick="openConfirmationModal(this.form, '${unblockAnswer}')"
+                                                                        class="accept-block-button"><spring:message code="page.admin.blocked.unblock"/></button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </c:forEach>
+                                        </div>
+                                        <jsp:include page="components/paging.jsp" >
+                                            <jsp:param name="urlPath" value="admin/reports/articles" />
+                                            <jsp:param name="totalPages" value="${pagination.totalPages}" />
+                                            <jsp:param name="searchParam" value="page" />
+                                        </jsp:include>
+                                    </div>
                                 </c:when>
                             </c:choose>
                         </div>
@@ -407,7 +437,7 @@
                                                 <div class="answer-report" id="<c:out value='${answer_report.id}' />">
                                                     <div class="ar-body">
                                                         <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/thread/${answer_report.reportedAnswer.thread.id}/answer/${answer_report.reportedAnswer.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.body"/>:</strong> <c:out value="${answer_report.reportedAnswer.body}"/></a></p>
-                                                        <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${answer_report.reportedAnswer.user.username}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.user.username}"/></a></p>
+                                                        <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${answer_report.reportedAnswer.owner}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.answers.author"/>:</strong> <c:out value="${answer_report.reportedAnswer.owner}"/></a></p>
                                                         <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${answer_report.reportReason}"/></p>
                                                         <p><strong class="reports-titles"><spring:message code="page.admin.reports.status"/>:</strong> <c:out value="${answer_report.reportStatus.status}"/></p>
                                                     </div>
@@ -423,13 +453,13 @@
                                 </c:when>
                                 <c:when test="${current_view == 'articlesHistory'}">
                                     <div id="reported-answers-list" style="display: block;">
-                                        <h4><spring:message code="page.admin.reported.answers"/></h4>
+                                        <h4><spring:message code="page.admin.reported.articles"/></h4>
                                         <div class="scrollable-container">
                                             <c:forEach var="article_report" items="${article_reports}">
                                                 <div class="answer-report" id="<c:out value='${article_report.id}' />">
                                                     <div class="ar-body">
-                                                        <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/community/${article_report.reportedArticle.community}/articles/${article_report.reportedArticle.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.articles.title"/>:</strong> <c:out value="${article_report.reportedArticle.title}"/></a></p>
-                                                        <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${answer_report.reportedAnswer.user.username}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.articles.author"/>:</strong> <c:out value="${article_report.reportedArticle.user.username}"/></a></p>
+                                                        <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/community/${article_report.reportedArticle.community.community}/articles/${article_report.reportedArticle.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.articles.title"/>:</strong> <c:out value="${article_report.reportedArticle.title}"/></a></p>
+                                                        <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${answer_report.reportedAnswer.owner}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.articles.author"/>:</strong> <c:out value="${article_report.reportedArticle.owner}"/></a></p>
                                                         <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${article_report.reportReason}"/></p>
                                                         <p><strong class="reports-titles"><spring:message code="page.admin.reports.status"/>:</strong> <c:out value="${article_report.reportStatus.status}"/></p>
                                                     </div>
@@ -438,7 +468,7 @@
                                         </div>
                                     </div>
                                     <jsp:include page="components/paging.jsp" >
-                                        <jsp:param name="urlPath" value="admin/reports/answers" />
+                                        <jsp:param name="urlPath" value="admin/reports/articles" />
                                         <jsp:param name="totalPages" value="${pagination.totalPages}" />
                                         <jsp:param name="searchParam" value="page" />
                                     </jsp:include>

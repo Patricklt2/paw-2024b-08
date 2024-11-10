@@ -382,10 +382,10 @@ public class AdminPanelController {
         return mav;
     }
 
-    @RequestMapping(path = "blocked/answers/unblock", method = RequestMethod.POST)
+    @RequestMapping(path = "blocked/articles/unblock", method = RequestMethod.POST)
     public ModelAndView adminPanelBlockedArticlesUnblock(@RequestParam("id") Integer id) {
-        UserAnswerReport report = userReportsService.getAnswerReportById(id);
-        userReportsService.rejectAndUnhideUserAnswerReport(report);
+        UserArticleReport report = userReportsService.getArticleReportById(id);
+        userReportsService.rejectAndUnhideUserArticleReport(report);
 
         return new ModelAndView("redirect:/success");
     }
