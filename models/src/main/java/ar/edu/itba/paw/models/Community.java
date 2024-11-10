@@ -43,6 +43,9 @@ public class Community implements Identified<Long> {
     @Column(name = "thread_count", nullable = false, insertable = false)
     private long threadCount;
 
+    @Column(name = "article_count", nullable = false, insertable = false)
+    private long articleCount;
+
     @ManyToMany
     @JoinTable(name = "community_tags", joinColumns = @JoinColumn(name = "community_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags;
@@ -78,9 +81,11 @@ public class Community implements Identified<Long> {
      * @param isClosed              Test closed
      * @param followerCount         Test followers
      * @param threadCount           Test threads
+     * @param articleCount          Test article count
      */
     public Community(long id, User creator, Image communityPicture, String community, Set<Tag> tags,
-                     String description, Date createdAt, boolean isClosed, long followerCount, long threadCount) {
+                     String description, Date createdAt, boolean isClosed, long followerCount, long threadCount,
+                     long articleCount) {
         this.id = id;
         this.creator = creator;
         this.communityPicture = communityPicture;
@@ -91,6 +96,7 @@ public class Community implements Identified<Long> {
         this.isClosed = isClosed;
         this.followerCount = followerCount;
         this.threadCount = threadCount;
+        this.articleCount = articleCount;
     }
 
     @Override
@@ -145,6 +151,13 @@ public class Community implements Identified<Long> {
      */
     public long getFollowerCount() {
         return followerCount;
+    }
+
+    /**
+     * @return The article count of the community
+     */
+    public long getArticleCount() {
+        return articleCount;
     }
 
     /**
