@@ -4,24 +4,55 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/components/article.css">
 
 <article class="article-container">
-    <div class="article-header">
-            <h2 class="article-title">
-                <c:choose>
-                    <c:when test="${param.linked}">
-                        <a href="<c:out value='${pageContext.request.contextPath}/community/${param.community}/articles/${param.id}' />" class="title-link">
-                            <c:out value="${param.title}" />
-                        </a>
-                    </c:when>
-                    <c:otherwise>
-                        <span><c:out value="${param.title}" /></span>
-                    </c:otherwise>
-                </c:choose>
-            </h2>
-        </a>
+    <div class="${articleLocation == "articleList" ? 'article-header' : 'article-header-view'}">
+        <h2 class="${articleLocation == "articleList" ? 'article-title' : 'article-headline'}">
+            <c:choose>
+                <c:when test="${param.linked}">
+                    <a href="<c:out value='${pageContext.request.contextPath}/community/${param.community}/articles/${param.id}' />" class="title-link">
+                        <c:out value="${param.title}" />
+                    </a>
+                </c:when>
+                <c:otherwise>
+                    <span><c:out value="${param.title}" /></span>
+                </c:otherwise>
+            </c:choose>
+        </h2>
+        <c:if test="${articleLocation == 'articleView'}">
+            <div class="article-options">
+                <button class="options-button" aria-label="Options">&#x22EE;</button>
+                <div class="options-menu">
+                    <button class="options-menu-button" onclick="openReportModal('<c:out value='${pageContext.request.contextPath}/community/${param.community}//articles/${param.id}/report' />')">
+                        <spring:message code="community.thread.report"/>
+                    </button>
+                    <c:choose>
+                        <c:when test="${param.owner}">
+                            <button class="options-menu-button" onclick="openDeletePopup()">
+                                <spring:message code="community.thread.delete"/>
+                            </button>
+                        </c:when>
+                    </c:choose>
+                </div>
+            </div>
+        </c:if>
     </div>
 
-    <p class="article-content"><c:out value="${param.body}" /></p>
-
+    <p class="${articleLocation == "articleList" ? 'article-content' : 'article-text'}"><c:out value="${param.body}" /></p>
+    <c:if test="${articleLocation == 'articleView'}">
+        <div class="attachments">
+            <c:if test="${!param.hidden}">
+                <c:forEach var="id" items="${requestScope.article_attachments}">
+                    <img src="<c:out value='${pageContext.request.contextPath}/api/images/${id}' />" alt="attachment" class="attachment" />
+                </c:forEach>
+            </c:if>
+        </div>
+    </c:if>
+    <div class="thread-tags-container">
+        <c:forEach var="tag" items="${requestScope.article_tags}">
+            <a href="<c:out value='${pageContext.request.contextPath}/tags?t=${tag.tag}' />" class="tag">
+                #<spring:message code="tags.value.${tag.tag}" htmlEscape="true" />
+            </a>
+        </c:forEach>
+    </div>
     <div class="article-footer">
         <a class="name-profile-pic" href="<c:out value='${pageContext.request.contextPath}/user/${param.username}' />">
             <c:out value="${param.username}"/>
@@ -40,10 +71,11 @@
                 </c:choose>
                 <c:choose>
                     <c:when test="${param.profilePicture != 0}">
-                        <img class="profile-picture-thread-resize" src="<c:out value='${pageContext.request.contextPath}/api/images/${param.profilePicture}' />" alt="Profile Picture" />
+                        <img class="${articleLocation == "articleList" ? 'profile-picture-thread-resize' : 'profile-picture-thread-resize-article'}"
+                             src="<c:out value='${pageContext.request.contextPath}/api/images/${param.profilePicture}' />" alt="Profile Picture" />
                     </c:when>
                     <c:otherwise>
-                        <span class="initial" data-initial="<c:out value='${param.username.substring(0, 1).toUpperCase()}' />">
+                        <span class="${articleLocation == "articleList" ? 'initial' : 'initial-article'}" data-initial="<c:out value='${param.username.substring(0, 1).toUpperCase()}' />">
                             <c:out value="${param.username.substring(0, 1).toUpperCase()}" />
                         </span>
                     </c:otherwise>
@@ -75,7 +107,30 @@
                 element.style.color = "#FFFFFF";
             }
         });
+
+        document.querySelectorAll(".initial-article").forEach(element => {
+            const initial = element.getAttribute("data-initial");
+            if (initial) {
+                element.style.backgroundColor = getColorByInitial(initial);
+                element.style.color = "#FFFFFF";
+            }
+        });
     });
+
+    function openReportModal(postPath) {
+        const reportModal = document.getElementById('reportModal');
+
+        const form = reportModal.querySelector('form');
+        form.action = postPath;
+
+        reportModal.style.display = 'block';
+    }
+
+    function closeReportModal() {
+        const reportModal = document.getElementById('reportModal');
+
+        reportModal.style.display = 'none';
+    }
 
     function getColorByInitial(initial) {
         const colorsByInitial = {

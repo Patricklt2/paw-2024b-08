@@ -64,6 +64,7 @@ public class CommunityJdbcDao implements CommunityDao {
                 .createNativeQuery("""
                         SELECT id
                         FROM communities
+                        WHERE is_closed = FALSE
                         ORDER BY community DESC
                         """)
                 .setFirstResult((pageNum - 1) * pageSize)
@@ -77,6 +78,7 @@ public class CommunityJdbcDao implements CommunityDao {
                 .createQuery("""
                         FROM Community
                         WHERE id IN :ids
+                        ORDER BY community DESC
                         """, Community.class)
                 .setParameter("ids", communityIds)
                 .getResultList();
@@ -85,6 +87,7 @@ public class CommunityJdbcDao implements CommunityDao {
                 .createQuery("""
                         SELECT COUNT(*)
                         FROM Community
+                        WHERE isClosed = FALSE
                         """)
                 .getSingleResult();
 

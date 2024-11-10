@@ -117,6 +117,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers(HttpMethod.POST, "/community/{name}/unfollow")
                         .access((authentication, context) -> ad.canUnfollowCommunity(authentication.get(),
                                 context.getVariables().get("name")))
+                        .requestMatchers(HttpMethod.POST, "/community/{name}/close")
+                        .access((authentication, context) -> ad.canCloseCommunity(authentication.get(),
+                                context.getVariables().get("name")))
                         .requestMatchers("/user").hasAuthority(Roles.Type.USER.toString())
                         .requestMatchers("/community/create").hasAuthority(Roles.Type.ADMIN.toString())
                         .requestMatchers("/logout").authenticated()

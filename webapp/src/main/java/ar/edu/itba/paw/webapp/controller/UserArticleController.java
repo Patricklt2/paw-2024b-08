@@ -83,9 +83,12 @@ public class UserArticleController {
 
         mav.addObject("article", article);
 
+        String articleLocation = "articleView";
+
         boolean ownsArticle = article.getUser() == userService.getCurrentUser();
         mav.addObject("ownsArticle", ownsArticle);
         mav.addObject("community", com);
+        mav.addObject("articleLocation", articleLocation);
 
         return mav;
     }
@@ -112,17 +115,20 @@ public class UserArticleController {
 
         ModelAndView mav = new ModelAndView("communityArticles");
 
+        String articleLocation = "articleList";
+
         mav.addObject("communityUsers", communityUsers.getContent());
         mav.addObject("hasUserRole", user != null && user.isUser());
         mav.addObject("pagination", pagination);
         mav.addObject("articles", pagination.getContent());
         mav.addObject("community", com);
         mav.addObject("user", user);
+        mav.addObject("articleLocation", articleLocation);
 
         return mav;
     }
 
-    @RequestMapping(path = "/community/{community}/articles/{articleId:\\d+}", method = RequestMethod.POST)
+    @RequestMapping(path = "/community/{community}/articles/{articleId:\\d+/report}", method = RequestMethod.POST)
     public ModelAndView reportArticle(@PathVariable String community, @PathVariable long articleId,
                                       @RequestParam(defaultValue = "1") Integer page,
                                       @RequestParam(defaultValue = "desc") String order,

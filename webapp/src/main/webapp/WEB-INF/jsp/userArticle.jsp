@@ -52,6 +52,7 @@
             <jsp:param name="profilePicture" value="${article.user.profilePicture}" />
             <jsp:param name="linked" value="false" />
             <jsp:param name="community" value="${community.community}" />
+            <jsp:param name="owner" value="${ownsArticle}"/>
         </jsp:include>
         </div>
 
