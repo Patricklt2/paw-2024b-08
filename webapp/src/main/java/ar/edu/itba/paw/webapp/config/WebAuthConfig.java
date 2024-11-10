@@ -111,6 +111,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers("/community/{community}/articles/{id}")
                         .access((a, c) -> ad.canSeeArticle(c.getVariables().get("community"),
                                 Long.parseLong(c.getVariables().get("id"))))
+                        .requestMatchers("/community/{community}/articles/{articleId}/report")
+                        .access((a, c) -> ad.canReportArticle(a.get(), Long.parseLong(c.getVariables().get("articleId"))))
                         .requestMatchers(HttpMethod.POST, "/community/{name}/follow")
                         .access((authentication, context) -> ad.canFollowCommunity(authentication.get(),
                                 context.getVariables().get("name")))

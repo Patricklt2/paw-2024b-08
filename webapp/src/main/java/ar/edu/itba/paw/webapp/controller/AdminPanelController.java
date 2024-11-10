@@ -376,8 +376,8 @@ public class AdminPanelController {
 
         final int bp = getSanitizedPage(page);
         Pagination<UserArticleReport> reports = userReportsService.getApprovedArticleReportsPaginated(bp, PAGE_SIZE);
-        mav.addObject("current_view", "blockedAnswers");
-        mav.addObject("answer_reports", reports.getContent());
+        mav.addObject("current_view", "blockedArticles");
+        mav.addObject("article_reports", reports.getContent());
         mav.addObject("pagination", reports);
         return mav;
     }

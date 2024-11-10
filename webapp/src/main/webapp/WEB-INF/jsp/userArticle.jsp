@@ -60,7 +60,7 @@
             <div class="modal-content">
                 <span class="close" onclick="closeReportModal()">&times;</span>
                 <jsp:include page="components/reportForm.jsp">
-                    <jsp:param name="postPath" value="${param.postPath}"/>
+                    <jsp:param name="postPath" value="community/${community.community}/articles/${article.id}/report"/>
                 </jsp:include>
             </div>
         </div>
