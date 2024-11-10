@@ -30,7 +30,7 @@ public interface UserReportsService {
      * @return A list of paginated answers' reports.
      */
     Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
-                                                                 final int pageSize);
+            final int pageSize);
 
     /**
      * Retrieve all the open answer reports in the Service.
@@ -68,7 +68,6 @@ public interface UserReportsService {
      */
     Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int pageNum, final int pageSize);
 
-
     /**
      * Report an article in the service.
      *
@@ -79,7 +78,6 @@ public interface UserReportsService {
      * @throws IllegalArgumentException If the report already exists in the service.
      */
     UserArticleReport report(final User user, final UserArticle article, final String reason);
-
 
     /**
      * Reports a thread in the service.
@@ -102,13 +100,13 @@ public interface UserReportsService {
     /**
      * Get all the user's thread with reports in the service.
      *
-     * @param user   The user to search for.
+     * @param user     The user to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of reports per page.
      * @return
      */
     Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
-                                                                 final int pageSize);
+            final int pageSize);
 
     /**
      * Retrieve all the open thread reports in the Service.
@@ -154,21 +152,24 @@ public interface UserReportsService {
     void acceptAndHideUserAnswerReport(final UserAnswerReport userAnswerReport);
 
     /**
-     * Accepts a user answer report, hides the associated answer, and blocks the user who posted it in the service.
+     * Accepts a user answer report, hides the associated answer, and blocks the
+     * user who posted it in the service.
      *
      * @param userAnswerReport The report to be accepted.
      */
     void acceptHideAndBlockUserAnswerReport(final UserAnswerReport userAnswerReport);
 
     /**
-     * Rejects a user answer report without taking further action on the answer or the user in the service.
+     * Rejects a user answer report without taking further action on the answer or
+     * the user in the service.
      *
      * @param userAnswerReport The report to be rejected.
      */
     void rejectUserAnswerReport(final UserAnswerReport userAnswerReport);
 
     /**
-     * Rejects a user answer report and unhides the associated answer if it was hidden in the service.
+     * Rejects a user answer report and unhides the associated answer if it was
+     * hidden in the service.
      *
      * @param userAnswerReport The report to be rejected.
      */
@@ -182,49 +183,56 @@ public interface UserReportsService {
     void acceptAndHideUserThreadReport(final UserThreadReport userThreadReport);
 
     /**
-     * Accepts a user thread report, hides the associated thread, and blocks the user who posted it in the service.
+     * Accepts a user thread report, hides the associated thread, and blocks the
+     * user who posted it in the service.
      *
      * @param userThreadReport The report to be accepted.
      */
     void acceptHideAndBlockUserThreadReport(final UserThreadReport userThreadReport);
 
     /**
-     * Rejects a user thread report without taking further action on the thread or the user in the service.
+     * Rejects a user thread report without taking further action on the thread or
+     * the user in the service.
      *
      * @param userThreadReport The report to be rejected.
      */
     void rejectUserThreadReport(final UserThreadReport userThreadReport);
 
     /**
-     * Rejects a user thread report and unhides the associated thread if it was hidden in the service.
+     * Rejects a user thread report and unhides the associated thread if it was
+     * hidden in the service.
      *
      * @param userThreadReport The report to be rejected.
      */
     void rejectAndUnhideUserThreadReport(final UserThreadReport userThreadReport);
 
     /**
-     * Accepts a user article report and hides the associated article in the service.
+     * Accepts a user article report and hides the associated article in the
+     * service.
      *
      * @param userArticleReport The report to be accepted.
      */
     void acceptAndHideUserArticleReport(final UserArticleReport userArticleReport);
 
     /**
-     * Accepts a user article report, hides the associated article, and blocks the user who posted it in the service.
+     * Accepts a user article report, hides the associated article, and blocks the
+     * user who posted it in the service.
      *
      * @param userArticleReport The report to be accepted.
      */
     void acceptHideAndBlockUserArticleReport(final UserArticleReport userArticleReport);
 
     /**
-     * Rejects a user article report without taking further action on the article or the user in the service.
+     * Rejects a user article report without taking further action on the article or
+     * the user in the service.
      *
      * @param userArticleReport The report to be rejected.
      */
     void rejectUserArticleReport(final UserArticleReport userArticleReport);
 
     /**
-     * Rejects a user article report and unhides the associated article if it was hidden in the service.
+     * Rejects a user article report and unhides the associated article if it was
+     * hidden in the service.
      *
      * @param userArticleReport The report to be rejected.
      */
@@ -275,12 +283,14 @@ public interface UserReportsService {
     UserArticleReport getArticleReportById(final long articleId);
 
     /**
-     * Retrieve paginated reports of articles associated with a specific user in the DB.
+     * Retrieve paginated reports of articles associated with a specific user in the
+     * DB.
      *
      * @param user     The user whose article reports to retrieve.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of reports per page.
      * @return A list of paginated article reports for the user.
      */
-    Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int pageNum, final int pageSize);
+    Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int pageNum,
+            final int pageSize);
 }

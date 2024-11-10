@@ -6,7 +6,6 @@ import ar.edu.itba.paw.models.Community;
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserArticle;
-import ar.edu.itba.paw.models.UserArticleReport;
 import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 

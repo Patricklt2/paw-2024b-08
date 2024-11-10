@@ -20,7 +20,7 @@ public class UserReportsJpaDao implements UserReportsDao {
 
     @Override
     public UserAnswerReport reportUserAnswer(final User user, final UserAnswer reportedAnswer,
-                                             final String reportReason) {
+            final String reportReason) {
         final UserAnswerReport data = new UserAnswerReport(user, reportedAnswer, reportReason);
 
         try {
@@ -45,7 +45,7 @@ public class UserReportsJpaDao implements UserReportsDao {
      */
     @SuppressWarnings("unchecked")
     private Pagination<UserAnswerReport> getAnswerReportsPaginated(final long pageNum, final long pageSize,
-                                                                   ReportFilters filter) {
+            ReportFilters filter) {
         final String query = String
                 .format("""
                         SELECT r.id
@@ -121,7 +121,7 @@ public class UserReportsJpaDao implements UserReportsDao {
     @Override
     @SuppressWarnings("unchecked")
     public Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
-                                                                        final int pageSize) {
+            final int pageSize) {
         final List<Long> reportIds = em.createNativeQuery("""
                 SELECT r.id
                 FROM answer_reports r
@@ -166,10 +166,9 @@ public class UserReportsJpaDao implements UserReportsDao {
         em.flush();
     }
 
-
     @Override
     public UserThreadReport reportUserThread(final User user, final UserThread reportedThread,
-                                             final String reportReason) {
+            final String reportReason) {
         final UserThreadReport data = new UserThreadReport(user, reportedThread, reportReason);
 
         try {
@@ -194,7 +193,7 @@ public class UserReportsJpaDao implements UserReportsDao {
      */
     @SuppressWarnings("unchecked")
     private Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize,
-                                                                   ReportFilters filter) {
+            ReportFilters filter) {
         final String query = String.format("""
                 SELECT r.id
                 FROM thread_reports r
@@ -268,7 +267,7 @@ public class UserReportsJpaDao implements UserReportsDao {
     @Override
     @SuppressWarnings("unchecked")
     public Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
-                                                                        final int pageSize) {
+            final int pageSize) {
         final List<Long> reportIds = em.createNativeQuery("""
                 SELECT r.id
                 FROM thread_reports r
@@ -343,7 +342,7 @@ public class UserReportsJpaDao implements UserReportsDao {
      */
     @SuppressWarnings("unchecked")
     private Pagination<UserArticleReport> getArticleReportsPaginated(final int pageNum, final int pageSize,
-                                                                   ReportFilters filter) {
+            ReportFilters filter) {
         final String query = String.format("""
                 SELECT r.id
                 FROM article_reports r
@@ -417,7 +416,7 @@ public class UserReportsJpaDao implements UserReportsDao {
     @Override
     @SuppressWarnings("unchecked")
     public Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int pageNum,
-                                                                        final int pageSize) {
+            final int pageSize) {
         final List<Long> reportIds = em.createNativeQuery("""
                 SELECT r.id
                 FROM article_reports r

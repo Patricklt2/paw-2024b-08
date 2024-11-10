@@ -3,11 +3,8 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
-import java.math.BigInteger;
-import java.util.List;
-import java.util.Objects;
-
 public interface UserReportsDao {
+    // #region UserAnswer
 
     /**
      * Retrieve all the open answer reports in the DB.
@@ -80,8 +77,11 @@ public interface UserReportsDao {
      * @return A list of paginated answers' reports.
      */
     Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
-                                                                 final int pageSize);
+            final int pageSize);
 
+    // #endregion
+
+    // #region UserThread
 
     /**
      * Retrieve all the open thread reports in the DB.
@@ -119,7 +119,6 @@ public interface UserReportsDao {
      */
     Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize);
 
-
     /**
      * Reports a thread in the DB.
      *
@@ -141,13 +140,13 @@ public interface UserReportsDao {
     /**
      * Retrieves the reports of a user's threads by its id in the DB.
      *
-     * @param user  The user to search for.
+     * @param user     The user to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of reports per page.
      * @return A list of paginated threads' reports.
      */
     Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
-                                                                 final int pageSize);
+            final int pageSize);
 
     /**
      * Set the status of a thread report in the DB.
@@ -156,6 +155,10 @@ public interface UserReportsDao {
      * @param status           The status to set.
      */
     void setReportStatus(UserThreadReport userThreadReport, ReportStatus status);
+
+    // #endregion
+
+    // #region UserArticle
 
     /**
      * Report an article in the DB.
@@ -221,12 +224,16 @@ public interface UserReportsDao {
     UserArticleReport findArticleReport(final long id);
 
     /**
-     * Retrieve paginated reports of articles associated with a specific user in the DB.
+     * Retrieve paginated reports of articles associated with a specific user in the
+     * DB.
      *
      * @param user     The user whose article reports to retrieve.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of reports per page.
      * @return A list of paginated article reports for the user.
      */
-    Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int pageNum, final int pageSize);
+    Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int pageNum,
+            final int pageSize);
+
+    // #endregion
 }
