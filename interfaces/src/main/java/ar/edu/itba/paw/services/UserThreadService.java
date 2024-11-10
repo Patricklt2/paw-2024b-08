@@ -369,4 +369,12 @@ public interface UserThreadService {
      * @return A random thread, if no thread matches the criteria, an empty optional
      */
     UserThread getRandomThread();
+
+    /**
+     * Retrieve a random thread in a community
+     *
+     * @param community Community to get the random thread from
+     * @return  Returns a random thread from a given community
+     */
+    UserThread getRandomThreadInCommunity(final Community community);
 }

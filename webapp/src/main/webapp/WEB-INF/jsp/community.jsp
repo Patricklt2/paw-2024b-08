@@ -32,19 +32,23 @@
                         <c:out value="${community.community}"/>
                     </a>
                     <div class="follow-count" onclick="openFollowersModal()">
-                        <span>${community.followerCount} followers</span>
+                        <span><spring:message code="community.followers" arguments="${community.followerCount}"/></span>
                     </div>
                     <div class="post-count">
-                        <span>${community.postsCount} posts</span>
+                        <span><spring:message code="community.posts" arguments="${community.postsCount}"/></span>
                     </div>
                 </div>
 
                 <c:choose>
                     <c:when test="${user.isInCommunity(community)}">
-                        <button class="following-button" onclick="window.location.href='${pageContext.request.contextPath}/community/${community.community}/unfollow';">Following &#10003;</button>
+                        <form action="<c:out value='${pageContext.request.contextPath}/community/${community.community}/unfollow' />" method="POST">
+                            <button class="following-button" type="submit"><spring:message code="community.following.following" /></button>
+                        </form>
                     </c:when>
                     <c:otherwise>
-                        <button class="follow-button" onclick="window.location.href='${pageContext.request.contextPath}/community/${community.community}/follow';">Follow &#43;</button>
+                        <form action="<c:out value='${pageContext.request.contextPath}/community/${community.community}/follow' />" method="POST">
+                            <button class="following-button" type="submit"><spring:message code="community.following.follow" /></button>
+                        </form>
                     </c:otherwise>
                 </c:choose>
             </div>

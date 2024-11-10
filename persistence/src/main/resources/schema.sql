@@ -336,7 +336,8 @@ GROUP BY a.id,
 CREATE OR REPLACE VIEW communities_view AS
 SELECT c.*,
        COALESCE(COUNT(cu.user_id), 0) AS follower_count,
-       (SELECT COUNT(*) FROM threads WHERE community_id = c.id) AS thread_count
+       (SELECT COUNT(*) FROM threads WHERE community_id = c.id) AS thread_count,
+       (SELECT COUNT(*) FROM articles WHERE community_id = c.id) AS article_count
 FROM communities c
          LEFT JOIN community_users cu ON cu.community_id = c.id
 GROUP BY c.id;

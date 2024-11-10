@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import java.util.List;
+import java.util.Objects;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
@@ -360,4 +361,12 @@ public interface UserThreadDao {
      * @return A random thread, if no thread matches the criteria, null
      */
     UserThread getRandomThread();
+
+    /**
+     * Retrieve a random thread in a community
+     *
+     * @param community Community to get the random thread from
+     * @return  Returns a random thread from a given community
+     */
+    UserThread getRandomThreadInCommunity(final Community community);
 }
