@@ -22,14 +22,7 @@
     <c:if test="${user != null}">
         <div class="button-position">
             <c:choose>
-                <c:when test="${user.isBlocked}">
-                    <a href="${pageContext.request.contextPath}/banned">
-                        <button class="create-community-button blocked-user">
-                            <spring:message code="page.landing.ask" />
-                        </button>
-                    </a>
-                </c:when>
-                <c:when test="${hasUserRole}">
+                <c:when test="${user.isAdmin}">
                     <a href="${pageContext.request.contextPath}/community/create">
                         <button class="create-community-button"><spring:message code="community.create.ask" /></button>
                     </a>
