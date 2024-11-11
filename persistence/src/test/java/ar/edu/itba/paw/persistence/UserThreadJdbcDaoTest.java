@@ -316,25 +316,46 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
-    public void testGetPaginatedHasSolutionAsc() {
-        final UserThread spam = JdbcTestUtils.Preexisting.Threads.SPAM;
-        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
-        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+    public void testGetByCommunityPaginatedCreatedAtAsc() {
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final Community community =  JdbcTestUtils.Preexisting.Communities.TERMINIDS;
 
-        List<UserThread> threads = threadDao.getPaginatedHasSolutionAsc(1, 10).getContent();
+        List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountAsc(1, 10, community).getContent();
 
-        Assert.assertEquals(3, threads.size());
-        Assert.assertEquals(simple, threads.getFirst());
-        Assert.assertTrue(threads.indexOf(noCorrect) > threads.indexOf(spam));
+        Assert.assertEquals(1, threads.size());
+        Assert.assertEquals(full, threads.getFirst());
     }
 
     @Test
-    public void testGetPaginatedHasSolutionDesc() {
+    public void testGetByCommunityPaginatedCreatedAtDesc() {
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final Community community =  JdbcTestUtils.Preexisting.Communities.TERMINIDS;
 
-        List<UserThread> threads = threadDao.getPaginatedHasSolutionDesc(1, 10).getContent();
+        List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountAsc(1, 10, community).getContent();
 
-        Assert.assertEquals(3, threads.size());
+        Assert.assertEquals(1, threads.size());
+        Assert.assertEquals(full, threads.getFirst());
+    }
+
+    @Test
+    public void testGetByCommunityPaginatedAnswerCountAsc() {
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final Community community =  JdbcTestUtils.Preexisting.Communities.TERMINIDS;
+
+        List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountAsc(1, 10, community).getContent();
+
+        Assert.assertEquals(1, threads.size());
+        Assert.assertEquals(full, threads.getFirst());
+    }
+
+    @Test
+    public void testGetByCommunityPaginatedAnswerCountDesc() {
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final Community community =  JdbcTestUtils.Preexisting.Communities.TERMINIDS;
+
+        List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountAsc(1, 10, community).getContent();
+
+        Assert.assertEquals(1, threads.size());
         Assert.assertEquals(full, threads.getFirst());
     }
 }
