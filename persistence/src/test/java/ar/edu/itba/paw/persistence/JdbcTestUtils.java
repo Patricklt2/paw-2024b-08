@@ -148,7 +148,7 @@ public class JdbcTestUtils {
             public static final UserArticle AUTOMATON_WARFARE = new UserArticle(2L, BOTTI, "Automaton Warfare",
                     "Nova-Prime will be taken back", Set.of(IMAGE), TAGS, Communities.AUTOMATONS, EPOCH_GMT_M3, false);
             public static final UserArticle BOTTI_WARFARE = new UserArticle(3L, BOTTI, "BOTTI domination",
-                    "And BOTTI will rule the world", Set.of(), TAGS, Communities.AUTOMATONS, EPOCH_GMT_M3, true);
+                    "BOTTI will rule the world", Set.of(), Set.of(), Communities.TERMINIDS, EPOCH_GMT_M3, true);
         }
 
         public class Threads {
