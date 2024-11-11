@@ -123,11 +123,11 @@ public class WebUserAuthDecision {
     public AuthorizationDecision canSeeThread(long threadId) {
         UserThread thread = ts.findById(threadId);
 
-        if (thread == null) {
+        if (thread == null || thread.isHidden()) {
             throw new NotFoundException("Thread");
         }
 
-        return new AuthorizationDecision(!thread.isHidden());
+        return new AuthorizationDecision(true);
     }
 
     /**
@@ -156,14 +156,13 @@ public class WebUserAuthDecision {
 
         UserThread thread = ts.findById(threadId);
 
-        if (thread == null) {
+        if (thread == null || thread.isHidden()) {
             throw new NotFoundException("Thread");
         }
 
         return new AuthorizationDecision(
                 (Objects.equals(thread.getUser(), user) || user.isAdmin())
-                        && !user.isBlocked()
-                        && !thread.isHidden());
+                        && !user.isBlocked());
     }
 
     /**
@@ -193,12 +192,11 @@ public class WebUserAuthDecision {
 
         UserThread thread = ts.findById(threadId);
 
-        if (thread == null) {
+        if (thread == null || thread.isHidden()) {
             throw new NotFoundException("Thread");
         }
 
-        return new AuthorizationDecision(!as.hasReplied(thread, user) && !user.isBlocked()
-                && !thread.isClosed() && !thread.isHidden());
+        return new AuthorizationDecision(!as.hasReplied(thread, user) && !user.isBlocked() && !thread.isClosed());
     }
 
     /**
@@ -232,19 +230,18 @@ public class WebUserAuthDecision {
 
         UserThread thread = ts.findById(threadId);
 
-        if (thread == null) {
+        if (thread == null || thread.isHidden()) {
             throw new NotFoundException("Thread");
         }
 
         UserAnswer answer = as.findById(answerId);
 
-        if (answer == null) {
+        if (answer == null || answer.isHidden()) {
             throw new NotFoundException("Answer");
         }
 
         return new AuthorizationDecision(Objects.equals(thread.getUser(), user) && !user.isBlocked()
-                && !thread.isClosed() && !thread.isHidden() && Objects.equals(thread, answer.getThread())
-                && answer.getLevel() == 0 && !answer.isHidden());
+                && !thread.isClosed() && Objects.equals(thread, answer.getThread()) && answer.getLevel() == 0);
     }
 
     /**
@@ -273,11 +270,11 @@ public class WebUserAuthDecision {
 
         UserThread thread = ts.findById(threadId);
 
-        if (thread == null) {
+        if (thread == null || thread.isHidden()) {
             throw new NotFoundException("Thread");
         }
 
-        return new AuthorizationDecision(!user.isBlocked() && !thread.isHidden());
+        return new AuthorizationDecision(!user.isBlocked());
     }
 
     /**
@@ -335,13 +332,13 @@ public class WebUserAuthDecision {
 
         UserArticle article = ars.find(articleId);
 
-        if (article == null) {
+        if (article == null || article.isHidden()) {
             throw new NotFoundException("Article");
         }
 
         boolean belongs = article.getCommunity().equals(cs.findByName(communityName));
 
-        return new AuthorizationDecision(belongs && !user.isBlocked() && !article.isHidden());
+        return new AuthorizationDecision(belongs && !user.isBlocked());
     }
 
     /**
@@ -370,15 +367,14 @@ public class WebUserAuthDecision {
 
         UserArticle article = ars.find(articleId);
 
-        if (article == null) {
+        if (article == null || article.isHidden()) {
             throw new NotFoundException("Article");
         }
 
         boolean belongs = article.getCommunity().equals(cs.findByName(communityName));
 
         return new AuthorizationDecision(
-                belongs && (user.isAdmin() || user.equals(article.getUser())) && !user.isBlocked()
-                        && !article.isHidden());
+                belongs && (user.isAdmin() || user.equals(article.getUser())) && !user.isBlocked());
     }
 
     /**
@@ -411,18 +407,18 @@ public class WebUserAuthDecision {
 
         UserThread thread = ts.findById(threadId);
 
-        if (thread == null) {
+        if (thread == null || thread.isHidden()) {
             throw new NotFoundException("Thread");
         }
 
         UserAnswer answer = as.findById(answerId);
 
-        if (answer == null) {
+        if (answer == null || answer.isHidden()) {
             throw new NotFoundException("Answer");
         }
 
-        return new AuthorizationDecision(!user.isBlocked() && !thread.isClosed() && !thread.isHidden()
-                && !answer.isHidden() && Objects.equals(thread, answer.getThread()) && answer.getLevel() == 0);
+        return new AuthorizationDecision(!user.isBlocked() && !thread.isClosed()
+                && Objects.equals(thread, answer.getThread()) && answer.getLevel() == 0);
     }
 
     /**
@@ -453,12 +449,11 @@ public class WebUserAuthDecision {
 
         UserAnswer answer = as.findById(answerId);
 
-        if (answer == null) {
+        if (answer == null || answer.isHidden() || answer.getThread().isHidden()) {
             throw new NotFoundException("Answer");
         }
 
-        return new AuthorizationDecision(!as.hasVoted(answer, user) && !user.isBlocked()
-                && !answer.isHidden() && !answer.getThread().isHidden());
+        return new AuthorizationDecision(!as.hasVoted(answer, user) && !user.isBlocked());
     }
 
     /**
@@ -489,12 +484,11 @@ public class WebUserAuthDecision {
 
         UserAnswer answer = as.findById(answerId);
 
-        if (answer == null) {
+        if (answer == null || answer.isHidden() || answer.getThread().isHidden()) {
             throw new NotFoundException("Answer");
         }
 
-        return new AuthorizationDecision(as.hasVoted(answer, user) && !user.isBlocked()
-                && !answer.isHidden() && !answer.getThread().isHidden());
+        return new AuthorizationDecision(as.hasVoted(answer, user) && !user.isBlocked());
     }
 
     /**
@@ -524,12 +518,11 @@ public class WebUserAuthDecision {
 
         UserAnswer answer = as.findById(answerId);
 
-        if (answer == null) {
+        if (answer == null || answer.isHidden() || answer.getThread().isHidden()) {
             throw new NotFoundException("Answer");
         }
 
-        return new AuthorizationDecision(!user.isBlocked() && !answer.isHidden()
-                && !answer.getThread().isHidden());
+        return new AuthorizationDecision(!user.isBlocked());
     }
 
     /**
