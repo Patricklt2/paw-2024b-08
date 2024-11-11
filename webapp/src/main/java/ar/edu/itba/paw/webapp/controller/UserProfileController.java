@@ -22,12 +22,12 @@ import ar.edu.itba.paw.webapp.form.ProfilePictureForm;
 import ar.edu.itba.paw.webapp.form.SelectLanguageForm;
 
 @Controller
-public class UserProfileControler {
+public class UserProfileController {
     private final UserThreadService uTS;
     private final UserService uS;
 
     @Autowired
-    public UserProfileControler(UserThreadService userThreadService, UserService userService) {
+    public UserProfileController(UserThreadService userThreadService, UserService userService) {
         this.uTS = userThreadService;
         this.uS = userService;
     }

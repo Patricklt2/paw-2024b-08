@@ -62,7 +62,7 @@ public class CommunityController {
     }
 
     @RequestMapping(path = "/create", method = RequestMethod.POST)
-    public ModelAndView createCommunityPost(@Valid @ModelAttribute("createCommunty") CreateCommunityForm form,
+    public ModelAndView createCommunityPost(@Valid @ModelAttribute("createCommunity") CreateCommunityForm form,
             BindingResult errors) {
         if (errors.hasErrors()) {
             return createCommunity(form, errors);
@@ -99,13 +99,14 @@ public class CommunityController {
         Pagination<User> communityUsers = userService.getAllUsersByCommunityPaginated(1, 100, community);
 
         User user = userService.getCurrentUser();
+        boolean following = user != null && user.isInCommunity(community);
 
         mav.addObject("communityUsers", communityUsers.getContent());
         mav.addObject("hasUserRole", user != null && user.isUser());
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);
         mav.addObject("community", community);
-        mav.addObject("following", user != null && user.isInCommunity(community));
+        mav.addObject("following", following);
         mav.addObject("user", user);
 
         return mav;
