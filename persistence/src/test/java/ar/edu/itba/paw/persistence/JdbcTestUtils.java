@@ -128,12 +128,12 @@ public class JdbcTestUtils {
             private static final Image IMAGE = Preexisting.Images.USED;
             private static final Set<Tag> TAGS = Set.of(Preexisting.Tags.TAG, Preexisting.Tags.TAG2);
 
-            public static final Community HELLDIVERS = new Community(1L, HUMAN, IMAGE, "Helldivers", TAGS, "For the republic!", EPOCH_GMT_M3,
-                    false, 1, 0, 1);
-            public static final Community TERMINIDS = new Community(2L, HUMAN, IMAGE, "Terminids", TAGS, "Bzzzzzzt!", EPOCH_GMT_M3,
-                    false, 0, 1, 0);
-            public static final Community AUTOMATONS = new Community(3L, HUMAN, IMAGE, "Automatons", TAGS, "Meep Morp Zirp Robot!", EPOCH_GMT_M3,
-                    true, 0, 0, 1);
+            public static final Community HELLDIVERS = new Community(1L, HUMAN, IMAGE, "Helldivers", TAGS,
+                    "For the republic!", EPOCH_GMT_M3, false, 1, 0, 1);
+            public static final Community TERMINIDS = new Community(2L, HUMAN, IMAGE, "Terminids", TAGS, "Bzzzzzzt!",
+                    EPOCH_GMT_M3, false, 0, 1, 0);
+            public static final Community AUTOMATONS = new Community(3L, HUMAN, IMAGE, "Automatons", TAGS,
+                    "Meep Morp Zirp Robot!", EPOCH_GMT_M3, true, 0, 0, 1);
         }
 
         public class Articles {
@@ -142,17 +142,21 @@ public class JdbcTestUtils {
             private static final Image IMAGE = Preexisting.Images.USED;
             private static final Set<Tag> TAGS = Set.of(Preexisting.Tags.TAG, Preexisting.Tags.TAG2);
 
-            public static final UserArticle REPUBLIC_MANIFEST = new UserArticle(1L, HUMAN, "Republic manifest","Friendly fire will be tolerated!", Set.of(IMAGE),
-                    TAGS, Communities.HELLDIVERS);
-            public static final UserArticle AUTOMATON_WARFARE = new UserArticle(2L, BOTTI, "Automaton Warfare","Nova-Prime will be taken back", Set.of(IMAGE),
-                    TAGS, Communities.HELLDIVERS);
+            public static final UserArticle REPUBLIC_MANIFEST = new UserArticle(1L, HUMAN, "Republic manifest",
+                    "Friendly fire will be tolerated!", Set.of(IMAGE), TAGS, Communities.HELLDIVERS, EPOCH_GMT_M3,
+                    false);
+            public static final UserArticle AUTOMATON_WARFARE = new UserArticle(2L, BOTTI, "Automaton Warfare",
+                    "Nova-Prime will be taken back", Set.of(IMAGE), TAGS, Communities.AUTOMATONS, EPOCH_GMT_M3, false);
+            public static final UserArticle BOTTI_WARFARE = new UserArticle(3L, BOTTI, "BOTTI domination",
+                    "And BOTTI will rule the world", Set.of(), TAGS, Communities.AUTOMATONS, EPOCH_GMT_M3, true);
         }
 
         public class Threads {
             private static final User HUMAN = Preexisting.Users.HUMAN;
             private static final User BOT = Preexisting.Users.BOT;
 
-            public static final UserThread SIMPLE = new UserThread(HUMAN, "No answer", "Body", Set.of(), Set.of(), null);
+            public static final UserThread SIMPLE = new UserThread(HUMAN, "No answer", "Body", Set.of(), Set.of(),
+                    null);
 
             public static final UserThread NO_CORRECT = new UserThread(HUMAN, "1 answer", "Body", Set.of(),
                     Set.of(JdbcTestUtils.Preexisting.Tags.TAG), null);
@@ -311,18 +315,21 @@ public class JdbcTestUtils {
                     setWithReflection(Report.class, CHAOS, "reportStatus", ReportStatus.Type.REJECTED.get());
                 }
             }
-            
+
             public class Articles {
                 private static final User HUMAN = Preexisting.Users.HUMAN;
                 private static final User BOTTI = Preexisting.Users.BOTTI;
                 private static final UserArticle REPUBLIC_MANIFEST = Preexisting.Articles.REPUBLIC_MANIFEST;
                 private static final UserArticle AUTOMATON_WARFARE = Preexisting.Articles.AUTOMATON_WARFARE;
 
-                public static final UserArticleReport REPUBLIC_MANIFEST_REJECTED = new UserArticleReport(1L, BOTTI, "Bzzrt", EPOCH_GMT_M3,
+                public static final UserArticleReport REPUBLIC_MANIFEST_REJECTED = new UserArticleReport(1L, BOTTI,
+                        "Bzzrt", EPOCH_GMT_M3,
                         ReportStatus.Type.REJECTED.get(), REPUBLIC_MANIFEST);
-                public static final UserArticleReport REPUBLIC_MANIFEST_PENDING = new UserArticleReport(2L, BOTTI, "Bzzrt Morp", EPOCH_GMT_M3,
+                public static final UserArticleReport REPUBLIC_MANIFEST_PENDING = new UserArticleReport(2L, BOTTI,
+                        "Bzzrt Morp", EPOCH_GMT_M3,
                         ReportStatus.Type.OPEN.get(), REPUBLIC_MANIFEST);
-                public static final UserArticleReport AUTOMATON_WARFARE_APPROVED = new UserArticleReport(3L, HUMAN, "Automatons are not allowed", EPOCH_GMT_M3,
+                public static final UserArticleReport AUTOMATON_WARFARE_APPROVED = new UserArticleReport(3L, HUMAN,
+                        "Automatons are not allowed", EPOCH_GMT_M3,
                         ReportStatus.Type.APPROVED.get(), AUTOMATON_WARFARE);
             }
         }

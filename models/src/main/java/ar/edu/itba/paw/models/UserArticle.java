@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models;
 
+import java.util.Date;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
@@ -61,16 +62,19 @@ public class UserArticle extends UserContent {
     /**
      * For testing purposes
      *
-     * @param user              Test user
-     * @param title             Test title
-     * @param body              Test body
-     * @param attachments       Test attachments
-     * @param tags              Test tags
-     * @param community         Test community
+     * @param user        Test user
+     * @param title       Test title
+     * @param body        Test body
+     * @param attachments Test attachments
+     * @param tags        Test tags
+     * @param community   Test community
+     * @param createdAt   Test date
+     * @param isHidden    Test hidden
      */
-    public UserArticle(final long id, final User user, final String title, final String body, final Set<Image> attachments,
-                       final Set<Tag> tags, final Community community) {
-        super(user, body);
+    public UserArticle(final long id, final User user, final String title, final String body,
+            final Set<Image> attachments, final Set<Tag> tags, final Community community, final Date createdAt,
+            final boolean isHidden) {
+        super(user, body, createdAt, isHidden);
         this.id = id;
         this.title = title;
         this.attachments = attachments;
