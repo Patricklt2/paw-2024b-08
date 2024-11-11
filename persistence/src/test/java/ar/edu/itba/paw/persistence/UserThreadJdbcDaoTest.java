@@ -318,7 +318,7 @@ public class UserThreadJdbcDaoTest {
     @Test
     public void testGetByCommunityPaginatedCreatedAtAsc() {
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
-        final Community community =  JdbcTestUtils.Preexisting.Communities.TERMINIDS;
+        final Community community = JdbcTestUtils.Preexisting.Communities.TERMINIDS;
 
         List<UserThread> threads = threadDao.getByCommunityPaginatedCreatedAtAsc(1, 10, community).getContent();
 
@@ -329,7 +329,7 @@ public class UserThreadJdbcDaoTest {
     @Test
     public void testGetByCommunityPaginatedCreatedAtDesc() {
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
-        final Community community =  JdbcTestUtils.Preexisting.Communities.TERMINIDS;
+        final Community community = JdbcTestUtils.Preexisting.Communities.TERMINIDS;
 
         List<UserThread> threads = threadDao.getByCommunityPaginatedCreatedAtDesc(1, 10, community).getContent();
 
@@ -340,7 +340,7 @@ public class UserThreadJdbcDaoTest {
     @Test
     public void testGetByCommunityPaginatedAnswerCountAsc() {
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
-        final Community community =  JdbcTestUtils.Preexisting.Communities.TERMINIDS;
+        final Community community = JdbcTestUtils.Preexisting.Communities.TERMINIDS;
 
         List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountAsc(1, 10, community).getContent();
 
@@ -351,7 +351,7 @@ public class UserThreadJdbcDaoTest {
     @Test
     public void testGetByCommunityPaginatedAnswerCountDesc() {
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
-        final Community community =  JdbcTestUtils.Preexisting.Communities.TERMINIDS;
+        final Community community = JdbcTestUtils.Preexisting.Communities.TERMINIDS;
 
         List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountDesc(1, 10, community).getContent();
 
