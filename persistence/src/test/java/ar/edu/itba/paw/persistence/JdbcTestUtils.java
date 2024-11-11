@@ -123,21 +123,29 @@ public class JdbcTestUtils {
             }
         }
 
+        public class Communities {
+
+        }
+
+        public class Articles {
+
+        }
+
         public class Threads {
             private static final User HUMAN = Preexisting.Users.HUMAN;
             private static final User BOT = Preexisting.Users.BOT;
 
-            public static final UserThread SIMPLE = new UserThread(HUMAN, "No answer", "Body", Set.of(), Set.of());
+            public static final UserThread SIMPLE = new UserThread(HUMAN, "No answer", "Body", Set.of(), Set.of(), null);
 
             public static final UserThread NO_CORRECT = new UserThread(HUMAN, "1 answer", "Body", Set.of(),
-                    Set.of(JdbcTestUtils.Preexisting.Tags.TAG));
+                    Set.of(JdbcTestUtils.Preexisting.Tags.TAG), null);
 
             public static final UserThread FULL = new UserThread(HUMAN, "2 answers and 1 correct",
                     "Body with images and tags", Set.of(JdbcTestUtils.Preexisting.Images.USED),
-                    Set.of(JdbcTestUtils.Preexisting.Tags.TAG, JdbcTestUtils.Preexisting.Tags.TAG2));
+                    Set.of(JdbcTestUtils.Preexisting.Tags.TAG, JdbcTestUtils.Preexisting.Tags.TAG2), null);
 
             public static final UserThread SPAM = new UserThread(BOT, "1 answer = 1 pushup",
-                    "Please help me do my homework", Set.of(), Set.of());
+                    "Please help me do my homework", Set.of(), Set.of(), null);
 
             private static void setup() {
                 setWithReflection(UserThread.class, SIMPLE, "id", 1L);
