@@ -2,7 +2,6 @@ package ar.edu.itba.paw.persistence;
 
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
 import javax.persistence.EntityManager;
@@ -13,7 +12,6 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -150,35 +148,59 @@ public class UserThreadJdbcDaoTest {
     }
 
     @Test
-    @Ignore("HSQLDB isn't compatible with the array operators from Postgres (https://www.postgresql.org/docs/9.1/functions-array.html)")
     public void testFindByTagsIdsPaginatedAnswerCountAsc() {
-
-    }
-
-    @Test
-    @Ignore("HSQLDB isn't compatible with the array operators from Postgres (https://www.postgresql.org/docs/9.1/functions-array.html)")
-    public void testFindByTagsIdsPaginatedAnswerCountDesc() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-        final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
-                .findByTagsIdsPaginatedAnswerCountDesc(List.of(tag.getId(), tag2.getId()), 1, 10).getContent();
+                .findByTagsIdsPaginatedAnswerCountAsc(List.of(tag.getId()), 1, 10).getContent();
 
         Assert.assertEquals(2, threads.size());
-        Assert.assertEquals(thread, threads.getFirst());
+        Assert.assertEquals(noCorrect, threads.getFirst());
+        Assert.assertEquals(full, threads.getLast());
     }
 
     @Test
-    @Ignore("HSQLDB isn't compatible with the array operators from Postgres (https://www.postgresql.org/docs/9.1/functions-array.html)")
+    public void testFindByTagsIdsPaginatedAnswerCountDesc() {
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao
+                .findByTagsIdsPaginatedAnswerCountDesc(List.of(tag.getId()), 1, 10).getContent();
+
+        Assert.assertEquals(2, threads.size());
+        Assert.assertEquals(full, threads.getFirst());
+        Assert.assertEquals(noCorrect, threads.getLast());
+    }
+
+    @Test
     public void testFindByTagsIdsPaginatedCreatedAtAsc() {
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
+        List<UserThread> threads = threadDao
+                .findByTagsIdsPaginatedCreatedAtAsc(List.of(tag.getId()), 1, 10).getContent();
+
+        Assert.assertEquals(2, threads.size());
+        Assert.assertEquals(noCorrect, threads.getFirst());
+        Assert.assertEquals(full, threads.getLast());
     }
 
     @Test
-    @Ignore("HSQLDB isn't compatible with the array operators from Postgres (https://www.postgresql.org/docs/9.1/functions-array.html)")
     public void testFindByTagsIdsPaginatedCreatedAtDesc() {
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
 
+        List<UserThread> threads = threadDao
+                .findByTagsIdsPaginatedCreatedAtDesc(List.of(tag.getId()), 1, 10).getContent();
+
+        Assert.assertEquals(2, threads.size());
+        Assert.assertEquals(full, threads.getFirst());
+        Assert.assertEquals(noCorrect, threads.getLast());
     }
 
     @Test
