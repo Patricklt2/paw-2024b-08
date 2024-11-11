@@ -546,7 +546,7 @@ public class WebUserAuthDecision {
         }
 
         return new AuthorizationDecision(!community.isClosed() && user.isUser() && !user.isBlocked()
-                && !user.isInCommunity(community));
+                && !cs.userIsInCommunity(user, community));
     }
 
     /**
@@ -576,7 +576,7 @@ public class WebUserAuthDecision {
         }
 
         return new AuthorizationDecision(!community.isClosed() && user.isUser() && !user.isBlocked()
-                && user.isInCommunity(community));
+                && cs.userIsInCommunity(user, community));
     }
 
     /**

@@ -112,11 +112,13 @@ public class UserArticleController {
         Pagination<UserArticle> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
         Pagination<User> communityUsers = userService.getAllUsersByCommunityPaginated(1, 100, com);
         User user = userService.getCurrentUser();
+        boolean following = user != null && communityService.userIsInCommunity(user, com);
 
         ModelAndView mav = new ModelAndView("communityArticles");
 
         String articleLocation = "articleList";
 
+        mav.addObject("followsCommunity", following);
         mav.addObject("communityUsers", communityUsers.getContent());
         mav.addObject("hasUserRole", user != null && user.isUser());
         mav.addObject("pagination", pagination);

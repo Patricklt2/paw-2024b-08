@@ -47,7 +47,7 @@
                     <spring:message code="community.close"/>
                 </button>
                 <c:choose>
-                    <c:when test="${user.isInCommunity(community)}">
+                    <c:when test="${followsCommunity}">
                         <form action="<c:out value='${pageContext.request.contextPath}/community/${community.community}/unfollow' />" method="POST">
                             <button class="following-button" type="submit"><spring:message code="community.following.following" /></button>
                         </form>

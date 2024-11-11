@@ -99,7 +99,7 @@ public class CommunityController {
         Pagination<User> communityUsers = userService.getAllUsersByCommunityPaginated(1, 100, community);
 
         User user = userService.getCurrentUser();
-        boolean following = user != null && user.isInCommunity(community);
+        boolean following = user != null && communityService.userIsInCommunity(user, community);
 
         mav.addObject("communityUsers", communityUsers.getContent());
         mav.addObject("hasUserRole", user != null && user.isUser());
