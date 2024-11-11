@@ -48,9 +48,11 @@
                         </a>
                     </div>
                 </div>
-                <button class="close-community-button" onclick="openClosePopup()">
-                    <spring:message code="community.close"/>
-                </button>
+                <c:if test="${user.isAdmin && !community.isClosed}">
+                    <button class="close-community-button" onclick="openClosePopup()">
+                        <spring:message code="community.close"/>
+                    </button>
+                </c:if>
                 <c:choose>
                     <c:when test="${following}">
                         <form action="<c:out value='${pageContext.request.contextPath}/community/${community.community}/unfollow' />" method="POST">
@@ -142,7 +144,7 @@
     </div>
 
     <c:choose>
-        <c:when test="${!community.isClosed}">
+        <c:when test="${!community.isClosed && user.isAdmin}">
             <div>
                 <div id="closePopup" class="modal">
                     <div class="modal-content">
