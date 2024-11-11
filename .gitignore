@@ -54,4 +54,4 @@ Thumbs.db
 # Enviroment properties
 *.properties
 !**/i18n/*.properties
-webapp/src/main/resources/logback.xml
+webapp/src/main/resources/logback-test.xml
