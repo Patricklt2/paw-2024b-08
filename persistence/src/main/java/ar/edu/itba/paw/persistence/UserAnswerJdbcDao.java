@@ -35,13 +35,11 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
         try {
             em.persist(persistable);
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("User or thread not found", e);
-        } catch (EntityExistsException e) {
+            em.flush();
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Answer already exists", e);
         }
 
-        em.flush();
         return em.find(UserAnswer.class, persistable.getId());
     }
 
@@ -59,9 +57,13 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         final UserAnswer created = create(data);
 
         parent.addReply(created);
-        // em.merge(parent.getPersistable());
-        em.flush();
-        em.refresh(created);
+
+        try {
+            em.flush();
+            em.refresh(created);
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Reply does not exist.", e);
+        }
 
         return created;
     }
@@ -202,7 +204,6 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public void upvote(final User user, final UserAnswer answer) {
         if (answer.addUpvote(user)) {
-            // em.merge(answer.getPersistable());
             em.flush();
         }
     }
@@ -272,9 +273,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         try {
             em.persist(data);
             em.flush();
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Answer not found", e);
-        } catch (PersistenceException e) {
+        }  catch (PersistenceException e) {
             throw new InvalidEntryException("Answer already hidden", e);
         }
     }
@@ -285,11 +284,12 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
         try {
             em.remove(data);
+            em.refresh(answer);
         } catch (IllegalArgumentException e) {
             throw new InvalidEntryException("Answer already unhidden", e);
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Answer not found", e);
         }
-
-        em.refresh(answer);
     }
 
     private enum Orders {

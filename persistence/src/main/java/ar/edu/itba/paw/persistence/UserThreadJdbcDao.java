@@ -3,10 +3,7 @@ package ar.edu.itba.paw.persistence;
 import java.math.BigInteger;
 import java.util.*;
 
-import javax.persistence.EntityExistsException;
-import javax.persistence.EntityManager;
-import javax.persistence.NoResultException;
-import javax.persistence.PersistenceContext;
+import javax.persistence.*;
 
 import ar.edu.itba.paw.models.*;
 
@@ -27,13 +24,12 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         try {
             em.persist(persistable);
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("User or thread not found", e);
-        } catch (EntityExistsException e) {
+            em.flush();
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Thread already exists", e);
         }
 
-        em.flush();
+
         return em.find(UserThread.class, persistable.getId());
     }
 
@@ -439,8 +435,12 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
     @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
-        em.merge(thread.getPersistable().setCorrect(answer));
-        em.flush();
+        try {
+            em.merge(thread.getPersistable().setCorrect(answer));
+            em.flush();
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Thread or answer not found", e);
+        }
     }
 
     @Override
@@ -454,13 +454,10 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         try {
             em.persist(data);
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("User or thread not found", e);
-        } catch (EntityExistsException e) {
+            em.flush();
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Thread is already closed", e);
         }
-
-        em.flush();
     }
 
     @Override
@@ -469,11 +466,12 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         try {
             em.remove(em.contains(data) ? data : em.merge(data));
+            em.refresh(thread);
         } catch (IllegalArgumentException e) {
             throw new InvalidEntryException("Thread is already open", e);
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Thread not found", e);
         }
-
-        em.refresh(thread);
     }
 
     @Override
@@ -482,13 +480,10 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         try {
             em.persist(data);
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("User or thread not found", e);
-        } catch (EntityExistsException e) {
+            em.flush();
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Thread is already hidden", e);
         }
-
-        em.flush();
     }
 
     @Override
@@ -497,11 +492,12 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         try {
             em.remove(em.contains(data) ? data : em.merge(data));
+            em.refresh(thread);
         } catch (IllegalArgumentException e) {
             throw new InvalidEntryException("Thread is already unhidden", e);
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Thread not found", e);
         }
-
-        em.refresh(thread);
     }
 
     @Override

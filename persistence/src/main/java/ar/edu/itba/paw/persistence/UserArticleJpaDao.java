@@ -54,7 +54,7 @@ public class UserArticleJpaDao implements UserArticleDao {
         try {
             em.persist(data);
             em.flush();
-        } catch (EntityExistsException e) {
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Article already hidden", e);
         }
     }
@@ -72,6 +72,8 @@ public class UserArticleJpaDao implements UserArticleDao {
             em.flush();
         } catch (IllegalArgumentException e) {
             throw new InvalidEntryException("Failed to unhide article", e);
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Article not found", e);
         }
     }
 

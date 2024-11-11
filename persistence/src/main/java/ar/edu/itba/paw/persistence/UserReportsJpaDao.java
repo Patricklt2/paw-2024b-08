@@ -25,13 +25,11 @@ public class UserReportsJpaDao implements UserReportsDao {
 
         try {
             em.persist(data);
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("User or answer not found", e);
-        } catch (EntityExistsException e) {
+            em.flush();
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Report already exists", e);
         }
 
-        em.flush();
         return data;
     }
 
@@ -95,7 +93,7 @@ public class UserReportsJpaDao implements UserReportsDao {
                                 %s
                                 GROUP BY r.id
                             ) AS useless
-                                """, filter.getSqlQuery());
+                        """, filter.getSqlQuery());
 
         final long total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
                 .getSingleResult())).longValue();
@@ -177,13 +175,11 @@ public class UserReportsJpaDao implements UserReportsDao {
 
         try {
             em.persist(data);
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("User or thread not found", e);
-        } catch (EntityExistsException e) {
+            em.flush();
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Report already exists", e);
         }
 
-        em.flush();
         return data;
     }
 
