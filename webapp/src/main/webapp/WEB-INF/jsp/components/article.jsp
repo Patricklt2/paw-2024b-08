@@ -100,7 +100,7 @@
             e.innerHTML = formattedDate;
         });
 
-        document.querySelectorAll(".initial").forEach(element => {
+        document.querySelectorAll(".initial-list").forEach(element => {
             const initial = element.getAttribute("data-initial");
             if (initial) {
                 element.style.backgroundColor = getColorByInitial(initial);
