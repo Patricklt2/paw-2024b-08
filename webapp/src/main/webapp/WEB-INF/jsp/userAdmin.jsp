@@ -327,7 +327,7 @@
                                             </c:forEach>
                                         </div>
                                         <jsp:include page="components/paging.jsp" >
-                                            <jsp:param name="urlPath" value="admin/reports/threads" />
+                                            <jsp:param name="urlPath" value="admin/blocked/threads" />
                                             <jsp:param name="totalPages" value="${pagination.totalPages}" />
                                             <jsp:param name="searchParam" value="page" />
                                         </jsp:include>
@@ -360,7 +360,7 @@
                                         </div>
                                     </div>
                                     <jsp:include page="components/paging.jsp" >
-                                        <jsp:param name="urlPath" value="admin/reports/answers" />
+                                        <jsp:param name="urlPath" value="admin/blocked/answers" />
                                         <jsp:param name="totalPages" value="${pagination.totalPages}" />
                                         <jsp:param name="searchParam" value="page" />
                                     </jsp:include>
@@ -389,7 +389,7 @@
                                             </c:forEach>
                                         </div>
                                         <jsp:include page="components/paging.jsp" >
-                                            <jsp:param name="urlPath" value="admin/reports/articles" />
+                                            <jsp:param name="urlPath" value="admin/blocked/articles" />
                                             <jsp:param name="totalPages" value="${pagination.totalPages}" />
                                             <jsp:param name="searchParam" value="page" />
                                         </jsp:include>
@@ -424,7 +424,7 @@
                                             </c:forEach>
                                         </div>
                                         <jsp:include page="components/paging.jsp" >
-                                            <jsp:param name="urlPath" value="admin/reports/threads" />
+                                            <jsp:param name="urlPath" value="admin/${user.username}/reports/threads" />
                                             <jsp:param name="totalPages" value="${pagination.totalPages}" />
                                             <jsp:param name="searchParam" value="page" />
                                         </jsp:include>
@@ -447,7 +447,7 @@
                                         </div>
                                     </div>
                                     <jsp:include page="components/paging.jsp" >
-                                        <jsp:param name="urlPath" value="admin/reports/answers" />
+                                        <jsp:param name="urlPath" value="admin/${user.username}/reports/answers" />
                                         <jsp:param name="totalPages" value="${pagination.totalPages}" />
                                         <jsp:param name="searchParam" value="page" />
                                     </jsp:include>
@@ -469,7 +469,7 @@
                                         </div>
                                     </div>
                                     <jsp:include page="components/paging.jsp" >
-                                        <jsp:param name="urlPath" value="admin/reports/articles" />
+                                        <jsp:param name="urlPath" value="admin/${user.username}/reports/articles" />
                                         <jsp:param name="totalPages" value="${pagination.totalPages}" />
                                         <jsp:param name="searchParam" value="page" />
                                     </jsp:include>
