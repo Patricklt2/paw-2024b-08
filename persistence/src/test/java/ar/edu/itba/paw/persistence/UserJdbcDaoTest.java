@@ -3,6 +3,8 @@ package ar.edu.itba.paw.persistence;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import ar.edu.itba.paw.models.*;
+import org.checkerframework.checker.units.qual.C;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -14,11 +16,6 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.annotation.Transactional;
 
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.Languages;
-import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.Roles;
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 
@@ -30,6 +27,8 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:images.sql")
 @Sql(scripts = "classpath:languages.sql")
 @Sql(scripts = "classpath:users.sql")
+@Sql(scripts = "classpath:tags.sql")
+@Sql(scripts = "classpath:communities.sql")
 public class UserJdbcDaoTest {
     @PersistenceContext
     private EntityManager em;
@@ -103,6 +102,25 @@ public class UserJdbcDaoTest {
     }
 
     @Test
+    public void testGetAllUsersByCommunity() {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final Community community = JdbcTestUtils.Preexisting.Communities.HELLDIVERS;
+        Pagination<User> users = userDao.getAllUsersByCommunityPaginated(1, 10, community);
+
+        Assert.assertEquals(3, users.getTotal());
+        Assert.assertTrue(users.getContent().contains(user));
+    }
+
+    @Test
+    public void testGetAllUsersByScore() {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        Pagination<User> users = userDao.getAllUsersPaginatedScore(1, 10);
+
+        Assert.assertEquals(3, users.getTotal());
+        Assert.assertTrue(users.getContent().contains(user));
+    }
+
+    @Test
     public void testSetUserRole() {
         final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
         final Roles role = Roles.Type.ADMIN.get();
@@ -133,5 +151,27 @@ public class UserJdbcDaoTest {
 
         Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "users",
                 "id = " + user.getId() + " AND image_id = '" + image.getId() + "'"));
+    }
+
+    @Test
+    public void testSetUserCommunity() {
+        final User user = JdbcTestUtils.Preexisting.Users.BOT;
+        final Community community = JdbcTestUtils.Preexisting.Communities.AUTOMATONS;
+
+        userDao.setUserCommunity(user, community);
+
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "community_users",
+                "user_id = " + user.getId() + " AND community_id = '" + community.getId() + "'"));
+    }
+
+    @Test
+    public void testRemoveUserCommunity() {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final Community community = JdbcTestUtils.Preexisting.Communities.HELLDIVERS;
+
+        userDao.removeUserCommunity(user, community);
+
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "community_users",
+                "user_id = " + user.getId() + " AND community_id = '" + community.getId() + "'"));
     }
 }
