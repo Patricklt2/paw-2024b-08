@@ -236,4 +236,93 @@ public class UserReportJpaDaoTest {
         Assert.assertEquals(report2, reports.getContent().stream()
                 .filter(e -> Objects.equals(e.getId(), report2.getId())).findFirst().orElse(null));
     }
+
+    @Test
+    public void testReportUserArticle() {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final UserArticle article = JdbcTestUtils.Preexisting.Articles.AUTOMATON_WARFARE;
+
+        final UserArticleReport report = reportsJpaDao.report(user, article,
+                "Automatons are not allowed");
+
+        Assert.assertNotNull(report);
+        Assert.assertEquals(user, report.getUser());
+        Assert.assertEquals(article, report.getReportedArticle());
+
+        Assert.assertEquals(1,
+                JdbcTestUtils.countRowsInTableWhere(em, "article_reports",
+                        "article_id = " + article.getId() + " AND user_id = " + user.getId()));
+    }
+
+    @Test
+    public void testGetArticleReportById() {
+        final UserArticleReport report = JdbcTestUtils.Preexisting.Reports.Articles.AUTOMATON_WARFARE_APPROVED;
+
+        final UserArticleReport maybeReport = reportsJpaDao.findArticleReport(report.getId());
+
+        Assert.assertNotNull(maybeReport);
+        Assert.assertEquals(report, maybeReport);
+    }
+    
+    @Test
+    public void testGetAllArticleReportsPaginated() {
+        final UserArticleReport report = JdbcTestUtils.Preexisting.Reports.Articles.AUTOMATON_WARFARE_APPROVED;
+
+        final Pagination<UserArticleReport> reports = reportsJpaDao.getAllArticleReportsPaginated(1, 10);
+
+        Assert.assertEquals(3, reports.getTotal());
+        Assert.assertTrue(reports.getContent().contains(report));
+    }
+
+    @Test
+    public void testGetOpenArticleReportsPaginated() {
+        // Open doesn't include hidden threads
+        final UserArticleReport report = JdbcTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_PENDING;
+
+        final Pagination<UserArticleReport> reports = reportsJpaDao.getOpenArticleReportsPaginated(1, 10);
+
+        Assert.assertEquals(1, reports.getTotal());
+        Assert.assertEquals(report, reports.getContent().getFirst());
+    }
+
+    @Test
+    public void testGetApprovedArticleReportsPaginated() {
+        final UserArticleReport report = JdbcTestUtils.Preexisting.Reports.Articles.AUTOMATON_WARFARE_APPROVED;
+
+        final Pagination<UserArticleReport> reports = reportsJpaDao.getApprovedArticleReportsPaginated(1, 10);
+
+        Assert.assertEquals(1, reports.getTotal());
+        Assert.assertEquals(report, reports.getContent().getFirst());
+    }
+
+    @Test
+    public void testGetRejectedArticleReportsPaginated() {
+        final UserArticleReport report = JdbcTestUtils.Preexisting.Reports.Articles.AUTOMATON_WARFARE_APPROVED;
+        final UserArticleReport r2 = JdbcTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_PENDING;
+        final UserArticleReport r3 = JdbcTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_REJECTED ;
+
+        final Pagination<UserArticleReport> reports = reportsJpaDao.getRejectedArticleReportsPaginated(1, 10);
+
+        Assert.assertEquals(3, reports.getTotal());
+        Assert.assertEquals(report,
+                reports.getContent().stream().filter(e -> Objects.equals(report.getId(), e.getId())).findFirst().get());
+        Assert.assertEquals(r2,
+                reports.getContent().stream().filter(e -> Objects.equals(r2.getId(), e.getId())).findFirst().get());
+        Assert.assertEquals(r3,
+                reports.getContent().stream().filter(e -> Objects.equals(r3.getId(), e.getId())).findFirst().get());
+    }
+
+    @Test
+    public void testGetArticleReportsToUserIdPaginated() {
+        final User HUMAN = JdbcTestUtils.Preexisting.Users.HUMAN;
+
+        final UserArticleReport remains = JdbcTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_PENDING;
+        final UserArticleReport real = JdbcTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_REJECTED;
+
+        final Pagination<UserArticleReport> reports = reportsJpaDao.getArticleReportsToUserPaginated(HUMAN, 1, 10);
+
+        Assert.assertEquals(2, reports.getTotal());
+        Assert.assertEquals(remains, reports.getContent().getFirst());
+        Assert.assertEquals(real, reports.getContent().getLast());
+    }
 }
