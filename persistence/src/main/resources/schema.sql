@@ -333,11 +333,29 @@ GROUP BY a.id,
     ah.answer_id,
     ar.parent_id;
 
+CREATE OR REPLACE VIEW articles_view AS
+SELECT a.*,
+    (ah.article_id IS NOT NULL) AS is_hidden
+FROM articles a
+    LEFT JOIN article_hidden ah ON a.id = ah.article_id
+GROUP BY a.id,
+    ah.article_id;
+
 CREATE OR REPLACE VIEW communities_view AS
 SELECT c.*,
     COALESCE(COUNT(cu.user_id), 0) AS follower_count,
-    (SELECT COUNT(*) FROM threads WHERE community_id = c.id) AS thread_count,
-    (SELECT COUNT(*) FROM articles WHERE community_id = c.id) AS article_count
+    (
+        SELECT COUNT(*)
+        FROM threads_view
+        WHERE community_id = c.id
+            AND is_hidden = FALSE
+    ) AS thread_count,
+    (
+        SELECT COUNT(*)
+        FROM articles_view
+        WHERE community_id = c.id
+            AND is_hidden = FALSE
+    ) AS article_count
 FROM communities c
     LEFT JOIN community_users cu ON cu.community_id = c.id
 GROUP BY c.id;
@@ -363,14 +381,6 @@ FROM users u
 GROUP BY u.id,
     s.score
 ORDER BY score DESC;
-
-CREATE OR REPLACE VIEW articles_view AS
-SELECT a.*,
-    (ah.article_id IS NOT NULL) AS is_hidden
-FROM articles a
-    LEFT JOIN article_hidden ah ON a.id = ah.article_id
-GROUP BY a.id,
-    ah.article_id;
 
 CREATE INDEX IF NOT EXISTS idx_thread_reports_report_status ON thread_reports (report_status);
 
