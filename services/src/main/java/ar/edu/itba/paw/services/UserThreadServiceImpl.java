@@ -343,7 +343,7 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional(readOnly = true)
-    public UserThread getRandomThreadInCommunity(final Community community){
+    public UserThread getRandomThreadInCommunity(final Community community) {
         LOGGER.debug("Searching for a random thread in community {}", community);
         return userThreadDao.getRandomThreadInCommunity(community);
     }
