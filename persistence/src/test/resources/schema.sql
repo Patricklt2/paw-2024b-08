@@ -72,16 +72,6 @@ CREATE TABLE IF NOT EXISTS communities
     FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE SET NULL ON UPDATE RESTRICT
 );
 
-CREATE TABLE IF NOT EXISTS community_tags
-(
-    community_id   BIGINT NOT NULL,
-    tag_id         BIGINT NOT NULL,
-
-    PRIMARY KEY (community_id, tag_id),
-    FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT,
-    FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE RESTRICT
-);
-
 CREATE TABLE IF NOT EXISTS community_users
 (
     community_id  BIGINT NOT NULL,
@@ -164,6 +154,16 @@ CREATE TABLE IF NOT EXISTS thread_attachments
     PRIMARY KEY (thread_id, image_id),
     FOREIGN KEY (thread_id) REFERENCES threads (id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE RESTRICT ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS community_tags
+(
+    community_id   BIGINT NOT NULL,
+    tag_id         BIGINT NOT NULL,
+
+    PRIMARY KEY (community_id, tag_id),
+    FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS answer_attachments
