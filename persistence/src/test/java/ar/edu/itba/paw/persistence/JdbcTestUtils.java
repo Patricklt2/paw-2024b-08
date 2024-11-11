@@ -130,14 +130,18 @@ public class JdbcTestUtils {
 
             public static final Community HELLDIVERS = new Community(1L, HUMAN, IMAGE, "Helldivers", TAGS, "For the republic!", EPOCH_GMT_M3,
                     false, 1, 0, 1);
-            public static final Community TERMINIDS = new Community(1L, HUMAN, IMAGE, "Terminids", TAGS, "Bzzzzzzt!", EPOCH_GMT_M3,
+            public static final Community TERMINIDS = new Community(2L, HUMAN, IMAGE, "Terminids", TAGS, "Bzzzzzzt!", EPOCH_GMT_M3,
                     false, 0, 1, 0);
-            public static final Community AUTOMATONS = new Community(1L, HUMAN, IMAGE, "Automatons", TAGS, "Meep Morp Zirp Robot!", EPOCH_GMT_M3,
+            public static final Community AUTOMATONS = new Community(3L, HUMAN, IMAGE, "Automatons", TAGS, "Meep Morp Zirp Robot!", EPOCH_GMT_M3,
                     true, 0, 0, 1);
         }
 
         public class Articles {
-            
+            private static final User HUMAN = Preexisting.Users.HUMAN;
+            private static final Image IMAGE = Preexisting.Images.USED;
+            private static final Set<Tag> TAGS = Set.of(Preexisting.Tags.TAG, Preexisting.Tags.TAG2);
+
+            //public static final UserArticle REPUBLIC_MANIFEST = new UserArticle(1L);
         }
 
         public class Threads {
