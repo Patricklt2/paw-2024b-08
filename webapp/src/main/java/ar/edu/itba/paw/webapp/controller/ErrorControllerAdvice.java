@@ -37,7 +37,7 @@ public class ErrorControllerAdvice {
 
     @RequestMapping("/unverified")
     @ResponseStatus(HttpStatus.FORBIDDEN)
-    @ExceptionHandler(AccessDeniedException.class)
+    @ExceptionHandler(UserNotVerifiedException.class)
     public ModelAndView unverified() {
         return new ModelAndView("notVerified");
     }
