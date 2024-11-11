@@ -138,10 +138,14 @@ public class JdbcTestUtils {
 
         public class Articles {
             private static final User HUMAN = Preexisting.Users.HUMAN;
+            private static final User BOTTI = Preexisting.Users.BOTTI;
             private static final Image IMAGE = Preexisting.Images.USED;
             private static final Set<Tag> TAGS = Set.of(Preexisting.Tags.TAG, Preexisting.Tags.TAG2);
 
-            //public static final UserArticle REPUBLIC_MANIFEST = new UserArticle(1L);
+            public static final UserArticle REPUBLIC_MANIFEST = new UserArticle(1L, HUMAN, "Republic manifest","Friendly fire will be tolerated!", Set.of(IMAGE),
+                    TAGS, Communities.HELLDIVERS);
+            public static final UserArticle AUTOMATON_WARFARE = new UserArticle(2L, BOTTI, "Automaton Warfare","Nova-Prime will be taken back", Set.of(IMAGE),
+                    TAGS, Communities.HELLDIVERS);
         }
 
         public class Threads {
