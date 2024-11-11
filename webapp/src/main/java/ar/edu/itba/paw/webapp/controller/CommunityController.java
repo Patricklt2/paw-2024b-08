@@ -26,16 +26,14 @@ public class CommunityController {
     private final UserService userService;
     private final TagService tagService;
     private final UserThreadService threadService;
-    private final UserArticleService articleService;
 
     @Autowired
     public CommunityController(CommunityService communityService, UserService userService, TagService tagService,
-            UserThreadService threadService, UserArticleService articleService) {
+            UserThreadService threadService) {
         this.communityService = communityService;
         this.userService = userService;
         this.tagService = tagService;
         this.threadService = threadService;
-        this.articleService = articleService;
     }
 
     @RequestMapping(path = { "", "/" }, method = RequestMethod.GET)
