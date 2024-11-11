@@ -102,7 +102,7 @@
             <ul id="followersList">
                 <c:forEach var="follower" items="${communityUsers}">
                     <a class="community-followers" href="<c:out value='${pageContext.request.contextPath}/user/${follower.username}' />">
-                        <div class="profile-picture">
+                        <div class="profile-picture-follower">
                             <c:choose>
                                 <c:when test="${follower.position == 1}">
                                     <img src="${pageContext.request.contextPath}/resources/gold_laurel.png" alt="Gold Laurel" class="laurel-overlay">
@@ -116,7 +116,7 @@
                             </c:choose>
                             <c:choose>
                                 <c:when test="${follower.profilePicture != null}">
-                                    <img class="profile-picture-thread-resize" src="<c:out value='${pageContext.request.contextPath}/api/images/${follower.profilePicture}' />"
+                                    <img class="profile-picture-thread-resize-follower" src="<c:out value='${pageContext.request.contextPath}/api/images/${follower.profilePicture}' />"
                                          alt="<spring:message code='page.profile.pfp' />"
                                     />
                                 </c:when>
