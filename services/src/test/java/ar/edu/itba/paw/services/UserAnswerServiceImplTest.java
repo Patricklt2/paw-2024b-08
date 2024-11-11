@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.UserAnswerJpaDao;
 
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -14,7 +15,6 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
@@ -24,6 +24,7 @@ public class UserAnswerServiceImplTest {
     private final static long ID = 1L;
 
     private final static String EMAIL = "user@itba.edu.ar";
+    private final static String OTHER_EMAIL = "bot@itba.edu.ar";
 
     private final static String BODY = "Testing random body";
     private final static String BODY2 = "Testing random body2";
@@ -40,12 +41,13 @@ public class UserAnswerServiceImplTest {
     private final static Set<Image> ATTACHMENT_SET = Set.of(IMAGE);
 
     private final static User USER = new User(EMAIL, "pswd", Set.of());
+    private final static User OTHER_USER = new User(OTHER_EMAIL, "pswd", Set.of());
 
     private final static Community COMMUNITY = new Community(USER, IMAGE, TITLE2, Set.of(), BODY);
-    private final static UserThread THREAD = new UserThread(USER, TITLE, BODY, Set.of(), Set.of(), COMMUNITY);
+    private final static UserThread THREAD = new UserThread(OTHER_USER, TITLE, BODY, Set.of(), Set.of(), COMMUNITY);
 
     private final static UserAnswer answer = new UserAnswer(USER, THREAD, BODY, ATTACHMENT_SET);
-    private final static UserAnswer answer2 = new UserAnswer(USER, answer, BODY2, ATTACHMENT_SET);
+    private final static UserAnswer answer2 = new UserAnswer(OTHER_USER, answer, BODY2, ATTACHMENT_SET);
 
     @InjectMocks
     private UserAnswerServiceImpl userAnswerService;
@@ -57,10 +59,14 @@ public class UserAnswerServiceImplTest {
     private ImageService imageServiceMock;
 
     @Mock
-    private UserThreadService userThreadServiceMock;
-
-    @Mock
+    @SuppressWarnings("unused")
     private EmailService emailServiceMock;
+
+    @Before
+    public void setup() {
+        USER.setLanguage(Languages.Type.ES.get());
+        OTHER_USER.setLanguage(Languages.Type.EN.get());
+    }
 
     @Test
     public void testCreate() {
@@ -70,10 +76,9 @@ public class UserAnswerServiceImplTest {
                 Mockito.eq(BODY),
                 Mockito.eq(ATTACHMENT))).thenReturn(answer);
         Mockito.doAnswer(i -> {
-            return answer.addUpvote(USER);
+            answer.addUpvote(USER);
+            return null;
         }).when(userAnswerDaoMock).upvote(Mockito.eq(USER), Mockito.eq(answer));
-        Mockito.doNothing().when(emailServiceMock).sendReplyNotification(Mockito.eq(THREAD),
-                Mockito.any(UserAnswer.class), Mockito.any(Locale.class));
 
         UserAnswer userAnswer = userAnswerService.create(USER, THREAD, BODY, BYTES_LIST);
 
@@ -100,12 +105,10 @@ public class UserAnswerServiceImplTest {
                 Mockito.eq(answer),
                 Mockito.eq(BODY2),
                 Mockito.eq(ATTACHMENT))).thenReturn(answer2);
-        Mockito.when(userThreadServiceMock.findById(Mockito.eq(ID))).thenReturn(THREAD);
         Mockito.doAnswer(i -> {
-            return answer.addUpvote(USER);
-        }).when(userAnswerDaoMock).upvote(Mockito.eq(USER), Mockito.eq(answer));
-        Mockito.doNothing().when(emailServiceMock).sendReplyNotification(Mockito.eq(THREAD),
-                Mockito.any(UserAnswer.class), Mockito.any(Locale.class));
+            answer.addUpvote(USER);
+            return null;
+        }).when(userAnswerDaoMock).upvote(Mockito.eq(USER), Mockito.eq(answer2));
 
         UserAnswer userAnswer = userAnswerService.create(USER, answer, BODY2, BYTES_LIST);
 
