@@ -43,7 +43,6 @@ public class UserReportJpaDaoTest {
         JdbcTestUtils.Preexisting.setup();
     }
 
-
     @Test
     public void testReportUserThread() {
         final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
@@ -144,7 +143,6 @@ public class UserReportJpaDaoTest {
         Assert.assertEquals(1, count);
     }
 
-
     @Test
     public void testGetAllAnswerReportsPaginated() {
         final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
@@ -184,7 +182,6 @@ public class UserReportJpaDaoTest {
         Assert.assertEquals(1, reports.getTotal());
         Assert.assertEquals(report, reports.getContent().getFirst());
     }
-
 
     @Test
     public void testReportUserAnswer() {
@@ -239,5 +236,4 @@ public class UserReportJpaDaoTest {
         Assert.assertEquals(report2, reports.getContent().stream()
                 .filter(e -> Objects.equals(e.getId(), report2.getId())).findFirst().orElse(null));
     }
-
 }
