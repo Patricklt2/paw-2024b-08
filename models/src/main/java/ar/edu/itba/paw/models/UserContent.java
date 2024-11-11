@@ -42,10 +42,32 @@ public abstract class UserContent implements Identified<Long>, WithAttachments {
     }
 
     /**
+     * For testing purposes
+     *
+     * @param user      Test user
+     * @param body      Test body
+     * @param createdAt Test date
+     * @param isHidden  Test hidden
+     */
+    public UserContent(User user, String body, Date createdAt, boolean isHidden) {
+        this.user = user;
+        this.body = body;
+        this.createdAt = createdAt;
+        this.isHidden = isHidden;
+    }
+
+    /**
      * @return The identifier of the user that created the content.
      */
     public User getUser() {
         return user;
+    }
+
+    /**
+     * @return The username of the owner.
+     */
+    public String getOwner() {
+        return getUser().getUsername();
     }
 
     /**
@@ -67,6 +89,10 @@ public abstract class UserContent implements Identified<Long>, WithAttachments {
      */
     public boolean getIsHidden() {
         return isHidden;
+    }
+
+    public boolean isHidden() {
+        return getIsHidden();
     }
 
     @Override

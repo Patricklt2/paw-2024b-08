@@ -22,14 +22,7 @@
     <c:if test="${user != null}">
         <div class="button-position">
             <c:choose>
-                <c:when test="${user.isBlocked}">
-                    <a href="${pageContext.request.contextPath}/banned">
-                        <button class="create-community-button blocked-user">
-                            <spring:message code="page.landing.ask" />
-                        </button>
-                    </a>
-                </c:when>
-                <c:when test="${hasUserRole}">
+                <c:when test="${user.isAdmin}">
                     <a href="${pageContext.request.contextPath}/community/create">
                         <button class="create-community-button"><spring:message code="community.create.ask" /></button>
                     </a>
@@ -41,28 +34,18 @@
         <c:forEach var="community" items="${communities.content}">
             <div class="community-card">
                 <a href="${pageContext.request.contextPath}/community/${community.community}">
-                <img src="<c:out value="${pageContext.request.contextPath}/api/images/${community.communityPicture}"/>"
-                     alt="<c:out value="${community.community}"/>"
+                <img src="<c:out value='${pageContext.request.contextPath}/api/images/${community.communityPicture}'/>"
+                     alt="<c:out value='${community.community}'/>"
                      class="community-logo"/>
                 </a>
                 <div class="community-details">
                     <div class="community-card-top">
                         <div class="community-info">
-                            <a href="${pageContext.request.contextPath}/community/${community.community}"
-                               class="${community.community.length() > 46 ?  'extra-large-community-header' :
-                               (community.community.length() > 38 ?  'bigger-community-header' :
-                               (community.community.length() > 26 ? 'big-community-header' : 'normal-community-header'))}">
+                            <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}' />"
+                               class="normal-community-header">
                                 <c:out value="${community.community}"/>
                             </a>
                         </div>
-                        <c:choose>
-                            <c:when test="${user.isInCommunity(community)}">
-                                <button class="following-button" onclick="window.location.href='${pageContext.request.contextPath}/community/${community.community}/unfollow';">Following &#10003;</button>
-                            </c:when>
-                            <c:otherwise>
-                                <button class="follow-button" onclick="window.location.href='${pageContext.request.contextPath}/community/${community.community}/follow';">Follow &#43;</button>
-                            </c:otherwise>
-                        </c:choose>
                     </div>
                     <div class="community-description truncate-multiline">
                         <c:out value="${community.description}" />

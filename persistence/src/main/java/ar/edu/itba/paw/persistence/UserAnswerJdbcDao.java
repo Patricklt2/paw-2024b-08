@@ -35,13 +35,11 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
         try {
             em.persist(persistable);
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("User or thread not found", e);
-        } catch (EntityExistsException e) {
+            em.flush();
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Answer already exists", e);
         }
 
-        em.flush();
         return em.find(UserAnswer.class, persistable.getId());
     }
 
@@ -59,9 +57,13 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         final UserAnswer created = create(data);
 
         parent.addReply(created);
-        // em.merge(parent.getPersistable());
-        em.flush();
-        em.refresh(created);
+
+        try {
+            em.flush();
+            em.refresh(created);
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Reply does not exist.", e);
+        }
 
         return created;
     }
@@ -202,7 +204,6 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
     @Override
     public void upvote(final User user, final UserAnswer answer) {
         if (answer.addUpvote(user)) {
-            // em.merge(answer.getPersistable());
             em.flush();
         }
     }
@@ -272,9 +273,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         try {
             em.persist(data);
             em.flush();
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Answer not found", e);
-        } catch (PersistenceException e) {
+        }  catch (PersistenceException e) {
             throw new InvalidEntryException("Answer already hidden", e);
         }
     }
@@ -285,159 +284,12 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
 
         try {
             em.remove(data);
+            em.refresh(answer);
         } catch (IllegalArgumentException e) {
             throw new InvalidEntryException("Answer already unhidden", e);
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Answer not found", e);
         }
-
-        em.refresh(answer);
-    }
-
-    @Override
-    public UserAnswerReport reportUserAnswer(final User user, final UserAnswer reportedAnswer,
-            final String reportReason) {
-        final UserAnswerReport data = new UserAnswerReport(user, reportedAnswer, reportReason);
-
-        try {
-            em.persist(data);
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("User or answer not found", e);
-        } catch (EntityExistsException e) {
-            throw new InvalidEntryException("Report already exists", e);
-        }
-
-        em.flush();
-        return data;
-    }
-
-    /**
-     * Retrieves a page of answer reports in the DB.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
-     * @param filter   The filter to be applied when querying.
-     * @return A list of paginated answer reports.
-     */
-    @SuppressWarnings("unchecked")
-    private Pagination<UserAnswerReport> getAnswerReportsPaginated(final long pageNum, final long pageSize,
-            ReportFilters filter) {
-        final String query = String
-                .format("""
-                        SELECT r.id
-                        FROM answer_reports r
-                            JOIN answers_view ON r.answer_id = answers_view.id
-                        %s
-                        ORDER BY r.created_at DESC
-                        """, filter.getSqlQuery());
-
-        final List<Long> reportIds = em.createNativeQuery(query)
-                .setFirstResult((int) ((pageNum - 1) * pageSize))
-                .setMaxResults((int) pageSize)
-                .getResultList()
-                .stream()
-                .map(e -> ((BigInteger) e).longValue())
-                .toList();
-
-        final String query2 = String
-                .format("""
-                        FROM UserAnswerReport
-                        %s
-                            AND id IN :ids
-                        ORDER BY reportDate DESC
-                        """, filter.getQuery());
-
-        final List<UserAnswerReport> reports = em.createQuery(query2, UserAnswerReport.class)
-                .setParameter("ids", reportIds)
-                .getResultList();
-
-        final String totalQuery = String
-                .format("""
-                        SELECT COUNT(*)
-                            FROM (
-                                SELECT r.id
-                                FROM answer_reports r
-                                    LEFT JOIN answers_view ON r.answer_id = answers_view.id
-                                %s
-                                GROUP BY r.id
-                            ) AS useless
-                                """, filter.getSqlQuery());
-
-        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
-                .getSingleResult())).longValue();
-
-        return new Pagination<>(reports, pageNum, pageSize, total);
-    }
-
-    @Override
-    public Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final int pageNum, final int pageSize) {
-        return getAnswerReportsPaginated(pageNum, pageSize, ReportFilters.Open);
-    }
-
-    @Override
-    public Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final int pageNum, final int pageSize) {
-        return getAnswerReportsPaginated(pageNum, pageSize, ReportFilters.Approved);
-    }
-
-    @Override
-    public Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final int pageNum, final int pageSize) {
-        return getAnswerReportsPaginated(pageNum, pageSize, ReportFilters.Rejected);
-    }
-
-    @Override
-    public Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int pageNum, final int pageSize) {
-        return getAnswerReportsPaginated(pageNum, pageSize, ReportFilters.All);
-    }
-
-    @Override
-    public UserAnswerReport findAnswerReport(final long id) {
-        return em.find(UserAnswerReport.class, id);
-    }
-
-    @Override
-    @SuppressWarnings("unchecked")
-    public Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize) {
-        final List<Long> reportIds = em.createNativeQuery("""
-                SELECT r.id
-                FROM answer_reports r
-                    JOIN answers_view ON r.answer_id = answers_view.id
-                WHERE answers_view.user_id = :user
-                ORDER BY r.created_at
-                """)
-                .setParameter("user", user.getId())
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
-                .getResultList()
-                .stream()
-                .map(e -> ((BigInteger) e).longValue())
-                .toList();
-
-        final List<UserAnswerReport> reports = em.createQuery("""
-                FROM UserAnswerReport
-                WHERE id = :ids
-                ORDER BY reportDate DESC
-                """, UserAnswerReport.class)
-                .setParameter("ids", reportIds)
-                .getResultList();
-
-        final Number total = (Number) Objects.requireNonNull(em.createNativeQuery("""
-                SELECT COUNT(*)
-                FROM (
-                        SELECT r.id
-                        FROM answer_reports r
-                            JOIN answers_view ON r.answer_id = answers_view.id
-                        WHERE answers_view.user_id = :user
-                ) AS useless
-                """))
-                .setParameter("user", user.getId())
-                .getSingleResult();
-
-        return new Pagination<>(reports, pageNum, pageSize, total.longValue());
-    }
-
-    @Override
-    public void setReportStatus(UserAnswerReport userAnswerReport, ReportStatus status) {
-        em.merge(userAnswerReport.setReportStatus(status));
-        em.flush();
     }
 
     private enum Orders {

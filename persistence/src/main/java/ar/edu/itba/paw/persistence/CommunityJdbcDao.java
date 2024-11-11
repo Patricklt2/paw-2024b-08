@@ -2,13 +2,13 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
-import javax.persistence.EntityExistsException;
 import javax.persistence.EntityManager;
 import javax.persistence.NoResultException;
 import javax.persistence.PersistenceContext;
+import javax.persistence.PersistenceException;
+
 import java.math.BigInteger;
 import java.util.HashSet;
 import java.util.List;
@@ -23,17 +23,16 @@ public class CommunityJdbcDao implements CommunityDao {
     @Override
     public Community create(final User creator, final String community, final Image image, final List<Tag> tags,
             final String description) {
-        final Community c = new Community(creator, image, community, new HashSet<>(tags), description);
+        final Community.Persistable c = new Community(creator, image, community, new HashSet<>(tags), description)
+                .getPersistable();
 
         try {
             em.persist(c);
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("User not found", e);
-        } catch (EntityExistsException e) {
+            em.flush();
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Community already exists", e);
         }
 
-        em.flush();
         return em.find(Community.class, c.getId());
     }
 
@@ -50,8 +49,12 @@ public class CommunityJdbcDao implements CommunityDao {
 
     @Override
     public void setCommunityPicture(final Community community, final Image image) {
-        em.merge(community.getPersistable().setCommunityPicture(image));
-        em.flush();
+        try {
+            em.merge(community.getPersistable().setCommunityPicture(image));
+            em.flush();
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Community does not exist", e);
+        }
     }
 
     @Override
@@ -61,6 +64,7 @@ public class CommunityJdbcDao implements CommunityDao {
                 .createNativeQuery("""
                         SELECT id
                         FROM communities
+                        WHERE is_closed = FALSE
                         ORDER BY community DESC
                         """)
                 .setFirstResult((pageNum - 1) * pageSize)
@@ -74,6 +78,7 @@ public class CommunityJdbcDao implements CommunityDao {
                 .createQuery("""
                         FROM Community
                         WHERE id IN :ids
+                        ORDER BY community DESC
                         """, Community.class)
                 .setParameter("ids", communityIds)
                 .getResultList();
@@ -82,6 +87,7 @@ public class CommunityJdbcDao implements CommunityDao {
                 .createQuery("""
                         SELECT COUNT(*)
                         FROM Community
+                        WHERE isClosed = FALSE
                         """)
                 .getSingleResult();
 
@@ -116,19 +122,31 @@ public class CommunityJdbcDao implements CommunityDao {
 
     @Override
     public void openCommunity(final Community community) {
-        em.merge(community.getPersistable().open());
-        em.flush();
+        try {
+            em.merge(community.getPersistable().open());
+            em.flush();
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Community already open", e);
+        }
     }
 
     @Override
     public void closeCommunity(final Community community) {
-        em.merge(community.getPersistable().close());
-        em.flush();
+        try {
+            em.merge(community.getPersistable().close());
+            em.flush();
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Community already closed", e);
+        }
     }
 
     @Override
     public void deleteCommunity(final Community community) {
-        em.remove(community);
-        em.flush();
+        try {
+            em.remove(community);
+            em.flush();
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Community does not exist", e);
+        }
     }
 }

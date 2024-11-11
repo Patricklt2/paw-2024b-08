@@ -51,33 +51,18 @@ public class UserAnswerController {
         ModelAndView mav = new ModelAndView("userAnswer");
 
         UserAnswer originalAnswer = userAnswerService.findById(answerId);
-        if (originalAnswer == null) {
-            return new ModelAndView("redirect:/thread/{threadId}");
-        }
 
         Pagination<UserAnswer> answerAnswers = userAnswerService.findByAnswerPaginated(originalAnswer, page,
                 PAGE_SIZE);
 
         long tid = originalAnswer.getThread().getId();
-
-        if (tid != threadId) {
-            return new ModelAndView("redirect:/thread/{threadId}");
-        }
-
         UserThread thread = userThreadService.findById(tid);
-
-        if (thread == null) {
-            return new ModelAndView("redirect:/thread/{threadId}");
-        }
 
         User user = userService.getCurrentUser();
 
-        List<Long> upvotedAnswers;
-
+        List<Long> upvotedAnswers = Collections.emptyList();
         if (user != null) {
             upvotedAnswers = userAnswerService.getUpvotedAnswersIds(user, thread);
-        } else {
-            upvotedAnswers = Collections.emptyList();
         }
 
         mav.addObject("thread", thread);
@@ -105,41 +90,11 @@ public class UserAnswerController {
         }
 
         User user = userService.getCurrentUser();
-        if (user == null) {
-            ModelAndView mav = new ModelAndView("redirect:/login");
-            mav.addObject("error", "You must be logged in to post an answer.");
-            return mav;
-        }
-
         UserAnswer answer = userAnswerService.findById(answerId);
-
-        if (answer == null || answer.getLevel() != 0) {
-            return new ModelAndView("redirect:/");
-        }
-
-        long tid = answer.getThread().getId();
-
-        if (tid != threadId) {
-            return new ModelAndView("redirect:/");
-        }
-
-        UserThread thread = userThreadService.findById(tid);
-        if (thread == null) {
-            ModelAndView mav = new ModelAndView("redirect:/");
-            mav.addObject("error", "Thread not found.");
-            return mav;
-        }
-
-        if (thread.getIsClosed()) {
-            ModelAndView mav = new ModelAndView("redirect:/success");
-            mav.addObject("error", "This thread is already closed.");
-            return mav;
-        }
 
         userAnswerService.create(user, answer, answerForm.getBody(), answerForm.getAttachmentsBytes());
 
         answerForm.setBody("");
-
         return new ModelAndView("redirect:/success");
     }
 }

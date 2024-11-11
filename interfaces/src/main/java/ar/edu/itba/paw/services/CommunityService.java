@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
 
 public interface CommunityService {
     /**
@@ -40,7 +41,8 @@ public interface CommunityService {
      *
      * @param community The community for which the picture is to be set.
      * @param image     The byte array representing the new community image.
-     * @throws IllegalArgumentException if the image is invalid.
+     * @throws InvalidAttachmentTypeException if the image is invalid.
+     * @throws IllegalArgumentException       if the community is invalid.
      */
     void setCommunityPicture(final Community community, final byte[] image);
 
@@ -64,21 +66,30 @@ public interface CommunityService {
     /**
      * Opens the specified community, making it active or accessible.
      *
+     * @apiNote If the community is already open, this method has no effect.
+     *
      * @param community The community to be opened.
+     * @throws IllegalArgumentException if the community is invalid.
      */
     void openCommunity(final Community community);
 
     /**
      * Closes the specified community, making it inactive or inaccessible.
      *
+     * @apiNote If the community is already closed, this method has no effect.
+     *
      * @param community The community to be closed.
+     * @throws IllegalArgumentException if the community is invalid.
      */
     void closeCommunity(final Community community);
 
     /**
      * Deletes the specified community from the system.
      *
+     * @apiNote If the community does not exist, this method has no effect.
+     *
      * @param community The community to be deleted.
+     * @throws IllegalArgumentException if the community is invalid.
      */
     void deleteCommunity(final Community community);
 }

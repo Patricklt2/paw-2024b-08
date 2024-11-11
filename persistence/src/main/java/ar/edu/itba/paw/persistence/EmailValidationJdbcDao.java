@@ -6,11 +6,7 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-
-import javax.persistence.EntityExistsException;
-import javax.persistence.NoResultException;
+import javax.persistence.*;
 
 import ar.edu.itba.paw.models.User;
 
@@ -26,11 +22,12 @@ public class EmailValidationJdbcDao implements EmailValidationDao {
         try {
             em.persist(data);
             em.flush();
-        } catch (EntityExistsException e) {
+            em.refresh(data);
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("EmailValidation for user already exists.", e);
         }
 
-        em.refresh(data);
+
         return data;
     }
 
@@ -53,7 +50,8 @@ public class EmailValidationJdbcDao implements EmailValidationDao {
     public void delete(final EmailValidation validation) {
         try {
             em.remove(em.contains(validation) ? validation : em.merge(validation));
-        } catch (DataIntegrityViolationException e) {
+            em.flush();
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("EmailValidation is still in use", e);
         }
     }

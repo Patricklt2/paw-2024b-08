@@ -5,7 +5,6 @@ import java.util.Date;
 import java.util.Objects;
 import java.util.Set;
 
-
 /**
  * Represents a community.
  */
@@ -32,7 +31,7 @@ public class Community implements Identified<Long> {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String description;
 
-    @Column(name = "created_at", nullable = false, updatable = false, insertable = false )
+    @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
     private Date createdAt;
 
     @Column(name = "is_closed", nullable = false)
@@ -44,19 +43,22 @@ public class Community implements Identified<Long> {
     @Column(name = "thread_count", nullable = false, insertable = false)
     private long threadCount;
 
+    @Column(name = "article_count", nullable = false, insertable = false)
+    private long articleCount;
+
     @ManyToMany
     @JoinTable(name = "community_tags", joinColumns = @JoinColumn(name = "community_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags;
 
-
+    @SuppressWarnings("unused")
     Community() {
         // Happy Hibernate noises
     }
 
     /**
-     * @param creator                   The user that created the community.
-     * @param communityPicture          The picture of the community.
-     * @param community                 The name of the community.
+     * @param creator          The user that created the community.
+     * @param communityPicture The picture of the community.
+     * @param community        The name of the community.
      */
     public Community(User creator, Image communityPicture, String community, Set<Tag> tags, String description) {
         this.creator = creator;
@@ -64,6 +66,37 @@ public class Community implements Identified<Long> {
         this.community = community;
         this.tags = tags;
         this.description = description;
+    }
+
+    /**
+     * For testing purposes
+     *
+     * @param id               Test id
+     * @param creator          Test creator
+     * @param communityPicture Test pic
+     * @param community        Test name
+     * @param tags             Test tags
+     * @param description      Test description
+     * @param createdAt        Test date
+     * @param isClosed         Test closed
+     * @param followerCount    Test followers
+     * @param threadCount      Test threads
+     * @param articleCount     Test article count
+     */
+    public Community(long id, User creator, Image communityPicture, String community, Set<Tag> tags,
+            String description, Date createdAt, boolean isClosed, long followerCount, long threadCount,
+            long articleCount) {
+        this.id = id;
+        this.creator = creator;
+        this.communityPicture = communityPicture;
+        this.community = community;
+        this.tags = tags;
+        this.description = description;
+        this.createdAt = createdAt;
+        this.isClosed = isClosed;
+        this.followerCount = followerCount;
+        this.threadCount = threadCount;
+        this.articleCount = articleCount;
     }
 
     @Override
@@ -74,59 +107,90 @@ public class Community implements Identified<Long> {
     /**
      * @return The creator of the community.
      */
-    public User getCreator() { return creator; }
+    public User getCreator() {
+        return creator;
+    }
 
     /**
      * @return The community picture.
      */
-    public Long getCommunityPicture() { return communityPicture != null ? communityPicture.getId() : null; }
-
+    public Long getCommunityPicture() {
+        return communityPicture != null ? communityPicture.getId() : null;
+    }
 
     /**
      * @return The community Image.
      */
-    public Image getCommunityImage() { return communityPicture; }
-
+    public Image getCommunityImage() {
+        return communityPicture;
+    }
 
     /**
      * @return The name of the community.
      */
-    public String getCommunity() { return community; }
+    public String getCommunity() {
+        return community;
+    }
 
     /**
      * @return The description of the community.
      */
-    public String getDescription() { return description; }
+    public String getDescription() {
+        return description;
+    }
 
     /**
      * @return The creation date of the community.
      */
-    public Date getCreatedAt() { return createdAt; }
+    public Date getCreatedAt() {
+        return createdAt;
+    }
 
     /**
      * @return The follower count of the community
      */
-    public long getFollowerCount() { return followerCount; }
+    public long getFollowerCount() {
+        return followerCount;
+    }
+
+    /**
+     * @return The article count of the community
+     */
+    public long getArticleCount() {
+        return articleCount;
+    }
 
     /**
      * @return The thread count of the community
      */
-    public long getPostsCount() { return threadCount; }
+    public long getPostsCount() {
+        return threadCount;
+    }
 
     /**
      * @return If the community is closed or not.
      */
-    public boolean getIsClosed() { return isClosed; }
+    public boolean getIsClosed() {
+        return isClosed;
+    }
+
+    public boolean isClosed() {
+        return getIsClosed();
+    }
 
     /**
      * @return The associated tags.
      */
-    public Set<Tag> getTags() { return tags; }
+    public Set<Tag> getTags() {
+        return tags;
+    }
 
     @Override
     public String toString() {
-        return String.format("%s[id=%d, community=%s, description=%s, creator=%s, profilePicture=%d, tags=%s, closed=%s]",
-                getClass().getSimpleName(), getId(), getCommunity(), getDescription(), getCreator(), getCommunityPicture(), getTags(), getIsClosed());
+        return String.format(
+                "%s[id=%d, community=%s, description=%s, creator=%s, profilePicture=%d, tags=%s, closed=%s]",
+                getClass().getSimpleName(), getId(), getCommunity(), getDescription(), getCreator(),
+                getCommunityPicture(), getTags(), getIsClosed());
     }
 
     @Override
@@ -176,7 +240,7 @@ public class Community implements Identified<Long> {
         @Column(columnDefinition = "TEXT", nullable = false)
         private String description;
 
-        @Column(name = "created_at", nullable = false, updatable = false, insertable = false )
+        @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
         private Date createdAt;
 
         @Column(name = "is_closed", nullable = false)
@@ -190,7 +254,8 @@ public class Community implements Identified<Long> {
             // Happy Hibernate noises
         }
 
-        Persistable(long id, User creator, Image communityPicture, String community, Set<Tag> tags, String description, boolean isClosed) {
+        Persistable(long id, User creator, Image communityPicture, String community, Set<Tag> tags, String description,
+                boolean isClosed) {
             this.id = id;
             this.creator = creator;
             this.communityPicture = communityPicture;

@@ -3,10 +3,7 @@ package ar.edu.itba.paw.persistence;
 import java.math.BigInteger;
 import java.util.*;
 
-import javax.persistence.EntityExistsException;
-import javax.persistence.EntityManager;
-import javax.persistence.NoResultException;
-import javax.persistence.PersistenceContext;
+import javax.persistence.*;
 
 import ar.edu.itba.paw.models.*;
 
@@ -27,13 +24,12 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         try {
             em.persist(persistable);
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("User or thread not found", e);
-        } catch (EntityExistsException e) {
+            em.flush();
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Thread already exists", e);
         }
 
-        em.flush();
+
         return em.find(UserThread.class, persistable.getId());
     }
 
@@ -438,149 +434,13 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
-    public UserThreadReport reportUserThread(final User user, final UserThread reportedThread,
-            final String reportReason) {
-        final UserThreadReport data = new UserThreadReport(user, reportedThread, reportReason);
-
-        try {
-            em.persist(data);
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("User or thread not found", e);
-        } catch (EntityExistsException e) {
-            throw new InvalidEntryException("Report already exists", e);
-        }
-
-        em.flush();
-        return data;
-    }
-
-    /**
-     * Retrieves a page of thread reports in the DB.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
-     * @param filter   The filter to be applied when querying.
-     * @return A list of paginated thread reports.
-     */
-    @SuppressWarnings("unchecked")
-    private Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize,
-            ReportFilters filter) {
-        final String query = String.format("""
-                SELECT r.id
-                FROM thread_reports r
-                    LEFT JOIN threads_view ON r.thread_id = threads_view.id
-                %s
-                ORDER BY r.created_at DESC
-                """, filter.getSqlQuery());
-
-        final List<Long> reportIds = em.createNativeQuery(query)
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
-                .getResultList()
-                .stream()
-                .map(e -> ((BigInteger) e).longValue())
-                .toList();
-
-        final String query2 = String
-                .format("""
-                        FROM UserThreadReport
-                        %s
-                            AND id IN :ids
-                        ORDER BY reportDate DESC
-                        """, filter.getQuery());
-
-        final List<UserThreadReport> reports = em.createQuery(query2, UserThreadReport.class)
-                .setParameter("ids", reportIds)
-                .getResultList();
-
-        final String totalQuery = String.format("""
-                SELECT COUNT(*)
-                FROM (
-                    SELECT r.id
-                    FROM thread_reports r
-                        LEFT JOIN threads_view ON r.thread_id = threads_view.id
-                    %s
-                    GROUP BY r.id
-                ) AS useless
-                """, filter.getSqlQuery());
-
-        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
-                .getSingleResult())).longValue();
-
-        return new Pagination<>(reports, pageNum, pageSize, total);
-    }
-
-    @Override
-    public Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, ReportFilters.Open);
-    }
-
-    @Override
-    public Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, ReportFilters.Approved);
-    }
-
-    @Override
-    public Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, ReportFilters.Rejected);
-    }
-
-    @Override
-    public Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, ReportFilters.All);
-    }
-
-    @Override
-    public UserThreadReport findThreadReport(final long id) {
-        return em.find(UserThreadReport.class, id);
-    }
-
-    @Override
-    @SuppressWarnings("unchecked")
-    public Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize) {
-        final List<Long> reportIds = em.createNativeQuery("""
-                SELECT r.id
-                FROM thread_reports r
-                    JOIN threads_view ON r.thread_id = threads_view.id
-                WHERE threads_view.user_id = :user
-                ORDER BY r.created_at DESC
-                """)
-                .setParameter("user", user.getId())
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
-                .getResultList()
-                .stream()
-                .map(e -> ((BigInteger) e).longValue())
-                .toList();
-
-        final List<UserThreadReport> reports = em.createQuery("""
-                FROM UserThreadReport
-                WHERE id IN :ids
-                ORDER BY reportDate DESC
-                """, UserThreadReport.class)
-                .setParameter("ids", reportIds)
-                .getResultList();
-
-        final Number total = (Number) Objects.requireNonNull(em.createNativeQuery("""
-                SELECT COUNT(*)
-                FROM (
-                        SELECT r.id
-                        FROM thread_reports r
-                            JOIN threads_view ON r.thread_id = threads_view.id
-                        WHERE threads_view.user_id = :user
-                ) AS useless
-                """))
-                .setParameter("user", user.getId())
-                .getSingleResult();
-
-        return new Pagination<>(reports, pageNum, pageSize, total.longValue());
-    }
-
-    @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
-        em.merge(thread.getPersistable().setCorrect(answer));
-        em.flush();
+        try {
+            em.merge(thread.getPersistable().setCorrect(answer));
+            em.flush();
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Thread or answer not found", e);
+        }
     }
 
     @Override
@@ -594,13 +454,10 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         try {
             em.persist(data);
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("User or thread not found", e);
-        } catch (EntityExistsException e) {
+            em.flush();
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Thread is already closed", e);
         }
-
-        em.flush();
     }
 
     @Override
@@ -609,11 +466,12 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         try {
             em.remove(em.contains(data) ? data : em.merge(data));
+            em.refresh(thread);
         } catch (IllegalArgumentException e) {
             throw new InvalidEntryException("Thread is already open", e);
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Thread not found", e);
         }
-
-        em.refresh(thread);
     }
 
     @Override
@@ -622,13 +480,10 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         try {
             em.persist(data);
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("User or thread not found", e);
-        } catch (EntityExistsException e) {
+            em.flush();
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Thread is already hidden", e);
         }
-
-        em.flush();
     }
 
     @Override
@@ -637,17 +492,12 @@ public class UserThreadJdbcDao implements UserThreadDao {
 
         try {
             em.remove(em.contains(data) ? data : em.merge(data));
+            em.refresh(thread);
         } catch (IllegalArgumentException e) {
             throw new InvalidEntryException("Thread is already unhidden", e);
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Thread not found", e);
         }
-
-        em.refresh(thread);
-    }
-
-    @Override
-    public void setReportStatus(UserThreadReport report, ReportStatus status) {
-        em.merge(report.setReportStatus(status));
-        em.flush();
     }
 
     @Override
@@ -682,7 +532,42 @@ public class UserThreadJdbcDao implements UserThreadDao {
         } catch (NoResultException e) {
             return null;
         }
-    };
+    }
+
+    @Override
+    public UserThread getRandomThreadInCommunity(final Community community){
+        final long total = (long) Objects
+                .requireNonNull(em.createQuery("""
+                        SELECT COUNT(*)
+                        FROM UserThread
+                        WHERE isHidden = FALSE
+                            AND correct IS NULL
+                            AND UserThread.community = :community
+                        """, Long.class)
+                        .setParameter("community", community)
+                        .getSingleResult());
+
+        if (total == 0) {
+            return null;
+        }
+
+        final long offset = (long) (Math.random() * total);
+
+        try {
+            return em.createQuery("""
+                    FROM UserThread
+                    WHERE isHidden = FALSE
+                        AND correct IS NULL
+                        AND UserThread.community = :community
+                    """, UserThread.class)
+                    .setParameter("community", community)
+                    .setFirstResult((int) offset)
+                    .setMaxResults(1)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        }
+    }
 
     private enum Orders {
         CreatedAtAsc("createdAt", "created_at"),

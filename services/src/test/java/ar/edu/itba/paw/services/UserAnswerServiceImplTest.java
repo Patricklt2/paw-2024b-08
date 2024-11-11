@@ -8,11 +8,13 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import org.mockito.Answers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -29,6 +31,7 @@ public class UserAnswerServiceImplTest {
     private final static String BODY2 = "Testing random body2";
 
     private final static String TITLE = "Testing UserThread";
+    private final static String TITLE2 = "Testing Community";
 
     private final static byte[] BYTES = { (byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47,
             (byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47 };
@@ -39,7 +42,9 @@ public class UserAnswerServiceImplTest {
     private final static Set<Image> ATTACHMENT_SET = Set.of(IMAGE);
 
     private final static User USER = new User(EMAIL, "pswd", Set.of());
-    private final static UserThread THREAD = new UserThread(USER, TITLE, BODY, Set.of(), Set.of());
+
+    private final static Community COMMUNITY = new Community(USER, IMAGE, TITLE2, Set.of(), BODY);
+    private final static UserThread THREAD = new UserThread(USER, TITLE, BODY, Set.of(), Set.of(), COMMUNITY);
 
     private final static UserAnswer answer = new UserAnswer(USER, THREAD, BODY, ATTACHMENT_SET);
     private final static UserAnswer answer2 = new UserAnswer(USER, answer, BODY2, ATTACHMENT_SET);
@@ -138,5 +143,17 @@ public class UserAnswerServiceImplTest {
 
         UserAnswer userAnswer = userAnswerService.findById(ID);
         Assert.assertNull(userAnswer);
+    }
+
+    @Test
+    public void testHide() {
+        userAnswerService.hideAnswer(answer);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testHideInvalid() {
+        Mockito.doThrow(IllegalArgumentException.class).when(userAnswerDaoMock).hideAnswer(answer);
+
+        userAnswerService.hideAnswer(answer);
     }
 }

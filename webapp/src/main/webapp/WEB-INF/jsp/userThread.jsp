@@ -79,9 +79,11 @@
         </jsp:include>
         </div>
 
-        <div class="thread-info">
-            <spring:message code="page.thread.closed.info" />
-        </div>
+        <c:if test="${thread.isClosed}">
+            <div class="thread-info">
+                <spring:message code="page.thread.closed.info" />
+            </div>
+        </c:if>
 
         <div class="button-and-sort-container">
             <div class="button-position">
@@ -110,6 +112,8 @@
                     <select name="order" class="sorting-button" id="sortButton" onchange="this.form.submit()">
                         <option value="newest" ${(empty param.order || param.order == 'newest') ? 'selected': ''}><spring:message code="filter.newest" /></option>
                         <option value="oldest" ${param.order == 'oldest' ? 'selected': ''}><spring:message code="filter.oldest" /></option>
+                        <option value="most_votes" ${(empty param.order || param.order == 'most_votes') ? 'selected': ''}><spring:message code="filter.votes.most" /></option>
+                        <option value="least_votes" ${param.order == 'least_votes' ? 'selected': ''}><spring:message code="filter.votes.least" /></option>
                     </select>
                 </div>
             </form>

@@ -16,35 +16,51 @@
     <jsp:param name="current" value="community"/>
 </jsp:include>
 <main>
+    <c:if test="${user.isAdmin && !community.isClosed}">
+        <div class="close-button-position">
+
+        </div>
+    </c:if>
     <div class="community-card">
-        <a href="${pageContext.request.contextPath}/community/${community.community}">
-            <img src="<c:out value="${pageContext.request.contextPath}/api/images/${community.communityPicture}"/>"
-                 alt="<c:out value="${community.community}"/>"
+        <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}' />">
+            <img src="<c:out value='${pageContext.request.contextPath}/api/images/${community.communityPicture}' />"
+                 alt="<c:out value='${community.community}' />"
                  class="community-logo"/>
         </a>
         <div class="community-details">
             <div class="community-card-top">
                 <div class="community-info">
-                    <a class="${community.community.length() > 46 ?  'extra-large-community-header' :
-                        (community.community.length() > 38 ?  'bigger-community-header' :
-                        (community.community.length() > 26 ? 'big-community-header' : 'normal-community-header'))}"
-                        href="${pageContext.request.contextPath}/community/${community.community}">
+                    <a class="normal-community-header"
+                        href="<c:out value='${pageContext.request.contextPath}/community/${community.community}' />">
                         <c:out value="${community.community}"/>
                     </a>
                     <div class="follow-count" onclick="openFollowersModal()">
-                        <span>${community.followerCount} followers</span>
+                        <span><spring:message code="community.followers" arguments="${community.followerCount}" htmlEscape="true" /></span>
                     </div>
                     <div class="post-count">
-                        <span>${community.postsCount} posts</span>
+                        <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}'/>">
+                            <spring:message code="community.posts" arguments="${community.postsCount}" htmlEscape="true" />
+                        </a>
+                    </div>
+                    <div class="post-count">
+                        <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}/articles'/>">
+                            <spring:message code="community.articles" arguments="${community.articleCount}" htmlEscape="true" />
+                        </a>
                     </div>
                 </div>
-
+                <button class="close-community-button" onclick="openClosePopup()">
+                    <spring:message code="community.close"/>
+                </button>
                 <c:choose>
-                    <c:when test="${user.isInCommunity(community)}">
-                        <button class="following-button" onclick="window.location.href='${pageContext.request.contextPath}/community/${community.community}/unfollow';">Following &#10003;</button>
+                    <c:when test="${following}">
+                        <form action="<c:out value='${pageContext.request.contextPath}/community/${community.community}/unfollow' />" method="POST">
+                            <button class="following-button" type="submit"><spring:message code="community.following.following" /></button>
+                        </form>
                     </c:when>
                     <c:otherwise>
-                        <button class="follow-button" onclick="window.location.href='${pageContext.request.contextPath}/community/${community.community}/follow';">Follow &#43;</button>
+                        <form action="<c:out value='${pageContext.request.contextPath}/community/${community.community}/follow' />" method="POST">
+                            <button class="follow-button" type="submit"><spring:message code="community.following.follow" /></button>
+                        </form>
                     </c:otherwise>
                 </c:choose>
             </div>
@@ -52,23 +68,39 @@
         </div>
     </div>
     <c:if test="${user != null}">
-        <div class="button-position">
-            <c:choose>
-                <c:when test="${user.isBlocked}">
-                    <a href="${pageContext.request.contextPath}/banned">
-                        <button class="community-question-button blocked-user">
-                            <spring:message code="community.create.article" />
-                        </button>
-                    </a>
-                </c:when>
-                <c:when test="${hasUserRole}">
-                    <a href="${pageContext.request.contextPath}/community/${community.community}/create">
-                        <button class="community-question-button"><spring:message code="community.create.article" /></button>
-                    </a>
-                </c:when>
-            </c:choose>
-        </div>
+            <div class="button-position">
+                <c:choose>
+                    <c:when test="${user.isBlocked}">
+                        <a href="${pageContext.request.contextPath}/banned">
+                            <button class="community-question-button blocked-user">
+                                <spring:message code="community.create.article" />
+                            </button>
+                        </a>
+                    </c:when>
+                    <c:when test="${hasUserRole}">
+                        <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}/createThread' />">
+                            <button class="community-question-button"><spring:message code="community.create.thread" /></button>
+                        </a>
+                    </c:when>
+                </c:choose>
+            </div>
     </c:if>
+    <div class="section-buttons">
+        <button class="section-clicked"><a><spring:message code="community.landing.threads"/></a></button>
+        <button class="section-unclicked" onclick="location.href='${pageContext.request.contextPath}/community/${community.community}/articles';"><a><spring:message code="community.landing.articles"/></a></button>
+    </div>
+
+    <div class="articles-container">
+        <spring:message code="community.landing.featured.threads" var="title" htmlEscape="true" />
+        <c:set var="threads" value="${userthread}" scope="request" />
+        <jsp:include page="components/threadList.jsp">
+            <jsp:param name="title" value="${title}" />
+            <jsp:param name="urlPath" value="community/${community.community}" />
+            <jsp:param name="totalPages" value="${pagination.totalPages}" />
+            <jsp:param name="searchParam" value="page" />
+            <jsp:param name="location" value="community" />
+        </jsp:include>
+    </div>
 
     <div id="followersModal" class="modal">
         <div class="modal-content">
@@ -80,13 +112,13 @@
                         <div class="profile-picture">
                             <c:choose>
                                 <c:when test="${follower.position == 1}">
-                                    <img src="<c:out value='${pageContext.request.contextPath}/resources/gold_laurel.png' />" alt="Gold Laurel" class="laurel-overlay">
+                                    <img src="${pageContext.request.contextPath}/resources/gold_laurel.png" alt="Gold Laurel" class="laurel-overlay">
                                 </c:when>
                                 <c:when test="${follower.position == 2}">
-                                    <img src="<c:out value='${pageContext.request.contextPath}/resources/silver_laurel.png' />" alt="Silver Laurel" class="laurel-overlay">
+                                    <img src="${pageContext.request.contextPath}/resources/silver_laurel.png" alt="Silver Laurel" class="laurel-overlay">
                                 </c:when>
                                 <c:when test="${follower.position == 3}">
-                                    <img src="<c:out value='${pageContext.request.contextPath}/resources/bronze_laurel.png' />" alt="Bronze Laurel" class="laurel-overlay">
+                                    <img src="${pageContext.request.contextPath}/resources/bronze_laurel.png" alt="Bronze Laurel" class="laurel-overlay">
                                 </c:when>
                             </c:choose>
                             <c:choose>
@@ -109,7 +141,26 @@
         </div>
     </div>
 
+    <c:choose>
+        <c:when test="${!community.isClosed}">
+            <div>
+                <div id="closePopup" class="modal">
+                    <div class="modal-content">
+                        <span class="close" onclick="closeClosePopup()">&times;</span>
+                        <h2 style="margin:0"><spring:message code="community.close" /></h2>
+                        <p><spring:message code="community.close.confirm" /></p>
+                        <form class="close-content" method="post" action="<c:out value='${pageContext.request.contextPath}/community/${community.community}/close'/>">
+                            <button class="close-delete-modal-button" type="submit"><spring:message code="community.close"/></button>
+                        </form>
+                        <button class="close-delete-modal-button" onclick="closeClosePopup()"><spring:message code="community.cancel"/></button>
+                    </div>
+                </div>
+            </div>
+        </c:when>
+    </c:choose>
+
 </main>
+<jsp:include page="components/footer.jsp" />
 </body>
 </html>
 <script>
@@ -157,5 +208,14 @@
 
         return colorsByInitial[initial.toUpperCase()] || '#455A65';
     }
+
+    function openClosePopup() {
+        document.getElementById("closePopup").style.display = "block";
+    }
+
+    function closeClosePopup() {
+        document.getElementById("closePopup").style.display = "none";
+    }
+
 </script>
 

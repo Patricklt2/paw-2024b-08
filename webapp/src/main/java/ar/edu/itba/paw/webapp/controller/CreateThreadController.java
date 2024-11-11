@@ -42,21 +42,17 @@ public class CreateThreadController {
         return tagService.getAll();
     }
 
-    @RequestMapping(path = { "/createThread", "/createThread/{community}" }, method = RequestMethod.GET)
+    @RequestMapping(path = { "/createThread", "/community/{community}/createThread" }, method = RequestMethod.GET)
     public ModelAndView openThread(@PathVariable(required = false) String community,
             @ModelAttribute("createThread") CreateThreadForm form,
             BindingResult errors) {
-        if (userService.getCurrentUser() == null) {
-            return new ModelAndView("redirect:/login");
-        }
-
         final ModelAndView mav = new ModelAndView("createThread");
 
         mav.addObject("tagList", tagList());
         return mav;
     }
 
-    @RequestMapping(path = { "/createThread", "/createThread/{community}" }, method = RequestMethod.POST)
+    @RequestMapping(path = { "/createThread", "/community/{community}/createThread" }, method = RequestMethod.POST)
     public ModelAndView createThreadPost(@PathVariable(required = false) String community,
             @Valid @ModelAttribute("createThread") CreateThreadForm form,
             BindingResult errors) {
@@ -70,10 +66,6 @@ public class CreateThreadController {
         }
 
         User user = userService.getCurrentUser();
-        if (user == null) {
-            return new ModelAndView("redirect:/login");
-        }
-
         final UserThread t = userThreadService.create(user, form.getTitle(), form.getBody(), form.getTags(),
                 form.getAttachmentsBytes(), community);
 

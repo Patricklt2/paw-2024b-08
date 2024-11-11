@@ -25,6 +25,12 @@
         <button class="go-back-button" type="submit"><i class="material-icons">arrow_back</i><spring:message code="page.goBack"/></button>
     </form>
 
+    <c:if test="${thread.isClosed}">
+        <div class="thread-info">
+            <spring:message code="page.thread.closed.info" />
+        </div>
+    </c:if>
+
     <div class="original-answer">
         <c:set var="answerAttachments" value="${originalAnswer.attachments}" scope="request" />
         <c:set var="votesCount" value="${originalAnswer.votesCount}" scope="request" />

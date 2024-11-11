@@ -17,8 +17,14 @@ public class ImageJdbcDao implements ImageDao {
     @Override
     public Image create(final byte[] content) {
         final Image image = new Image(content);
-        em.persist(image);
-        em.flush();
+
+        try {
+            em.persist(image);
+            em.flush();
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Persistence Error", e);
+        }
+
         return image;
     }
 

@@ -90,43 +90,6 @@ public interface UserThreadDao {
     void unhide(final UserThread thread);
 
     /**
-     * Reports a thread in the DB.
-     *
-     * @param user           The user that is reporting the thread.
-     * @param reportedThread The thread that is being reported.
-     * @param reportReason   The reason for the report.
-     * @return The newly created report.
-     */
-    UserThreadReport reportUserThread(final User user, final UserThread reportedThread, final String reportReason);
-
-    /**
-     * Retrieves a thread report by its id in the DB.
-     *
-     * @param id The report's id to search for.
-     * @return The report if found.
-     */
-    UserThreadReport findThreadReport(final long id);
-
-    /**
-     * Retrieves the reports of a user's threads by its id in the DB.
-     *
-     * @param user  The user to search for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
-     * @return A list of paginated threads' reports.
-     */
-    Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize);
-
-    /**
-     * Set the status of a thread report in the DB.
-     *
-     * @param userThreadReport The report to set the status for.
-     * @param status           The status to set.
-     */
-    void setReportStatus(UserThreadReport userThreadReport, ReportStatus status);
-
-    /**
      * Retrieves a page of threads in the DB, ordered by creation date ascending.
      *
      * @param pageNum  The page number to retrieve (1-indexed).
@@ -181,77 +144,82 @@ public interface UserThreadDao {
     Pagination<UserThread> getPaginatedHasSolutionDesc(final int pageNum, final int pageSize);
 
     /**
-     * Retrieves a page of community threads in the DB, ordered by creation date ascending.
+     * Retrieves a page of community threads in the DB, ordered by creation date
+     * ascending.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
+     * @param pageNum   The page number to retrieve (1-indexed).
+     * @param pageSize  The number of threads per page.
      * @param community The community to search for.
      * @return A list of paginated threads in the specified page.
      */
     Pagination<UserThread> getByCommunityPaginatedCreatedAtAsc(final int pageNum, final int pageSize,
-                                                                      Community community);
-
+            Community community);
 
     /**
-     * Retrieves a page of community threads in the DB, ordered by creation date descending.
+     * Retrieves a page of community threads in the DB, ordered by creation date
+     * descending.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
+     * @param pageNum   The page number to retrieve (1-indexed).
+     * @param pageSize  The number of threads per page.
      * @param community The community to search for.
      * @return A list of paginated threads in the specified page.
      */
     Pagination<UserThread> getByCommunityPaginatedCreatedAtDesc(final int pageNum, final int pageSize,
-                                                                       Community community);
+            Community community);
 
     /**
-     * Retrieves a page of community threads in the DB, ordered by answer amount ascending.
+     * Retrieves a page of community threads in the DB, ordered by answer amount
+     * ascending.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
+     * @param pageNum   The page number to retrieve (1-indexed).
+     * @param pageSize  The number of threads per page.
      * @param community The community to search for.
      * @return A list of paginated threads in the specified page.
      */
     Pagination<UserThread> getByCommunityPaginatedAnswerCountAsc(final int pageNum, final int pageSize,
-                                                                        Community community);
+            Community community);
 
     /**
-     * Retrieves a page of community threads in the DB, ordered by answer amount descending.
+     * Retrieves a page of community threads in the DB, ordered by answer amount
+     * descending.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
+     * @param pageNum   The page number to retrieve (1-indexed).
+     * @param pageSize  The number of threads per page.
      * @param community The community to search for.
      * @return A list of paginated threads in the specified page.
      */
     Pagination<UserThread> getByCommunityPaginatedAnswerCountDesc(final int pageNum, final int pageSize,
-                                                                         Community community);
+            Community community);
 
     /**
-     * Retrieves a page of community threads in the DB, ordered by correct answer ascending.
+     * Retrieves a page of community threads in the DB, ordered by correct answer
+     * ascending.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
+     * @param pageNum   The page number to retrieve (1-indexed).
+     * @param pageSize  The number of threads per page.
      * @param community The community to search for.
      * @return A list of paginated threads in the specified page.
      */
     Pagination<UserThread> getByCommunityPaginatedHasSolutionAsc(final int pageNum, final int pageSize,
-                                                                        Community community);
+            Community community);
 
     /**
-     * Retrieves a page of community threads in the DB, ordered by correct answer descending.
+     * Retrieves a page of community threads in the DB, ordered by correct answer
+     * descending.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
+     * @param pageNum   The page number to retrieve (1-indexed).
+     * @param pageSize  The number of threads per page.
      * @param community The community to search for.
      * @return A list of paginated threads in the specified page.
      */
     Pagination<UserThread> getByCommunityPaginatedHasSolutionDesc(final int pageNum, final int pageSize,
-                                                                  Community community);
+            Community community);
 
     /**
      * Retrieve the threads by the user's id in the DB, ordered by creation date
      * ascending.
      *
-     * @param user       The user to search for.
+     * @param user     The user to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that the user has created.
@@ -262,7 +230,7 @@ public interface UserThreadDao {
      * Retrieve the threads by the user's id in the DB, ordered by creation date
      * descending.
      *
-     * @param user       The user to search for.
+     * @param user     The user to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that the user has created.
@@ -273,7 +241,7 @@ public interface UserThreadDao {
      * Retrieve the threads by the user's id in the DB, ordered by answer count
      * ascending.
      *
-     * @param user       The user to search for.
+     * @param user     The user to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that the user has created.
@@ -284,7 +252,7 @@ public interface UserThreadDao {
      * Retrieve the threads by the user's id in the DB, ordered by answer count
      * descending.
      *
-     * @param user       The user to search for.
+     * @param user     The user to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that the user has created.
@@ -295,7 +263,7 @@ public interface UserThreadDao {
      * Retrieve the threads by the user's id in the DB, ordered by correct answer
      * ascending.
      *
-     * @param user       The user to search for.
+     * @param user     The user to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that the user has created.
@@ -306,7 +274,7 @@ public interface UserThreadDao {
      * Retrieve the threads by the user's id in the DB, ordered by correct answer
      * descending.
      *
-     * @param user       The user to search for.
+     * @param user     The user to search for.
      * @param pageNum  The page number to retrieve (1-indexed).
      * @param pageSize The number of threads per page.
      * @return A list of paginated threads that the user has created.
@@ -375,7 +343,8 @@ public interface UserThreadDao {
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
-    Pagination<UserThread> findByTagsIdsPaginatedHasSolutionAsc(final List<Long> tags, final int pageNum, final int pageSize);
+    Pagination<UserThread> findByTagsIdsPaginatedHasSolutionAsc(final List<Long> tags, final int pageNum,
+            final int pageSize);
 
     /**
      * Retrieves the threads that have all the specified tags in the DB, ordered by
@@ -387,43 +356,8 @@ public interface UserThreadDao {
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
-    Pagination<UserThread> findByTagsIdsPaginatedHasSolutionDesc(final List<Long> tags, final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the open thread reports in the DB.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated thread reports
-     */
-    Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the approved thread reports in the DB.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated thread reports
-     */
-    Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the rejected thread reports in the DB.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated thread reports
-     */
-    Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int pageNum, final int pageSize);
-
-    /**
-     * Retrieve all the thread reports in the DB.
-     *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @return A list of paginated thread reports
-     */
-    Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize);
+    Pagination<UserThread> findByTagsIdsPaginatedHasSolutionDesc(final List<Long> tags, final int pageNum,
+            final int pageSize);
 
     /**
      * Retrieve a random thread with potential to new answers in the DB.
@@ -433,4 +367,12 @@ public interface UserThreadDao {
      * @return A random thread, if no thread matches the criteria, null
      */
     UserThread getRandomThread();
+
+    /**
+     * Retrieve a random thread in a community
+     *
+     * @param community Community to get the random thread from
+     * @return Returns a random thread from a given community
+     */
+    UserThread getRandomThreadInCommunity(final Community community);
 }

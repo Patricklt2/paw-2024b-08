@@ -1,17 +1,9 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.models.Community;
-import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.Tag;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.services.CommunityService;
-import ar.edu.itba.paw.services.TagService;
-import ar.edu.itba.paw.services.UserService;
-import ar.edu.itba.paw.services.UserThreadService;
+import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.services.*;
 import ar.edu.itba.paw.webapp.form.CreateCommunityForm;
 
-import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -25,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.validation.Valid;
+
 @Controller
 @RequestMapping("/community")
 public class CommunityController {
@@ -32,14 +26,16 @@ public class CommunityController {
     private final UserService userService;
     private final TagService tagService;
     private final UserThreadService threadService;
+    private final UserArticleService articleService;
 
     @Autowired
     public CommunityController(CommunityService communityService, UserService userService, TagService tagService,
-            UserThreadService threadService) {
+            UserThreadService threadService, UserArticleService articleService) {
         this.communityService = communityService;
         this.userService = userService;
         this.tagService = tagService;
         this.threadService = threadService;
+        this.articleService = articleService;
     }
 
     @RequestMapping(path = { "", "/" }, method = RequestMethod.GET)
@@ -59,10 +55,6 @@ public class CommunityController {
     @RequestMapping(path = "/create", method = RequestMethod.GET)
     public ModelAndView createCommunity(@ModelAttribute("createCommunity") CreateCommunityForm form,
             BindingResult errors) {
-        if (userService.getCurrentUser() == null) {
-            return new ModelAndView("redirect:/login");
-        }
-
         final ModelAndView mav = new ModelAndView("createCommunity");
 
         mav.addObject("tagList", tagService.getAll());
@@ -70,17 +62,13 @@ public class CommunityController {
     }
 
     @RequestMapping(path = "/create", method = RequestMethod.POST)
-    public ModelAndView createCommunityPost(@ModelAttribute("createCommunty") CreateCommunityForm form,
+    public ModelAndView createCommunityPost(@Valid @ModelAttribute("createCommunity") CreateCommunityForm form,
             BindingResult errors) {
         if (errors.hasErrors()) {
             return createCommunity(form, errors);
         }
 
         User user = userService.getCurrentUser();
-
-        if (user == null) {
-            return new ModelAndView("redirect:/login");
-        }
 
         Community community = communityService.create(user, form.getName(),
                 form.getAttachmentsBytes().isEmpty() ? null : form.getAttachmentsBytes().getFirst(), form.getTags(),
@@ -108,24 +96,19 @@ public class CommunityController {
                 "least_answers", (p) -> threadService.getByCommunityPaginatedAnswerCountAsc(p, 15, community));
 
         Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
-        Pagination<User> communityUsers = userService.getAllUsersByCommunityPaginated(1,100, community);
+        Pagination<User> communityUsers = userService.getAllUsersByCommunityPaginated(1, 100, community);
 
         User user = userService.getCurrentUser();
-        // TODO: Remove once communities have a landing page
+        boolean following = user != null && user.isInCommunity(community);
 
         mav.addObject("communityUsers", communityUsers.getContent());
         mav.addObject("hasUserRole", user != null && user.isUser());
         mav.addObject("userthread", pagination.getContent());
         mav.addObject("pagination", pagination);
         mav.addObject("community", community);
+        mav.addObject("following", following);
         mav.addObject("user", user);
 
-        return mav;
-    }
-
-    @RequestMapping(path = "/{name}/create", method = RequestMethod.GET)
-    public ModelAndView createCommunityThread(@PathVariable String name) {
-        final ModelAndView mav = new ModelAndView("redirect:/createThread/" + name);
         return mav;
     }
 
@@ -134,10 +117,6 @@ public class CommunityController {
         User user = userService.getCurrentUser();
 
         Community community = communityService.findByName(name);
-        if (community == null) {
-            return new ModelAndView("redirect:/community");
-        }
-
         userService.followCommunity(user, community);
 
         return new ModelAndView("redirect:/community/" + name);
@@ -148,12 +127,17 @@ public class CommunityController {
         User user = userService.getCurrentUser();
 
         Community community = communityService.findByName(name);
-        if (community == null) {
-            return new ModelAndView("redirect:/community");
-        }
-
         userService.unfollowCommunity(user, community);
 
         return new ModelAndView("redirect:/community/" + name);
+    }
+
+    @RequestMapping(path = "/{name}/close", method = RequestMethod.POST)
+    public ModelAndView closeCommunity(@PathVariable String name) {
+        Community community = communityService.findByName(name);
+
+        communityService.closeCommunity(community);
+
+        return new ModelAndView("redirect:/community");
     }
 }

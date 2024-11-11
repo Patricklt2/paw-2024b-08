@@ -37,7 +37,7 @@ public class User implements Identified<Long> {
     @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Roles> roles;
 
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "community_users", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "community_id"))
     private Set<Community> communities;
 
@@ -84,6 +84,31 @@ public class User implements Identified<Long> {
         this.language = language;
     }
 
+    /**
+     * For testing purposes
+     *
+     * @param email          Test email
+     * @param password       Test passwrd
+     * @param roles          Test roles
+     * @param profilePicture Test pic
+     * @param communities    Test communities
+     * @param score          Test score
+     * @param upvoted        Test votes
+     * @param language       Test language
+     */
+    public User(final String email, final String password, final Set<Roles> roles, final Image profilePicture,
+            final Set<Community> communities, final Score score, final Set<UserAnswer> upvoted,
+            final Languages language) {
+        this.email = email;
+        this.password = password;
+        this.roles = roles;
+        this.profilePicture = profilePicture;
+        this.communities = communities;
+        this.score = score;
+        this.upvoted = upvoted;
+        this.language = language;
+    }
+
     @Override
     public Long getId() {
         return id;
@@ -119,32 +144,36 @@ public class User implements Identified<Long> {
         return language;
     }
 
-
     /**
      * @return The communities the user is a part of.
      */
-    public Set<Community> getCommunities() { return communities; }
+    public Set<Community> getCommunities() {
+        return communities;
+    }
 
     /**
      * @param community The community to check.
      * @return If the user follows a given community.
      */
-    public boolean isInCommunity(Community community) { return communities.contains(community); }
-
+    public boolean isInCommunity(Community community) {
+        return communities.contains(community);
+    }
 
     /**
      * @param community The community to add to the user.
      * @return If the community was added.
      */
-    public boolean addCommunity(Community community) { return communities.add(community); }
-
+    public boolean addCommunity(Community community) {
+        return communities.add(community);
+    }
 
     /**
      * @param community The community to remove from the user.
      * @return If the community was removed.
      */
-    public boolean removeCommunity(Community community) { return communities.remove(community); }
-
+    public boolean removeCommunity(Community community) {
+        return communities.remove(community);
+    }
 
     /**
      * @param language The new language of the user.

@@ -1,9 +1,8 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.services.UserAnswerService;
+import ar.edu.itba.paw.services.UserReportsService;
 import ar.edu.itba.paw.services.UserService;
-import ar.edu.itba.paw.services.UserThreadService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -20,15 +19,12 @@ import java.util.Objects;
 @RequestMapping("/admin")
 public class AdminPanelController {
     private final UserService userService;
-    private final UserAnswerService userAnswerService;
-    private final UserThreadService userThreadService;
+    private final UserReportsService userReportsService;
 
     @Autowired
-    public AdminPanelController(UserService userService, UserAnswerService userAnswerService,
-            UserThreadService userThreadService) {
+    public AdminPanelController(UserService userService, UserReportsService userReportsService) {
         this.userService = userService;
-        this.userAnswerService = userAnswerService;
-        this.userThreadService = userThreadService;
+        this.userReportsService = userReportsService;
     }
 
     private static final int PAGE_SIZE = 15;
@@ -117,19 +113,19 @@ public class AdminPanelController {
 
     // #region Thread
 
-    @RequestMapping(path = "{username}/reports/threads", method = RequestMethod.GET)
-    public ModelAndView adminPanelReportHistoryThreads(@RequestParam(defaultValue = "1") Integer page, @PathVariable String username) {
+    @RequestMapping(path = "/{username}/reports/threads", method = RequestMethod.GET)
+    public ModelAndView adminPanelReportHistoryThreads(@RequestParam(defaultValue = "1") Integer page,
+            @PathVariable String username) {
         ModelAndView mav = new ModelAndView("userAdmin");
         User user = userService.findByUsername(username);
-        if (user == null) {
-            return new ModelAndView("redirect:/admin/users");
-        }
+
         final int tp = getSanitizedPage(page);
         mav.addObject("current_view", "threadsHistory");
         mav.addObject("tp", getSanitizedPage(tp));
         mav.addObject("user", user);
-        Pagination<UserThreadReport> pagination = userThreadService.getThreadReportsToUserPaginated(user, tp, PAGE_SIZE);
-        mav.addObject("answer_reports", pagination.getContent());
+        Pagination<UserThreadReport> pagination = userReportsService.getThreadReportsToUserPaginated(user, tp,
+                PAGE_SIZE);
+        mav.addObject("thread_reports", pagination.getContent());
         mav.addObject("pagination", pagination);
         return mav;
     }
@@ -140,7 +136,7 @@ public class AdminPanelController {
         final int tp = getSanitizedPage(page);
         mav.addObject("current_view", "threads");
         mav.addObject("tp", getSanitizedPage(tp));
-        Pagination<UserThreadReport> pagination = userThreadService.getOpenThreadReportsPaginated(tp, PAGE_SIZE);
+        Pagination<UserThreadReport> pagination = userReportsService.getOpenThreadReportsPaginated(tp, PAGE_SIZE);
         mav.addObject("thread_reports", pagination.getContent());
         mav.addObject("pagination", pagination);
         return mav;
@@ -151,12 +147,9 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        UserThreadReport report = userThreadService.getThreadReportById(id);
+        UserThreadReport report = userReportsService.getThreadReportById(id);
         if (Objects.nonNull(report)) {
-            UserThread thread = report.getReportedThread();
-            userThreadService.hideThread(thread);
-            userService.blockUser(thread.getUser());
-            userThreadService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
+            userReportsService.acceptHideAndBlockUserThreadReport(report);
         }
 
         return new ModelAndView("redirect:/success");
@@ -167,11 +160,9 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        UserThreadReport report = userThreadService.getThreadReportById(id);
+        UserThreadReport report = userReportsService.getThreadReportById(id);
         if (Objects.nonNull(report)) {
-            UserThread thread = report.getReportedThread();
-            userThreadService.hideThread(thread);
-            userThreadService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
+            userReportsService.acceptAndHideUserThreadReport(report);
         }
 
         return new ModelAndView("redirect:/success");
@@ -182,11 +173,31 @@ public class AdminPanelController {
             @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
             @RequestParam(defaultValue = "1") Integer ap) {
 
-        UserThreadReport report = userThreadService.getThreadReportById(id);
+        UserThreadReport report = userReportsService.getThreadReportById(id);
         if (Objects.nonNull(report)) {
-            // UserThread thread = report.getReportedThread();
-            userThreadService.setReportStatus(report, ReportStatus.Type.REJECTED.get());
+            userReportsService.rejectUserThreadReport(report);
         }
+
+        return new ModelAndView("redirect:/success");
+    }
+
+
+    @RequestMapping(path = "blocked/threads", method = RequestMethod.GET)
+    public ModelAndView adminPanelBlockedThreads(@RequestParam(defaultValue = "1") Integer page) {
+        ModelAndView mav = new ModelAndView("userAdmin");
+
+        final int bp = getSanitizedPage(page);
+        Pagination<UserThreadReport> reports = userReportsService.getApprovedThreadReportsPaginated(bp, PAGE_SIZE);
+        mav.addObject("current_view", "blockedThreads");
+        mav.addObject("thread_reports", reports.getContent());
+        mav.addObject("pagination", reports);
+        return mav;
+    }
+
+    @RequestMapping(path = "blocked/threads/unblock", method = RequestMethod.POST)
+    public ModelAndView adminPanelBlockedThreadsUnblock(@RequestParam("id") Integer id) {
+        UserThreadReport report = userReportsService.getThreadReportById(id);
+        userReportsService.rejectAndUnhideUserThreadReport(report);
 
         return new ModelAndView("redirect:/success");
     }
@@ -195,18 +206,18 @@ public class AdminPanelController {
 
     // #region Answer
 
-    @RequestMapping(path = "{username}/reports/answers", method = RequestMethod.GET)
-    public ModelAndView adminPanelUserReportHistoryAnswer(@RequestParam(defaultValue = "1") Integer page, @PathVariable String username) {
+    @RequestMapping(path = "/{username}/reports/answers", method = RequestMethod.GET)
+    public ModelAndView adminPanelUserReportHistoryAnswer(@RequestParam(defaultValue = "1") Integer page,
+                                                          @PathVariable String username) {
         ModelAndView mav = new ModelAndView("userAdmin");
         User user = userService.findByUsername(username);
-        if (user == null) {
-            return new ModelAndView("redirect:/admin/users");
-        }
+
         final int ap = getSanitizedPage(page);
         mav.addObject("current_view", "answersHistory");
         mav.addObject("ap", getSanitizedPage(ap));
         mav.addObject("user", user);
-        Pagination<UserAnswerReport> pagination = userAnswerService.getAnswerReportsToUserPaginated(user, ap, PAGE_SIZE);
+        Pagination<UserAnswerReport> pagination = userReportsService.getAnswerReportsToUserPaginated(user, ap,
+                PAGE_SIZE);
         mav.addObject("answer_reports", pagination.getContent());
         mav.addObject("pagination", pagination);
         return mav;
@@ -218,7 +229,7 @@ public class AdminPanelController {
         final int ap = getSanitizedPage(page);
         mav.addObject("current_view", "answers");
         mav.addObject("ap", getSanitizedPage(ap));
-        Pagination<UserAnswerReport> pagination = userAnswerService.getOpenAnswerReportsPaginated(ap, PAGE_SIZE);
+        Pagination<UserAnswerReport> pagination = userReportsService.getOpenAnswerReportsPaginated(ap, PAGE_SIZE);
         mav.addObject("answer_reports", pagination.getContent());
         mav.addObject("pagination", pagination);
         return mav;
@@ -226,15 +237,12 @@ public class AdminPanelController {
 
     @RequestMapping(path = "/reports/answers/acceptAndBlock", method = RequestMethod.POST)
     public ModelAndView adminPanelAnswersReportsAcceptAndBlock(@RequestParam("id") Integer id,
-            @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
-            @RequestParam(defaultValue = "1") Integer ap) {
+                                                               @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+                                                               @RequestParam(defaultValue = "1") Integer ap) {
 
-        UserAnswerReport report = userAnswerService.getAnswerReportById(id);
+        UserAnswerReport report = userReportsService.getAnswerReportById(id);
         if (Objects.nonNull(report)) {
-            UserAnswer answer = report.getReportedAnswer();
-            userAnswerService.hideAnswer(answer);
-            userService.blockUser(answer.getUser());
-            userAnswerService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
+            userReportsService.acceptHideAndBlockUserAnswerReport(report);
         }
 
         return new ModelAndView("redirect:/success");
@@ -242,15 +250,13 @@ public class AdminPanelController {
 
     @RequestMapping(path = "/reports/answers/accept", method = RequestMethod.POST)
     public ModelAndView adminPanelAnswerReportsAccept(@RequestParam("id") Integer id,
-            @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
-            @RequestParam(defaultValue = "1") Integer ap) {
+                                                      @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+                                                      @RequestParam(defaultValue = "1") Integer ap) {
 
-        UserAnswerReport report = userAnswerService.getAnswerReportById(id);
+        UserAnswerReport report = userReportsService.getAnswerReportById(id);
 
         if (Objects.nonNull(report)) {
-            UserAnswer answer = report.getReportedAnswer();
-            userAnswerService.hideAnswer(answer);
-            userAnswerService.setReportStatus(report, ReportStatus.Type.APPROVED.get());
+            userReportsService.acceptAndHideUserAnswerReport(report);
         }
 
         return new ModelAndView("redirect:/success");
@@ -258,41 +264,130 @@ public class AdminPanelController {
 
     @RequestMapping(path = "/reports/answers/reject", method = RequestMethod.POST)
     public ModelAndView adminPanelAnswerReportsReject(@RequestParam("id") Integer id,
-            @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
-            @RequestParam(defaultValue = "1") Integer ap) {
+                                                      @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+                                                      @RequestParam(defaultValue = "1") Integer ap) {
 
-        UserAnswerReport report = userAnswerService.getAnswerReportById(id);
+        UserAnswerReport report = userReportsService.getAnswerReportById(id);
 
         if (Objects.nonNull(report)) {
-            // UserAnswer answer = report.getReportedAnswer();
-            userAnswerService.setReportStatus(report, ReportStatus.Type.REJECTED.get());
+            userReportsService.rejectUserAnswerReport(report);
         }
 
         return new ModelAndView("redirect:/success");
     }
 
-    @RequestMapping(path="blocked/threads", method = RequestMethod.GET)
-    public ModelAndView adminPanelBlockedThreads(@RequestParam(defaultValue = "1") Integer page) {
-        ModelAndView mav = new ModelAndView("userAdmin");
-
-        final int bp = getSanitizedPage(page);
-        Pagination<UserThreadReport> reports = userThreadService.getApprovedThreadReportsPaginated(bp, PAGE_SIZE);
-        mav.addObject("current_view", "blockedThreads");
-        mav.addObject("thread_reports", reports.getContent());
-        mav.addObject("pagination", reports);
-        return mav;
-    }
-
-    @RequestMapping(path="blocked/answers", method = RequestMethod.GET)
+    @RequestMapping(path = "blocked/answers", method = RequestMethod.GET)
     public ModelAndView adminPanelBlockedAnswers(@RequestParam(defaultValue = "1") Integer page) {
         ModelAndView mav = new ModelAndView("userAdmin");
 
         final int bp = getSanitizedPage(page);
-        Pagination<UserAnswerReport> reports = userAnswerService.getApprovedAnswerReportsPaginated(bp, PAGE_SIZE);
+        Pagination<UserAnswerReport> reports = userReportsService.getApprovedAnswerReportsPaginated(bp, PAGE_SIZE);
         mav.addObject("current_view", "blockedAnswers");
         mav.addObject("answer_reports", reports.getContent());
         mav.addObject("pagination", reports);
         return mav;
+    }
+
+    @RequestMapping(path = "blocked/answers/unblock", method = RequestMethod.POST)
+    public ModelAndView adminPanelBlockedAnswersUnblock(@RequestParam("id") Integer id) {
+        UserAnswerReport report = userReportsService.getAnswerReportById(id);
+        userReportsService.rejectAndUnhideUserAnswerReport(report);
+
+        return new ModelAndView("redirect:/success");
+    }
+
+    // #endregion
+
+    // #region Article
+
+    @RequestMapping(path = "/{username}/reports/articles", method = RequestMethod.GET)
+    public ModelAndView adminPanelUserReportHistoryArticles(@RequestParam(defaultValue = "1") Integer page,
+                                                            @PathVariable String username) {
+        ModelAndView mav = new ModelAndView("userAdmin");
+        User user = userService.findByUsername(username);
+
+        final int ap = getSanitizedPage(page);
+        mav.addObject("current_view", "articlesHistory");
+        mav.addObject("ap", getSanitizedPage(ap));
+        mav.addObject("user", user);
+        Pagination<UserArticleReport> pagination = userReportsService.getArticleReportsToUserPaginated(user, ap,
+                PAGE_SIZE);
+        mav.addObject("article_reports", pagination.getContent());
+        mav.addObject("pagination", pagination);
+        return mav;
+    }
+
+    @RequestMapping(path = "/reports/articles", method = RequestMethod.GET)
+    public ModelAndView adminPanelArticlesReports(@RequestParam(defaultValue = "1") Integer page) {
+        ModelAndView mav = new ModelAndView("userAdmin");
+        final int ap = getSanitizedPage(page);
+        mav.addObject("current_view", "articles");
+        mav.addObject("ap", getSanitizedPage(ap));
+        Pagination<UserArticleReport> pagination = userReportsService.getOpenArticleReportsPaginated(ap, PAGE_SIZE);
+        mav.addObject("article_reports", pagination.getContent());
+        mav.addObject("pagination", pagination);
+        return mav;
+    }
+
+    @RequestMapping(path = "/reports/articles/acceptAndBlock", method = RequestMethod.POST)
+    public ModelAndView adminPanelArticleReportsAcceptAndBlock(@RequestParam("id") Integer id,
+                                                               @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+                                                               @RequestParam(defaultValue = "1") Integer ap) {
+
+        UserArticleReport report = userReportsService.getArticleReportById(id);
+        if (Objects.nonNull(report)) {
+            userReportsService.acceptAndHideUserArticleReport(report);
+        }
+
+        return new ModelAndView("redirect:/success");
+    }
+
+    @RequestMapping(path = "/reports/articles/accept", method = RequestMethod.POST)
+    public ModelAndView adminPanelArticleReportsAccept(@RequestParam("id") Integer id,
+                                                       @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+                                                       @RequestParam(defaultValue = "1") Integer ap) {
+
+        UserArticleReport report = userReportsService.getArticleReportById(id);
+
+        if (Objects.nonNull(report)) {
+            userReportsService.acceptAndHideUserArticleReport(report);
+        }
+
+        return new ModelAndView("redirect:/success");
+    }
+
+    @RequestMapping(path = "/reports/articles/reject", method = RequestMethod.POST)
+    public ModelAndView adminPanelArticleReportsReject(@RequestParam("id") Integer id,
+                                                       @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
+                                                       @RequestParam(defaultValue = "1") Integer ap) {
+
+        UserAnswerReport report = userReportsService.getAnswerReportById(id);
+
+        if (Objects.nonNull(report)) {
+            userReportsService.rejectUserAnswerReport(report);
+        }
+
+        return new ModelAndView("redirect:/success");
+    }
+
+    @RequestMapping(path = "blocked/articles", method = RequestMethod.GET)
+    public ModelAndView adminPanelBlockedArticles(@RequestParam(defaultValue = "1") Integer page) {
+        ModelAndView mav = new ModelAndView("userAdmin");
+
+        final int bp = getSanitizedPage(page);
+        Pagination<UserArticleReport> reports = userReportsService.getApprovedArticleReportsPaginated(bp, PAGE_SIZE);
+        mav.addObject("current_view", "blockedArticles");
+        mav.addObject("article_reports", reports.getContent());
+        mav.addObject("pagination", reports);
+        return mav;
+    }
+
+    @RequestMapping(path = "blocked/articles/unblock", method = RequestMethod.POST)
+    public ModelAndView adminPanelBlockedArticlesUnblock(@RequestParam("id") Integer id) {
+        UserArticleReport report = userReportsService.getArticleReportById(id);
+        userReportsService.rejectAndUnhideUserArticleReport(report);
+
+        return new ModelAndView("redirect:/success");
     }
 
     // #endregion
