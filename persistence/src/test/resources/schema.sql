@@ -341,15 +341,15 @@ SELECT c.*,
     COALESCE(COUNT(cu.user_id), 0) AS follower_count,
     (
         SELECT COUNT(*)
-        FROM threads_view
+        FROM threads
         WHERE community_id = c.id
-            AND is_hidden = FALSE
+            AND id NOT IN (SELECT thread_id FROM thread_hidden)
     ) AS thread_count,
     (
         SELECT COUNT(*)
-        FROM articles_view
+        FROM articles
         WHERE community_id = c.id
-            AND is_hidden = FALSE
+            AND id NOT IN (SELECT article_id FROM article_hidden)
     ) AS article_count
 FROM communities c
     LEFT JOIN community_users cu ON cu.community_id = c.id
