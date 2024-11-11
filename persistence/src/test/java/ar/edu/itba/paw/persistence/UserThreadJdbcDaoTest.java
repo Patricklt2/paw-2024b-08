@@ -320,7 +320,7 @@ public class UserThreadJdbcDaoTest {
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
         final Community community =  JdbcTestUtils.Preexisting.Communities.TERMINIDS;
 
-        List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountAsc(1, 10, community).getContent();
+        List<UserThread> threads = threadDao.getByCommunityPaginatedCreatedAtAsc(1, 10, community).getContent();
 
         Assert.assertEquals(1, threads.size());
         Assert.assertEquals(full, threads.getFirst());
@@ -331,7 +331,7 @@ public class UserThreadJdbcDaoTest {
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
         final Community community =  JdbcTestUtils.Preexisting.Communities.TERMINIDS;
 
-        List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountAsc(1, 10, community).getContent();
+        List<UserThread> threads = threadDao.getByCommunityPaginatedCreatedAtDesc(1, 10, community).getContent();
 
         Assert.assertEquals(1, threads.size());
         Assert.assertEquals(full, threads.getFirst());
@@ -353,7 +353,7 @@ public class UserThreadJdbcDaoTest {
         final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
         final Community community =  JdbcTestUtils.Preexisting.Communities.TERMINIDS;
 
-        List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountAsc(1, 10, community).getContent();
+        List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountDesc(1, 10, community).getContent();
 
         Assert.assertEquals(1, threads.size());
         Assert.assertEquals(full, threads.getFirst());
