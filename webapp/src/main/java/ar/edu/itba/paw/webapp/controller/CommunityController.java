@@ -109,12 +109,6 @@ public class CommunityController {
         return mav;
     }
 
-    @RequestMapping(path = "/{name}/createThread", method = RequestMethod.GET)
-    public ModelAndView createCommunityThread(@PathVariable String name) {
-        final ModelAndView mav = new ModelAndView("redirect:/createThread/" + name);
-        return mav;
-    }
-
     @RequestMapping(path = "/{name}/follow", method = RequestMethod.POST)
     public ModelAndView followCommunity(@PathVariable String name) {
         User user = userService.getCurrentUser();

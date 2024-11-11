@@ -42,7 +42,7 @@ public class CreateThreadController {
         return tagService.getAll();
     }
 
-    @RequestMapping(path = { "/createThread", "/createThread/{community}" }, method = RequestMethod.GET)
+    @RequestMapping(path = { "/createThread", "/community/{community}/createThread" }, method = RequestMethod.GET)
     public ModelAndView openThread(@PathVariable(required = false) String community,
             @ModelAttribute("createThread") CreateThreadForm form,
             BindingResult errors) {

@@ -104,6 +104,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                                 context.getVariables().get("username")))
                         .requestMatchers("/createThread/{name}")
                         .access((a, c) -> ad.canPostInCommunity(a.get(), c.getVariables().get("name")))
+                        .requestMatchers("/community/{name}/createThread")
+                        .access((a, c) -> ad.canPostInCommunity(a.get(), c.getVariables().get("name")))
                         .requestMatchers(HttpMethod.GET, "/community/{community}/**")
                         .access((a, c) -> ad.canSeeCommunity(c.getVariables().get("community")))
                         .requestMatchers("/community/{community}/articles/create")
