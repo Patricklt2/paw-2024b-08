@@ -105,16 +105,6 @@ public class UserThreadJdbcDao implements UserThreadDao {
         return getPaginatedSorted(pageNum, pageSize, Orders.AnswerCountDesc);
     }
 
-    @Override
-    public Pagination<UserThread> getPaginatedHasSolutionAsc(final int pageNum, final int pageSize) {
-        return getPaginatedSorted(pageNum, pageSize, Orders.HasSolutionAsc);
-    }
-
-    @Override
-    public Pagination<UserThread> getPaginatedHasSolutionDesc(final int pageNum, final int pageSize) {
-        return getPaginatedSorted(pageNum, pageSize, Orders.HasSolutionDesc);
-    }
-
     /**
      * Retrieves a page of threads for a community
      *
@@ -191,18 +181,6 @@ public class UserThreadJdbcDao implements UserThreadDao {
     public Pagination<UserThread> getByCommunityPaginatedAnswerCountDesc(final int pageNum, final int pageSize,
             Community community) {
         return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.AnswerCountDesc, community);
-    }
-
-    @Override
-    public Pagination<UserThread> getByCommunityPaginatedHasSolutionAsc(final int pageNum, final int pageSize,
-            Community community) {
-        return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.HasSolutionAsc, community);
-    }
-
-    @Override
-    public Pagination<UserThread> getByCommunityPaginatedHasSolutionDesc(final int pageNum, final int pageSize,
-            Community community) {
-        return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.HasSolutionDesc, community);
     }
 
     @Override
@@ -291,18 +269,6 @@ public class UserThreadJdbcDao implements UserThreadDao {
     public Pagination<UserThread> findByUserPaginatedAnswerCountDesc(final User user, final int pageNum,
             final int pageSize) {
         return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.AnswerCountDesc);
-    }
-
-    @Override
-    public Pagination<UserThread> findByUserPaginatedHasSolutionAsc(final User user, final int pageNum,
-            final int pageSize) {
-        return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.HasSolutionAsc);
-    }
-
-    @Override
-    public Pagination<UserThread> findByUserPaginatedHasSolutionDesc(final User user, final int pageNum,
-            final int pageSize) {
-        return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.HasSolutionDesc);
     }
 
     /**
@@ -394,18 +360,6 @@ public class UserThreadJdbcDao implements UserThreadDao {
     public Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int pageNum,
             final int pageSize) {
         return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.AnswerCountDesc);
-    }
-
-    @Override
-    public Pagination<UserThread> findByTagsIdsPaginatedHasSolutionAsc(final List<Long> tags, final int pageNum,
-            final int pageSize) {
-        return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.HasSolutionAsc);
-    }
-
-    @Override
-    public Pagination<UserThread> findByTagsIdsPaginatedHasSolutionDesc(final List<Long> tags, final int pageNum,
-            final int pageSize) {
-        return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.HasSolutionDesc);
     }
 
     @Override
@@ -580,9 +534,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
         CreatedAtAsc("createdAt", "created_at"),
         CreatedAtDesc("createdAt", "created_at", true),
         AnswerCountAsc("answerCount", "answer_count"),
-        AnswerCountDesc("answerCount", "answer_count", true),
-        HasSolutionAsc("correct", "correct"),
-        HasSolutionDesc("correct", "correct", true);
+        AnswerCountDesc("answerCount", "answer_count", true);
 
         final String model_query;
         final String table_query;
