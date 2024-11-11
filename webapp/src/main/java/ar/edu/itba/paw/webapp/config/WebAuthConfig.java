@@ -158,10 +158,10 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .exceptionHandling(handling -> handling
                         .accessDeniedPage("/403"))
                 .csrf(csrf -> csrf.disable())
-                .addFilterBefore(new AuthExceptionHandler(), UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(new DecisionExceptionHandler(), UsernamePasswordAuthenticationFilter.class);
     }
 
-    private class AuthExceptionHandler extends GenericFilterBean {
+    private class DecisionExceptionHandler extends GenericFilterBean {
         @Override
         public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
                 throws IOException, ServletException {
