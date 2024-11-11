@@ -38,10 +38,14 @@
                         <span><spring:message code="community.followers" arguments="${community.followerCount}" htmlEscape="true" /></span>
                     </div>
                     <div class="post-count">
-                        <span><spring:message code="community.posts" arguments="${community.postsCount}" htmlEscape="true" /></span>
+                        <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}'/>">
+                            <spring:message code="community.posts" arguments="${community.postsCount}" htmlEscape="true" />
+                        </a>
                     </div>
                     <div class="post-count">
-                        <span><spring:message code="community.articles" arguments="${community.articleCount}" htmlEscape="true" /></span>
+                        <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}/articles'/>">
+                            <spring:message code="community.articles" arguments="${community.articleCount}" htmlEscape="true" />
+                        </a>
                     </div>
                 </div>
                 <button class="close-community-button" onclick="openClosePopup()">

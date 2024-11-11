@@ -173,11 +173,19 @@ main {
     align-content: center;
 }
 
-.post-count span {
+.post-count a {
     border-radius: 20px;
     background-color: white;
     padding: 2px 10px;
     font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    color: black;
+}
+
+.post-count a:hover{
+    color: white;
+    background-color: #010023;
 }
 
 .modal {
