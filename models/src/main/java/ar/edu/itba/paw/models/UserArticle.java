@@ -58,6 +58,26 @@ public class UserArticle extends UserContent {
         this.community = community;
     }
 
+    /**
+     * For testing purposes
+     *
+     * @param user              Test user
+     * @param title             Test title
+     * @param body              Test body
+     * @param attachments       Test attachments
+     * @param tags              Test tags
+     * @param community         Test community
+     */
+    public UserArticle(final long id, final User user, final String title, final String body, final Set<Image> attachments,
+                       final Set<Tag> tags, final Community community) {
+        super(user, body);
+        this.id = id;
+        this.title = title;
+        this.attachments = attachments;
+        this.tags = tags;
+        this.community = community;
+    }
+
     @Override
     public Long getId() {
         return id;
