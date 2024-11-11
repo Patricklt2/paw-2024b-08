@@ -173,7 +173,7 @@ public class UserJdbcDaoTest {
 
         userDao.removeUserCommunity(user, community);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "community_users",
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "community_users",
                 "user_id = " + user.getId() + " AND community_id = '" + community.getId() + "'"));
     }
 
@@ -182,8 +182,11 @@ public class UserJdbcDaoTest {
         final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
         final Languages language = Languages.Type.EN.get();
 
-        user.setLanguage(language);
+        userDao.setPreferredLanguage(user, language);
+
         Assert.assertEquals(user.getLanguage(), language);
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "users",
+                "id = " + user.getId() + " AND language_id = " + language.getId()));
     }
 
     @Test

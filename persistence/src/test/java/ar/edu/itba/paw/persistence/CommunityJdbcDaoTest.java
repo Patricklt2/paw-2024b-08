@@ -168,4 +168,20 @@ public class CommunityJdbcDaoTest {
                 JdbcTestUtils.countRowsInTableWhere(em, "communities",
                         "id = " + community.getId()));
     }
+
+    @Test
+    public void testUserInCommunity(){
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final Community community = JdbcTestUtils.Preexisting.Communities.HELLDIVERS;
+
+        Assert.assertTrue(communityDao.userIsInCommunity(user, community));
+    }
+
+    @Test
+    public void testUserNotInCommunity(){
+        final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
+        final Community community = JdbcTestUtils.Preexisting.Communities.HELLDIVERS;
+
+        Assert.assertFalse(communityDao.userIsInCommunity(user, community));
+    }
 }

@@ -5,10 +5,7 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
-import javax.persistence.EntityExistsException;
-import javax.persistence.EntityManager;
-import javax.persistence.NoResultException;
-import javax.persistence.PersistenceContext;
+import javax.persistence.*;
 
 import java.math.BigInteger;
 import java.util.*;
@@ -25,7 +22,7 @@ public class TagJdbcDao implements TagDao {
         try {
             em.persist(newTag);
             em.flush();
-        } catch (EntityExistsException e) {
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Tag already exists.", e);
         }
 
@@ -82,8 +79,8 @@ public class TagJdbcDao implements TagDao {
         try {
             em.remove(em.contains(tag) ? tag : em.merge(tag));
             em.flush();
-        } catch (DataIntegrityViolationException e) {
-            throw new InvalidEntryException("Tag is still in use", e);
+        } catch (PersistenceException e) {
+            throw new InvalidEntryException("Tag not found", e);
         }
     }
 

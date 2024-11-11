@@ -5,6 +5,7 @@ import java.util.List;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -24,6 +25,13 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
 @Sql(scripts = "classpath:tags.sql")
+@Sql(scripts = "classpath:roles.sql")
+@Sql(scripts = "classpath:images.sql")
+@Sql(scripts = "classpath:languages.sql")
+@Sql(scripts = "classpath:users.sql")
+@Sql(scripts = "classpath:reports.sql")
+@Sql(scripts = "classpath:communities.sql")
+@Sql(scripts = "classpath:threads.sql")
 public class TagJdbcDaoTest {
     @PersistenceContext
     private EntityManager em;
@@ -94,6 +102,13 @@ public class TagJdbcDaoTest {
         Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "tags", "tag = '" + name + "'"));
     }
 
+    @Test(expected = InvalidEntryException.class)
+    public void testCreateInvalid() {
+        final String name = JdbcTestUtils.Preexisting.Tags.TAG.getTag();
+
+        tagDao.create(name);
+    }
+
     @Test
     public void testDeleteTagById() {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
@@ -127,5 +142,17 @@ public class TagJdbcDaoTest {
         List<Tag> tags = tagDao.getTags(List.of());
 
         Assert.assertEquals(0, tags.size());
+    }
+
+    @Test
+    public void testGetTrending() {
+        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
+
+        List<Tag> tags = tagDao.getTrending();
+
+        Assert.assertEquals(2, tags.size());
+        Assert.assertEquals(tag, tags.getFirst());
+        Assert.assertEquals(tag2, tags.getLast());
     }
 }
