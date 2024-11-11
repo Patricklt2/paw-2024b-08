@@ -179,6 +179,15 @@ public class UserJdbcDaoTest {
 
     @Test
     public void testSetUserLanguage() {
+        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final Languages language = Languages.Type.EN.get();
+
+        user.setLanguage(language);
+        Assert.assertEquals(user.getLanguage(), language);
+    }
+
+    @Test
+    public void testGetLanguages() {
         final Languages language = Languages.Type.EN.get();
         final List<Languages> languagesList = userDao.getSupportedLanguages();
 
