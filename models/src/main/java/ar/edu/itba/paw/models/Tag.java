@@ -15,7 +15,7 @@ import javax.persistence.Table;
  */
 @Entity
 @Table(name = "tags")
-public class Tag implements Identified<Long> {
+public class Tag implements Identified<Long>, Comparable<Tag> {
     @Id
     @Column
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "tags_id_seq")
@@ -70,6 +70,11 @@ public class Tag implements Identified<Long> {
 
         return Objects.equals(id, other.getId()) &&
                 Objects.equals(tag, other.getTag());
+    }
+
+    @Override
+    public int compareTo(final Tag o) {
+        return Long.compare(id, o.getId());
     }
 
     @Override
