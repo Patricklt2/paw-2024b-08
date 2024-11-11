@@ -36,3 +36,9 @@
     margin-top: -10px;
     text-decoration: none;
 }
+
+.attachment{
+    max-height: 300px;
+    margin-bottom: 5%;
+    object-fit: contain;
+}
