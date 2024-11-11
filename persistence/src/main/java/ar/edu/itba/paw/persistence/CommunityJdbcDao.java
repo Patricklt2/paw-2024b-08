@@ -63,9 +63,9 @@ public class CommunityJdbcDao implements CommunityDao {
         final List<Long> communityIds = em
                 .createNativeQuery("""
                         SELECT id
-                        FROM communities
+                        FROM communities_view
                         WHERE is_closed = FALSE
-                        ORDER BY community DESC
+                        ORDER BY follower_count DESC
                         """)
                 .setFirstResult((pageNum - 1) * pageSize)
                 .setMaxResults(pageSize)
@@ -78,7 +78,7 @@ public class CommunityJdbcDao implements CommunityDao {
                 .createQuery("""
                         FROM Community
                         WHERE id IN :ids
-                        ORDER BY community DESC
+                        ORDER BY followerCount DESC
                         """, Community.class)
                 .setParameter("ids", communityIds)
                 .getResultList();
