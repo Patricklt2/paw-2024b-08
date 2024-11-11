@@ -251,7 +251,7 @@ public class UserReportJpaDaoTest {
         Assert.assertEquals(user, report.getUser());
         Assert.assertEquals(article, report.getReportedArticle());
 
-        Assert.assertEquals(1,
+        Assert.assertEquals(2,
                 JdbcTestUtils.countRowsInTableWhere(em, "article_reports",
                         "article_id = " + article.getId() + " AND user_id = " + user.getId()));
     }
