@@ -299,19 +299,12 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetRejectedArticleReportsPaginated() {
-        final UserArticleReport report = JdbcTestUtils.Preexisting.Reports.Articles.AUTOMATON_WARFARE_APPROVED;
-        final UserArticleReport r2 = JdbcTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_PENDING;
         final UserArticleReport r3 = JdbcTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_REJECTED ;
 
         final Pagination<UserArticleReport> reports = reportsJpaDao.getRejectedArticleReportsPaginated(1, 10);
 
         Assert.assertEquals(1, reports.getTotal());
-        Assert.assertEquals(report,
-                reports.getContent().stream().filter(e -> Objects.equals(report.getId(), e.getId())).findFirst().get());
-        Assert.assertEquals(r2,
-                reports.getContent().stream().filter(e -> Objects.equals(r2.getId(), e.getId())).findFirst().get());
-        Assert.assertEquals(r3,
-                reports.getContent().stream().filter(e -> Objects.equals(r3.getId(), e.getId())).findFirst().get());
+        Assert.assertEquals(r3, reports.getContent().getFirst());
     }
 
     @Test
