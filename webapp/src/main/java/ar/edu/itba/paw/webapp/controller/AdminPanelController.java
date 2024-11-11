@@ -361,10 +361,10 @@ public class AdminPanelController {
                                                        @RequestParam(defaultValue = "1") Integer up, @RequestParam(defaultValue = "1") Integer tp,
                                                        @RequestParam(defaultValue = "1") Integer ap) {
 
-        UserAnswerReport report = userReportsService.getAnswerReportById(id);
+        UserArticleReport report = userReportsService.getArticleReportById(id);
 
         if (Objects.nonNull(report)) {
-            userReportsService.rejectUserAnswerReport(report);
+            userReportsService.rejectUserArticleReport(report);
         }
 
         return new ModelAndView("redirect:/success");
