@@ -24,11 +24,11 @@ public class TagJdbcDao implements TagDao {
 
         try {
             em.persist(newTag);
+            em.flush();
         } catch (EntityExistsException e) {
             throw new InvalidEntryException("Tag already exists.", e);
         }
 
-        em.flush();
         return newTag;
     }
 
@@ -81,6 +81,7 @@ public class TagJdbcDao implements TagDao {
     public void delete(final Tag tag) {
         try {
             em.remove(em.contains(tag) ? tag : em.merge(tag));
+            em.flush();
         } catch (DataIntegrityViolationException e) {
             throw new InvalidEntryException("Tag is still in use", e);
         }
