@@ -324,14 +324,12 @@ public class JdbcTestUtils {
                 private static final UserArticle AUTOMATON_WARFARE = Preexisting.Articles.AUTOMATON_WARFARE;
 
                 public static final UserArticleReport REPUBLIC_MANIFEST_REJECTED = new UserArticleReport(1L, BOTTI,
-                        "Bzzrt", EPOCH_GMT_M3,
-                        ReportStatus.Type.REJECTED.get(), REPUBLIC_MANIFEST);
+                        "Bzzrt", EPOCH_GMT_M3, ReportStatus.Type.REJECTED.get(), REPUBLIC_MANIFEST);
                 public static final UserArticleReport REPUBLIC_MANIFEST_PENDING = new UserArticleReport(2L, BOTTI,
-                        "Bzzrt Morp", EPOCH_GMT_M3,
-                        ReportStatus.Type.OPEN.get(), REPUBLIC_MANIFEST);
+                        "Bzzrt Morp", EPOCH_GMT_M3, ReportStatus.Type.OPEN.get(), REPUBLIC_MANIFEST);
                 public static final UserArticleReport AUTOMATON_WARFARE_APPROVED = new UserArticleReport(3L, HUMAN,
-                        "Automatons are not allowed", EPOCH_GMT_M3,
-                        ReportStatus.Type.APPROVED.get(), AUTOMATON_WARFARE);
+                        "Automatons are not allowed", EPOCH_GMT_M3, ReportStatus.Type.APPROVED.get(),
+                        AUTOMATON_WARFARE);
             }
         }
     }
