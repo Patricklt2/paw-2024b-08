@@ -27,7 +27,7 @@ public interface EmailService {
     void sendReplyNotification(final UserThread thread, final UserAnswer answer, final Locale locale);
 
     /**
-     * Sends an email to the owner of the thread when a new answer is posted
+     * Sends an email to the owner of the answer when a new answer is posted
      *
      * @param answer the answer that is being replied to
      * @param reply  the answer that is being sent

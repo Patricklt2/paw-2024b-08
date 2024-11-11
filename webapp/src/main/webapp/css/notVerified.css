@@ -1,0 +1,59 @@
+.not-verified {
+    padding: 2px;
+    background: white;
+    font-family: Calibri;
+}
+
+.not-verified-img {
+    background-image: url(https://static-00.iconduck.com/assets.00/angry-face-emoji-512x512-vyoosuov.png);
+    height: 300px;
+    background-position: center;
+    margin-left: 37.5%;
+    margin-right: 37.5%;
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+.not-verified-header {
+    font-size: 72px;
+    text-align: center;
+    margin-bottom: 0;
+    margin-top: 0;
+    font-family: Calibri;
+    background-color: white;
+}
+
+.not-verified-button {
+    color: #F6F6F6;
+    padding: 10px 20px;
+    background: #015689;
+    border: 1px solid #015689;
+    border-radius: 50px;
+    margin: 20px 0;
+    display: inline-block;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.not-verified-button:hover {
+    color: #015689;
+    background: #F6F6F6;
+}
+
+.message-not-verified {
+    margin-top: -10px;
+    text-align: center;
+}
+
+.message-not-verified h3 {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.message-not-verified a {
+    text-align: center;
+    font-size: 18px;
+    margin-top: 2px;
+}

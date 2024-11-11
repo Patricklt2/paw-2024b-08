@@ -230,7 +230,7 @@ textarea {
     background-color: transparent;
     text-decoration: none;
     font-weight: bold;
-    padding: 5px 15px 24px;
+    padding: 10px 15px 20px;
     border-radius: 50px;
     cursor: pointer;
     transition: background-color 0.3s ease, color 0.3s ease;

@@ -23,7 +23,7 @@ public class ImageServiceImpl implements ImageService {
      * List of valid magic numbers for image files (JPEG, PNG, GIF)
      */
     private static final List<String> validMagicNumbers = new ArrayList<>(
-            Arrays.asList("FFD8FFE0", "FFD8FFE1", "FFD8FFE2", "89504E47", "47494638"));
+            Arrays.asList("FFD8FFE0", "FFD8FFE1", "FFD8FFE2", "89504E47", "47494638", "52494646"));
 
     private final ImageDao imageDao;
 

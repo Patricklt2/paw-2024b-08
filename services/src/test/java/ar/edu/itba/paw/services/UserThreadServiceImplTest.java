@@ -44,11 +44,6 @@ public class UserThreadServiceImplTest {
     private final static UserThread THREAD = new UserThread(USER, TITLE, BODY, ATTACHMENTS_SET, TAGS_SET, COMMUNITY);
     private final static UserAnswer ANSWER = new UserAnswer(USER, THREAD, BODY, Set.of());
 
-    private final static User OTHER_USER = new User(EMAIL, "pswd", Set.of());
-    private final static UserThread OTHER_THREAD = new UserThread(OTHER_USER, TITLE, BODY, Set.of(), Set.of(),
-            COMMUNITY);
-    private final static UserAnswer OTHER_ANSWER = new UserAnswer(USER, OTHER_THREAD, BODY, Set.of());
-
     @InjectMocks
     private UserThreadServiceImpl userThreadService;
 
@@ -125,13 +120,6 @@ public class UserThreadServiceImplTest {
     @Test
     public void testMarkCorrect() {
         userThreadService.markCorrect(THREAD, ANSWER);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void testMarkCorrectInvalid() {
-        Mockito.doThrow(IllegalArgumentException.class).when(userThreadDaoMock).markCorrect(THREAD, OTHER_ANSWER);
-
-        userThreadService.markCorrect(THREAD, OTHER_ANSWER);
     }
 
     @Test

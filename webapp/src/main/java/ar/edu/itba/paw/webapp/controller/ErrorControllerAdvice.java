@@ -13,7 +13,6 @@ import ar.edu.itba.paw.models.exceptions.*;
 
 @ControllerAdvice
 public class ErrorControllerAdvice {
-    @RequestMapping("/400")
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler({
             IllegalArgumentException.class,
@@ -28,14 +27,18 @@ public class ErrorControllerAdvice {
         return new ModelAndView("400");
     }
 
-    @RequestMapping("/403")
     @ResponseStatus(HttpStatus.FORBIDDEN)
     @ExceptionHandler(AccessDeniedException.class)
     public ModelAndView forbidden() {
         return new ModelAndView("403");
     }
 
-    @RequestMapping("/404")
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    @ExceptionHandler(UserNotVerifiedException.class)
+    public ModelAndView unverified() {
+        return new ModelAndView("notVerified");
+    }
+
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ExceptionHandler({
             NoHandlerFoundException.class,
@@ -45,21 +48,18 @@ public class ErrorControllerAdvice {
         return new ModelAndView("404");
     }
 
-    @RequestMapping("/405")
     @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ModelAndView notAllowed() {
         return new ModelAndView("405");
     }
 
-    @RequestMapping("/408")
     @ResponseStatus(HttpStatus.REQUEST_TIMEOUT)
     @ExceptionHandler(HttpConnectTimeoutException.class)
     public ModelAndView timeout() {
         return new ModelAndView("408");
     }
 
-    @RequestMapping("/500")
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler(Exception.class)
     public ModelAndView unhandledException() {

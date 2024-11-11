@@ -141,7 +141,7 @@ public class UserAnswerJpaDao implements UserAnswerDao {
                 FROM answers_view
                 WHERE parent_id = :parent
                     AND is_hidden = FALSE
-                ORDER BY created_at DESC
+                ORDER BY created_at ASC
                 """)
                 .setParameter("parent", answer.getId())
                 .setFirstResult((pageNum - 1) * pageSize)
@@ -154,7 +154,7 @@ public class UserAnswerJpaDao implements UserAnswerDao {
         final List<UserAnswer> answers = em.createQuery("""
                 FROM UserAnswer
                 WHERE id IN :ids
-                ORDER BY createdAt DESC
+                ORDER BY createdAt ASC
                 """, UserAnswer.class)
                 .setParameter("ids", answerIds)
                 .getResultList();

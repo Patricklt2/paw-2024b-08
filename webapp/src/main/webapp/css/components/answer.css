@@ -7,6 +7,7 @@
     align-items: center;
     padding-right: 10px;
     height: 100px;
+    margin-top: auto;
 }
 
 .answer-options {
@@ -34,4 +35,10 @@
     font-weight: bold;
     margin-top: -10px;
     text-decoration: none;
+}
+
+.attachment{
+    max-height: 300px;
+    margin-bottom: 5%;
+    object-fit: contain;
 }

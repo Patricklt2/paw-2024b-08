@@ -13,7 +13,6 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
-import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ImageServiceImplTest {
@@ -67,8 +66,6 @@ public class ImageServiceImplTest {
 
     @Test(expected = NotFoundException.class)
     public void testDeleteNotFound() {
-        Mockito.doThrow(InvalidEntryException.class).when(imageDaoMock).delete(IMG);
-
         imageService.delete(ID);
     }
 }
