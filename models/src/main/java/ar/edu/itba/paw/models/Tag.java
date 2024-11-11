@@ -40,12 +40,12 @@ public class Tag implements Identified<Long> {
     /**
      * For testing purposes
      *
-     * @param tag   Test tag
-     * @param id    Test id
+     * @param id  Test id
+     * @param tag Test tag
      */
-    public Tag(final String tag, final long id) {
-        this.tag = tag;
+    public Tag(final long id, final String tag) {
         this.id = id;
+        this.tag = tag;
     }
 
     @Override
