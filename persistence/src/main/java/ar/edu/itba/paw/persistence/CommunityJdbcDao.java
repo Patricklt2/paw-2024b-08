@@ -52,6 +52,7 @@ public class CommunityJdbcDao implements CommunityDao {
         try {
             em.merge(community.getPersistable().setCommunityPicture(image));
             em.flush();
+            em.refresh(community);
         } catch (PersistenceException e) {
             throw new InvalidEntryException("Community does not exist", e);
         }
@@ -125,8 +126,9 @@ public class CommunityJdbcDao implements CommunityDao {
         try {
             em.merge(community.getPersistable().open());
             em.flush();
+            em.refresh(community);
         } catch (PersistenceException e) {
-            throw new InvalidEntryException("Community already open", e);
+            throw new InvalidEntryException("Community doesn't exist", e);
         }
     }
 
@@ -135,15 +137,16 @@ public class CommunityJdbcDao implements CommunityDao {
         try {
             em.merge(community.getPersistable().close());
             em.flush();
+            em.refresh(community);
         } catch (PersistenceException e) {
-            throw new InvalidEntryException("Community already closed", e);
+            throw new InvalidEntryException("Community doesn't exist", e);
         }
     }
 
     @Override
     public void deleteCommunity(final Community community) {
         try {
-            em.remove(community);
+            em.remove(em.find(Community.Persistable.class, community.getId()));
             em.flush();
         } catch (PersistenceException e) {
             throw new InvalidEntryException("Community does not exist", e);
