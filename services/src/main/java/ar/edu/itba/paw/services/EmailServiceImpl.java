@@ -136,7 +136,7 @@ public class EmailServiceImpl implements EmailService {
     @Async
     @Override
     @Transactional(readOnly = true)
-    @Scheduled(cron = "00 23 20 * * wed")
+    @Scheduled(cron = "00 00 18 * * fri")
     public void sendWeeklySummary() {
         LOGGER.info("Sending weekly email summary");
 
