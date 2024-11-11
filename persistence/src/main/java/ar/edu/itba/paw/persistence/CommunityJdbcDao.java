@@ -48,6 +48,21 @@ public class CommunityJdbcDao implements CommunityDao {
     }
 
     @Override
+    public boolean userIsInCommunity(final User user, final Community community) {
+        return em
+                .createNativeQuery("""
+                        SELECT COUNT(*)
+                        FROM community_users
+                        WHERE user_id = :userId
+                            AND community_id = :communityId
+                        """)
+                .setParameter("userId", user.getId())
+                .setParameter("communityId", community.getId())
+                .getSingleResult()
+                .equals(BigInteger.ONE);
+    }
+
+    @Override
     public void setCommunityPicture(final Community community, final Image image) {
         try {
             em.merge(community.getPersistable().setCommunityPicture(image));

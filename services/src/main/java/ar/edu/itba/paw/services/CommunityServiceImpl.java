@@ -68,6 +68,13 @@ public class CommunityServiceImpl implements CommunityService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean userIsInCommunity(final User user, final Community community) {
+        LOGGER.debug("Checking if user {} is in community {}", user, community);
+        return communityDao.userIsInCommunity(user, community);
+    }
+
+    @Override
     @Transactional
     public void setCommunityPicture(final Community community, final byte[] image) {
         LOGGER.debug("Setting community picture to community {}", community);

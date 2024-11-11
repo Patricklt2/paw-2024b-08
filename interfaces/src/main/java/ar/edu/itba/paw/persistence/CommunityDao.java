@@ -33,6 +33,15 @@ public interface CommunityDao {
     Community findByName(final String community);
 
     /**
+     * Checks if the specified user is in the specified community in the DB.
+     * 
+     * @param user      The user to check.
+     * @param community The community to check.
+     * @return If the user is in the community.
+     */
+    boolean userIsInCommunity(final User user, final Community community);
+
+    /**
      * Updates the image of the specified community.
      *
      * @param community The community to update.

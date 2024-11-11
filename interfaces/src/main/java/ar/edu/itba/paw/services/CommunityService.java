@@ -37,6 +37,15 @@ public interface CommunityService {
     Community findByName(String community);
 
     /**
+     * Checks if the specified user is in the specified community in the service.
+     * 
+     * @param user      The user to check.
+     * @param community The community to check.
+     * @return If the user is in the community.
+     */
+    boolean userIsInCommunity(final User user, final Community community);
+
+    /**
      * Sets a new picture for the specified community.
      *
      * @param community The community for which the picture is to be set.
