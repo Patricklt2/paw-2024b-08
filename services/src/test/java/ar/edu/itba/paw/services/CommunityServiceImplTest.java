@@ -4,7 +4,6 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.persistence.CommunityJpaDao;
-import ar.edu.itba.paw.persistence.ImageJpaDao;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -18,8 +17,6 @@ import java.util.Set;
 
 @RunWith(MockitoJUnitRunner.class)
 public class CommunityServiceImplTest {
-    private final static long ID = 1L;
-
     private final static String EMAIL = "user@itba.edu.ar";
     private final static String BODY = "Testing random body";
     private final static String TITLE = "Testing UserThread";
@@ -29,13 +26,8 @@ public class CommunityServiceImplTest {
 
     private final static Image IMG = new Image(BYTES);
 
-    private final static List<byte[]> BYTES_LIST = List.of(BYTES);
-    private final static List<Image> ATTACHMENT = List.of(IMG);
-    private final static Set<Image> ATTACHMENTS_SET = Set.of(IMG);
-
     private final static Tag TAG = new Tag("Logica");
     private final static List<Tag> TAGS = List.of(TAG);
-    private final static Set<Tag> TAGS_SET = Set.of(TAG);
 
     private final static User USER = new User(EMAIL, "pswd", Set.of());
 

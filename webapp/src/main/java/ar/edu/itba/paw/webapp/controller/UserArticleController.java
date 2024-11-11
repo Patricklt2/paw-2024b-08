@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.services.*;
-import ar.edu.itba.paw.webapp.form.AnswerForm;
 import ar.edu.itba.paw.webapp.form.CreateArticleForm;
 import ar.edu.itba.paw.webapp.form.ReportForm;
 
@@ -27,7 +26,7 @@ public class UserArticleController {
     private final int PAGE_SIZE = 15;
 
     public UserArticleController(UserArticleService userArticleService, UserService userService, TagService tagService,
-                                 CommunityService communityService, UserReportsService userReportsService) {
+            CommunityService communityService, UserReportsService userReportsService) {
         this.userArticleService = userArticleService;
         this.userService = userService;
         this.tagService = tagService;
@@ -132,10 +131,10 @@ public class UserArticleController {
 
     @RequestMapping(path = "/community/{community}/articles/{articleId:\\d+}/report", method = RequestMethod.POST)
     public ModelAndView reportArticle(@PathVariable String community, @PathVariable long articleId,
-                                      @RequestParam(defaultValue = "1") Integer page,
-                                      @RequestParam(defaultValue = "desc") String order,
-                                      @ModelAttribute("reportForm") ReportForm reportForm,
-                                      BindingResult reportErrors) {
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "desc") String order,
+            @ModelAttribute("reportForm") ReportForm reportForm,
+            BindingResult reportErrors) {
         if (reportErrors.hasErrors()) {
             return articleView(community, articleId, reportForm, reportErrors);
         }

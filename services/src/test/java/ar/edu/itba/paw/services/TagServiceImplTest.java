@@ -2,7 +2,6 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
-import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.models.exceptions.TagExistsException;
 import ar.edu.itba.paw.persistence.TagJpaDao;
 import org.junit.Assert;

@@ -35,7 +35,6 @@ public class UserServiceImplTest {
 
     private final static Community COMMUNITY = new Community(USER, IMG, TITLE, Set.of(), BODY);
 
-    private final static Roles ROLES_USER = Roles.Type.USER.get();
     private final static Roles ROLES_ADMIN = Roles.Type.ADMIN.get();
     private final static Roles ROLES_BLOCKED = Roles.Type.BLOCKED.get();
 
