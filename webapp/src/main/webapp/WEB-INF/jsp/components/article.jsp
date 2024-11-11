@@ -75,7 +75,7 @@
                              src="<c:out value='${pageContext.request.contextPath}/api/images/${param.profilePicture}' />" alt="Profile Picture" />
                     </c:when>
                     <c:otherwise>
-                        <span class="${articleLocation == "articleList" ? 'initial' : 'initial-article'}" data-initial="<c:out value='${param.username.substring(0, 1).toUpperCase()}' />">
+                        <span class="${articleLocation == "articleList" ? 'initial-list' : 'initial-article'}" data-initial="<c:out value='${param.username.substring(0, 1).toUpperCase()}' />">
                             <c:out value="${param.username.substring(0, 1).toUpperCase()}" />
                         </span>
                     </c:otherwise>
