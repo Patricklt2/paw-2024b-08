@@ -31,7 +31,7 @@ public class FilterThreadByTagController {
     @RequestMapping(path = "/tags", method = RequestMethod.GET)
     public ModelAndView tagFilterView(@RequestParam(name = "t", required = false) List<String> query,
             @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "newest") String order) {
+            @RequestParam(defaultValue = "trending") String order) {
         ModelAndView mav = new ModelAndView("tagsearch");
 
         if (page <= 0) {
@@ -49,12 +49,13 @@ public class FilterThreadByTagController {
                     .filter(tag -> query.contains(tag.getTag())).toList();
 
             Map<String, Function<Integer, Pagination<UserThread>>> orderBy = Map.of(
+                    "trending", (p) -> uts.findByTagsPaginatedTrending(filteredTagList, p, 15),
                     "newest", (p) -> uts.findByTagsPaginatedCreatedAtDesc(filteredTagList, p, 15),
                     "oldest", (p) -> uts.findByTagsPaginatedCreatedAtAsc(filteredTagList, p, 15),
                     "most_answers", (p) -> uts.findByTagsPaginatedAnswerCountDesc(filteredTagList, p, 15),
                     "least_answers", (p) -> uts.findByTagsPaginatedAnswerCountAsc(filteredTagList, p, 15));
 
-            Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
+            Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("trending")).apply(page);
 
             mav.addObject("order", order);
             mav.addObject("query", filteredTagList.stream().map(Tag::getTag).toList());

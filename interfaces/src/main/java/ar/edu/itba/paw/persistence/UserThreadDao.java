@@ -126,6 +126,15 @@ public interface UserThreadDao {
     Pagination<UserThread> getPaginatedAnswerCountDesc(final int pageNum, final int pageSize);
 
     /**
+     * Retrieves a page of threads in the DB, ordered by popularity.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getPaginatedTrending(final int pageNum, final int pageSize);
+
+    /**
      * Retrieves a page of community threads in the DB, ordered by creation date
      * ascending.
      *
@@ -174,6 +183,16 @@ public interface UserThreadDao {
             Community community);
 
     /**
+     * Retrieves a page of community threads in the DB, ordered by popularity.
+     *
+     * @param pageNum   The page number to retrieve (1-indexed).
+     * @param pageSize  The number of threads per page.
+     * @param community The community to search for.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginatedTrending(final int pageNum, final int pageSize, Community community);
+
+    /**
      * Retrieve the threads by the user's id in the DB, ordered by creation date
      * ascending.
      *
@@ -216,6 +235,16 @@ public interface UserThreadDao {
      * @return A list of paginated threads that the user has created.
      */
     Pagination<UserThread> findByUserPaginatedAnswerCountDesc(final User user, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve the threads by the user's id in the DB, ordered by popularity.
+     *
+     * @param user     The user to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that the user has created.
+     */
+    Pagination<UserThread> findByUserPaginatedTrending(final User user, final int pageNum, final int pageSize);
 
     /**
      * Retrieves the threads that have all the specified tags in the DB, ordered by
@@ -267,6 +296,18 @@ public interface UserThreadDao {
      * @throws IllegalArgumentException If the tags list is empty.
      */
     Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int pageNum,
+            final int pageSize);
+
+    /**
+     * Retrieves the threads that have all the specified tags in the DB, ordered by
+     * popularity
+     *
+     * @param tags     The tags' ids to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that have the specified tags.
+     */
+    Pagination<UserThread> findByTagsIdsPaginatedTrending(final List<Long> tags, final int pageNum,
             final int pageSize);
 
     /**

@@ -134,6 +134,15 @@ public interface UserThreadService {
     Pagination<UserThread> getPaginatedAnswerCountDesc(final int pageNum, final int pageSize);
 
     /**
+     * Retrieves a page of threads in the service, ordered by popularity.
+     *
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getPaginatedTrending(final int pageNum, final int pageSize);
+
+    /**
      * Retrieves a page of community threads in the Service, ordered by creation
      * date ascending.
      *
@@ -182,6 +191,16 @@ public interface UserThreadService {
             Community community);
 
     /**
+     * Retrieves a page of community threads in the Service, ordered by popularity.
+     *
+     * @param pageNum   The page number to retrieve (1-indexed).
+     * @param pageSize  The number of threads per page.
+     * @param community The community to search for.
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginatedTrending(final int pageNum, final int pageSize, Community community);
+
+    /**
      * Retrieve the threads by a user in the service, ordered by creation date
      * ascending.
      *
@@ -224,6 +243,16 @@ public interface UserThreadService {
      * @return A list of paginated threads that the user has created.
      */
     Pagination<UserThread> findByUserPaginatedAnswerCountDesc(final User user, final int pageNum, final int pageSize);
+
+    /**
+     * Retrieve the threads by a user in the service, ordered by popularity.
+     *
+     * @param user     The user to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that the user has created.
+     */
+    Pagination<UserThread> findByUserPaginatedTrending(final User user, final int pageNum, final int pageSize);
 
     /**
      * Retrieves the threads that have all the specified tags in the service,
@@ -275,6 +304,18 @@ public interface UserThreadService {
      */
     Pagination<UserThread> findByTagsPaginatedAnswerCountDesc(final List<Tag> tags, final int pageNum,
             final int pageSize);
+
+    /**
+     * Retrieves the threads that have all the specified tags in the service,
+     * ordered by popularity
+     *
+     * @param tags     The tags to search for.
+     * @param pageNum  The page number to retrieve (1-indexed).
+     * @param pageSize The number of threads per page.
+     * @return A list of paginated threads that have the specified tags.
+     * @throws IllegalArgumentException If the tags list is empty.
+     */
+    Pagination<UserThread> findByTagsPaginatedTrending(final List<Tag> tags, final int pageNum, final int pageSize);
 
     /**
      * Retrieve a random thread with potential to new answers in the service.

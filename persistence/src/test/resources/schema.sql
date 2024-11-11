@@ -293,6 +293,15 @@ CREATE TABLE IF NOT EXISTS answer_replies
 );
 
 CREATE VIEW threads_view AS
+WITH answers_data AS (
+    SELECT t.id AS thread_id,
+        COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL AND a.level = 0), 0) AS counted,
+        EXTRACT(DAY FROM (NOW() - t.created_at)) AS age
+    FROM threads t
+        LEFT JOIN answers a ON t.id = a.thread_id
+        LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
+    GROUP BY t.id
+)
 SELECT t.id,
     t.title,
     t.body,
@@ -300,17 +309,18 @@ SELECT t.id,
     t.user_id,
     (tc.thread_id IS NOT NULL) AS is_closed,
     (th.thread_id IS NOT NULL) AS is_hidden,
-    COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL AND a.level = 0), 0) AS answer_count,
+    ad.counted AS answer_count,
     (CASE WHEN cah.answer_id IS NULL THEN correct END) AS correct,
-    t.community_id
+    t.community_id,
+    CAST((((1 + ad.counted * 2.0) / (1 + ad.age * 1.5)) * 1000) AS BIGINT) AS popularity
 FROM threads t
+    JOIN answers_data ad ON t.id = ad.thread_id
     LEFT JOIN thread_closed tc ON t.id = tc.thread_id
     LEFT JOIN thread_hidden th ON t.id = th.thread_id
-    LEFT JOIN answers a ON t.id = a.thread_id
-    LEFT JOIN answer_hidden ah ON a.id = ah.answer_id
-    LEFT JOIN answers ca ON t.correct = ca.id
-    LEFT JOIN answer_hidden cah ON ca.id = cah.answer_id
+    LEFT JOIN answer_hidden cah ON t.correct = cah.answer_id
 GROUP BY t.id,
+    ad.counted,
+    ad.age,
     tc.thread_id,
     th.thread_id,
     cah.answer_id;

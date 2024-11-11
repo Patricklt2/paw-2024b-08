@@ -80,7 +80,7 @@ public class CommunityController {
     @RequestMapping(path = "/{name}", method = RequestMethod.GET)
     public ModelAndView community(@PathVariable String name,
             @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "newest") String order) {
+            @RequestParam(defaultValue = "trending") String order) {
         final ModelAndView mav = new ModelAndView("community");
 
         if (page <= 0) {
@@ -90,12 +90,13 @@ public class CommunityController {
         Community community = communityService.findByName(name);
 
         Map<String, Function<Integer, Pagination<UserThread>>> orderBy = Map.of(
+                "trending", (p) -> threadService.getByCommunityPaginatedTrending(p, 15, community),
                 "newest", (p) -> threadService.getByCommunityPaginatedCreatedAtDesc(p, 15, community),
                 "oldest", (p) -> threadService.getByCommunityPaginatedCreatedAtAsc(p, 15, community),
                 "most_answers", (p) -> threadService.getByCommunityPaginatedAnswerCountDesc(p, 15, community),
                 "least_answers", (p) -> threadService.getByCommunityPaginatedAnswerCountAsc(p, 15, community));
 
-        Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
+        Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("trending")).apply(page);
         Pagination<User> communityUsers = userService.getAllUsersByCommunityPaginated(1, 100, community);
 
         User user = userService.getCurrentUser();

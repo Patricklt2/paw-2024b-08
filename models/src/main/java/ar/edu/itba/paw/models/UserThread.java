@@ -56,6 +56,10 @@ public class UserThread extends UserContent {
     @JoinColumn(name = "community_id", referencedColumnName = "id")
     private Community community;
 
+    @Column(name = "popularity", insertable = false, updatable = false)
+    @SuppressWarnings("unused")
+    private long popularity;
+
     @SuppressWarnings("unused")
     UserThread() {
         // Happy Hibernate noises
@@ -92,10 +96,12 @@ public class UserThread extends UserContent {
      * @param isClosed    Test closed
      * @param createdAt   Test date
      * @param isHidden    Test hidden
+     * @param popularity  Test popularity
      */
     public UserThread(final long id, final User user, final String title, final String body,
             final Set<Image> attachments, final Set<Tag> tags, final Community community, final UserAnswer correct,
-            final long answerCount, final boolean isClosed, final Date createdAt, final boolean isHidden) {
+            final long answerCount, final boolean isClosed, final Date createdAt, final boolean isHidden,
+            final long popularity) {
         super(user, body, createdAt, isHidden);
         this.id = id;
         this.title = title;
@@ -105,6 +111,7 @@ public class UserThread extends UserContent {
         this.correct = correct;
         this.answerCount = answerCount;
         this.isClosed = isClosed;
+        this.popularity = popularity;
     }
 
     @Override

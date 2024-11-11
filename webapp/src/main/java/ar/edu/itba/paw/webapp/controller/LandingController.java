@@ -33,7 +33,7 @@ public class LandingController {
 
     @RequestMapping(path = "/", method = RequestMethod.GET)
     public ModelAndView landing(@RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "newest") String order) {
+            @RequestParam(defaultValue = "trending") String order) {
         final ModelAndView mav = new ModelAndView("landing");
 
         if (page <= 0) {
@@ -41,12 +41,13 @@ public class LandingController {
         }
 
         Map<String, Function<Integer, Pagination<UserThread>>> orderBy = Map.of(
+                "trending", (p) -> uts.getPaginatedTrending(p, 15),
                 "newest", (p) -> uts.getPaginatedCreatedAtDesc(p, 15),
                 "oldest", (p) -> uts.getPaginatedCreatedAtAsc(p, 15),
                 "most_answers", (p) -> uts.getPaginatedAnswerCountDesc(p, 15),
                 "least_answers", (p) -> uts.getPaginatedAnswerCountAsc(p, 15));
 
-        Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("newest")).apply(page);
+        Pagination<UserThread> pagination = orderBy.getOrDefault(order, orderBy.get("trending")).apply(page);
 
         User user = us.getCurrentUser();
         List<User> podium = us.getPodium();

@@ -166,19 +166,19 @@ public class JpaTestUtils {
 
             private static void setup() {
                 SIMPLE = new UserThread(1, HUMAN, "No answer", "Body", new HashSet<>(), new HashSet<>(),
-                        null, null, 0, false, EPOCH_GMT_M3, false);
+                        null, null, 0, false, EPOCH_GMT_M3, false, 0);
 
                 NO_CORRECT = new UserThread(2, HUMAN, "1 answer", "Body", new HashSet<>(),
                         new HashSet<>(List.of(Tags.TAG)), null, null, 1, false,
-                        EPOCH_GMT_M3, false);
+                        EPOCH_GMT_M3, false, 0);
 
                 FULL = new UserThread(3, HUMAN, "2 answers and 1 correct", "Body with images and tags",
                         new HashSet<>(List.of(Images.USED)), new HashSet<>(List.of(Tags.TAG, Tags.TAG2)), COMMUNITY,
-                        null, 2, false, new Date(EPOCH_GMT_M3.getTime() + 1000), false);
+                        null, 2, false, new Date(EPOCH_GMT_M3.getTime() + 1000), false, 0);
 
                 SPAM = new UserThread(4, BOT, "1 answer = 1 pushup", "Please help me do my homework", new HashSet<>(),
                         new HashSet<>(), null, null, 0, false,
-                        new Date(EPOCH_GMT_M3.getTime() + 1000), true);
+                        new Date(EPOCH_GMT_M3.getTime() + 1000), true, 0);
             }
 
             private static void postfix() {

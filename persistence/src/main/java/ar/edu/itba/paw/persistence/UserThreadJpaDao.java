@@ -48,7 +48,7 @@ public class UserThreadJpaDao implements UserThreadDao {
                         SELECT id
                         FROM threads_view
                         WHERE is_hidden = FALSE
-                        GROUP BY id, created_at, answer_count
+                        GROUP BY id, created_at, answer_count, popularity
                         %s, created_at DESC
                         """, order.sql());
 
@@ -105,6 +105,11 @@ public class UserThreadJpaDao implements UserThreadDao {
         return getPaginatedSorted(pageNum, pageSize, Orders.AnswerCountDesc);
     }
 
+    @Override
+    public Pagination<UserThread> getPaginatedTrending(final int pageNum, final int pageSize) {
+        return getPaginatedSorted(pageNum, pageSize, Orders.Trending);
+    }
+
     /**
      * Retrieves a page of threads for a community
      *
@@ -121,7 +126,7 @@ public class UserThreadJpaDao implements UserThreadDao {
                         SELECT id
                         FROM threads_view
                         WHERE is_hidden = FALSE AND community_id = :communityId
-                        GROUP BY id, created_at, answer_count
+                        GROUP BY id, created_at, answer_count, popularity
                         %s, created_at DESC
                         """, order.sql());
 
@@ -181,6 +186,12 @@ public class UserThreadJpaDao implements UserThreadDao {
     public Pagination<UserThread> getByCommunityPaginatedAnswerCountDesc(final int pageNum, final int pageSize,
             Community community) {
         return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.AnswerCountDesc, community);
+    }
+
+    @Override
+    public Pagination<UserThread> getByCommunityPaginatedTrending(final int pageNum, final int pageSize,
+            Community community) {
+        return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.Trending, community);
     }
 
     @Override
@@ -271,6 +282,12 @@ public class UserThreadJpaDao implements UserThreadDao {
         return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.AnswerCountDesc);
     }
 
+    @Override
+    public Pagination<UserThread> findByUserPaginatedTrending(final User user, final int pageNum,
+            final int pageSize) {
+        return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.Trending);
+    }
+
     /**
      * Retrieves the threads that have all the specified tags in the DB
      *
@@ -295,7 +312,7 @@ public class UserThreadJpaDao implements UserThreadDao {
                             LEFT JOIN thread_tags tt ON id = tt.thread_id
                         WHERE is_hidden = FALSE
                             AND tt.tag_id IN ( :tags )
-                        GROUP BY id, created_at, answer_count
+                        GROUP BY id, created_at, answer_count, popularity
                         %s,
                             created_at DESC
                         """, order.sql());
@@ -360,6 +377,12 @@ public class UserThreadJpaDao implements UserThreadDao {
     public Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int pageNum,
             final int pageSize) {
         return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.AnswerCountDesc);
+    }
+
+    @Override
+    public Pagination<UserThread> findByTagsIdsPaginatedTrending(final List<Long> tags, final int pageNum,
+            final int pageSize) {
+        return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.Trending);
     }
 
     @Override
@@ -534,7 +557,8 @@ public class UserThreadJpaDao implements UserThreadDao {
         CreatedAtAsc("createdAt", "created_at"),
         CreatedAtDesc("createdAt", "created_at", true),
         AnswerCountAsc("answerCount", "answer_count"),
-        AnswerCountDesc("answerCount", "answer_count", true);
+        AnswerCountDesc("answerCount", "answer_count", true),
+        Trending("popularity", "popularity", true);
 
         final String model_query;
         final String table_query;
