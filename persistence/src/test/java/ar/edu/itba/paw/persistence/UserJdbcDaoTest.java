@@ -4,7 +4,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import ar.edu.itba.paw.models.*;
-import org.checkerframework.checker.units.qual.C;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.config.TestConfig;
+
+import java.util.List;
 
 @Transactional
 @Rollback
@@ -173,5 +175,13 @@ public class UserJdbcDaoTest {
 
         Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "community_users",
                 "user_id = " + user.getId() + " AND community_id = '" + community.getId() + "'"));
+    }
+
+    @Test
+    public void testSetUserLanguage() {
+        final Languages language = Languages.Type.EN.get();
+        final List<Languages> languagesList = userDao.getSupportedLanguages();
+
+        Assert.assertTrue(languagesList.contains(language));
     }
 }
