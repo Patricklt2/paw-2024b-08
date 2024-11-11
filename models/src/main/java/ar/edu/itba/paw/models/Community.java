@@ -4,6 +4,7 @@ import javax.persistence.*;
 import java.util.Date;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Represents a community.
@@ -190,7 +191,7 @@ public class Community implements Identified<Long> {
         return String.format(
                 "%s[id=%d, community=%s, description=%s, creator=%s, profilePicture=%d, tags=%s, closed=%s]",
                 getClass().getSimpleName(), getId(), getCommunity(), getDescription(), getCreator(),
-                getCommunityPicture(), getTags(), getIsClosed());
+                getCommunityPicture(), new TreeSet<>(getTags()), getIsClosed());
     }
 
     @Override
