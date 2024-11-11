@@ -22,7 +22,7 @@
   </c:if>
 
   <c:if test="${param.current != 'tags-search'}">
-    <form id="thread-filter" class="thread-filter" action="<c:out value='${pageContext.request.contextPath}/' />" method="get">
+    <form id="thread-filter" class="thread-filter" action="<c:out value='${pageContext.request.contextPath}/${param.postPath}' />" method="get">
       <div class="sort-button-container">
         <select name="order" class="sorting-button" id="sortButton" onchange="this.form.submit()">
           <option value="newest" ${(empty param.order || param.order == 'newest') ? 'selected': ''}><spring:message code="filter.newest" /></option>

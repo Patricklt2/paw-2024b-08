@@ -101,6 +101,7 @@
             <jsp:param name="totalPages" value="${pagination.totalPages}" />
             <jsp:param name="searchParam" value="page" />
             <jsp:param name="location" value="community" />
+            <jsp:param name="postPath" value="community/${community.community}" />
         </jsp:include>
     </div>
 

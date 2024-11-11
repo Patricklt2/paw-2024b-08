@@ -95,6 +95,7 @@
             <jsp:param name="totalPages" value="${pagination.totalPages}" />
             <jsp:param name="searchParam" value="page" />
             <jsp:param name="community" value="${community.community}" />
+            <jsp:param name="postPath" value="community/${community.community}/articles" />
         </jsp:include>
     </div>
     <div id="followersModal" class="modal">

@@ -44,6 +44,7 @@
                     <jsp:param name="totalPages" value="${pagination.totalPages}" />
                     <jsp:param name="searchParam" value="page" />
                     <jsp:param name="location" value="landing" />
+                    <jsp:param name="postPath" value="" />
                 </jsp:include>
             </div>
             <div class="landing-trending">
