@@ -5,7 +5,7 @@ import java.util.Objects;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.core.Authentication;
-import org.springframework.stereotype.Controller;
+import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Community;
 import ar.edu.itba.paw.models.User;
@@ -19,7 +19,7 @@ import ar.edu.itba.paw.services.UserArticleService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 
-@Controller
+@Component("decisions")
 public class WebUserAuthDecision {
     private final UserService us;
     private final UserThreadService ts;
@@ -292,7 +292,7 @@ public class WebUserAuthDecision {
      *           3. The article must exist<br>
      *           4. The article must not be hidden<br>
      *
-     * @param auth     The authentication object
+     * @param auth      The authentication object
      * @param articleId The thread id to check
      * @return The decision
      */

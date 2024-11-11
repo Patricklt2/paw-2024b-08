@@ -1,6 +1,12 @@
 package ar.edu.itba.paw.webapp.config;
 
+import java.io.IOException;
 import java.util.concurrent.TimeUnit;
+
+import javax.servlet.FilterChain;
+import javax.servlet.ServletException;
+import javax.servlet.ServletRequest;
+import javax.servlet.ServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -18,8 +24,11 @@ import org.springframework.security.config.annotation.web.configuration.WebSecur
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.filter.GenericFilterBean;
 
 import ar.edu.itba.paw.models.Roles;
+import ar.edu.itba.paw.models.exceptions.*;
 import ar.edu.itba.paw.webapp.config.auth.WebUserAuthDecision;
 
 @EnableWebSecurity
@@ -55,7 +64,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     @Override
     public void configure(WebSecurity web) throws Exception {
-        web.ignoring().requestMatchers("/css/**", "/js/**", "/resources/**", "/403");
+        web.ignoring().requestMatchers("/css/**", "/js/**", "/resources/**", "/400", "/403", "/404", "/405", "/408",
+                "/500");
     }
 
     @Override
@@ -115,7 +125,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .access((a, c) -> ad.canSeeArticle(c.getVariables().get("community"),
                                 Long.parseLong(c.getVariables().get("id"))))
                         .requestMatchers("/community/{community}/articles/{articleId}/report")
-                        .access((a, c) -> ad.canReportArticle(a.get(), Long.parseLong(c.getVariables().get("articleId"))))
+                        .access((a, c) -> ad.canReportArticle(a.get(),
+                                Long.parseLong(c.getVariables().get("articleId"))))
                         .requestMatchers(HttpMethod.POST, "/community/{name}/follow")
                         .access((authentication, context) -> ad.canFollowCommunity(authentication.get(),
                                 context.getVariables().get("name")))
@@ -146,6 +157,23 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30)))
                 .exceptionHandling(handling -> handling
                         .accessDeniedPage("/403"))
-                .csrf(csrf -> csrf.disable());
+                .csrf(csrf -> csrf.disable())
+                .addFilterBefore(new AuthExceptionHandler(), UsernamePasswordAuthenticationFilter.class);
+    }
+
+    private class AuthExceptionHandler extends GenericFilterBean {
+        @Override
+        public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
+                throws IOException, ServletException {
+            try {
+                chain.doFilter(req, res);
+            } catch (NotFoundException e) {
+                req.getRequestDispatcher("/404").forward(req, res);
+            } catch (IllegalArgumentException | InvalidAttachmentTypeException | TagExistsException
+                    | TagHierarchyException | UserAlreadyRepliedException | UserAlreadyVotedException
+                    | UserExistsException e) {
+                req.getRequestDispatcher("/400").forward(req, res);
+            }
+        }
     }
 }
