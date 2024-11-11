@@ -52,7 +52,7 @@ public class CreateThreadController {
         return mav;
     }
 
-    @RequestMapping(path = { "/createThread", "/createThread/{community}" }, method = RequestMethod.POST)
+    @RequestMapping(path = { "/createThread", "/community/{community}/createThread" }, method = RequestMethod.POST)
     public ModelAndView createThreadPost(@PathVariable(required = false) String community,
             @Valid @ModelAttribute("createThread") CreateThreadForm form,
             BindingResult errors) {
