@@ -418,3 +418,13 @@ main {
     background-color: #f6f6f6;
     color: #015689;
 }
+
+.no-followers{
+    text-align: center;
+    background-color: #015689;
+    color: white;
+    border-radius: 15px;
+    padding: 4px;
+    margin-left: -3%;
+    margin-right: 5%;
+}

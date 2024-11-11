@@ -110,36 +110,46 @@
             <span class="close">&times;</span>
             <h2 class="modal-title"><spring:message code="community.followers.list" /></h2>
             <ul id="followersList">
-                <c:forEach var="follower" items="${communityUsers}">
-                    <a class="community-followers" href="<c:out value='${pageContext.request.contextPath}/user/${follower.username}' />">
-                        <div class="profile-picture-follower">
-                            <c:choose>
-                                <c:when test="${follower.position == 1}">
-                                    <img src="${pageContext.request.contextPath}/resources/gold_laurel.png" alt="Gold Laurel" class="laurel-overlay">
-                                </c:when>
-                                <c:when test="${follower.position == 2}">
-                                    <img src="${pageContext.request.contextPath}/resources/silver_laurel.png" alt="Silver Laurel" class="laurel-overlay">
-                                </c:when>
-                                <c:when test="${follower.position == 3}">
-                                    <img src="${pageContext.request.contextPath}/resources/bronze_laurel.png" alt="Bronze Laurel" class="laurel-overlay">
-                                </c:when>
-                            </c:choose>
-                            <c:choose>
-                                <c:when test="${follower.profilePicture != null}">
-                                    <img class="profile-picture-thread-resize-follower" src="<c:out value='${pageContext.request.contextPath}/api/images/${follower.profilePicture}' />"
-                                         alt="<spring:message code='page.profile.pfp' />"
-                                    />
-                                </c:when>
-                                <c:otherwise>
-                                    <span class="initial" data-initial="<c:out value='${follower.username.substring(0, 1).toUpperCase()}' />">
-                                            <c:out value="${follower.username.substring(0, 1).toUpperCase()}" />
-                                    </span>
-                                </c:otherwise>
-                            </c:choose>
+                <c:choose>
+                    <c:when test="${!empty communityUsers}">
+                        <c:forEach var="follower" items="${communityUsers}">
+                            <a class="community-followers" href="<c:out value='${pageContext.request.contextPath}/user/${follower.username}' />">
+                                <div class="profile-picture-follower">
+                                    <c:choose>
+                                        <c:when test="${follower.position == 1}">
+                                            <img src="${pageContext.request.contextPath}/resources/gold_laurel.png" alt="Gold Laurel" class="laurel-overlay">
+                                        </c:when>
+                                        <c:when test="${follower.position == 2}">
+                                            <img src="${pageContext.request.contextPath}/resources/silver_laurel.png" alt="Silver Laurel" class="laurel-overlay">
+                                        </c:when>
+                                        <c:when test="${follower.position == 3}">
+                                            <img src="${pageContext.request.contextPath}/resources/bronze_laurel.png" alt="Bronze Laurel" class="laurel-overlay">
+                                        </c:when>
+                                    </c:choose>
+                                    <c:choose>
+                                        <c:when test="${follower.profilePicture != null}">
+                                            <img class="profile-picture-thread-resize-follower" src="<c:out value='${pageContext.request.contextPath}/api/images/${follower.profilePicture}' />"
+                                                 alt="<spring:message code='page.profile.pfp' />"
+                                            />
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="initial" data-initial="<c:out value='${follower.username.substring(0, 1).toUpperCase()}' />">
+                                                    <c:out value="${follower.username.substring(0, 1).toUpperCase()}" />
+                                            </span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </div>
+                                <c:out value="${follower.username}"/>
+                            </a>
+                        </c:forEach>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="no-followers">
+                            <h3><spring:message code='community.followers.none' /></h3>
+                            <h3><spring:message code='community.followers.follow' /></h3>
                         </div>
-                        <c:out value="${follower.username}"/>
-                    </a>
-                </c:forEach>
+                    </c:otherwise>
+                </c:choose>
             </ul>
         </div>
     </div>
