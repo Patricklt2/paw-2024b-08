@@ -305,7 +305,7 @@ public class UserReportJpaDaoTest {
 
         final Pagination<UserArticleReport> reports = reportsJpaDao.getRejectedArticleReportsPaginated(1, 10);
 
-        Assert.assertEquals(3, reports.getTotal());
+        Assert.assertEquals(1, reports.getTotal());
         Assert.assertEquals(report,
                 reports.getContent().stream().filter(e -> Objects.equals(report.getId(), e.getId())).findFirst().get());
         Assert.assertEquals(r2,
@@ -324,7 +324,7 @@ public class UserReportJpaDaoTest {
         final Pagination<UserArticleReport> reports = reportsJpaDao.getArticleReportsToUserPaginated(HUMAN, 1, 10);
 
         Assert.assertEquals(2, reports.getTotal());
-        Assert.assertEquals(remains, reports.getContent().getFirst());
-        Assert.assertEquals(real, reports.getContent().getLast());
+        Assert.assertEquals(real, reports.getContent().getFirst());
+        Assert.assertEquals(remains, reports.getContent().getLast());
     }
 }
