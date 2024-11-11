@@ -35,14 +35,15 @@ VALUES (2, 1);
 INSERT INTO community_tags (community_id, tag_id)
 VALUES (2, 2);
 
-INSERT INTO communities (id, user_id, image_id, community, description, created_at)
+INSERT INTO communities (id, user_id, image_id, community, description, created_at, is_closed)
 VALUES (
         3,
         1,
         1,
         'Automatons',
         'Meep Morp Zirp Robot!',
-        '1970-01-01 00:00:00'
+        '1970-01-01 00:00:00',
+        TRUE
     );
 
 INSERT INTO community_tags (community_id, tag_id)
