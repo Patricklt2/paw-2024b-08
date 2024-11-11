@@ -314,4 +314,27 @@ public class UserThreadJdbcDaoTest {
 
         threadDao.open(thread);
     }
+
+    @Test
+    public void testGetPaginatedHasSolutionAsc() {
+        final UserThread spam = JdbcTestUtils.Preexisting.Threads.SPAM;
+        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
+        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+
+        List<UserThread> threads = threadDao.getPaginatedHasSolutionAsc(1, 10).getContent();
+
+        Assert.assertEquals(3, threads.size());
+        Assert.assertEquals(simple, threads.getFirst());
+        Assert.assertTrue(threads.indexOf(noCorrect) > threads.indexOf(spam));
+    }
+
+    @Test
+    public void testGetPaginatedHasSolutionDesc() {
+        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+
+        List<UserThread> threads = threadDao.getPaginatedHasSolutionDesc(1, 10).getContent();
+
+        Assert.assertEquals(3, threads.size());
+        Assert.assertEquals(full, threads.getFirst());
+    }
 }
