@@ -18,9 +18,7 @@
 <main>
     <c:if test="${user.isAdmin && !community.isClosed}">
         <div class="close-button-position">
-            <button class="close-community-button" onclick="openClosePopup()">
-                <spring:message code="community.close"/>
-            </button>
+
         </div>
     </c:if>
     <div class="community-card">
@@ -46,7 +44,9 @@
                         <span><spring:message code="community.articles" arguments="${community.articleCount}" htmlEscape="true" /></span>
                     </div>
                 </div>
-
+                <button class="close-community-button" onclick="openClosePopup()">
+                    <spring:message code="community.close"/>
+                </button>
                 <c:choose>
                     <c:when test="${following}">
                         <form action="<c:out value='${pageContext.request.contextPath}/community/${community.community}/unfollow' />" method="POST">
@@ -55,7 +55,7 @@
                     </c:when>
                     <c:otherwise>
                         <form action="<c:out value='${pageContext.request.contextPath}/community/${community.community}/follow' />" method="POST">
-                            <button class="following-button" type="submit"><spring:message code="community.following.follow" /></button>
+                            <button class="follow-button" type="submit"><spring:message code="community.following.follow" /></button>
                         </form>
                     </c:otherwise>
                 </c:choose>
