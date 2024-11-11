@@ -154,6 +154,7 @@ public class JdbcTestUtils {
         public class Threads {
             private static final User HUMAN = Preexisting.Users.HUMAN;
             private static final User BOT = Preexisting.Users.BOT;
+            private static final Community COMMUNITY = Preexisting.Communities.TERMINIDS;
 
             public static final UserThread SIMPLE = new UserThread(HUMAN, "No answer", "Body", Set.of(), Set.of(),
                     null);
@@ -163,7 +164,7 @@ public class JdbcTestUtils {
 
             public static final UserThread FULL = new UserThread(HUMAN, "2 answers and 1 correct",
                     "Body with images and tags", Set.of(JdbcTestUtils.Preexisting.Images.USED),
-                    Set.of(JdbcTestUtils.Preexisting.Tags.TAG, JdbcTestUtils.Preexisting.Tags.TAG2), null);
+                    Set.of(JdbcTestUtils.Preexisting.Tags.TAG, JdbcTestUtils.Preexisting.Tags.TAG2), COMMUNITY);
 
             public static final UserThread SPAM = new UserThread(BOT, "1 answer = 1 pushup",
                     "Please help me do my homework", Set.of(), Set.of(), null);
