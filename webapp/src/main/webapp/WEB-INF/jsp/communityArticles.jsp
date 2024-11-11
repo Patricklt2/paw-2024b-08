@@ -50,7 +50,7 @@
                     </c:when>
                     <c:otherwise>
                         <form action="<c:out value='${pageContext.request.contextPath}/community/${community.community}/follow' />" method="POST">
-                            <button class="following-button" type="submit"><spring:message code="community.following.follow" /></button>
+                            <button class="follow-button" type="submit"><spring:message code="community.following.follow" /></button>
                         </form>
                     </c:otherwise>
                 </c:choose>
