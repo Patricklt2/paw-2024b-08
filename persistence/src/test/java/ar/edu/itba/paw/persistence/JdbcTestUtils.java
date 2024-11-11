@@ -311,6 +311,20 @@ public class JdbcTestUtils {
                     setWithReflection(Report.class, CHAOS, "reportStatus", ReportStatus.Type.REJECTED.get());
                 }
             }
+            
+            public class Articles {
+                private static final User HUMAN = Preexisting.Users.HUMAN;
+                private static final User BOTTI = Preexisting.Users.BOTTI;
+                private static final UserArticle REPUBLIC_MANIFEST = Preexisting.Articles.REPUBLIC_MANIFEST;
+                private static final UserArticle AUTOMATON_WARFARE = Preexisting.Articles.AUTOMATON_WARFARE;
+
+                public static final UserArticleReport REPUBLIC_MANIFEST_REJECTED = new UserArticleReport(1L, BOTTI, "Bzzrt", EPOCH_GMT_M3,
+                        ReportStatus.Type.REJECTED.get(), REPUBLIC_MANIFEST);
+                public static final UserArticleReport REPUBLIC_MANIFEST_PENDING = new UserArticleReport(2L, BOTTI, "Bzzrt Morp", EPOCH_GMT_M3,
+                        ReportStatus.Type.OPEN.get(), REPUBLIC_MANIFEST);
+                public static final UserArticleReport AUTOMATON_WARFARE_APPROVED = new UserArticleReport(3L, HUMAN, "Automatons are not allowed", EPOCH_GMT_M3,
+                        ReportStatus.Type.APPROVED.get(), AUTOMATON_WARFARE);
+            }
         }
     }
 }
