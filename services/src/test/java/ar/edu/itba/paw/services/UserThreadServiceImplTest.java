@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.persistence.UserThreadJdbcDao;
+import ar.edu.itba.paw.persistence.UserThreadJpaDao;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -45,14 +45,15 @@ public class UserThreadServiceImplTest {
     private final static UserAnswer ANSWER = new UserAnswer(USER, THREAD, BODY, Set.of());
 
     private final static User OTHER_USER = new User(EMAIL, "pswd", Set.of());
-    private final static UserThread OTHER_THREAD = new UserThread(OTHER_USER, TITLE, BODY, Set.of(), Set.of(), COMMUNITY);
+    private final static UserThread OTHER_THREAD = new UserThread(OTHER_USER, TITLE, BODY, Set.of(), Set.of(),
+            COMMUNITY);
     private final static UserAnswer OTHER_ANSWER = new UserAnswer(USER, OTHER_THREAD, BODY, Set.of());
 
     @InjectMocks
     private UserThreadServiceImpl userThreadService;
 
     @Mock
-    private UserThreadJdbcDao userThreadDaoMock;
+    private UserThreadJpaDao userThreadDaoMock;
 
     @Mock
     private ImageService imageServiceMock;
@@ -79,7 +80,7 @@ public class UserThreadServiceImplTest {
 
     @Test
     public void testCreateFilteredTag() {
-        final List<String> tags = List.of("AAA",TAG.getTag());
+        final List<String> tags = List.of("AAA", TAG.getTag());
         Mockito.when(tagServiceMock.getTags(Mockito.eq(tags))).thenReturn(TAGS);
         Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
         Mockito.when(communityServiceMock.findByName(TITLE)).thenReturn(COMMUNITY);

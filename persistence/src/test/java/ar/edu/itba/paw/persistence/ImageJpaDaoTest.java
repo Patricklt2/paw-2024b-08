@@ -30,17 +30,17 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:reports.sql")
 @Sql(scripts = "classpath:communities.sql")
 @Sql(scripts = "classpath:threads.sql")
-public class ImageJdbcDaoTest {
+public class ImageJpaDaoTest {
     @PersistenceContext
     private EntityManager em;
 
     @Autowired
-    private ImageJdbcDao imageDao;
+    private ImageJpaDao imageDao;
 
     @Before
     public void setup() {
         em.clear();
-        JdbcTestUtils.Preexisting.setup();
+        JpaTestUtils.Preexisting.setup();
     }
 
     @Test
@@ -55,7 +55,7 @@ public class ImageJdbcDaoTest {
 
     @Test
     public void testFindById() {
-        final Image image = JdbcTestUtils.Preexisting.Images.USED;
+        final Image image = JpaTestUtils.Preexisting.Images.USED;
 
         Image maybeImage = imageDao.find(image.getId());
 
@@ -72,17 +72,17 @@ public class ImageJdbcDaoTest {
 
     @Test
     public void testDelete() {
-        final Image image = JdbcTestUtils.Preexisting.Images.UNUSED;
+        final Image image = JpaTestUtils.Preexisting.Images.UNUSED;
 
         imageDao.delete(image);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "images",
+        Assert.assertEquals(0, JpaTestUtils.countRowsInTableWhere(em, "images",
                 String.format("id = %d", image.getId())));
     }
 
     @Test(expected = InvalidEntryException.class)
     public void testDeleteInUse() {
-        final Image image = em.find(Image.class, JdbcTestUtils.Preexisting.Images.USED.getId());
+        final Image image = em.find(Image.class, JpaTestUtils.Preexisting.Images.USED.getId());
 
         imageDao.delete(image);
     }

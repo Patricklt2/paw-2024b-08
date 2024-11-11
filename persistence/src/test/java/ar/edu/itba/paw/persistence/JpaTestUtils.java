@@ -9,7 +9,7 @@ import javax.persistence.EntityManager;
 
 import ar.edu.itba.paw.models.*;
 
-public class JdbcTestUtils {
+public class JpaTestUtils {
     public static int countRowsInTableWhere(EntityManager em, String table, String where) {
         return ((Number) em
                 .createNativeQuery(String.format("SELECT COUNT(*) FROM (SELECT * FROM %s WHERE %s)", table, where))

@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Sql(scripts = "classpath:languages.sql")
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:email_validation.sql")
-public class EmailValidationJdbcDaoTest {
+public class EmailValidationJpaDaoTest {
     @PersistenceContext
     private EntityManager em;
 
@@ -39,24 +39,24 @@ public class EmailValidationJdbcDaoTest {
     @Before
     public void setup() {
         em.clear();
-        JdbcTestUtils.Preexisting.setup();
+        JpaTestUtils.Preexisting.setup();
     }
 
     @Test
     public void testCreate() {
-        final User user = em.find(User.class, JdbcTestUtils.Preexisting.Users.BOTTI.getId());
+        final User user = em.find(User.class, JpaTestUtils.Preexisting.Users.BOTTI.getId());
 
         final EmailValidation emailValidation = emailValidationDao.create(user, "testToken");
 
         Assert.assertNotNull(emailValidation);
         Assert.assertEquals("testToken", emailValidation.getToken());
         Assert.assertEquals(user, emailValidation.getUser());
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "email_validation", "user_id = 3"));
+        Assert.assertEquals(1, JpaTestUtils.countRowsInTableWhere(em, "email_validation", "user_id = 3"));
     }
 
     @Test
     public void testFindById() {
-        final EmailValidation ev1 = JdbcTestUtils.Preexisting.EmailValidations.EV1;
+        final EmailValidation ev1 = JpaTestUtils.Preexisting.EmailValidations.EV1;
 
         EmailValidation emailValidation = emailValidationDao.find(1L);
 
@@ -66,7 +66,7 @@ public class EmailValidationJdbcDaoTest {
 
     @Test
     public void testFindByToken() {
-        final EmailValidation ev1 = JdbcTestUtils.Preexisting.EmailValidations.EV1;
+        final EmailValidation ev1 = JpaTestUtils.Preexisting.EmailValidations.EV1;
 
         EmailValidation emailValidation = emailValidationDao.findByToken(ev1.getToken());
 
@@ -76,10 +76,10 @@ public class EmailValidationJdbcDaoTest {
 
     @Test
     public void testDelete() {
-        final EmailValidation ev1 = JdbcTestUtils.Preexisting.EmailValidations.EV1;
+        final EmailValidation ev1 = JpaTestUtils.Preexisting.EmailValidations.EV1;
 
         emailValidationDao.delete(ev1);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "email_validation", "user_id = 1"));
+        Assert.assertEquals(0, JpaTestUtils.countRowsInTableWhere(em, "email_validation", "user_id = 1"));
     }
 }

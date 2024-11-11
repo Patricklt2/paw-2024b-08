@@ -31,17 +31,17 @@ import java.util.List;
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:tags.sql")
 @Sql(scripts = "classpath:communities.sql")
-public class UserJdbcDaoTest {
+public class UserJpaDaoTest {
     @PersistenceContext
     private EntityManager em;
 
     @Autowired
-    private UserJdbcDao userDao;
+    private UserJpaDao userDao;
 
     @Before
     public void setup() {
         em.clear();
-        JdbcTestUtils.Preexisting.setup();
+        JpaTestUtils.Preexisting.setup();
     }
 
     @Test
@@ -55,17 +55,17 @@ public class UserJdbcDaoTest {
         Assert.assertEquals(NEW_EMAIL, user.getEmail());
         Assert.assertEquals(NEW_PSWD, user.password());
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(em, "users", String.format("email = '%s'", NEW_EMAIL)));
+                JpaTestUtils.countRowsInTableWhere(em, "users", String.format("email = '%s'", NEW_EMAIL)));
     }
 
     @Test(expected = InvalidEntryException.class)
     public void testCreateDuplicated() {
-        userDao.create(JdbcTestUtils.Preexisting.Users.HUMAN.getEmail(), "pswd", Languages.Type.EN.get());
+        userDao.create(JpaTestUtils.Preexisting.Users.HUMAN.getEmail(), "pswd", Languages.Type.EN.get());
     }
 
     @Test
     public void testFindById() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
 
         User maybeUser = userDao.find(user.getId());
 
@@ -75,7 +75,7 @@ public class UserJdbcDaoTest {
 
     @Test
     public void testFindByEmail() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
 
         User maybeUser = userDao.findByEmail(user.getEmail());
 
@@ -85,7 +85,7 @@ public class UserJdbcDaoTest {
 
     @Test
     public void testGetAllUsersPaginated() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
 
         Pagination<User> users = userDao.getAllUsersPaginated(1, 10);
 
@@ -95,7 +95,7 @@ public class UserJdbcDaoTest {
 
     @Test
     public void testGetAllBlockedUsersPaginated() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOT;
+        final User user = JpaTestUtils.Preexisting.Users.BOT;
 
         Pagination<User> users = userDao.getAllBlockedUsersPaginated(1, 10);
 
@@ -105,8 +105,8 @@ public class UserJdbcDaoTest {
 
     @Test
     public void testGetAllUsersByCommunity() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final Community community = JdbcTestUtils.Preexisting.Communities.HELLDIVERS;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final Community community = JpaTestUtils.Preexisting.Communities.HELLDIVERS;
         Pagination<User> users = userDao.getAllUsersByCommunityPaginated(1, 10, community);
 
         Assert.assertEquals(3, users.getTotal());
@@ -115,7 +115,7 @@ public class UserJdbcDaoTest {
 
     @Test
     public void testGetAllUsersByScore() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
         Pagination<User> users = userDao.getAllUsersPaginatedScore(1, 10);
 
         Assert.assertEquals(3, users.getTotal());
@@ -124,68 +124,68 @@ public class UserJdbcDaoTest {
 
     @Test
     public void testSetUserRole() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
+        final User user = JpaTestUtils.Preexisting.Users.BOTTI;
         final Roles role = Roles.Type.ADMIN.get();
 
         userDao.setUserRole(user, role);
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "user_roles",
+        Assert.assertEquals(1, JpaTestUtils.countRowsInTableWhere(em, "user_roles",
                 "user_id = " + user.getId() + " AND role_id = (SELECT id FROM roles WHERE role = '" + role + "')"));
     }
 
     @Test
     public void testRemoveUserRole() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
         final Roles role = Roles.Type.USER.get();
 
         userDao.removeUserRole(user, role);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "user_roles",
+        Assert.assertEquals(0, JpaTestUtils.countRowsInTableWhere(em, "user_roles",
                 "user_id = " + user.getId() + " AND role_id = (SELECT id FROM roles WHERE role = '" + role + "')"));
     }
 
     @Test
     public void testSetUserPicture() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final Image image = JdbcTestUtils.Preexisting.Images.UNUSED;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final Image image = JpaTestUtils.Preexisting.Images.UNUSED;
 
         userDao.setUserPicture(user, image);
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "users",
+        Assert.assertEquals(1, JpaTestUtils.countRowsInTableWhere(em, "users",
                 "id = " + user.getId() + " AND image_id = '" + image.getId() + "'"));
     }
 
     @Test
     public void testSetUserCommunity() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOT;
-        final Community community = JdbcTestUtils.Preexisting.Communities.AUTOMATONS;
+        final User user = JpaTestUtils.Preexisting.Users.BOT;
+        final Community community = JpaTestUtils.Preexisting.Communities.AUTOMATONS;
 
         userDao.setUserCommunity(user, community);
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "community_users",
+        Assert.assertEquals(1, JpaTestUtils.countRowsInTableWhere(em, "community_users",
                 "user_id = " + user.getId() + " AND community_id = '" + community.getId() + "'"));
     }
 
     @Test
     public void testRemoveUserCommunity() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final Community community = JdbcTestUtils.Preexisting.Communities.HELLDIVERS;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final Community community = JpaTestUtils.Preexisting.Communities.HELLDIVERS;
 
         userDao.removeUserCommunity(user, community);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "community_users",
+        Assert.assertEquals(0, JpaTestUtils.countRowsInTableWhere(em, "community_users",
                 "user_id = " + user.getId() + " AND community_id = '" + community.getId() + "'"));
     }
 
     @Test
     public void testSetUserLanguage() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
         final Languages language = Languages.Type.EN.get();
 
         userDao.setPreferredLanguage(user, language);
 
         Assert.assertEquals(user.getLanguage(), language);
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "users",
+        Assert.assertEquals(1, JpaTestUtils.countRowsInTableWhere(em, "users",
                 "id = " + user.getId() + " AND language_id = " + language.getId()));
     }
 

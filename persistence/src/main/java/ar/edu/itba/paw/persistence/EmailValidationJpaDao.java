@@ -10,7 +10,7 @@ import javax.persistence.*;
 import ar.edu.itba.paw.models.User;
 
 @Repository
-public class EmailValidationJdbcDao implements EmailValidationDao {
+public class EmailValidationJpaDao implements EmailValidationDao {
     @PersistenceContext
     private EntityManager em;
 

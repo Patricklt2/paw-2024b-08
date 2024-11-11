@@ -42,13 +42,13 @@ public class UserReportJpaDaoTest {
     @Before
     public void setup() {
         em.clear();
-        JdbcTestUtils.Preexisting.setup();
+        JpaTestUtils.Preexisting.setup();
     }
 
     @Test
     public void testReportUserThread() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final UserThread thread = JpaTestUtils.Preexisting.Threads.FULL;
 
         final UserThreadReport report = reportsJpaDao.reportUserThread(user, thread,
                 "I made such a good thread I'm reporting myself");
@@ -58,13 +58,13 @@ public class UserReportJpaDaoTest {
         Assert.assertEquals(thread, report.getReportedThread());
 
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(em, "thread_reports",
+                JpaTestUtils.countRowsInTableWhere(em, "thread_reports",
                         "thread_id = " + thread.getId() + " AND user_id = " + user.getId()));
     }
 
     @Test
     public void testGetThreadReportById() {
-        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.REMAINS;
+        final UserThreadReport report = JpaTestUtils.Preexisting.Reports.Threads.REMAINS;
 
         final UserThreadReport maybeReport = reportsJpaDao.findThreadReport(report.getId());
 
@@ -74,7 +74,7 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetAllThreadReportsPaginated() {
-        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.REAL;
+        final UserThreadReport report = JpaTestUtils.Preexisting.Reports.Threads.REAL;
 
         final Pagination<UserThreadReport> reports = reportsJpaDao.getAllThreadReportsPaginated(1, 10);
 
@@ -85,7 +85,7 @@ public class UserReportJpaDaoTest {
     @Test
     public void testGetOpenThreadReportsPaginated() {
         // Open doesn't include hidden threads
-        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.TESTING;
+        final UserThreadReport report = JpaTestUtils.Preexisting.Reports.Threads.TESTING;
 
         final Pagination<UserThreadReport> reports = reportsJpaDao.getOpenThreadReportsPaginated(1, 10);
 
@@ -95,7 +95,7 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetApprovedThreadReportsPaginated() {
-        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.REAL;
+        final UserThreadReport report = JpaTestUtils.Preexisting.Reports.Threads.REAL;
 
         final Pagination<UserThreadReport> reports = reportsJpaDao.getApprovedThreadReportsPaginated(1, 10);
 
@@ -105,9 +105,9 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetRejectedThreadReportsPaginated() {
-        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.BOTTI_INTRO;
-        final UserThreadReport r2 = JdbcTestUtils.Preexisting.Reports.Threads.CHAOS;
-        final UserThreadReport r3 = JdbcTestUtils.Preexisting.Reports.Threads.DESTROY;
+        final UserThreadReport report = JpaTestUtils.Preexisting.Reports.Threads.BOTTI_INTRO;
+        final UserThreadReport r2 = JpaTestUtils.Preexisting.Reports.Threads.CHAOS;
+        final UserThreadReport r3 = JpaTestUtils.Preexisting.Reports.Threads.DESTROY;
 
         final Pagination<UserThreadReport> reports = reportsJpaDao.getRejectedThreadReportsPaginated(1, 10);
 
@@ -122,9 +122,9 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetThreadReportsToUserIdPaginated() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOT;
-        final UserThreadReport remains = JdbcTestUtils.Preexisting.Reports.Threads.REMAINS;
-        final UserThreadReport real = JdbcTestUtils.Preexisting.Reports.Threads.REAL;
+        final User user = JpaTestUtils.Preexisting.Users.BOT;
+        final UserThreadReport remains = JpaTestUtils.Preexisting.Reports.Threads.REMAINS;
+        final UserThreadReport real = JpaTestUtils.Preexisting.Reports.Threads.REAL;
 
         final Pagination<UserThreadReport> reports = reportsJpaDao.getThreadReportsToUserPaginated(user, 1, 10);
 
@@ -135,11 +135,11 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testSetReportStatus() {
-        final UserThreadReport report = JdbcTestUtils.Preexisting.Reports.Threads.TESTING;
+        final UserThreadReport report = JpaTestUtils.Preexisting.Reports.Threads.TESTING;
 
         reportsJpaDao.setReportStatus(report, ReportStatus.Type.APPROVED.get());
 
-        final long count = JdbcTestUtils.countRowsInTableWhere(em, "answer_reports",
+        final long count = JpaTestUtils.countRowsInTableWhere(em, "answer_reports",
                 "id = " + report.getId() + " AND report_status = 2");
 
         Assert.assertEquals(1, count);
@@ -147,7 +147,7 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetAllAnswerReportsPaginated() {
-        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
+        final UserAnswerReport report = JpaTestUtils.Preexisting.Reports.Answers.REAL;
 
         final Pagination<UserAnswerReport> reports = reportsJpaDao.getAllAnswerReportsPaginated(1, 10);
 
@@ -157,7 +157,7 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetApprovedAnswerReportsPaginated() {
-        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
+        final UserAnswerReport report = JpaTestUtils.Preexisting.Reports.Answers.REAL;
 
         final Pagination<UserAnswerReport> reports = reportsJpaDao.getApprovedAnswerReportsPaginated(1, 10);
 
@@ -167,7 +167,7 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetOpenAnswerReportsPaginated() {
-        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.PENDING_REAL;
+        final UserAnswerReport report = JpaTestUtils.Preexisting.Reports.Answers.PENDING_REAL;
 
         final Pagination<UserAnswerReport> reports = reportsJpaDao.getOpenAnswerReportsPaginated(1, 10);
 
@@ -177,7 +177,7 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetRejectedAnswerReportsPaginated() {
-        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.CHAOS;
+        final UserAnswerReport report = JpaTestUtils.Preexisting.Reports.Answers.CHAOS;
 
         final Pagination<UserAnswerReport> reports = reportsJpaDao.getRejectedAnswerReportsPaginated(1, 10);
 
@@ -187,8 +187,8 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testReportUserAnswer() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOT;
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final User user = JpaTestUtils.Preexisting.Users.BOT;
+        final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
         final String reason = "This answer is too right";
 
         final UserAnswerReport report = reportsJpaDao.reportUserAnswer(user, answer, reason);
@@ -198,7 +198,7 @@ public class UserReportJpaDaoTest {
         Assert.assertEquals(answer, report.getReportedAnswer());
         Assert.assertEquals(reason, report.getReportReason());
 
-        final long count = JdbcTestUtils.countRowsInTableWhere(em, "answer_reports",
+        final long count = JpaTestUtils.countRowsInTableWhere(em, "answer_reports",
                 "user_id = " + user.getId() + " AND answer_id = " + answer.getId());
 
         Assert.assertEquals(1, count);
@@ -206,7 +206,7 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetAnswerReportById() {
-        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
+        final UserAnswerReport report = JpaTestUtils.Preexisting.Reports.Answers.REAL;
 
         final UserAnswerReport maybeReport = reportsJpaDao.findAnswerReport(report.getId());
 
@@ -216,7 +216,7 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetAnswerReportByIdThatHasRepliesAndWontMakeMeCryTooMuch() {
-        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.CHAOS;
+        final UserAnswerReport report = JpaTestUtils.Preexisting.Reports.Answers.CHAOS;
 
         final UserAnswerReport maybeReport = reportsJpaDao.findAnswerReport(report.getId());
 
@@ -226,9 +226,9 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetAnswerReportsToUserIdPaginated() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOT;
-        final UserAnswerReport report1 = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
-        final UserAnswerReport report2 = JdbcTestUtils.Preexisting.Reports.Answers.PENDING_REAL;
+        final User user = JpaTestUtils.Preexisting.Users.BOT;
+        final UserAnswerReport report1 = JpaTestUtils.Preexisting.Reports.Answers.REAL;
+        final UserAnswerReport report2 = JpaTestUtils.Preexisting.Reports.Answers.PENDING_REAL;
 
         final Pagination<UserAnswerReport> reports = reportsJpaDao.getAnswerReportsToUserPaginated(user, 1, 10);
 
@@ -241,8 +241,8 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testReportUserArticle() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final UserArticle article = JdbcTestUtils.Preexisting.Articles.AUTOMATON_WARFARE;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final UserArticle article = JpaTestUtils.Preexisting.Articles.AUTOMATON_WARFARE;
 
         final UserArticleReport report = reportsJpaDao.report(user, article,
                 "Automatons are not allowed");
@@ -252,23 +252,23 @@ public class UserReportJpaDaoTest {
         Assert.assertEquals(article, report.getReportedArticle());
 
         Assert.assertEquals(2,
-                JdbcTestUtils.countRowsInTableWhere(em, "article_reports",
+                JpaTestUtils.countRowsInTableWhere(em, "article_reports",
                         "article_id = " + article.getId() + " AND user_id = " + user.getId()));
     }
 
     @Test
     public void testGetArticleReportById() {
-        final UserArticleReport report = JdbcTestUtils.Preexisting.Reports.Articles.AUTOMATON_WARFARE_APPROVED;
+        final UserArticleReport report = JpaTestUtils.Preexisting.Reports.Articles.AUTOMATON_WARFARE_APPROVED;
 
         final UserArticleReport maybeReport = reportsJpaDao.findArticleReport(report.getId());
 
         Assert.assertNotNull(maybeReport);
         Assert.assertEquals(report, maybeReport);
     }
-    
+
     @Test
     public void testGetAllArticleReportsPaginated() {
-        final UserArticleReport report = JdbcTestUtils.Preexisting.Reports.Articles.AUTOMATON_WARFARE_APPROVED;
+        final UserArticleReport report = JpaTestUtils.Preexisting.Reports.Articles.AUTOMATON_WARFARE_APPROVED;
 
         final Pagination<UserArticleReport> reports = reportsJpaDao.getAllArticleReportsPaginated(1, 10);
 
@@ -279,7 +279,7 @@ public class UserReportJpaDaoTest {
     @Test
     public void testGetOpenArticleReportsPaginated() {
         // Open doesn't include hidden threads
-        final UserArticleReport report = JdbcTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_PENDING;
+        final UserArticleReport report = JpaTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_PENDING;
 
         final Pagination<UserArticleReport> reports = reportsJpaDao.getOpenArticleReportsPaginated(1, 10);
 
@@ -289,7 +289,7 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetApprovedArticleReportsPaginated() {
-        final UserArticleReport report = JdbcTestUtils.Preexisting.Reports.Articles.AUTOMATON_WARFARE_APPROVED;
+        final UserArticleReport report = JpaTestUtils.Preexisting.Reports.Articles.AUTOMATON_WARFARE_APPROVED;
 
         final Pagination<UserArticleReport> reports = reportsJpaDao.getApprovedArticleReportsPaginated(1, 10);
 
@@ -299,7 +299,7 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetRejectedArticleReportsPaginated() {
-        final UserArticleReport r3 = JdbcTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_REJECTED ;
+        final UserArticleReport r3 = JpaTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_REJECTED;
 
         final Pagination<UserArticleReport> reports = reportsJpaDao.getRejectedArticleReportsPaginated(1, 10);
 
@@ -309,10 +309,10 @@ public class UserReportJpaDaoTest {
 
     @Test
     public void testGetArticleReportsToUserIdPaginated() {
-        final User HUMAN = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User HUMAN = JpaTestUtils.Preexisting.Users.HUMAN;
 
-        final UserArticleReport remains = JdbcTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_PENDING;
-        final UserArticleReport real = JdbcTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_REJECTED;
+        final UserArticleReport remains = JpaTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_PENDING;
+        final UserArticleReport real = JpaTestUtils.Preexisting.Reports.Articles.REPUBLIC_MANIFEST_REJECTED;
 
         final Pagination<UserArticleReport> reports = reportsJpaDao.getArticleReportsToUserPaginated(HUMAN, 1, 10);
 

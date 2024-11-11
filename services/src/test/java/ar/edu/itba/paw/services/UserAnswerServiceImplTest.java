@@ -2,7 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
-import ar.edu.itba.paw.persistence.UserAnswerJdbcDao;
+import ar.edu.itba.paw.persistence.UserAnswerJpaDao;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -53,7 +53,7 @@ public class UserAnswerServiceImplTest {
     private UserAnswerServiceImpl userAnswerService;
 
     @Mock
-    private UserAnswerJdbcDao userAnswerDaoMock;
+    private UserAnswerJpaDao userAnswerDaoMock;
 
     @Mock
     private ImageService imageServiceMock;

@@ -22,7 +22,7 @@ import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.transaction.TransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
-import ar.edu.itba.paw.persistence.JdbcTestUtils;
+import ar.edu.itba.paw.persistence.JpaTestUtils;
 
 @ComponentScan({ "ar.edu.itba.paw.persistence" })
 @Configuration
@@ -81,7 +81,7 @@ public class TestConfig {
 
         populator.addScript(pgsql);
         populator.addScript(schema);
-        JdbcTestUtils.Preexisting.setup();
+        JpaTestUtils.Preexisting.setup();
 
         return populator;
     }

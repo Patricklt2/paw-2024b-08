@@ -36,12 +36,12 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:communities.sql")
 @Sql(scripts = "classpath:threads.sql")
 @Sql(scripts = "classpath:answers.sql")
-public class UserThreadJdbcDaoTest {
+public class UserThreadJpaDaoTest {
     @PersistenceContext
     private EntityManager em;
 
     @Autowired
-    private UserThreadJdbcDao threadDao;
+    private UserThreadJpaDao threadDao;
 
     private final String NEW_TITLE = "title";
     private final String NEW_BODY = "body";
@@ -49,12 +49,12 @@ public class UserThreadJdbcDaoTest {
     @Before
     public void setup() {
         em.clear();
-        JdbcTestUtils.Preexisting.setup();
+        JpaTestUtils.Preexisting.setup();
     }
 
     @Test
     public void testCreateSimple() throws SQLException {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
 
         UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(), List.of(), null);
 
@@ -70,8 +70,8 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testCreateTags() throws SQLException {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final Tag tag = JpaTestUtils.Preexisting.Tags.TAG;
 
         UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(tag), List.of(), null);
 
@@ -85,8 +85,8 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testCreateAttachments() throws SQLException {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final Image img = JdbcTestUtils.Preexisting.Images.USED;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final Image img = JpaTestUtils.Preexisting.Images.USED;
 
         UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(),
                 List.of(img), null);
@@ -101,9 +101,9 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testCreateFull() throws SQLException {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-        final Image img = JdbcTestUtils.Preexisting.Images.USED;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final Tag tag = JpaTestUtils.Preexisting.Tags.TAG;
+        final Image img = JpaTestUtils.Preexisting.Images.USED;
 
         UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(tag), List.of(img), null);
 
@@ -117,19 +117,19 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testMarkCorrect() {
-        final UserThread incorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
-        final UserAnswer offtopic = JdbcTestUtils.Preexisting.Answers.OFFTOPIC;
+        final UserThread incorrect = JpaTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserAnswer offtopic = JpaTestUtils.Preexisting.Answers.OFFTOPIC;
 
         // The irony
         threadDao.markCorrect(incorrect, offtopic);
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "threads",
+        Assert.assertEquals(1, JpaTestUtils.countRowsInTableWhere(em, "threads",
                 "id = " + incorrect.getId() + " AND correct = " + offtopic.getId()));
     }
 
     @Test
     public void testFindById() {
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         UserThread maybeThread = threadDao.find(full.getId());
 
@@ -139,19 +139,19 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testDeleteByThreadId() {
-        final UserThread full = em.find(UserThread.class, JdbcTestUtils.Preexisting.Threads.FULL.getId());
+        final UserThread full = em.find(UserThread.class, JpaTestUtils.Preexisting.Threads.FULL.getId());
 
         threadDao.delete(full);
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "threads_view",
+        Assert.assertEquals(1, JpaTestUtils.countRowsInTableWhere(em, "threads_view",
                 "id = " + full.getId() + " AND is_hidden = true"));
     }
 
     @Test
     public void testFindByTagsIdsPaginatedAnswerCountAsc() {
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final Tag tag = JpaTestUtils.Preexisting.Tags.TAG;
+        final UserThread noCorrect = JpaTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
                 .findByTagsIdsPaginatedAnswerCountAsc(List.of(tag.getId()), 1, 10).getContent();
@@ -163,9 +163,9 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByTagsIdsPaginatedAnswerCountDesc() {
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final Tag tag = JpaTestUtils.Preexisting.Tags.TAG;
+        final UserThread noCorrect = JpaTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
                 .findByTagsIdsPaginatedAnswerCountDesc(List.of(tag.getId()), 1, 10).getContent();
@@ -177,9 +177,9 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByTagsIdsPaginatedCreatedAtAsc() {
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final Tag tag = JpaTestUtils.Preexisting.Tags.TAG;
+        final UserThread noCorrect = JpaTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
                 .findByTagsIdsPaginatedCreatedAtAsc(List.of(tag.getId()), 1, 10).getContent();
@@ -191,9 +191,9 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByTagsIdsPaginatedCreatedAtDesc() {
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final Tag tag = JpaTestUtils.Preexisting.Tags.TAG;
+        final UserThread noCorrect = JpaTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
                 .findByTagsIdsPaginatedCreatedAtDesc(List.of(tag.getId()), 1, 10).getContent();
@@ -205,10 +205,10 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByUserIdPaginatedAnswerCountAsc() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
-        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final UserThread simple = JpaTestUtils.Preexisting.Threads.SIMPLE;
+        final UserThread noCorrect = JpaTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
                 .findByUserPaginatedAnswerCountAsc(user, 1, 10).getContent();
@@ -221,8 +221,8 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByUserIdPaginatedAnswerCountDesc() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
                 .findByUserPaginatedAnswerCountDesc(user, 1, 10).getContent();
@@ -233,8 +233,8 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByUserIdPaginatedCreatedAtAsc() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
                 .findByUserPaginatedCreatedAtAsc(user, 1, 10).getContent();
@@ -245,8 +245,8 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testFindByUserIdPaginatedCreatedAtDesc() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
                 .findByUserPaginatedCreatedAtDesc(user, 1, 10).getContent();
@@ -257,9 +257,9 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testGetPaginatedAnswerCountAsc() {
-        final UserThread spam = JdbcTestUtils.Preexisting.Threads.SPAM;
-        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
-        final UserThread noCorrect = JdbcTestUtils.Preexisting.Threads.NO_CORRECT;
+        final UserThread spam = JpaTestUtils.Preexisting.Threads.SPAM;
+        final UserThread simple = JpaTestUtils.Preexisting.Threads.SIMPLE;
+        final UserThread noCorrect = JpaTestUtils.Preexisting.Threads.NO_CORRECT;
 
         List<UserThread> threads = threadDao.getPaginatedAnswerCountAsc(1, 10).getContent();
 
@@ -270,7 +270,7 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testGetPaginatedAnswerCountDesc() {
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao.getPaginatedAnswerCountDesc(1, 10).getContent();
 
@@ -280,8 +280,8 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testGetPaginatedCreatedAtAsc() {
-        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final UserThread simple = JpaTestUtils.Preexisting.Threads.SIMPLE;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao.getPaginatedCreatedAtAsc(1, 10).getContent();
 
@@ -291,8 +291,8 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testGetPaginatedCreatedAtDesc() {
-        final UserThread simple = JdbcTestUtils.Preexisting.Threads.SIMPLE;
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
+        final UserThread simple = JpaTestUtils.Preexisting.Threads.SIMPLE;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao.getPaginatedCreatedAtDesc(1, 10).getContent();
 
@@ -302,45 +302,45 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testHideThreadById() {
-        final UserThread thread = em.find(UserThread.class, JdbcTestUtils.Preexisting.Threads.FULL.getId());
+        final UserThread thread = em.find(UserThread.class, JpaTestUtils.Preexisting.Threads.FULL.getId());
 
         threadDao.hide(thread);
 
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(em, "thread_hidden", "thread_id = " + thread.getId()));
+                JpaTestUtils.countRowsInTableWhere(em, "thread_hidden", "thread_id = " + thread.getId()));
     }
 
     @Test
     public void testUnhideThreadById() {
-        final UserThread thread = em.find(UserThread.class, JdbcTestUtils.Preexisting.Threads.SPAM.getId());
+        final UserThread thread = em.find(UserThread.class, JpaTestUtils.Preexisting.Threads.SPAM.getId());
 
         threadDao.unhide(thread);
 
         Assert.assertEquals(0,
-                JdbcTestUtils.countRowsInTableWhere(em, "thread_hidden", "thread_id = " + thread.getId()));
+                JpaTestUtils.countRowsInTableWhere(em, "thread_hidden", "thread_id = " + thread.getId()));
     }
 
     @Test
     public void testCloseThreadById() {
-        final UserThread open = em.find(UserThread.class, JdbcTestUtils.Preexisting.Threads.FULL.getId());
+        final UserThread open = em.find(UserThread.class, JpaTestUtils.Preexisting.Threads.FULL.getId());
 
         threadDao.close(open);
 
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(em, "thread_closed", "thread_id = " + open.getId()));
+                JpaTestUtils.countRowsInTableWhere(em, "thread_closed", "thread_id = " + open.getId()));
     }
 
     @Test(expected = InvalidEntryException.class)
     public void testOpenThreadById() {
-        final UserThread thread = em.find(UserThread.class, JdbcTestUtils.Preexisting.Threads.SPAM.getId());
+        final UserThread thread = em.find(UserThread.class, JpaTestUtils.Preexisting.Threads.SPAM.getId());
 
         threadDao.open(thread);
     }
 
     @Test
     public void testGetByCommunityPaginatedCreatedAtAsc() {
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
-        final Community community = JdbcTestUtils.Preexisting.Communities.TERMINIDS;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
+        final Community community = JpaTestUtils.Preexisting.Communities.TERMINIDS;
 
         List<UserThread> threads = threadDao.getByCommunityPaginatedCreatedAtAsc(1, 10, community).getContent();
 
@@ -350,8 +350,8 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testGetByCommunityPaginatedCreatedAtDesc() {
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
-        final Community community = JdbcTestUtils.Preexisting.Communities.TERMINIDS;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
+        final Community community = JpaTestUtils.Preexisting.Communities.TERMINIDS;
 
         List<UserThread> threads = threadDao.getByCommunityPaginatedCreatedAtDesc(1, 10, community).getContent();
 
@@ -361,8 +361,8 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testGetByCommunityPaginatedAnswerCountAsc() {
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
-        final Community community = JdbcTestUtils.Preexisting.Communities.TERMINIDS;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
+        final Community community = JpaTestUtils.Preexisting.Communities.TERMINIDS;
 
         List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountAsc(1, 10, community).getContent();
 
@@ -372,8 +372,8 @@ public class UserThreadJdbcDaoTest {
 
     @Test
     public void testGetByCommunityPaginatedAnswerCountDesc() {
-        final UserThread full = JdbcTestUtils.Preexisting.Threads.FULL;
-        final Community community = JdbcTestUtils.Preexisting.Communities.TERMINIDS;
+        final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
+        final Community community = JpaTestUtils.Preexisting.Communities.TERMINIDS;
 
         List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountDesc(1, 10, community).getContent();
 

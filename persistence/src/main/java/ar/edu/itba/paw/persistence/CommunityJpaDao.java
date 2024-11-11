@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Repository
-public class CommunityJdbcDao implements CommunityDao {
+public class CommunityJpaDao implements CommunityDao {
     @PersistenceContext
     private EntityManager em;
 

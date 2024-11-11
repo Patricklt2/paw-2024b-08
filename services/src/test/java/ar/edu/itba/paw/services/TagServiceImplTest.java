@@ -4,7 +4,7 @@ import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.models.exceptions.TagExistsException;
-import ar.edu.itba.paw.persistence.TagJdbcDao;
+import ar.edu.itba.paw.persistence.TagJpaDao;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -31,7 +31,7 @@ public class TagServiceImplTest {
     private TagServiceImpl tagService;
 
     @Mock
-    private TagJdbcDao tagDaoMock;
+    private TagJpaDao tagDaoMock;
 
     @Test
     public void testGetAll() {

@@ -43,17 +43,17 @@ public class UserArticlesJpaDaoTest {
     @Before
     public void setup() {
         em.clear();
-        JdbcTestUtils.Preexisting.setup();
+        JpaTestUtils.Preexisting.setup();
     }
 
     @Test
     public void testCreate() {
-        final User human = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User human = JpaTestUtils.Preexisting.Users.HUMAN;
         final String name = "Hell to the divers";
         final String body = "In hell";
-        final List<Tag> tags = List.of(JdbcTestUtils.Preexisting.Tags.TAG);
-        final List<Image> images = List.of(JdbcTestUtils.Preexisting.Images.USED);
-        final Community community = JdbcTestUtils.Preexisting.Communities.HELLDIVERS;
+        final List<Tag> tags = List.of(JpaTestUtils.Preexisting.Tags.TAG);
+        final List<Image> images = List.of(JpaTestUtils.Preexisting.Images.USED);
+        final Community community = JpaTestUtils.Preexisting.Communities.HELLDIVERS;
 
         UserArticle article = userArticleDao.create(human, name, body, tags, images, community);
 
@@ -61,25 +61,24 @@ public class UserArticlesJpaDaoTest {
         Assert.assertEquals(name, article.getTitle());
         Assert.assertEquals(body, article.getBody());
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(em, "articles", String.format("title = '%s'", name)));
+                JpaTestUtils.countRowsInTableWhere(em, "articles", String.format("title = '%s'", name)));
     }
 
     @Ignore("This used to be true, but not anymore")
     @Test(expected = InvalidEntryException.class)
     public void testCreateDuplicated() {
         userArticleDao.create(
-                JdbcTestUtils.Preexisting.Articles.AUTOMATON_WARFARE.getUser(),
-                JdbcTestUtils.Preexisting.Articles.AUTOMATON_WARFARE.getTitle(),
+                JpaTestUtils.Preexisting.Articles.AUTOMATON_WARFARE.getUser(),
+                JpaTestUtils.Preexisting.Articles.AUTOMATON_WARFARE.getTitle(),
                 "No",
-                JdbcTestUtils.Preexisting.Articles.AUTOMATON_WARFARE.getTags().stream().toList(),
-                List.of(JdbcTestUtils.Preexisting.Images.USED),
-                JdbcTestUtils.Preexisting.Articles.AUTOMATON_WARFARE.getCommunity()
-        );
+                JpaTestUtils.Preexisting.Articles.AUTOMATON_WARFARE.getTags().stream().toList(),
+                List.of(JpaTestUtils.Preexisting.Images.USED),
+                JpaTestUtils.Preexisting.Articles.AUTOMATON_WARFARE.getCommunity());
     }
 
     @Test
     public void testFindById() {
-        final UserArticle article = JdbcTestUtils.Preexisting.Articles.REPUBLIC_MANIFEST;
+        final UserArticle article = JpaTestUtils.Preexisting.Articles.REPUBLIC_MANIFEST;
 
         UserArticle maybeArticle = userArticleDao.find(article.getId());
 
@@ -89,28 +88,29 @@ public class UserArticlesJpaDaoTest {
 
     @Test
     public void testHideThreadById() {
-        final UserArticle article = em.find(UserArticle.class, JdbcTestUtils.Preexisting.Articles.REPUBLIC_MANIFEST.getId());
+        final UserArticle article = em.find(UserArticle.class,
+                JpaTestUtils.Preexisting.Articles.REPUBLIC_MANIFEST.getId());
 
         userArticleDao.hide(article);
 
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(em, "article_hidden", "article_id = " + article.getId()));
+                JpaTestUtils.countRowsInTableWhere(em, "article_hidden", "article_id = " + article.getId()));
     }
 
     @Test
     public void testUnhideThreadById() {
-        final UserArticle article = em.find(UserArticle.class, JdbcTestUtils.Preexisting.Articles.BOTTI_WARFARE.getId());
+        final UserArticle article = em.find(UserArticle.class, JpaTestUtils.Preexisting.Articles.BOTTI_WARFARE.getId());
 
         userArticleDao.unhide(article);
 
         Assert.assertEquals(0,
-                JdbcTestUtils.countRowsInTableWhere(em, "article_hidden", "article_id = " + article.getId()));
+                JpaTestUtils.countRowsInTableWhere(em, "article_hidden", "article_id = " + article.getId()));
     }
 
     @Test
     public void testGetByCommunityPaginatedCreatedAtAsc() {
-        final Community community = JdbcTestUtils.Preexisting.Communities.HELLDIVERS;
-        final UserArticle article = JdbcTestUtils.Preexisting.Articles.REPUBLIC_MANIFEST;
+        final Community community = JpaTestUtils.Preexisting.Communities.HELLDIVERS;
+        final UserArticle article = JpaTestUtils.Preexisting.Articles.REPUBLIC_MANIFEST;
 
         List<UserArticle> articles = userArticleDao
                 .getByCommunityPaginatedCreatedAtAsc(community, 1, 10).getContent();
@@ -121,8 +121,8 @@ public class UserArticlesJpaDaoTest {
 
     @Test
     public void testGetByCommunityPaginatedCreatedAtDesc() {
-        final Community community = JdbcTestUtils.Preexisting.Communities.AUTOMATONS;
-        final UserArticle article = JdbcTestUtils.Preexisting.Articles.AUTOMATON_WARFARE;
+        final Community community = JpaTestUtils.Preexisting.Communities.AUTOMATONS;
+        final UserArticle article = JpaTestUtils.Preexisting.Articles.AUTOMATON_WARFARE;
 
         List<UserArticle> articles = userArticleDao
                 .getByCommunityPaginatedCreatedAtDesc(community, 1, 10).getContent();

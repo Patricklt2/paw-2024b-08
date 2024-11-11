@@ -10,7 +10,7 @@ import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 @Repository
-public class ImageJdbcDao implements ImageDao {
+public class ImageJpaDao implements ImageDao {
     @PersistenceContext
     private EntityManager em;
 

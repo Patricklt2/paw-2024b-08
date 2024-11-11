@@ -11,7 +11,7 @@ import java.math.BigInteger;
 import java.util.*;
 
 @Repository
-public class TagJdbcDao implements TagDao {
+public class TagJpaDao implements TagDao {
     @PersistenceContext
     private EntityManager em;
 

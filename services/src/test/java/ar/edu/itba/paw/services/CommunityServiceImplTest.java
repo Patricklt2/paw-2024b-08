@@ -3,8 +3,8 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
-import ar.edu.itba.paw.persistence.CommunityJdbcDao;
-import ar.edu.itba.paw.persistence.ImageJdbcDao;
+import ar.edu.itba.paw.persistence.CommunityJpaDao;
+import ar.edu.itba.paw.persistence.ImageJpaDao;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -45,7 +45,7 @@ public class CommunityServiceImplTest {
     private CommunityServiceImpl communityService;
 
     @Mock
-    private CommunityJdbcDao communityJdbcDaoMock;
+    private CommunityJpaDao communityJdbcDaoMock;
 
     @Mock
     private ImageService imageServiceMock;
@@ -96,14 +96,14 @@ public class CommunityServiceImplTest {
     }
 
     @Test
-    public void testSetCommunityPicture(){
+    public void testSetCommunityPicture() {
         Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
 
         communityService.setCommunityPicture(COMMUNITY, BYTES);
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void testSetCommunityPictureInvalid(){
+    public void testSetCommunityPictureInvalid() {
         Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
 
         Mockito.doThrow(IllegalArgumentException.class).when(communityJdbcDaoMock).setCommunityPicture(COMMUNITY, IMG);
@@ -112,17 +112,17 @@ public class CommunityServiceImplTest {
     }
 
     @Test
-    public void testOpen(){
+    public void testOpen() {
         communityService.openCommunity(COMMUNITY);
     }
 
     @Test
-    public void testClose(){
+    public void testClose() {
         communityService.closeCommunity(COMMUNITY);
     }
 
     @Test
-    public void testDelete(){
+    public void testDelete() {
         communityService.deleteCommunity(COMMUNITY);
     }
 }

@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
 @Repository
-public class UserThreadJdbcDao implements UserThreadDao {
+public class UserThreadJpaDao implements UserThreadDao {
     @PersistenceContext
     private EntityManager em;
 

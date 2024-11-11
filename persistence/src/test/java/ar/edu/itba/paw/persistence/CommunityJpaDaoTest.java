@@ -40,26 +40,26 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:threads.sql")
 @Sql(scripts = "classpath:answers.sql")
 @Sql(scripts = "classpath:articles.sql")
-public class CommunityJdbcDaoTest {
+public class CommunityJpaDaoTest {
     @PersistenceContext
     private EntityManager em;
 
     @Autowired
-    private CommunityJdbcDao communityDao;
+    private CommunityJpaDao communityDao;
 
     @Before
     public void setup() {
         em.clear();
-        JdbcTestUtils.Preexisting.setup();
+        JpaTestUtils.Preexisting.setup();
     }
 
     @Test
     public void testCreate() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
         final String COMMUNITY_NAME = "test";
-        final Image image = JdbcTestUtils.Preexisting.Images.USED;
-        final List<Tag> tags = List.of(JdbcTestUtils.Preexisting.Tags.TAG);
-        final Set<Tag> tags_set = Set.of(JdbcTestUtils.Preexisting.Tags.TAG);
+        final Image image = JpaTestUtils.Preexisting.Images.USED;
+        final List<Tag> tags = List.of(JpaTestUtils.Preexisting.Tags.TAG);
+        final Set<Tag> tags_set = Set.of(JpaTestUtils.Preexisting.Tags.TAG);
         final String description = "test description";
 
         Community community = communityDao.create(user, COMMUNITY_NAME, image, tags, description);
@@ -71,16 +71,16 @@ public class CommunityJdbcDaoTest {
         Assert.assertEquals(tags_set, community.getTags());
         Assert.assertEquals(description, community.getDescription());
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(em, "communities",
+                JpaTestUtils.countRowsInTableWhere(em, "communities",
                         "id = " + community.getId() + " AND community = '" + COMMUNITY_NAME + "'"));
     }
 
     @Test(expected = InvalidEntryException.class)
     public void testCreateDuplicate() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final String COMMUNITY_NAME = JdbcTestUtils.Preexisting.Communities.HELLDIVERS.getCommunity();
-        final Image image = JdbcTestUtils.Preexisting.Images.USED;
-        final List<Tag> tags = List.of(JdbcTestUtils.Preexisting.Tags.TAG);
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final String COMMUNITY_NAME = JpaTestUtils.Preexisting.Communities.HELLDIVERS.getCommunity();
+        final Image image = JpaTestUtils.Preexisting.Images.USED;
+        final List<Tag> tags = List.of(JpaTestUtils.Preexisting.Tags.TAG);
         final String description = "test description";
 
         communityDao.create(user, COMMUNITY_NAME, image, tags, description);
@@ -88,7 +88,7 @@ public class CommunityJdbcDaoTest {
 
     @Test
     public void testFindByName() {
-        final Community community = JdbcTestUtils.Preexisting.Communities.HELLDIVERS;
+        final Community community = JpaTestUtils.Preexisting.Communities.HELLDIVERS;
 
         Community maybeCommunity = communityDao.findByName(community.getCommunity());
 
@@ -105,8 +105,8 @@ public class CommunityJdbcDaoTest {
 
     @Test
     public void testGetAllCommunitiesPaginated() {
-        final Community c1 = JdbcTestUtils.Preexisting.Communities.HELLDIVERS;
-        final Community c2 = JdbcTestUtils.Preexisting.Communities.TERMINIDS;
+        final Community c1 = JpaTestUtils.Preexisting.Communities.HELLDIVERS;
+        final Community c2 = JpaTestUtils.Preexisting.Communities.TERMINIDS;
 
         List<Community> communities = communityDao.getAllCommunitiesPaginated(1, 10).getContent();
 
@@ -122,65 +122,65 @@ public class CommunityJdbcDaoTest {
 
     @Test
     public void testSetCommunityPicture() {
-        final Community community = em.find(Community.class, JdbcTestUtils.Preexisting.Communities.HELLDIVERS.getId());
-        final Image image = em.find(Image.class, JdbcTestUtils.Preexisting.Images.UNUSED.getId());
+        final Community community = em.find(Community.class, JpaTestUtils.Preexisting.Communities.HELLDIVERS.getId());
+        final Image image = em.find(Image.class, JpaTestUtils.Preexisting.Images.UNUSED.getId());
 
         communityDao.setCommunityPicture(community, image);
 
         Assert.assertEquals(image.getId(), community.getCommunityPicture());
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(em, "communities",
+                JpaTestUtils.countRowsInTableWhere(em, "communities",
                         "id = " + community.getId() + " AND image_id = " + image.getId()));
     }
 
     @Test
     public void testOpenCommunity() {
-        final Community community = em.find(Community.class, JdbcTestUtils.Preexisting.Communities.AUTOMATONS.getId());
+        final Community community = em.find(Community.class, JpaTestUtils.Preexisting.Communities.AUTOMATONS.getId());
 
         communityDao.openCommunity(community);
 
         Assert.assertFalse(community.isClosed());
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(em, "communities",
+                JpaTestUtils.countRowsInTableWhere(em, "communities",
                         "id = " + community.getId() + " AND is_closed = FALSE"));
     }
 
     @Test
     public void testCloseCommunity() {
-        final Community community = em.find(Community.class, JdbcTestUtils.Preexisting.Communities.TERMINIDS.getId());
+        final Community community = em.find(Community.class, JpaTestUtils.Preexisting.Communities.TERMINIDS.getId());
 
         communityDao.closeCommunity(community);
 
         Assert.assertTrue(community.isClosed());
         Assert.assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(em, "communities",
+                JpaTestUtils.countRowsInTableWhere(em, "communities",
                         "id = " + community.getId() + " AND is_closed = TRUE"));
     }
 
     @Test
     public void testDeleteCommunity() {
-        final Community community = em.find(Community.class, JdbcTestUtils.Preexisting.Communities.HELLDIVERS.getId());
+        final Community community = em.find(Community.class, JpaTestUtils.Preexisting.Communities.HELLDIVERS.getId());
 
         // How dare you close Helldivers!?
         communityDao.deleteCommunity(community);
 
         Assert.assertEquals(0,
-                JdbcTestUtils.countRowsInTableWhere(em, "communities",
+                JpaTestUtils.countRowsInTableWhere(em, "communities",
                         "id = " + community.getId()));
     }
 
     @Test
-    public void testUserInCommunity(){
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final Community community = JdbcTestUtils.Preexisting.Communities.HELLDIVERS;
+    public void testUserInCommunity() {
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final Community community = JpaTestUtils.Preexisting.Communities.HELLDIVERS;
 
         Assert.assertTrue(communityDao.userIsInCommunity(user, community));
     }
 
     @Test
-    public void testUserNotInCommunity(){
-        final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
-        final Community community = JdbcTestUtils.Preexisting.Communities.HELLDIVERS;
+    public void testUserNotInCommunity() {
+        final User user = JpaTestUtils.Preexisting.Users.BOTTI;
+        final Community community = JpaTestUtils.Preexisting.Communities.HELLDIVERS;
 
         Assert.assertFalse(communityDao.userIsInCommunity(user, community));
     }

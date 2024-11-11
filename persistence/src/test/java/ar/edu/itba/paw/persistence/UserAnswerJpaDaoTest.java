@@ -38,23 +38,23 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:threads.sql")
 @Sql(scripts = "classpath:answers.sql")
 @Sql(scripts = "classpath:upvotes.sql")
-public class UserAnswerJdbcDaoTest {
+public class UserAnswerJpaDaoTest {
     @PersistenceContext
     private EntityManager em;
 
     @Autowired
-    private UserAnswerJdbcDao answerDao;
+    private UserAnswerJpaDao answerDao;
 
     @Before
     public void setup() {
         em.clear();
-        JdbcTestUtils.Preexisting.setup();
+        JpaTestUtils.Preexisting.setup();
     }
 
     @Test
     public void testCreate() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+        final User user = JpaTestUtils.Preexisting.Users.BOTTI;
+        final UserThread thread = JpaTestUtils.Preexisting.Threads.FULL;
         final String body = "Everyone here is wrong, the answer is 42";
 
         UserAnswer answer = answerDao.create(user, thread, body, List.of());
@@ -65,15 +65,15 @@ public class UserAnswerJdbcDaoTest {
         Assert.assertEquals(body, answer.getBody());
         Assert.assertTrue(answer.getAttachments().isEmpty());
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "answers",
+        Assert.assertEquals(1, JpaTestUtils.countRowsInTableWhere(em, "answers",
                 "user_id = " + user.getId() + " AND thread_id = " + thread.getId()));
     }
 
     @Test
     public void testCreateNestedAnswer() {
-        final User user = em.find(User.class, JdbcTestUtils.Preexisting.Users.BOTTI.getId());
+        final User user = em.find(User.class, JpaTestUtils.Preexisting.Users.BOTTI.getId());
         final String body = "Everyone here is wrong, the answer is 43";
-        final UserAnswer parent = em.find(UserAnswer.class, JdbcTestUtils.Preexisting.Answers.RIGHT.getId());
+        final UserAnswer parent = em.find(UserAnswer.class, JpaTestUtils.Preexisting.Answers.RIGHT.getId());
 
         UserAnswer answer = answerDao.create(user, parent, body, List.of());
 
@@ -83,20 +83,20 @@ public class UserAnswerJdbcDaoTest {
         Assert.assertEquals(body, answer.getBody());
         Assert.assertTrue(answer.getAttachments().isEmpty());
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "answers",
+        Assert.assertEquals(1, JpaTestUtils.countRowsInTableWhere(em, "answers",
                 "user_id = " + user.getId() + " AND thread_id = " + parent.getThread().getId()));
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "answer_replies",
+        Assert.assertEquals(1, JpaTestUtils.countRowsInTableWhere(em, "answer_replies",
                 "parent_id = " + parent.getId() + " AND reply_id = " + answer.getId()));
     }
 
     @Test
     public void testCreateWithAttachments() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+        final User user = JpaTestUtils.Preexisting.Users.BOTTI;
+        final UserThread thread = JpaTestUtils.Preexisting.Threads.FULL;
         final String body = "Everyone here is wrong, the answer is 44";
-        final List<Image> attachments = List.of(JdbcTestUtils.Preexisting.Images.USED,
-                JdbcTestUtils.Preexisting.Images.UNUSED);
+        final List<Image> attachments = List.of(JpaTestUtils.Preexisting.Images.USED,
+                JpaTestUtils.Preexisting.Images.UNUSED);
 
         UserAnswer answer = answerDao.create(user, thread, body, attachments);
 
@@ -104,17 +104,17 @@ public class UserAnswerJdbcDaoTest {
         Assert.assertEquals(attachments.stream().map(Image::getId).collect(Collectors.toSet()),
                 answer.getAttachments());
 
-        Assert.assertEquals(2, JdbcTestUtils.countRowsInTableWhere(em, "answer_attachments",
+        Assert.assertEquals(2, JpaTestUtils.countRowsInTableWhere(em, "answer_attachments",
                 "answer_id = " + answer.getId()));
     }
 
     @Test
     public void testCreateNestedAnswerWithAttachments() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
+        final User user = JpaTestUtils.Preexisting.Users.BOTTI;
         final String body = "Everyone here is wrong, the answer is 45";
-        final UserAnswer parent = JdbcTestUtils.Preexisting.Answers.RIGHT;
-        final List<Image> attachments = List.of(JdbcTestUtils.Preexisting.Images.USED,
-                JdbcTestUtils.Preexisting.Images.UNUSED);
+        final UserAnswer parent = JpaTestUtils.Preexisting.Answers.RIGHT;
+        final List<Image> attachments = List.of(JpaTestUtils.Preexisting.Images.USED,
+                JpaTestUtils.Preexisting.Images.UNUSED);
 
         UserAnswer answer = answerDao.create(user, parent, body, attachments);
 
@@ -122,15 +122,15 @@ public class UserAnswerJdbcDaoTest {
         Assert.assertEquals(attachments.stream().map(Image::getId).collect(
                 Collectors.toSet()), answer.getAttachments());
 
-        Assert.assertEquals(2, JdbcTestUtils.countRowsInTableWhere(em, "answer_attachments",
+        Assert.assertEquals(2, JpaTestUtils.countRowsInTableWhere(em, "answer_attachments",
                 "answer_id = " + answer.getId()));
     }
 
     @Ignore("This used to be true, but not anymore")
     @Test(expected = InvalidEntryException.class)
     public void testCreateDuplicated() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOT;
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+        final User user = JpaTestUtils.Preexisting.Users.BOT;
+        final UserThread thread = JpaTestUtils.Preexisting.Threads.FULL;
         final String body = "I'm such a spammy bot I will try to reply twice";
 
         answerDao.create(user, thread, body, List.of());
@@ -138,7 +138,7 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testFindById() {
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
 
         final UserAnswer maybeAnswer = answerDao.find(answer.getId());
 
@@ -149,8 +149,8 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testHasReplied() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOT;
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+        final User user = JpaTestUtils.Preexisting.Users.BOT;
+        final UserThread thread = JpaTestUtils.Preexisting.Threads.FULL;
 
         final boolean hasReplied = answerDao.hasReplied(user, thread);
 
@@ -159,8 +159,8 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testHasNotReplied() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
+        final User user = JpaTestUtils.Preexisting.Users.BOTTI;
+        final UserThread thread = JpaTestUtils.Preexisting.Threads.FULL;
 
         final boolean hasReplied = answerDao.hasReplied(user, thread);
 
@@ -169,8 +169,8 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testHasVoted() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOT;
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final User user = JpaTestUtils.Preexisting.Users.BOT;
+        final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
 
         final boolean hasVoted = answerDao.hasVoted(user, answer);
 
@@ -179,8 +179,8 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testHasNotVoted() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.WRONG;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final UserAnswer answer = JpaTestUtils.Preexisting.Answers.WRONG;
 
         final boolean hasVoted = answerDao.hasVoted(user, answer);
 
@@ -189,9 +189,9 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testGetUpvotedAnswersIds() {
-        final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
-        final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final User user = JpaTestUtils.Preexisting.Users.HUMAN;
+        final UserThread thread = JpaTestUtils.Preexisting.Threads.FULL;
+        final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
 
         final List<Long> upvoted = answerDao.getUpvotedAnswersIds(user, thread);
 
@@ -201,13 +201,13 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testUpVote() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOTTI;
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final User user = JpaTestUtils.Preexisting.Users.BOTTI;
+        final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
 
         answerDao.upvote(user, answer);
 
-        final int votes = JdbcTestUtils.countRowsInTableWhere(em, "answer_upvotes", "answer_id = " + answer.getId());
-        final int botti_votes = JdbcTestUtils.countRowsInTableWhere(em, "answer_upvotes", "user_id = " + user.getId());
+        final int votes = JpaTestUtils.countRowsInTableWhere(em, "answer_upvotes", "answer_id = " + answer.getId());
+        final int botti_votes = JpaTestUtils.countRowsInTableWhere(em, "answer_upvotes", "user_id = " + user.getId());
 
         Assert.assertEquals(3, votes);
         Assert.assertEquals(3, botti_votes);
@@ -215,15 +215,15 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testUpVoteTwice() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOT;
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final User user = JpaTestUtils.Preexisting.Users.BOT;
+        final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
 
-        final int before_votes = JdbcTestUtils.countRowsInTableWhere(em, "answer_upvotes",
+        final int before_votes = JpaTestUtils.countRowsInTableWhere(em, "answer_upvotes",
                 "answer_id = " + answer.getId());
 
         answerDao.upvote(user, answer);
 
-        final int after_votes = JdbcTestUtils.countRowsInTableWhere(em, "answer_upvotes",
+        final int after_votes = JpaTestUtils.countRowsInTableWhere(em, "answer_upvotes",
                 "answer_id = " + answer.getId());
 
         Assert.assertEquals(before_votes, after_votes);
@@ -231,13 +231,13 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testRemoveVote() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOT;
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final User user = JpaTestUtils.Preexisting.Users.BOT;
+        final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
 
         answerDao.removeVote(user, answer);
 
-        final int votes = JdbcTestUtils.countRowsInTableWhere(em, "answer_upvotes", "answer_id = " + answer.getId());
-        final int bot_votes = JdbcTestUtils.countRowsInTableWhere(em, "answer_upvotes", "user_id = " + user.getId());
+        final int votes = JpaTestUtils.countRowsInTableWhere(em, "answer_upvotes", "answer_id = " + answer.getId());
+        final int bot_votes = JpaTestUtils.countRowsInTableWhere(em, "answer_upvotes", "user_id = " + user.getId());
 
         Assert.assertEquals(2, votes);
         Assert.assertEquals(0, bot_votes);
@@ -245,7 +245,7 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testFindByThreadIdPaginatedCreatedAtAsc() {
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
 
         final UserAnswer lastAnswer = answerDao.findByThreadPaginatedCreatedAtAsc(answer.getThread(), 1,
                 10).getContent().getLast();
@@ -256,7 +256,7 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testFindByThreadIdPaginatedCreatedAtDesc() {
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
 
         final UserAnswer maybeAnswer = answerDao.findByThreadPaginatedCreatedAtDesc(answer.getThread(), 1,
                 10).getContent().getFirst();
@@ -267,7 +267,7 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testFindByThreadIdPaginatedVotesAsc() {
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
 
         final UserAnswer lastAnswer = answerDao.findByThreadPaginatedVotesAsc(answer.getThread(), 1,
                 10).getContent().getLast();
@@ -278,7 +278,7 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testFindByThreadIdPaginatedVotesDesc() {
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
+        final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
 
         final UserAnswer maybeAnswer = answerDao.findByThreadPaginatedVotesDesc(answer.getThread(), 1,
                 10).getContent().getFirst();
@@ -289,44 +289,44 @@ public class UserAnswerJdbcDaoTest {
 
     @Test
     public void testHideAnswerById() {
-        final UserAnswer answer = em.find(UserAnswer.class, JdbcTestUtils.Preexisting.Answers.RIGHT.getId());
+        final UserAnswer answer = em.find(UserAnswer.class, JpaTestUtils.Preexisting.Answers.RIGHT.getId());
 
         answerDao.hideAnswer(answer);
 
-        final int hidden = JdbcTestUtils.countRowsInTableWhere(em, "answer_hidden", "answer_id = " + answer.getId());
+        final int hidden = JpaTestUtils.countRowsInTableWhere(em, "answer_hidden", "answer_id = " + answer.getId());
 
         Assert.assertEquals(1, hidden);
     }
 
     @Test(expected = InvalidEntryException.class)
     public void testHideHiddenAnswerById() {
-        final UserAnswer answer = em.find(UserAnswer.class, JdbcTestUtils.Preexisting.Answers.OFFTOPIC.getId());
+        final UserAnswer answer = em.find(UserAnswer.class, JpaTestUtils.Preexisting.Answers.OFFTOPIC.getId());
 
         answerDao.hideAnswer(answer);
     }
 
     @Test
     public void testUnhideAnswerById() {
-        final UserAnswer answer = em.find(UserAnswer.class, JdbcTestUtils.Preexisting.Answers.OFFTOPIC.getId());
+        final UserAnswer answer = em.find(UserAnswer.class, JpaTestUtils.Preexisting.Answers.OFFTOPIC.getId());
 
         answerDao.unhideAnswer(answer);
 
-        final int hidden = JdbcTestUtils.countRowsInTableWhere(em, "answer_hidden", "answer_id = " + answer.getId());
+        final int hidden = JpaTestUtils.countRowsInTableWhere(em, "answer_hidden", "answer_id = " + answer.getId());
 
         Assert.assertEquals(0, hidden);
     }
 
     @Test(expected = InvalidEntryException.class)
     public void testUnhideVisibleAnswerById() {
-        final UserAnswer answer = em.find(UserAnswer.class, JdbcTestUtils.Preexisting.Answers.RIGHT.getId());
+        final UserAnswer answer = em.find(UserAnswer.class, JpaTestUtils.Preexisting.Answers.RIGHT.getId());
 
         answerDao.unhideAnswer(answer);
     }
 
     @Test
     public void testFindByAnswerIdPaginated() {
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
-        final UserAnswer reply = JdbcTestUtils.Preexisting.Answers.INCEPTION;
+        final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
+        final UserAnswer reply = JpaTestUtils.Preexisting.Answers.INCEPTION;
 
         final Pagination<UserAnswer> replies = answerDao.findByAnswerPaginated(answer, 1, 10);
 

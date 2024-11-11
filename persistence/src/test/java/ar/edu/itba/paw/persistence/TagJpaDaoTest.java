@@ -32,34 +32,34 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:reports.sql")
 @Sql(scripts = "classpath:communities.sql")
 @Sql(scripts = "classpath:threads.sql")
-public class TagJdbcDaoTest {
+public class TagJpaDaoTest {
     @PersistenceContext
     private EntityManager em;
 
     @Autowired
-    private TagJdbcDao tagDao;
+    private TagJpaDao tagDao;
 
     @Before
     public void setup() {
         em.clear();
-        JdbcTestUtils.Preexisting.setup();
+        JpaTestUtils.Preexisting.setup();
     }
 
     @Test
     public void testGetAll() {
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-        final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
+        final Tag tag = JpaTestUtils.Preexisting.Tags.TAG;
+        final Tag tag2 = JpaTestUtils.Preexisting.Tags.TAG2;
 
         List<Tag> tags = tagDao.getAll();
 
-        Assert.assertEquals(JdbcTestUtils.countRowsInTable(em, "tags"), tags.size());
+        Assert.assertEquals(JpaTestUtils.countRowsInTable(em, "tags"), tags.size());
         Assert.assertTrue(tags.contains(tag));
         Assert.assertTrue(tags.contains(tag2));
     }
 
     @Test
     public void testFindById() {
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final Tag tag = JpaTestUtils.Preexisting.Tags.TAG;
 
         Tag maybeTag = tagDao.find(tag.getId());
 
@@ -76,7 +76,7 @@ public class TagJdbcDaoTest {
 
     @Test
     public void testFindByName() {
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final Tag tag = JpaTestUtils.Preexisting.Tags.TAG;
 
         Tag maybeTag = tagDao.findByName(tag.getTag());
 
@@ -99,34 +99,34 @@ public class TagJdbcDaoTest {
         final Tag tag = tagDao.create(name);
 
         Assert.assertNotNull(tag);
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "tags", "tag = '" + name + "'"));
+        Assert.assertEquals(1, JpaTestUtils.countRowsInTableWhere(em, "tags", "tag = '" + name + "'"));
     }
 
     @Test(expected = InvalidEntryException.class)
     public void testCreateInvalid() {
-        final String name = JdbcTestUtils.Preexisting.Tags.TAG.getTag();
+        final String name = JpaTestUtils.Preexisting.Tags.TAG.getTag();
 
         tagDao.create(name);
     }
 
     @Test
     public void testDeleteTagById() {
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
+        final Tag tag = JpaTestUtils.Preexisting.Tags.TAG;
 
         tagDao.delete(tag);
 
-        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "tags", "id = " + tag.getId()));
+        Assert.assertEquals(0, JpaTestUtils.countRowsInTableWhere(em, "tags", "id = " + tag.getId()));
     }
 
     @Test
     public void testGetTags() {
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-        final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
+        final Tag tag = JpaTestUtils.Preexisting.Tags.TAG;
+        final Tag tag2 = JpaTestUtils.Preexisting.Tags.TAG2;
         final Tag tag3 = new Tag("fakeTag");
 
         List<Tag> tags = tagDao.getTags(List.of(tag.getTag(), tag2.getTag(), tag3.getTag()));
 
-        Assert.assertEquals(JdbcTestUtils.countRowsInTable(em, "tags"), tags.size());
+        Assert.assertEquals(JpaTestUtils.countRowsInTable(em, "tags"), tags.size());
         Assert.assertFalse(tags.contains(tag3));
     }
 
@@ -146,8 +146,8 @@ public class TagJdbcDaoTest {
 
     @Test
     public void testGetTrending() {
-        final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
-        final Tag tag2 = JdbcTestUtils.Preexisting.Tags.TAG2;
+        final Tag tag = JpaTestUtils.Preexisting.Tags.TAG;
+        final Tag tag2 = JpaTestUtils.Preexisting.Tags.TAG2;
 
         List<Tag> tags = tagDao.getTrending();
 

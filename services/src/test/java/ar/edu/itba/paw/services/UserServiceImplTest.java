@@ -15,7 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.UserExistsException;
-import ar.edu.itba.paw.persistence.UserJdbcDao;
+import ar.edu.itba.paw.persistence.UserJpaDao;
 
 @RunWith(MockitoJUnitRunner.class)
 public class UserServiceImplTest {
@@ -43,7 +43,7 @@ public class UserServiceImplTest {
     private UserServiceImpl userService;
 
     @Mock
-    private UserJdbcDao userDaoMock;
+    private UserJpaDao userDaoMock;
 
     @Mock
     private EmailValidationServiceImpl emailServiceMock;
@@ -181,7 +181,6 @@ public class UserServiceImplTest {
         userService.followCommunity(USER, COMMUNITY);
     }
 
-
     @Test
     public void testBlock() {
         userService.blockUser(USER);
@@ -193,7 +192,6 @@ public class UserServiceImplTest {
 
         userService.blockUser(USER);
     }
-
 
     @Test
     public void testUnblock() {
@@ -207,7 +205,6 @@ public class UserServiceImplTest {
         userService.unblockUser(USER);
     }
 
-
     @Test
     public void testMakeAdmin() {
         userService.makeAdmin(USER);
@@ -219,7 +216,6 @@ public class UserServiceImplTest {
 
         userService.makeAdmin(USER);
     }
-
 
     @Test
     public void testRemoveAdmin() {
