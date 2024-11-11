@@ -28,7 +28,7 @@
                                     <span class="close" onclick="closeDeletePopup()">&times;</span>
                                     <h2 style="margin:0px"><spring:message code="page.article.delete" /></h2>
                                     <p><spring:message code="page.article.delete.confirm" /></p>
-                                    <form class="delete-content" method="post" action="<c:out value='${pageContext.request.contextPath}/community/${community.community}/article/${article.id}/delete'/>">
+                                    <form class="delete-content" method="post" action="<c:out value='${pageContext.request.contextPath}/community/${community.community}/articles/${article.id}/delete'/>">
                                         <button class="close-delete-modal-button" type="submit"><spring:message code="page.article.delete"/></button>
                                     </form>
                                     <button class="close-delete-modal-button" onclick="closeDeletePopup()"><spring:message code="page.article.cancel"/></button>

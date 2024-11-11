@@ -145,4 +145,14 @@ public class UserArticleController {
 
         return new ModelAndView("redirect:/success");
     }
+
+    @RequestMapping(path = "/community/{community}/articles/{articleId:\\d+}/delete", method = RequestMethod.POST)
+    public ModelAndView deleteArticle(@PathVariable String community, @PathVariable long articleId) {
+
+        UserArticle article = userArticleService.find(articleId);
+
+        userArticleService.hide(article);
+
+        return new ModelAndView("redirect:/community/{community}");
+    }
 }

@@ -117,8 +117,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers("/community/create").hasAuthority(Roles.Type.ADMIN.toString())
                         .requestMatchers("/community/{name}/createThread")
                         .access((a, c) -> ad.canPostInCommunity(a.get(), c.getVariables().get("name")))
-                        .requestMatchers(HttpMethod.GET, "/community/{community}/**")
-                        .access((a, c) -> ad.canSeeCommunity(c.getVariables().get("community")))
                         .requestMatchers("/community/{community}/articles/create")
                         .access((a, c) -> ad.canPostInCommunity(a.get(), c.getVariables().get("community")))
                         .requestMatchers("/community/{community}/articles/{id}")
@@ -126,7 +124,10 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                                 Long.parseLong(c.getVariables().get("id"))))
                         .requestMatchers("/community/{community}/articles/{articleId}/report")
                         .access((a, c) -> ad.canReportArticle(a.get(),
-                                Long.parseLong(c.getVariables().get("articleId"))))
+                                Long.parseLong(c.getVariables().get("articleId")), c.getVariables().get("community")))
+                        .requestMatchers("/community/{community}/articles/{articleId}/delete")
+                        .access((a, c) -> ad.canDeleteArticle(a.get(),
+                                Long.parseLong(c.getVariables().get("articleId")), c.getVariables().get("community")))
                         .requestMatchers(HttpMethod.POST, "/community/{name}/follow")
                         .access((authentication, context) -> ad.canFollowCommunity(authentication.get(),
                                 context.getVariables().get("name")))
@@ -136,6 +137,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers(HttpMethod.POST, "/community/{name}/close")
                         .access((authentication, context) -> ad.canCloseCommunity(authentication.get(),
                                 context.getVariables().get("name")))
+                        .requestMatchers(HttpMethod.GET, "/community/{community}/**")
+                        .access((a, c) -> ad.canSeeCommunity(c.getVariables().get("community")))
                         .requestMatchers("/user").hasAuthority(Roles.Type.USER.toString())
                         .requestMatchers("/logout").authenticated()
                         .requestMatchers("/admin/**").hasAuthority(Roles.Type.ADMIN.toString())

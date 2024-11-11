@@ -296,7 +296,7 @@ public class WebUserAuthDecision {
      * @param articleId The thread id to check
      * @return The decision
      */
-    public AuthorizationDecision canReportArticle(Authentication auth, long articleId) {
+    public AuthorizationDecision canReportArticle(Authentication auth, long articleId, String communityName) {
         if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
             return new AuthorizationDecision(false);
         }
@@ -308,7 +308,39 @@ public class WebUserAuthDecision {
             throw new NotFoundException("Article");
         }
 
-        return new AuthorizationDecision(user.isUser() && !user.isBlocked() && !article.isHidden());
+        boolean belongs = article.getCommunity().equals(cs.findByName(communityName));
+
+        return new AuthorizationDecision(belongs && user.isUser() && !user.isBlocked() && !article.isHidden());
+    }
+
+    /**
+     * Checks if the user can delete an article
+     *
+     * @implNote
+     *           1. The user must be logged in<br>
+     *           2. The user must be an admin or the owner and non-blocked user<br>
+     *           3. The article must exist<br>
+     *           4. The article must not be hidden<br>
+     *
+     * @param auth      The authentication object
+     * @param articleId The thread id to check
+     * @return The decision
+     */
+    public AuthorizationDecision canDeleteArticle(Authentication auth, long articleId, String communityName) {
+        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
+            return new AuthorizationDecision(false);
+        }
+
+        User user = details.getUser();
+        UserArticle article = ars.find(articleId);
+
+        if (article == null) {
+            throw new NotFoundException("Article");
+        }
+
+        boolean belongs = article.getCommunity().equals(cs.findByName(communityName));
+
+        return new AuthorizationDecision(belongs && (user.isAdmin() || (user.isUser() && user.equals(article.getUser()))) && !user.isBlocked() && !article.isHidden());
     }
 
     /**
