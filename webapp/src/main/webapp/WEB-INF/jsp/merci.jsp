@@ -13,14 +13,14 @@
 
 <body>
     <jsp:include page="components/navbar.jsp"/>
-    <h1><spring:message code="page.merci.title" /></h1>
+    <h1><spring:message code="page.mercy.title" /></h1>
     <section>
         <div>
-            <h3><spring:message code="page.merci.subtitle" /></h3>
-            <p><spring:message code="page.merci.explain" /></p>
-            <p><spring:message code="page.merci.contact" /></p>
+            <h3><spring:message code="page.mercy.subtitle" /></h3>
+            <p><spring:message code="page.mercy.explain" /></p>
+            <p><spring:message code="page.mercy.contact" /></p>
             <a href="mailto:tsmart@itba.edu.ar?subject=Perdoname%20Padre%20porque%20he%20pecado&body=Te%20suplico%20por%20la%20absolucion%20de%20mis%20pecados">
-                <spring:message code="page.merci.beg_for_merci" />
+                <spring:message code="page.mercy.beg_for_mercy" />
             </a>
         </div>
     </section>
