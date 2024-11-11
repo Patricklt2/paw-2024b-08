@@ -147,7 +147,7 @@
                 <div id="closePopup" class="modal">
                     <div class="modal-content">
                         <span class="close" onclick="closeClosePopup()">&times;</span>
-                        <h2 style="margin:0px"><spring:message code="community.close" /></h2>
+                        <h2 style="margin:0"><spring:message code="community.close" /></h2>
                         <p><spring:message code="community.close.confirm" /></p>
                         <form class="close-content" method="post" action="<c:out value='${pageContext.request.contextPath}/community/${community.community}/close'/>">
                             <button class="close-delete-modal-button" type="submit"><spring:message code="community.close"/></button>
