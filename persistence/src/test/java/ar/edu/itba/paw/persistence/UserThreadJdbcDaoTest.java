@@ -57,7 +57,7 @@ public class UserThreadJdbcDaoTest {
     public void testCreateSimple() throws SQLException {
         final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
 
-        UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(), List.of());
+        UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(), List.of(), null);
 
         Assert.assertNotNull(thread);
         Assert.assertEquals(user, thread.getUser());
@@ -74,7 +74,7 @@ public class UserThreadJdbcDaoTest {
         final User user = JdbcTestUtils.Preexisting.Users.HUMAN;
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
 
-        UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(tag), List.of());
+        UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(tag), List.of(), null);
 
         Assert.assertNotNull(thread);
         Assert.assertEquals(user, thread.getUser());
@@ -90,7 +90,7 @@ public class UserThreadJdbcDaoTest {
         final Image img = JdbcTestUtils.Preexisting.Images.USED;
 
         UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(),
-                List.of(img));
+                List.of(img), null);
 
         Assert.assertNotNull(thread);
         Assert.assertEquals(user, thread.getUser());
@@ -106,7 +106,7 @@ public class UserThreadJdbcDaoTest {
         final Tag tag = JdbcTestUtils.Preexisting.Tags.TAG;
         final Image img = JdbcTestUtils.Preexisting.Images.USED;
 
-        UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(tag), List.of(img));
+        UserThread thread = threadDao.create(user, NEW_TITLE, NEW_BODY, List.of(tag), List.of(img), null);
 
         Assert.assertNotNull(thread);
         Assert.assertEquals(user, thread.getUser());
