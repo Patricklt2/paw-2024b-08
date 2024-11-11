@@ -20,9 +20,9 @@ public class SearchController {
     }
 
     @RequestMapping(path = "/search", method = RequestMethod.GET)
-    public ModelAndView threadView(@RequestParam("query") String query) {
+    public ModelAndView threadView(@RequestParam(required = true) String query) {
         if (query == null || query.isEmpty()) {
-            return new ModelAndView("redirect:/search");
+            return new ModelAndView("redirect:/");
         }
         ModelAndView mav = new ModelAndView("search");
         List<UserThread> threads = userThreadService.searchByText(query, false);
