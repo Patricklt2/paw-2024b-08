@@ -87,6 +87,7 @@ public class User implements Identified<Long> {
     /**
      * For testing purposes
      *
+     * @param id             Test id
      * @param email          Test email
      * @param password       Test passwrd
      * @param roles          Test roles
@@ -96,15 +97,16 @@ public class User implements Identified<Long> {
      * @param upvoted        Test votes
      * @param language       Test language
      */
-    public User(final String email, final String password, final Set<Roles> roles, final Image profilePicture,
-            final Set<Community> communities, final Score score, final Set<UserAnswer> upvoted,
-            final Languages language) {
+    public User(final Long id, final String email, final String password, final Set<Roles> roles,
+            final Image profilePicture, final Set<Community> communities, final long score, final long position,
+            final Set<UserAnswer> upvoted, final Languages language) {
+        this.id = id;
         this.email = email;
         this.password = password;
         this.roles = roles;
         this.profilePicture = profilePicture;
         this.communities = communities;
-        this.score = score;
+        this.score = new Score(id, score, position);
         this.upvoted = upvoted;
         this.language = language;
     }
@@ -317,6 +319,19 @@ public class User implements Identified<Long> {
         @SuppressWarnings("unused")
         Score() {
             // Happy Hibernate noises
+        }
+
+        /**
+         * For testing purposes
+         *
+         * @param userId   The user id.
+         * @param score    The user's score.
+         * @param position The user's position.
+         */
+        Score(final long userId, final long score, final long position) {
+            this.userId = userId;
+            this.score = score;
+            this.position = position;
         }
 
         public long getScore() {
