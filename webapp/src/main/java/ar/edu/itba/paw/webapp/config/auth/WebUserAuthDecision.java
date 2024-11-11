@@ -13,6 +13,7 @@ import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserArticle;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
+import ar.edu.itba.paw.models.exceptions.UserNotVerifiedException;
 import ar.edu.itba.paw.services.CommunityService;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserArticleService;
@@ -76,7 +77,11 @@ public class WebUserAuthDecision {
 
         User user = details.getUser();
 
-        return new AuthorizationDecision(user.isUser() && !user.isBlocked());
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
+        return new AuthorizationDecision(!user.isBlocked());
     }
 
     /**
@@ -98,8 +103,11 @@ public class WebUserAuthDecision {
 
         User user = details.getUser();
 
-        return new AuthorizationDecision(
-                Objects.equals(username, user.getUsername()) && user.isUser() && !user.isBlocked());
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
+        return new AuthorizationDecision(Objects.equals(username, user.getUsername()) && !user.isBlocked());
     };
 
     /**
@@ -141,6 +149,11 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
+
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
         UserThread thread = ts.findById(threadId);
 
         if (thread == null) {
@@ -149,7 +162,6 @@ public class WebUserAuthDecision {
 
         return new AuthorizationDecision(
                 (Objects.equals(thread.getUser(), user) || user.isAdmin())
-                        && user.isUser()
                         && !user.isBlocked()
                         && !thread.isHidden());
     }
@@ -174,13 +186,18 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
+
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
         UserThread thread = ts.findById(threadId);
 
         if (thread == null) {
             throw new NotFoundException("Thread");
         }
 
-        return new AuthorizationDecision(!as.hasReplied(thread, user) && user.isUser() && !user.isBlocked()
+        return new AuthorizationDecision(!as.hasReplied(thread, user) && !user.isBlocked()
                 && !thread.isClosed() && !thread.isHidden());
     }
 
@@ -209,6 +226,10 @@ public class WebUserAuthDecision {
 
         User user = details.getUser();
 
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
         UserThread thread = ts.findById(threadId);
 
         if (thread == null) {
@@ -221,7 +242,7 @@ public class WebUserAuthDecision {
             throw new NotFoundException("Answer");
         }
 
-        return new AuthorizationDecision(Objects.equals(thread.getUser(), user) && user.isUser() && !user.isBlocked()
+        return new AuthorizationDecision(Objects.equals(thread.getUser(), user) && !user.isBlocked()
                 && !thread.isClosed() && !thread.isHidden() && Objects.equals(thread, answer.getThread())
                 && answer.getLevel() == 0 && !answer.isHidden());
     }
@@ -245,13 +266,18 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
+
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
         UserThread thread = ts.findById(threadId);
 
         if (thread == null) {
             throw new NotFoundException("Thread");
         }
 
-        return new AuthorizationDecision(user.isUser() && !user.isBlocked() && !thread.isHidden());
+        return new AuthorizationDecision(!user.isBlocked() && !thread.isHidden());
     }
 
     /**
@@ -302,6 +328,11 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
+
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
         UserArticle article = ars.find(articleId);
 
         if (article == null) {
@@ -310,7 +341,7 @@ public class WebUserAuthDecision {
 
         boolean belongs = article.getCommunity().equals(cs.findByName(communityName));
 
-        return new AuthorizationDecision(belongs && user.isUser() && !user.isBlocked() && !article.isHidden());
+        return new AuthorizationDecision(belongs && !user.isBlocked() && !article.isHidden());
     }
 
     /**
@@ -332,6 +363,11 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
+
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
         UserArticle article = ars.find(articleId);
 
         if (article == null) {
@@ -340,7 +376,9 @@ public class WebUserAuthDecision {
 
         boolean belongs = article.getCommunity().equals(cs.findByName(communityName));
 
-        return new AuthorizationDecision(belongs && (user.isAdmin() || (user.isUser() && user.equals(article.getUser()))) && !user.isBlocked() && !article.isHidden());
+        return new AuthorizationDecision(
+                belongs && (user.isAdmin() || user.equals(article.getUser())) && !user.isBlocked()
+                        && !article.isHidden());
     }
 
     /**
@@ -367,6 +405,10 @@ public class WebUserAuthDecision {
 
         User user = details.getUser();
 
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
         UserThread thread = ts.findById(threadId);
 
         if (thread == null) {
@@ -379,7 +421,7 @@ public class WebUserAuthDecision {
             throw new NotFoundException("Answer");
         }
 
-        return new AuthorizationDecision(user.isUser() && !user.isBlocked() && !thread.isClosed() && !thread.isHidden()
+        return new AuthorizationDecision(!user.isBlocked() && !thread.isClosed() && !thread.isHidden()
                 && !answer.isHidden() && Objects.equals(thread, answer.getThread()) && answer.getLevel() == 0);
     }
 
@@ -404,13 +446,18 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
+
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
         UserAnswer answer = as.findById(answerId);
 
         if (answer == null) {
             throw new NotFoundException("Answer");
         }
 
-        return new AuthorizationDecision(!as.hasVoted(answer, user) && user.isUser() && !user.isBlocked()
+        return new AuthorizationDecision(!as.hasVoted(answer, user) && !user.isBlocked()
                 && !answer.isHidden() && !answer.getThread().isHidden());
     }
 
@@ -435,13 +482,18 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
+
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
         UserAnswer answer = as.findById(answerId);
 
         if (answer == null) {
             throw new NotFoundException("Answer");
         }
 
-        return new AuthorizationDecision(as.hasVoted(answer, user) && user.isUser() && !user.isBlocked()
+        return new AuthorizationDecision(as.hasVoted(answer, user) && !user.isBlocked()
                 && !answer.isHidden() && !answer.getThread().isHidden());
     }
 
@@ -465,13 +517,18 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
+
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
         UserAnswer answer = as.findById(answerId);
 
         if (answer == null) {
             throw new NotFoundException("Answer");
         }
 
-        return new AuthorizationDecision(user.isUser() && !user.isBlocked() && !answer.isHidden()
+        return new AuthorizationDecision(!user.isBlocked() && !answer.isHidden()
                 && !answer.getThread().isHidden());
     }
 
@@ -542,13 +599,18 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
+
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
         Community community = cs.findByName(name);
 
         if (community == null) {
             throw new NotFoundException("Community");
         }
 
-        return new AuthorizationDecision(user.isUser() && !user.isBlocked() && !community.isClosed());
+        return new AuthorizationDecision(!user.isBlocked() && !community.isClosed());
     }
 
     /**
@@ -571,13 +633,18 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
+
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
         Community community = cs.findByName(name);
 
         if (community == null) {
             throw new NotFoundException("Community");
         }
 
-        return new AuthorizationDecision(!community.isClosed() && user.isUser() && !user.isBlocked()
+        return new AuthorizationDecision(!community.isClosed() && !user.isBlocked()
                 && !cs.userIsInCommunity(user, community));
     }
 
@@ -601,13 +668,18 @@ public class WebUserAuthDecision {
         }
 
         User user = details.getUser();
+
+        if (!user.isUser()) {
+            throw new UserNotVerifiedException();
+        }
+
         Community community = cs.findByName(name);
 
         if (community == null) {
             throw new NotFoundException("Community");
         }
 
-        return new AuthorizationDecision(!community.isClosed() && user.isUser() && !user.isBlocked()
+        return new AuthorizationDecision(!community.isClosed() && !user.isBlocked()
                 && cs.userIsInCommunity(user, community));
     }
 

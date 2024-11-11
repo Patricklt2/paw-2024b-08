@@ -175,6 +175,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
             } catch (InvalidAttachmentTypeException | TagExistsException | TagHierarchyException
                     | UserAlreadyRepliedException | UserAlreadyVotedException | UserExistsException e) {
                 req.getRequestDispatcher("/400").forward(req, res);
+            } catch (UserNotVerifiedException e) {
+                req.getRequestDispatcher("/unverified").forward(req, res);
             }
         }
     }
