@@ -144,7 +144,7 @@
     </div>
 
     <c:choose>
-        <c:when test="${!community.isClosed}">
+        <c:when test="${!community.isClosed && user.isAdmin}">
             <div>
                 <div id="closePopup" class="modal">
                     <div class="modal-content">
