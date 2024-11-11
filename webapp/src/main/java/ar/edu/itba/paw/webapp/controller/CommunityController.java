@@ -120,7 +120,7 @@ public class CommunityController {
         Community community = communityService.findByName(name);
         userService.followCommunity(user, community);
 
-        return new ModelAndView("redirect:/community/" + name);
+        return new ModelAndView("redirect:/success");
     }
 
     @RequestMapping(path = "/{name}/unfollow", method = RequestMethod.POST)
@@ -130,7 +130,7 @@ public class CommunityController {
         Community community = communityService.findByName(name);
         userService.unfollowCommunity(user, community);
 
-        return new ModelAndView("redirect:/community/" + name);
+        return new ModelAndView("redirect:/success");
     }
 
     @RequestMapping(path = "/{name}/close", method = RequestMethod.POST)
