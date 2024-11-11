@@ -1,10 +1,13 @@
 CREATE SEQUENCE images_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
 CREATE SEQUENCE users_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
 CREATE SEQUENCE tags_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
+CREATE SEQUENCE communities_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
 CREATE SEQUENCE threads_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
 CREATE SEQUENCE answers_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
+CREATE SEQUENCE articles_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
 CREATE SEQUENCE thread_reports_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
 CREATE SEQUENCE answer_reports_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
+CREATE SEQUENCE article_reports_id_seq AS BIGINT START WITH 100 INCREMENT BY 1 NO MINVALUE NO MAXVALUE;
 
 CREATE TABLE IF NOT EXISTS images
 (
@@ -55,16 +58,52 @@ CREATE TABLE IF NOT EXISTS user_roles
     FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
+CREATE TABLE IF NOT EXISTS communities
+(
+    id              BIGINT PRIMARY KEY DEFAULT NEXTVAL('communities_id_seq'),
+    user_id         BIGINT NULL,
+    image_id        BIGINT NULL,
+    community       VARCHAR(255) UNIQUE,
+    description     TEXT NOT NULL,
+    created_at      TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
+    is_closed       BOOLEAN NOT NULL DEFAULT FALSE,
+
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL ON UPDATE RESTRICT,
+    FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE SET NULL ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS community_tags
+(
+    community_id   BIGINT NOT NULL,
+    tag_id         BIGINT NOT NULL,
+
+    PRIMARY KEY (community_id, tag_id),
+    FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS community_users
+(
+    community_id  BIGINT NOT NULL,
+    user_id       BIGINT NOT NULL,
+
+    PRIMARY KEY (community_id, user_id),
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
 CREATE TABLE IF NOT EXISTS threads
 (
-    id         BIGINT PRIMARY KEY DEFAULT NEXTVAL('threads_id_seq'),
-    user_id    BIGINT       NOT NULL,
-    title      VARCHAR(255) NOT NULL,
-    body       TEXT         NOT NULL,
-    created_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
-    correct    BIGINT                         DEFAULT NULL,
+    id              BIGINT PRIMARY KEY DEFAULT NEXTVAL('threads_id_seq'),
+    user_id         BIGINT       NOT NULL,
+    community_id    BIGINT       NULL,
+    title           VARCHAR(255) NOT NULL,
+    body            TEXT         NOT NULL,
+    created_at      TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
+    correct         BIGINT                         DEFAULT NULL,
 
-    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE SET NULL ON UPDATE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS answers
@@ -87,6 +126,19 @@ ALTER TABLE threads
     ADD CONSTRAINT thread_correct_foreign FOREIGN KEY (correct) REFERENCES answers (id) ON DELETE
         SET NULL ON UPDATE RESTRICT;
 -- COMMIT;
+
+CREATE TABLE IF NOT EXISTS articles
+(
+    id           BIGINT PRIMARY KEY DEFAULT NEXTVAL('articles_id_seq'),
+    user_id      BIGINT       NOT NULL,
+    title        VARCHAR(255) NOT NULL,
+    body         TEXT         NOT NULL,
+    community_id BIGINT       NOT NULL,
+    created_at   TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
+
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (community_id) REFERENCES communities (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
 
 CREATE TABLE IF NOT EXISTS tags
 (
@@ -121,6 +173,26 @@ CREATE TABLE IF NOT EXISTS answer_attachments
 
     PRIMARY KEY (answer_id, image_id),
     FOREIGN KEY (answer_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE RESTRICT ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS article_tags
+(
+    article_id BIGINT NOT NULL,
+    tag_id     BIGINT NOT NULL,
+
+    PRIMARY KEY (article_id, tag_id),
+    FOREIGN KEY (article_id) REFERENCES articles (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS article_attachments
+(
+    article_id BIGINT NOT NULL,
+    image_id   BIGINT NOT NULL,
+
+    PRIMARY KEY (article_id, image_id),
+    FOREIGN KEY (article_id) REFERENCES articles (id) ON DELETE CASCADE ON UPDATE RESTRICT,
     FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE RESTRICT ON UPDATE RESTRICT
 );
 
@@ -175,6 +247,20 @@ CREATE TABLE IF NOT EXISTS answer_reports
     FOREIGN KEY (answer_id) REFERENCES answers (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
+CREATE TABLE IF NOT EXISTS article_reports
+(
+    id            BIGINT PRIMARY KEY DEFAULT NEXTVAL('article_reports_id_seq'),
+    user_id       BIGINT,
+    article_id    BIGINT,
+    report_reason VARCHAR(255) NOT NULL,
+    report_status BIGINT,
+    created_at    TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NOW(),
+
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (report_status) REFERENCES report_status (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    FOREIGN KEY (article_id) REFERENCES articles (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
 CREATE TABLE IF NOT EXISTS answer_hidden
 (
     answer_id BIGINT PRIMARY KEY,
@@ -187,6 +273,13 @@ CREATE TABLE IF NOT EXISTS thread_hidden
     thread_id BIGINT PRIMARY KEY,
 
     FOREIGN KEY (thread_id) REFERENCES threads (id) ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS article_hidden
+(
+    article_id BIGINT PRIMARY KEY,
+
+    FOREIGN KEY (article_id) REFERENCES articles (id) ON DELETE CASCADE ON UPDATE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS answer_replies
@@ -208,7 +301,8 @@ SELECT t.id,
     (tc.thread_id IS NOT NULL) AS is_closed,
     (th.thread_id IS NOT NULL) AS is_hidden,
     COALESCE(COUNT(DISTINCT a.id) FILTER (WHERE ah.answer_id IS NULL AND a.level = 0), 0) AS answer_count,
-    (CASE WHEN cah.answer_id IS NULL THEN correct END) AS correct
+    (CASE WHEN cah.answer_id IS NULL THEN correct END) AS correct,
+    t.community_id
 FROM threads t
     LEFT JOIN thread_closed tc ON t.id = tc.thread_id
     LEFT JOIN thread_hidden th ON t.id = th.thread_id
@@ -234,6 +328,15 @@ GROUP BY a.id,
     ah.answer_id,
     ar.parent_id;
 
+CREATE VIEW communities_view AS
+SELECT c.*,
+    COALESCE(COUNT(cu.user_id), 0) AS follower_count,
+    (SELECT COUNT(*) FROM threads WHERE community_id = c.id) AS thread_count,
+    (SELECT COUNT(*) FROM articles WHERE community_id = c.id) AS article_count
+FROM communities c
+    LEFT JOIN community_users cu ON cu.community_id = c.id
+GROUP BY c.id;
+
 CREATE VIEW user_scores AS
 WITH evaluated_score AS (
     SELECT u.id AS user_id,
@@ -255,3 +358,11 @@ FROM users u
 GROUP BY u.id,
     s.score
 ORDER BY score DESC;
+
+CREATE VIEW articles_view AS
+SELECT a.*,
+    (ah.article_id IS NOT NULL) AS is_hidden
+FROM articles a
+    LEFT JOIN article_hidden ah ON a.id = ah.article_id
+GROUP BY a.id,
+    ah.article_id;
