@@ -44,14 +44,15 @@ public class UserThreadReport extends Report {
     /**
      * For testing Purposes
      *
-     * @param id                Test Id
-     * @param user              Test user
-     * @param reportReason      Test reason
-     * @param reportDate        Test date
-     * @param reportStatus      Test status
-     * @param reportedContent   Test content
+     * @param id              Test Id
+     * @param user            Test user
+     * @param reportedContent Test content
+     * @param reportReason    Test reason
+     * @param reportDate      Test date
+     * @param reportStatus    Test status
      */
-    public UserThreadReport(final long id, final User user, final String reportReason, final Date reportDate, final ReportStatus reportStatus, final UserThread reportedContent) {
+    public UserThreadReport(final long id, final User user, final UserThread reportedContent, final String reportReason,
+            final Date reportDate, final ReportStatus reportStatus) {
         super(user, reportReason, reportDate, reportStatus);
         this.id = id;
         this.reportedContent = reportedContent;

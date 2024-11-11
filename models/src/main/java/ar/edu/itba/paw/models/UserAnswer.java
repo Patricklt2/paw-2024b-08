@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models;
 
+import java.util.Date;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -101,11 +102,13 @@ public class UserAnswer extends UserContent {
      * @param votesCount  Test count
      * @param upvotes     Test votes
      * @param replies     Test replies
+     * @param createdAt   Test date
+     * @param isHidden    Test hidden
      */
     public UserAnswer(final long id, final User user, final UserThread thread, final UserAnswer parent,
             final String body, final Set<Image> attachments, final long level, final long votesCount,
-            final Set<User> upvotes, final Set<UserAnswer> replies) {
-        super(user, body);
+            final Set<User> upvotes, final Set<UserAnswer> replies, final Date createdAt, final boolean isHidden) {
+        super(user, body, createdAt, isHidden);
         this.id = id;
         this.thread = thread;
         this.level = level;

@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.persistence;
 
-import java.lang.reflect.Field;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -28,49 +27,43 @@ public class JdbcTestUtils {
     public class Preexisting {
         private static final Date EPOCH_GMT_M3 = new Date(10_800_000);
 
-        private static <T> void setWithReflection(Class<T> c, T o, String variable, Object data) {
-            try {
-                Field f = c.getDeclaredField(variable);
-                f.setAccessible(true);
-                f.set(o, data);
-                f.setAccessible(false);
-            } catch (IllegalAccessException | NoSuchFieldException e) {
-                throw IllegalAccessError.class.cast(e);
-            }
-        }
-
         public static void setup() {
             Images.setup();
             Tags.setup();
             Users.setup();
             EmailValidations.setup();
+            Communities.setup();
+            Articles.setup();
             Threads.setup();
             Answers.setup();
             Reports.setup();
+
+            Users.postfix();
+            Threads.postfix();
         }
 
         public class Images {
-            public static final Image USED = new Image("I".getBytes());
-            public static final Image UNUSED = new Image("H".getBytes());
+            public static Image USED;
+            public static Image UNUSED;
 
             private static void setup() {
-                setWithReflection(Image.class, USED, "id", 1L);
-                setWithReflection(Image.class, UNUSED, "id", 2L);
+                USED = new Image(1, "I".getBytes());
+                UNUSED = new Image(2, "H".getBytes());
             }
         }
 
         public class Tags {
-            public static Tag TAG = new Tag("tag1");
-            public static Tag TAG2 = new Tag("tag2");
+            public static Tag TAG;
+            public static Tag TAG2;
 
             private static void setup() {
-                setWithReflection(Tag.class, TAG, "id", 1L);
-                setWithReflection(Tag.class, TAG2, "id", 2L);
+                TAG = new Tag(1L, "tag1");
+                TAG2 = new Tag(2L, "tag2");
             }
         }
 
         public class Users {
-            private static final Image IMAGE = Preexisting.Images.USED;
+            private static final Image IMAGE = Images.USED;
 
             public static final String PASSWORD = "123";
 
@@ -78,158 +71,151 @@ public class JdbcTestUtils {
             private static final List<Roles> BOT_ROLES = List.of(Roles.Type.BLOCKED.get());
             private static final List<Roles> BOTTI_ROLES = List.of();
 
-            public static final User HUMAN = new User("user@itba.edu.ar", PASSWORD, new HashSet<>(HUMAN_ROLES));
-            public static User BOT = new User("bot@itba.edu.ar", PASSWORD, new HashSet<>(BOT_ROLES));
-            public static User BOTTI = new User("botti@itba.edu.ar", PASSWORD, new HashSet<>(BOTTI_ROLES));
+            public static User HUMAN;
+            public static User BOT;
+            public static User BOTTI;
 
             /**
              * @implNote Doesn't configure the variable `upvoted`
              * @implNote Resets the user's roles on invocation
              */
             private static void setup() {
-                setWithReflection(User.class, HUMAN, "id", 1L);
-                setWithReflection(User.class, HUMAN, "roles", new HashSet<>(HUMAN_ROLES));
-                HUMAN.setLanguage(Languages.Type.ES.get());
-                HUMAN.setProfilePicture(IMAGE);
+                HUMAN = new User(1L, "user@itba.edu.ar", PASSWORD, new HashSet<>(HUMAN_ROLES), IMAGE,
+                        new HashSet<>(), 10, 1, new HashSet<>(), Languages.Type.ES.get());
 
-                setWithReflection(User.class, BOT, "id", 2L);
-                setWithReflection(User.class, BOT, "roles", new HashSet<>(BOT_ROLES));
-                BOT.setLanguage(Languages.Type.ES.get());
+                BOT = new User(2L, "bot@itba.edu.ar", PASSWORD, new HashSet<>(BOT_ROLES), null,
+                        new HashSet<>(), 5, 2, new HashSet<>(), Languages.Type.ES.get());
 
-                setWithReflection(User.class, BOTTI, "id", 3L);
-                setWithReflection(User.class, BOTTI, "roles", new HashSet<>(BOTTI_ROLES));
-                BOTTI.setLanguage(Languages.Type.ES.get());
+                BOTTI = new User(3L, "botti@itba.edu.ar", PASSWORD, new HashSet<>(BOTTI_ROLES), null,
+                        new HashSet<>(), 0, 3, new HashSet<>(), Languages.Type.ES.get());
+            }
+
+            private static void postfix() {
+                HUMAN.addCommunity(Communities.HELLDIVERS);
             }
         }
 
         public class EmailValidations {
-            private static final User HUMAN = Preexisting.Users.HUMAN;
-            private static final User BOT = Preexisting.Users.BOT;
-            private static final User BOTTI = Preexisting.Users.BOTTI;
+            private static final User HUMAN = Users.HUMAN;
+            private static final User BOT = Users.BOT;
+            private static final User BOTTI = Users.BOTTI;
 
-            public static final EmailValidation EV1 = new EmailValidation(HUMAN, "abcdefghijk");
-            public static final EmailValidation EV2 = new EmailValidation(BOT, "abcdefg");
-            public static final EmailValidation EV3 = new EmailValidation(BOTTI, "testToken");
+            public static EmailValidation EV1;
+            public static EmailValidation EV2;
+            public static EmailValidation EV3;
 
             private static void setup() {
-                setWithReflection(EmailValidation.class, EV1, "userId", 1L);
-                setWithReflection(EmailValidation.class, EV1, "createdAt", EPOCH_GMT_M3);
-
-                setWithReflection(EmailValidation.class, EV2, "userId", 2L);
-                setWithReflection(EmailValidation.class, EV2, "createdAt", EPOCH_GMT_M3);
-
-                setWithReflection(EmailValidation.class, EV3, "userId", 3L);
-                setWithReflection(EmailValidation.class, EV3, "createdAt", EPOCH_GMT_M3);
+                EV1 = new EmailValidation(1L, HUMAN, "abcdefghijk", EPOCH_GMT_M3);
+                EV2 = new EmailValidation(2L, BOT, "abcdefg", EPOCH_GMT_M3);
+                EV3 = new EmailValidation(3L, BOTTI, "testToken", EPOCH_GMT_M3);
             }
         }
 
         public class Communities {
-            private static final User HUMAN = Preexisting.Users.HUMAN;
-            private static final Image IMAGE = Preexisting.Images.USED;
-            private static final Set<Tag> TAGS = Set.of(Preexisting.Tags.TAG, Preexisting.Tags.TAG2);
+            private static final User HUMAN = Users.HUMAN;
+            private static final Image IMAGE = Images.USED;
+            private static final Set<Tag> TAGS = new HashSet<>(List.of(Tags.TAG, Tags.TAG2));
 
-            public static final Community HELLDIVERS = new Community(1L, HUMAN, IMAGE, "Helldivers", TAGS,
-                    "For the republic!", EPOCH_GMT_M3, false, 1, 0, 1);
-            public static final Community TERMINIDS = new Community(2L, HUMAN, IMAGE, "Terminids", TAGS, "Bzzzzzzt!",
-                    EPOCH_GMT_M3, false, 0, 1, 0);
-            public static final Community AUTOMATONS = new Community(3L, HUMAN, IMAGE, "Automatons", TAGS,
-                    "Meep Morp Zirp Robot!", EPOCH_GMT_M3, true, 0, 0, 1);
+            public static Community HELLDIVERS;
+            public static Community TERMINIDS;
+            public static Community AUTOMATONS;
+
+            private static void setup() {
+                HELLDIVERS = new Community(1L, HUMAN, IMAGE, "Helldivers", TAGS,
+                        "For the republic!", EPOCH_GMT_M3, false, 1, 0, 1);
+
+                TERMINIDS = new Community(2L, HUMAN, IMAGE, "Terminids", TAGS, "Bzzzzzzt!",
+                        EPOCH_GMT_M3, false, 0, 1, 0);
+
+                AUTOMATONS = new Community(3L, HUMAN, IMAGE, "Automatons", TAGS,
+                        "Meep Morp Zirp Robot!", EPOCH_GMT_M3, true, 0, 0, 1);
+            }
         }
 
         public class Articles {
-            private static final User HUMAN = Preexisting.Users.HUMAN;
-            private static final User BOTTI = Preexisting.Users.BOTTI;
-            private static final Image IMAGE = Preexisting.Images.USED;
-            private static final Set<Tag> TAGS = Set.of(Preexisting.Tags.TAG, Preexisting.Tags.TAG2);
+            private static final User HUMAN = Users.HUMAN;
+            private static final User BOTTI = Users.BOTTI;
+            private static final Image IMAGE = Images.USED;
+            private static final Set<Tag> TAGS = Set.of(Tags.TAG, Tags.TAG2);
 
-            public static final UserArticle REPUBLIC_MANIFEST = new UserArticle(1L, HUMAN, "Republic manifest",
-                    "Friendly fire will be tolerated!", Set.of(IMAGE), TAGS, Communities.HELLDIVERS, EPOCH_GMT_M3,
-                    false);
-            public static final UserArticle AUTOMATON_WARFARE = new UserArticle(2L, BOTTI, "Automaton Warfare",
-                    "Nova-Prime will be taken back", Set.of(IMAGE), TAGS, Communities.AUTOMATONS, EPOCH_GMT_M3, false);
-            public static final UserArticle BOTTI_WARFARE = new UserArticle(3L, BOTTI, "BOTTI domination",
-                    "BOTTI will rule the world", Set.of(), Set.of(), Communities.TERMINIDS, EPOCH_GMT_M3, true);
+            public static UserArticle REPUBLIC_MANIFEST;
+            public static UserArticle AUTOMATON_WARFARE;
+            public static UserArticle BOTTI_WARFARE;
+
+            private static void setup() {
+                REPUBLIC_MANIFEST = new UserArticle(1, HUMAN, "Republic manifest", "Friendly fire will be tolerated!",
+                        Set.of(IMAGE), TAGS, Communities.HELLDIVERS, EPOCH_GMT_M3, false);
+
+                AUTOMATON_WARFARE = new UserArticle(2, BOTTI, "Automaton Warfare", "Nova-Prime will be taken back",
+                        Set.of(IMAGE), TAGS, Communities.AUTOMATONS, EPOCH_GMT_M3, false);
+
+                BOTTI_WARFARE = new UserArticle(3, BOTTI, "BOTTI domination",
+                        "BOTTI will rule the world", Set.of(), Set.of(), Communities.TERMINIDS, EPOCH_GMT_M3, true);
+            }
         }
 
         public class Threads {
-            private static final User HUMAN = Preexisting.Users.HUMAN;
-            private static final User BOT = Preexisting.Users.BOT;
-            private static final Community COMMUNITY = Preexisting.Communities.TERMINIDS;
+            private static final User HUMAN = Users.HUMAN;
+            private static final User BOT = Users.BOT;
+            private static final Community COMMUNITY = Communities.TERMINIDS;
 
-            public static final UserThread SIMPLE = new UserThread(HUMAN, "No answer", "Body", Set.of(), Set.of(),
-                    null);
-
-            public static final UserThread NO_CORRECT = new UserThread(HUMAN, "1 answer", "Body", Set.of(),
-                    Set.of(JdbcTestUtils.Preexisting.Tags.TAG), null);
-
-            public static final UserThread FULL = new UserThread(HUMAN, "2 answers and 1 correct",
-                    "Body with images and tags", Set.of(JdbcTestUtils.Preexisting.Images.USED),
-                    Set.of(JdbcTestUtils.Preexisting.Tags.TAG, JdbcTestUtils.Preexisting.Tags.TAG2), COMMUNITY);
-
-            public static final UserThread SPAM = new UserThread(BOT, "1 answer = 1 pushup",
-                    "Please help me do my homework", Set.of(), Set.of(), null);
+            public static UserThread SIMPLE;
+            public static UserThread NO_CORRECT;
+            public static UserThread FULL;
+            public static UserThread SPAM;
 
             private static void setup() {
-                setWithReflection(UserThread.class, SIMPLE, "id", 1L);
-                setWithReflection(UserContent.class, SIMPLE, "createdAt", EPOCH_GMT_M3);
-                setWithReflection(UserThread.class, SIMPLE, "answerCount", 0L);
+                SIMPLE = new UserThread(1, HUMAN, "No answer", "Body", new HashSet<>(), new HashSet<>(),
+                        null, null, 0, false, EPOCH_GMT_M3, false);
 
-                setWithReflection(UserThread.class, NO_CORRECT, "id", 2L);
-                setWithReflection(UserContent.class, NO_CORRECT, "createdAt", EPOCH_GMT_M3);
-                setWithReflection(UserThread.class, NO_CORRECT, "answerCount", 1L);
+                NO_CORRECT = new UserThread(2, HUMAN, "1 answer", "Body", new HashSet<>(),
+                        new HashSet<>(List.of(Tags.TAG)), null, null, 1, false,
+                        EPOCH_GMT_M3, false);
 
-                setWithReflection(UserThread.class, FULL, "id", 3L);
-                setWithReflection(UserContent.class, FULL, "createdAt", new Date(EPOCH_GMT_M3.getTime() + 1000));
-                setWithReflection(UserThread.class, FULL, "answerCount", 2L);
-                setWithReflection(UserThread.class, FULL, "correct", Preexisting.Answers.RIGHT);
+                FULL = new UserThread(3, HUMAN, "2 answers and 1 correct", "Body with images and tags",
+                        new HashSet<>(List.of(Images.USED)), new HashSet<>(List.of(Tags.TAG, Tags.TAG2)), COMMUNITY,
+                        null, 2, false, new Date(EPOCH_GMT_M3.getTime() + 1000), false);
 
-                setWithReflection(UserThread.class, SPAM, "id", 4L);
-                setWithReflection(UserContent.class, SPAM, "createdAt", new Date(EPOCH_GMT_M3.getTime() + 1000));
-                setWithReflection(UserThread.class, SPAM, "answerCount", 0L);
-                setWithReflection(UserContent.class, SPAM, "isHidden", true);
+                SPAM = new UserThread(4, BOT, "1 answer = 1 pushup", "Please help me do my homework", new HashSet<>(),
+                        new HashSet<>(), null, null, 0, false,
+                        new Date(EPOCH_GMT_M3.getTime() + 1000), true);
+            }
+
+            private static void postfix() {
+                FULL.setCorrect(Answers.RIGHT);
             }
         }
 
         public class Answers {
-            private static final User HUMAN = Preexisting.Users.HUMAN;
-            private static final User BOT = Preexisting.Users.BOT;
-            private static final User BOTTI = Preexisting.Users.BOTTI;
+            private static final User HUMAN = Users.HUMAN;
+            private static final User BOT = Users.BOT;
+            private static final User BOTTI = Users.BOTTI;
 
-            private static final UserThread NO_CORRECT = Preexisting.Threads.NO_CORRECT;
-            private static final UserThread FULL = Preexisting.Threads.FULL;
+            private static final UserThread NO_CORRECT = Threads.NO_CORRECT;
+            private static final UserThread FULL = Threads.FULL;
 
-            private static final Image IMAGE = Preexisting.Images.USED;
+            private static final Image IMAGE = Images.USED;
 
-            public static final UserAnswer OFFTOPIC = new UserAnswer(BOT, NO_CORRECT, "Off topic", Set.of());
-
-            public static final UserAnswer WRONG = new UserAnswer(BOT, FULL, "Wrong", Set.of());
-
-            public static final UserAnswer RIGHT = new UserAnswer(HUMAN, FULL, "Correct and with images",
-                    Set.of(IMAGE));
-
-            public static final UserAnswer INCEPTION = new UserAnswer(BOT, RIGHT, "Yay!", Set.of());
+            public static UserAnswer OFFTOPIC;
+            public static UserAnswer WRONG;
+            public static UserAnswer RIGHT;
+            public static UserAnswer INCEPTION;
 
             private static void setup() {
-                setWithReflection(UserAnswer.class, OFFTOPIC, "id", 1L);
-                setWithReflection(UserContent.class, OFFTOPIC, "createdAt", EPOCH_GMT_M3);
-                setWithReflection(UserAnswer.class, OFFTOPIC, "votesCount", 1L);
-                setWithReflection(UserAnswer.class, OFFTOPIC, "upvotes", new HashSet<>(List.of(BOTTI)));
-                setWithReflection(UserContent.class, OFFTOPIC, "isHidden", true);
+                OFFTOPIC = new UserAnswer(1, BOT, NO_CORRECT, null, "Off topic", new HashSet<>(), 0, 1,
+                        new HashSet<>(List.of(BOTTI)), new HashSet<>(), EPOCH_GMT_M3, true);
 
-                setWithReflection(UserAnswer.class, WRONG, "id", 2L);
-                setWithReflection(UserContent.class, WRONG, "createdAt", EPOCH_GMT_M3);
-                setWithReflection(UserAnswer.class, WRONG, "votesCount", 1L);
-                setWithReflection(UserAnswer.class, WRONG, "upvotes", new HashSet<>(List.of(BOTTI)));
+                WRONG = new UserAnswer(2, BOT, FULL, null, "Wrong", new HashSet<>(), 0, 1,
+                        new HashSet<>(List.of(BOTTI)), new HashSet<>(), EPOCH_GMT_M3, false);
 
-                setWithReflection(UserAnswer.class, RIGHT, "id", 3L);
-                setWithReflection(UserContent.class, RIGHT, "createdAt", new Date(EPOCH_GMT_M3.getTime() + 1000));
-                setWithReflection(UserAnswer.class, RIGHT, "votesCount", 3L);
-                setWithReflection(UserAnswer.class, RIGHT, "upvotes", new HashSet<>(List.of(HUMAN, BOT, BOTTI)));
-                setWithReflection(UserAnswer.class, RIGHT, "replies", new HashSet<>(List.of(INCEPTION)));
+                RIGHT = new UserAnswer(3, HUMAN, FULL, null, "Correct and with images", new HashSet<>(List.of(IMAGE)),
+                        0, 3, new HashSet<>(List.of(HUMAN, BOT, BOTTI)), new HashSet<>(),
+                        new Date(EPOCH_GMT_M3.getTime() + 1000), false);
 
-                setWithReflection(UserAnswer.class, INCEPTION, "id", 4L);
-                setWithReflection(UserContent.class, INCEPTION, "createdAt", new Date(EPOCH_GMT_M3.getTime() + 2000));
-                setWithReflection(UserAnswer.class, INCEPTION, "parent", RIGHT);
+                INCEPTION = new UserAnswer(4, BOT, FULL, RIGHT, "Yay!", new HashSet<>(), 1, 0,
+                        new HashSet<>(), new HashSet<>(), new Date(EPOCH_GMT_M3.getTime() + 2000), false);
+
+                RIGHT.addReply(INCEPTION);
             }
         }
 
@@ -237,99 +223,91 @@ public class JdbcTestUtils {
             private static void setup() {
                 Threads.setup();
                 Answers.setup();
+                Articles.setup();
             }
 
             public class Threads {
-                private static final User HUMAN = Preexisting.Users.HUMAN;
-                private static final User BOTTI = Preexisting.Users.BOTTI;
+                private static final User HUMAN = Users.HUMAN;
+                private static final User BOTTI = Users.BOTTI;
 
                 private static final UserThread SIMPLE = Preexisting.Threads.SIMPLE;
                 private static final UserThread NO_CORRECT = Preexisting.Threads.NO_CORRECT;
                 private static final UserThread FULL = Preexisting.Threads.FULL;
                 private static final UserThread SPAM = Preexisting.Threads.SPAM;
 
-                public static final UserThreadReport TESTING = new UserThreadReport(HUMAN, SIMPLE, "Just testing");
-
-                public static final UserThreadReport BOTTI_INTRO = new UserThreadReport(BOTTI, SIMPLE, "Im Botti");
-
-                public static final UserThreadReport CHAOS = new UserThreadReport(BOTTI, NO_CORRECT,
-                        "I will bring chaos to this world");
-
-                public static final UserThreadReport DESTROY = new UserThreadReport(BOTTI, FULL,
-                        "Seek and destroy every post");
-
-                public static final UserThreadReport REMAINS = new UserThreadReport(BOTTI, SPAM,
-                        "Until no one remains");
-
-                public static final UserThreadReport REAL = new UserThreadReport(HUMAN, SPAM, "Real spam");
+                public static UserThreadReport TESTING;
+                public static UserThreadReport BOTTI_INTRO;
+                public static UserThreadReport CHAOS;
+                public static UserThreadReport DESTROY;
+                public static UserThreadReport REMAINS;
+                public static UserThreadReport REAL;
 
                 private static void setup() {
-                    setWithReflection(UserThreadReport.class, TESTING, "id", 1L);
-                    setWithReflection(Report.class, TESTING, "reportDate", EPOCH_GMT_M3);
-                    setWithReflection(Report.class, TESTING, "reportStatus", ReportStatus.Type.OPEN.get());
+                    TESTING = new UserThreadReport(1, HUMAN, SIMPLE, "Just testing", EPOCH_GMT_M3,
+                            ReportStatus.Type.OPEN.get());
 
-                    setWithReflection(UserThreadReport.class, BOTTI_INTRO, "id", 2L);
-                    setWithReflection(Report.class, BOTTI_INTRO, "reportDate", EPOCH_GMT_M3);
-                    setWithReflection(Report.class, BOTTI_INTRO, "reportStatus", ReportStatus.Type.REJECTED.get());
+                    BOTTI_INTRO = new UserThreadReport(2, BOTTI, SIMPLE, "Im Botti", EPOCH_GMT_M3,
+                            ReportStatus.Type.REJECTED.get());
 
-                    setWithReflection(UserThreadReport.class, CHAOS, "id", 3L);
-                    setWithReflection(Report.class, CHAOS, "reportDate", EPOCH_GMT_M3);
-                    setWithReflection(Report.class, CHAOS, "reportStatus", ReportStatus.Type.REJECTED.get());
+                    CHAOS = new UserThreadReport(3, BOTTI, NO_CORRECT, "I will bring chaos to this world", EPOCH_GMT_M3,
+                            ReportStatus.Type.REJECTED.get());
 
-                    setWithReflection(UserThreadReport.class, DESTROY, "id", 4L);
-                    setWithReflection(Report.class, DESTROY, "reportDate", EPOCH_GMT_M3);
-                    setWithReflection(Report.class, DESTROY, "reportStatus", ReportStatus.Type.REJECTED.get());
+                    DESTROY = new UserThreadReport(4, BOTTI, FULL, "Seek and destroy every post", EPOCH_GMT_M3,
+                            ReportStatus.Type.REJECTED.get());
 
-                    setWithReflection(UserThreadReport.class, REMAINS, "id", 5L);
-                    setWithReflection(Report.class, REMAINS, "reportDate", new Date(EPOCH_GMT_M3.getTime() + 1000));
-                    setWithReflection(Report.class, REMAINS, "reportStatus", ReportStatus.Type.OPEN.get());
+                    REMAINS = new UserThreadReport(5, BOTTI, SPAM, "Until no one remains",
+                            new Date(EPOCH_GMT_M3.getTime() + 1000), ReportStatus.Type.OPEN.get());
 
-                    setWithReflection(UserThreadReport.class, REAL, "id", 6L);
-                    setWithReflection(Report.class, REAL, "reportDate", new Date(EPOCH_GMT_M3.getTime() + 1000));
-                    setWithReflection(Report.class, REAL, "reportStatus", ReportStatus.Type.APPROVED.get());
+                    REAL = new UserThreadReport(6, HUMAN, SPAM, "Real spam", new Date(EPOCH_GMT_M3.getTime() + 1000),
+                            ReportStatus.Type.APPROVED.get());
                 }
             }
 
             public class Answers {
-                private static final User HUMAN = Preexisting.Users.HUMAN;
-                private static final User BOTTI = Preexisting.Users.BOTTI;
+                private static final User HUMAN = Users.HUMAN;
+                private static final User BOTTI = Users.BOTTI;
 
                 private static final UserAnswer OFFTOPIC = Preexisting.Answers.OFFTOPIC;
                 private static final UserAnswer WRONG = Preexisting.Answers.WRONG;
                 private static final UserAnswer RIGHT = Preexisting.Answers.RIGHT;
 
-                public static final UserAnswerReport REAL = new UserAnswerReport(HUMAN, OFFTOPIC, "Real spam");
-                public static final UserAnswerReport PENDING_REAL = new UserAnswerReport(HUMAN, WRONG, "Also spam");
-                public static final UserAnswerReport CHAOS = new UserAnswerReport(BOTTI, RIGHT, "Im BOTTI 😁");
+                public static UserAnswerReport REAL;
+                public static UserAnswerReport PENDING_REAL;
+                public static UserAnswerReport CHAOS;
 
                 private static void setup() {
-                    setWithReflection(UserAnswerReport.class, REAL, "id", 1L);
-                    setWithReflection(Report.class, REAL, "reportDate", EPOCH_GMT_M3);
-                    setWithReflection(Report.class, REAL, "reportStatus", ReportStatus.Type.APPROVED.get());
+                    REAL = new UserAnswerReport(1, HUMAN, OFFTOPIC, "Real spam", EPOCH_GMT_M3,
+                            ReportStatus.Type.APPROVED.get());
 
-                    setWithReflection(UserAnswerReport.class, PENDING_REAL, "id", 2L);
-                    setWithReflection(Report.class, PENDING_REAL, "reportDate", EPOCH_GMT_M3);
-                    setWithReflection(Report.class, PENDING_REAL, "reportStatus", ReportStatus.Type.OPEN.get());
+                    PENDING_REAL = new UserAnswerReport(2, HUMAN, WRONG, "Also spam", EPOCH_GMT_M3,
+                            ReportStatus.Type.OPEN.get());
 
-                    setWithReflection(UserAnswerReport.class, CHAOS, "id", 3L);
-                    setWithReflection(Report.class, CHAOS, "reportDate", EPOCH_GMT_M3);
-                    setWithReflection(Report.class, CHAOS, "reportStatus", ReportStatus.Type.REJECTED.get());
+                    CHAOS = new UserAnswerReport(3, BOTTI, RIGHT, "Im BOTTI 😁", EPOCH_GMT_M3,
+                            ReportStatus.Type.REJECTED.get());
                 }
             }
 
             public class Articles {
-                private static final User HUMAN = Preexisting.Users.HUMAN;
-                private static final User BOTTI = Preexisting.Users.BOTTI;
+                private static final User HUMAN = Users.HUMAN;
+                private static final User BOTTI = Users.BOTTI;
+
                 private static final UserArticle REPUBLIC_MANIFEST = Preexisting.Articles.REPUBLIC_MANIFEST;
                 private static final UserArticle AUTOMATON_WARFARE = Preexisting.Articles.AUTOMATON_WARFARE;
 
-                public static final UserArticleReport REPUBLIC_MANIFEST_REJECTED = new UserArticleReport(1L, BOTTI,
-                        "Bzzrt", EPOCH_GMT_M3, ReportStatus.Type.REJECTED.get(), REPUBLIC_MANIFEST);
-                public static final UserArticleReport REPUBLIC_MANIFEST_PENDING = new UserArticleReport(2L, BOTTI,
-                        "Bzzrt Morp", EPOCH_GMT_M3, ReportStatus.Type.OPEN.get(), REPUBLIC_MANIFEST);
-                public static final UserArticleReport AUTOMATON_WARFARE_APPROVED = new UserArticleReport(3L, HUMAN,
-                        "Automatons are not allowed", EPOCH_GMT_M3, ReportStatus.Type.APPROVED.get(),
-                        AUTOMATON_WARFARE);
+                public static UserArticleReport REPUBLIC_MANIFEST_REJECTED;
+                public static UserArticleReport REPUBLIC_MANIFEST_PENDING;
+                public static UserArticleReport AUTOMATON_WARFARE_APPROVED;
+
+                private static void setup() {
+                    REPUBLIC_MANIFEST_REJECTED = new UserArticleReport(1L, BOTTI, "Bzzrt", EPOCH_GMT_M3,
+                            ReportStatus.Type.REJECTED.get(), REPUBLIC_MANIFEST);
+
+                    REPUBLIC_MANIFEST_PENDING = new UserArticleReport(2L, BOTTI, "Bzzrt Morp", EPOCH_GMT_M3,
+                            ReportStatus.Type.OPEN.get(), REPUBLIC_MANIFEST);
+
+                    AUTOMATON_WARFARE_APPROVED = new UserArticleReport(3L, HUMAN, "Automatons are not allowed",
+                            EPOCH_GMT_M3, ReportStatus.Type.APPROVED.get(), AUTOMATON_WARFARE);
+                }
             }
         }
     }

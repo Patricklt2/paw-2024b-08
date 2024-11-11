@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models;
 
+import java.util.Date;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
@@ -89,12 +90,13 @@ public class UserThread extends UserContent {
      * @param correct     Test correct
      * @param answerCount Test count
      * @param isClosed    Test closed
+     * @param createdAt   Test date
+     * @param isHidden    Test hidden
      */
     public UserThread(final long id, final User user, final String title, final String body,
-            final Set<Image> attachments,
-            final Set<Tag> tags, final Community community, final UserAnswer correct, final long answerCount,
-            final boolean isClosed) {
-        super(user, body);
+            final Set<Image> attachments, final Set<Tag> tags, final Community community, final UserAnswer correct,
+            final long answerCount, final boolean isClosed, final Date createdAt, final boolean isHidden) {
+        super(user, body, createdAt, isHidden);
         this.id = id;
         this.title = title;
         this.attachments = attachments;
@@ -150,6 +152,13 @@ public class UserThread extends UserContent {
      */
     public UserAnswer getCorrect() {
         return correct;
+    }
+
+    /**
+     * @param correct The correct answer to the thread.
+     */
+    public void setCorrect(final UserAnswer correct) {
+        this.correct = correct;
     }
 
     /**
