@@ -172,9 +172,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 chain.doFilter(req, res);
             } catch (NotFoundException e) {
                 req.getRequestDispatcher("/404").forward(req, res);
-            } catch (IllegalArgumentException | InvalidAttachmentTypeException | TagExistsException
-                    | TagHierarchyException | UserAlreadyRepliedException | UserAlreadyVotedException
-                    | UserExistsException e) {
+            } catch (InvalidAttachmentTypeException | TagExistsException | TagHierarchyException
+                    | UserAlreadyRepliedException | UserAlreadyVotedException | UserExistsException e) {
                 req.getRequestDispatcher("/400").forward(req, res);
             }
         }
