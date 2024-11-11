@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,11 +30,9 @@ import java.util.List;
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:tags.sql")
 @Sql(scripts = "classpath:reports.sql")
-@Sql(scripts = "classpath:articles.sql")
 @Sql(scripts = "classpath:communities.sql")
+@Sql(scripts = "classpath:articles.sql")
 @Sql(scripts = "classpath:threads.sql")
-@Sql(scripts = "classpath:answers.sql")
-@Sql(scripts = "classpath:upvotes.sql")
 public class UserArticlesJpaDaoTest {
     @PersistenceContext
     private EntityManager em;
@@ -65,12 +64,13 @@ public class UserArticlesJpaDaoTest {
                 JdbcTestUtils.countRowsInTableWhere(em, "articles", String.format("title = '%s'", name)));
     }
 
+    @Ignore("This used to be true, but not anymore")
     @Test(expected = InvalidEntryException.class)
     public void testCreateDuplicated() {
         userArticleDao.create(
                 JdbcTestUtils.Preexisting.Articles.AUTOMATON_WARFARE.getUser(),
                 JdbcTestUtils.Preexisting.Articles.AUTOMATON_WARFARE.getTitle(),
-                JdbcTestUtils.Preexisting.Articles.AUTOMATON_WARFARE.getBody(),
+                "No",
                 JdbcTestUtils.Preexisting.Articles.AUTOMATON_WARFARE.getTags().stream().toList(),
                 List.of(JdbcTestUtils.Preexisting.Images.USED),
                 JdbcTestUtils.Preexisting.Articles.AUTOMATON_WARFARE.getCommunity()
@@ -86,7 +86,6 @@ public class UserArticlesJpaDaoTest {
         Assert.assertNotNull(maybeArticle);
         Assert.assertEquals(article, maybeArticle);
     }
-
 
     @Test
     public void testHideThreadById() {

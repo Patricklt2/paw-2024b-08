@@ -34,6 +34,7 @@ import ar.edu.itba.paw.persistence.config.TestConfig;
 @Sql(scripts = "classpath:users.sql")
 @Sql(scripts = "classpath:tags.sql")
 @Sql(scripts = "classpath:reports.sql")
+@Sql(scripts = "classpath:communities.sql")
 @Sql(scripts = "classpath:threads.sql")
 @Sql(scripts = "classpath:answers.sql")
 @Sql(scripts = "classpath:upvotes.sql")
