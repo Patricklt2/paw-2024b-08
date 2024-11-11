@@ -147,41 +147,6 @@ public class UserAnswerJdbcDaoTest {
     }
 
     @Test
-    public void testGetAnswerReportById() {
-        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
-
-        final UserAnswerReport maybeReport = answerDao.findAnswerReport(report.getId());
-
-        Assert.assertNotNull(maybeReport);
-        Assert.assertEquals(report, maybeReport);
-    }
-
-    @Test
-    public void testGetAnswerReportByIdThatHasRepliesAndWontMakeMeCryTooMuch() {
-        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.CHAOS;
-
-        final UserAnswerReport maybeReport = answerDao.findAnswerReport(report.getId());
-
-        Assert.assertNotNull(maybeReport);
-        Assert.assertEquals(report, maybeReport);
-    }
-
-    @Test
-    public void testGetAnswerReportsToUserIdPaginated() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOT;
-        final UserAnswerReport report1 = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
-        final UserAnswerReport report2 = JdbcTestUtils.Preexisting.Reports.Answers.PENDING_REAL;
-
-        final Pagination<UserAnswerReport> reports = answerDao.getAnswerReportsToUserPaginated(user, 1, 10);
-
-        Assert.assertEquals(2, reports.getTotal());
-        Assert.assertEquals(report1, reports.getContent().stream()
-                .filter(e -> Objects.equals(e.getId(), report1.getId())).findFirst().orElse(null));
-        Assert.assertEquals(report2, reports.getContent().stream()
-                .filter(e -> Objects.equals(e.getId(), report2.getId())).findFirst().orElse(null));
-    }
-
-    @Test
     public void testHasReplied() {
         final User user = JdbcTestUtils.Preexisting.Users.BOT;
         final UserThread thread = JdbcTestUtils.Preexisting.Threads.FULL;
@@ -230,7 +195,7 @@ public class UserAnswerJdbcDaoTest {
         final List<Long> upvoted = answerDao.getUpvotedAnswersIds(user, thread);
 
         Assert.assertEquals(1, upvoted.size());
-        Assert.assertEquals(answer.getId(), upvoted.get(0));
+        Assert.assertEquals(answer.getId(), upvoted.getFirst());
     }
 
     @Test
@@ -275,37 +240,6 @@ public class UserAnswerJdbcDaoTest {
 
         Assert.assertEquals(2, votes);
         Assert.assertEquals(0, bot_votes);
-    }
-
-    @Test
-    public void testReportUserAnswer() {
-        final User user = JdbcTestUtils.Preexisting.Users.BOT;
-        final UserAnswer answer = JdbcTestUtils.Preexisting.Answers.RIGHT;
-        final String reason = "This answer is too right";
-
-        final UserAnswerReport report = answerDao.reportUserAnswer(user, answer, reason);
-
-        Assert.assertNotNull(report);
-        Assert.assertEquals(user, report.getUser());
-        Assert.assertEquals(answer, report.getReportedAnswer());
-        Assert.assertEquals(reason, report.getReportReason());
-
-        final long count = JdbcTestUtils.countRowsInTableWhere(em, "answer_reports",
-                "user_id = " + user.getId() + " AND answer_id = " + answer.getId());
-
-        Assert.assertEquals(1, count);
-    }
-
-    @Test
-    public void testSetReportStatus() {
-        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.PENDING_REAL;
-
-        answerDao.setReportStatus(report, ReportStatus.Type.APPROVED.get());
-
-        final long count = JdbcTestUtils.countRowsInTableWhere(em, "answer_reports",
-                "id = " + report.getId() + " AND report_status = 2");
-
-        Assert.assertEquals(1, count);
     }
 
     @Test
@@ -386,46 +320,6 @@ public class UserAnswerJdbcDaoTest {
         final UserAnswer answer = em.find(UserAnswer.class, JdbcTestUtils.Preexisting.Answers.RIGHT.getId());
 
         answerDao.unhideAnswer(answer);
-    }
-
-    @Test
-    public void testGetAllAnswerReportsPaginated() {
-        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
-
-        final Pagination<UserAnswerReport> reports = answerDao.getAllAnswerReportsPaginated(1, 10);
-
-        Assert.assertEquals(3, reports.getTotal());
-        Assert.assertTrue(reports.getContent().contains(report));
-    }
-
-    @Test
-    public void testGetApprovedAnswerReportsPaginated() {
-        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.REAL;
-
-        final Pagination<UserAnswerReport> reports = answerDao.getApprovedAnswerReportsPaginated(1, 10);
-
-        Assert.assertEquals(1, reports.getTotal());
-        Assert.assertEquals(report, reports.getContent().getFirst());
-    }
-
-    @Test
-    public void testGetOpenAnswerReportsPaginated() {
-        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.PENDING_REAL;
-
-        final Pagination<UserAnswerReport> reports = answerDao.getOpenAnswerReportsPaginated(1, 10);
-
-        Assert.assertEquals(1, reports.getTotal());
-        Assert.assertEquals(report, reports.getContent().getFirst());
-    }
-
-    @Test
-    public void testGetRejectedAnswerReportsPaginated() {
-        final UserAnswerReport report = JdbcTestUtils.Preexisting.Reports.Answers.CHAOS;
-
-        final Pagination<UserAnswerReport> reports = answerDao.getRejectedAnswerReportsPaginated(1, 10);
-
-        Assert.assertEquals(1, reports.getTotal());
-        Assert.assertEquals(report, reports.getContent().getFirst());
     }
 
     @Test
