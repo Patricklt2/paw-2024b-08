@@ -104,6 +104,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                                 context.getVariables().get("username")))
                         .requestMatchers("/createThread/{name}")
                         .access((a, c) -> ad.canPostInCommunity(a.get(), c.getVariables().get("name")))
+                        .requestMatchers("/community/create").hasAuthority(Roles.Type.ADMIN.toString())
+                        .requestMatchers("/community/{name}/createThread")
+                        .access((a, c) -> ad.canPostInCommunity(a.get(), c.getVariables().get("name")))
                         .requestMatchers(HttpMethod.GET, "/community/{community}/**")
                         .access((a, c) -> ad.canSeeCommunity(c.getVariables().get("community")))
                         .requestMatchers("/community/{community}/articles/create")
@@ -123,7 +126,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .access((authentication, context) -> ad.canCloseCommunity(authentication.get(),
                                 context.getVariables().get("name")))
                         .requestMatchers("/user").hasAuthority(Roles.Type.USER.toString())
-                        .requestMatchers("/community/create").hasAuthority(Roles.Type.ADMIN.toString())
                         .requestMatchers("/logout").authenticated()
                         .requestMatchers("/admin/**").hasAuthority(Roles.Type.ADMIN.toString())
                         .requestMatchers("/admin/users/makeAdmin").hasAuthority(Roles.Type.ROOT_ADMIN.toString())

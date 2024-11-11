@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.validation.Valid;
+
 @Controller
 @RequestMapping("/community")
 public class CommunityController {
@@ -60,7 +62,7 @@ public class CommunityController {
     }
 
     @RequestMapping(path = "/create", method = RequestMethod.POST)
-    public ModelAndView createCommunityPost(@ModelAttribute("createCommunty") CreateCommunityForm form,
+    public ModelAndView createCommunityPost(@Valid @ModelAttribute("createCommunty") CreateCommunityForm form,
             BindingResult errors) {
         if (errors.hasErrors()) {
             return createCommunity(form, errors);
@@ -106,12 +108,6 @@ public class CommunityController {
         mav.addObject("following", user != null && user.isInCommunity(community));
         mav.addObject("user", user);
 
-        return mav;
-    }
-
-    @RequestMapping(path = "/{name}/createThread", method = RequestMethod.GET)
-    public ModelAndView createCommunityThread(@PathVariable String name) {
-        final ModelAndView mav = new ModelAndView("redirect:/createThread/" + name);
         return mav;
     }
 

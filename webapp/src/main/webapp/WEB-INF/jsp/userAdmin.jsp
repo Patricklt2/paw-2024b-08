@@ -249,7 +249,7 @@
                                         <c:forEach var="article_report" items="${article_reports}">
                                             <div class="answer-report" id="<c:out value='${article_report.id}' />">
                                                 <div class="ar-body">
-                                                    <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/community/${article_report.reportedArticle.community.community}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.articles.title"/>:</strong> <c:out value="${article_report.reportedArticle.title}"/></a></p>
+                                                    <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/community/${article_report.reportedArticle.community.community}/articles/${article_report.reportedArticle.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.articles.title"/>:</strong> <c:out value="${article_report.reportedArticle.title}"/></a></p>
                                                     <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${article_report.reportedArticle.owner}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.threads.author"/>:</strong> <c:out value="${article_report.reportedArticle.owner}"/></a></p>
                                                     <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${article_report.reportReason}"/></p>
 
@@ -372,7 +372,7 @@
                                             <c:forEach var="article_report" items="${article_reports}">
                                                 <div class="answer-report" id="<c:out value='${article_report.id}' />">
                                                     <div class="ar-body">
-                                                        <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/community/${article_report.reportedArticle.community.community}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.articles.title"/>:</strong> <c:out value="${article_report.reportedArticle.title}"/></a></p>
+                                                        <p class="reporting-title"><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/community/${article_report.reportedArticle.community.community}/articles/${article_report.reportedArticle.id}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.articles.title"/>:</strong> <c:out value="${article_report.reportedArticle.title}"/></a></p>
                                                         <p><a class="report-redirect-link" href="<c:out value='${pageContext.request.contextPath}/user/${article_report.reportedArticle.owner}'/>"><strong class="reports-titles"><spring:message code="page.admin.reports.articles.author"/>:</strong> <c:out value="${article_report.reportedArticle.owner}"/></a></p>
                                                         <p><strong class="reports-titles"><spring:message code="page.admin.reports.reason"/>:</strong> <c:out value="${thread_report.reportReason}"/></p>
 

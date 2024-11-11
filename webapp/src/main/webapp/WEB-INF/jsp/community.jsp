@@ -74,7 +74,7 @@
                         </a>
                     </c:when>
                     <c:when test="${hasUserRole}">
-                        <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}/create' />">
+                        <a href="<c:out value='${pageContext.request.contextPath}/community/${community.community}/createThread' />">
                             <button class="community-question-button"><spring:message code="community.create.thread" /></button>
                         </a>
                     </c:when>
