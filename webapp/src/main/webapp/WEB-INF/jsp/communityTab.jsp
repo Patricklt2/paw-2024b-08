@@ -54,6 +54,12 @@
             </div>
         </c:forEach>
 
+
+        <jsp:include page="components/paging.jsp" >
+            <jsp:param name="urlPath" value="community" />
+            <jsp:param name="totalPages" value="${communities.totalPages}" />
+            <jsp:param name="searchParam" value="page" />
+        </jsp:include>
     </div>
 </main>
 <jsp:include page="components/footer.jsp" />
