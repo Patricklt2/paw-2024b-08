@@ -173,7 +173,7 @@ public class UserJdbcDaoTest {
 
         userDao.removeUserCommunity(user, community);
 
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(em, "community_users",
+        Assert.assertEquals(0, JdbcTestUtils.countRowsInTableWhere(em, "community_users",
                 "user_id = " + user.getId() + " AND community_id = '" + community.getId() + "'"));
     }
 
