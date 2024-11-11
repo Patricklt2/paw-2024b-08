@@ -3,7 +3,6 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.models.EmailValidation;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.*;
@@ -22,11 +21,9 @@ public class EmailValidationJdbcDao implements EmailValidationDao {
         try {
             em.persist(data);
             em.flush();
-            em.refresh(data);
         } catch (PersistenceException e) {
             throw new InvalidEntryException("EmailValidation for user already exists.", e);
         }
-
 
         return data;
     }

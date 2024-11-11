@@ -7,7 +7,6 @@ import javax.persistence.*;
 
 import ar.edu.itba.paw.models.*;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
@@ -18,8 +17,10 @@ public class UserThreadJdbcDao implements UserThreadDao {
     private EntityManager em;
 
     @Override
-    public UserThread create(User user, String title, String body, List<Tag> tags, List<Image> attachments, Community community) {
-        final UserThread data = new UserThread(user, title, body, new HashSet<>(attachments), new HashSet<>(tags), community);
+    public UserThread create(User user, String title, String body, List<Tag> tags, List<Image> attachments,
+            Community community) {
+        final UserThread data = new UserThread(user, title, body, new HashSet<>(attachments), new HashSet<>(tags),
+                community);
         final UserThread.Persistable persistable = data.getPersistable();
 
         try {
@@ -28,7 +29,6 @@ public class UserThreadJdbcDao implements UserThreadDao {
         } catch (PersistenceException e) {
             throw new InvalidEntryException("Thread already exists", e);
         }
-
 
         return em.find(UserThread.class, persistable.getId());
     }
@@ -124,7 +124,8 @@ public class UserThreadJdbcDao implements UserThreadDao {
      * @return A list of paginated threads in the specified page.
      */
     @SuppressWarnings("unchecked")
-    private Pagination<UserThread> getByCommunityPaginatedSorted(final int pageNum, final int pageSize, Orders order, Community community) {
+    private Pagination<UserThread> getByCommunityPaginatedSorted(final int pageNum, final int pageSize, Orders order,
+            Community community) {
         final String query = String
                 .format("""
                         SELECT id
@@ -169,32 +170,38 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
-    public Pagination<UserThread> getByCommunityPaginatedCreatedAtAsc(final int pageNum, final int pageSize, Community community) {
+    public Pagination<UserThread> getByCommunityPaginatedCreatedAtAsc(final int pageNum, final int pageSize,
+            Community community) {
         return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.CreatedAtAsc, community);
     }
 
     @Override
-    public Pagination<UserThread> getByCommunityPaginatedCreatedAtDesc(final int pageNum, final int pageSize, Community community) {
+    public Pagination<UserThread> getByCommunityPaginatedCreatedAtDesc(final int pageNum, final int pageSize,
+            Community community) {
         return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.CreatedAtDesc, community);
     }
 
     @Override
-    public Pagination<UserThread> getByCommunityPaginatedAnswerCountAsc(final int pageNum, final int pageSize, Community community) {
+    public Pagination<UserThread> getByCommunityPaginatedAnswerCountAsc(final int pageNum, final int pageSize,
+            Community community) {
         return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.AnswerCountAsc, community);
     }
 
     @Override
-    public Pagination<UserThread> getByCommunityPaginatedAnswerCountDesc(final int pageNum, final int pageSize, Community community) {
+    public Pagination<UserThread> getByCommunityPaginatedAnswerCountDesc(final int pageNum, final int pageSize,
+            Community community) {
         return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.AnswerCountDesc, community);
     }
 
     @Override
-    public Pagination<UserThread> getByCommunityPaginatedHasSolutionAsc(final int pageNum, final int pageSize, Community community) {
+    public Pagination<UserThread> getByCommunityPaginatedHasSolutionAsc(final int pageNum, final int pageSize,
+            Community community) {
         return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.HasSolutionAsc, community);
     }
 
     @Override
-    public Pagination<UserThread> getByCommunityPaginatedHasSolutionDesc(final int pageNum, final int pageSize, Community community) {
+    public Pagination<UserThread> getByCommunityPaginatedHasSolutionDesc(final int pageNum, final int pageSize,
+            Community community) {
         return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.HasSolutionDesc, community);
     }
 
@@ -406,7 +413,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     public List<UserThread> searchByText(final String queryText, final boolean requireAllTerms) {
         String processedQueryStr = queryText.replaceAll("[^a-zA-Z0-9.\\s]", "").toLowerCase().trim();
 
-        if(processedQueryStr.isBlank()) {
+        if (processedQueryStr.isBlank()) {
             return List.of();
         }
 
@@ -535,7 +542,7 @@ public class UserThreadJdbcDao implements UserThreadDao {
     }
 
     @Override
-    public UserThread getRandomThreadInCommunity(final Community community){
+    public UserThread getRandomThreadInCommunity(final Community community) {
         final long total = (long) Objects
                 .requireNonNull(em.createQuery("""
                         SELECT COUNT(*)

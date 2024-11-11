@@ -5,7 +5,6 @@ import java.math.BigInteger;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
@@ -16,7 +15,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 
-import javax.persistence.EntityExistsException;
 import javax.persistence.PersistenceException;
 
 @Repository
@@ -273,7 +271,7 @@ public class UserAnswerJdbcDao implements UserAnswerDao {
         try {
             em.persist(data);
             em.flush();
-        }  catch (PersistenceException e) {
+        } catch (PersistenceException e) {
             throw new InvalidEntryException("Answer already hidden", e);
         }
     }
