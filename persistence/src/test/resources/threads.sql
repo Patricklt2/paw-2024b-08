@@ -1,4 +1,4 @@
--- Depends on users.sql, tags.sql, images.sql and reports.sql
+-- Depends on communities.sql, users.sql, tags.sql, images.sql and reports.sql
 
 INSERT INTO threads (id, user_id, title, body, created_at)
 VALUES (1, 1, 'No answer', 'Body', '1970-01-01 00:00:00');
@@ -18,8 +18,8 @@ VALUES (2, 1);
 INSERT INTO thread_reports (id, user_id, thread_id, report_reason, report_status, created_at)
 VALUES (3, 3, 2, 'I will bring chaos to this world', 3, '1970-01-01 00:00:00');
 
-INSERT INTO threads (id, user_id, title, body, created_at)
-VALUES (3, 1, '2 answers and 1 correct', 'Body with images and tags', '1970-01-01 00:00:01');
+INSERT INTO threads (id, user_id, title, body, created_at, community_id)
+VALUES (3, 1, '2 answers and 1 correct', 'Body with images and tags', '1970-01-01 00:00:01', 2);
 
 INSERT INTO thread_attachments (thread_id, image_id)
 VALUES (3, 1);
