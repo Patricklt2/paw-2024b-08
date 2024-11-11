@@ -157,9 +157,13 @@ public class UserThreadJpaDao implements UserThreadDao {
                             SELECT id
                             FROM threads_view
                             WHERE is_hidden = FALSE
+                                AND community_id = :communityId
                             GROUP BY id
                         ) AS useless
-                        """).getSingleResult())).longValue();
+                        """)
+                        .setParameter("communityId", community.getId())
+                        .getSingleResult()))
+                .longValue();
 
         return new Pagination<>(threads, pageNum, pageSize, total);
     }
