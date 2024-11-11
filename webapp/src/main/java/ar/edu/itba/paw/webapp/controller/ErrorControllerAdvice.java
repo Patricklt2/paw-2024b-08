@@ -35,6 +35,13 @@ public class ErrorControllerAdvice {
         return new ModelAndView("403");
     }
 
+    @RequestMapping("/unverified")
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    @ExceptionHandler(AccessDeniedException.class)
+    public ModelAndView unverified() {
+        return new ModelAndView("notVerified");
+    }
+
     @RequestMapping("/404")
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ExceptionHandler({
