@@ -61,6 +61,15 @@
     </init-param>
   </filter>
 
+  <filter>
+    <filter-name>StaticCacheFilter</filter-name>
+    <filter-class>ar.edu.itba.paw.webapp.config.StaticCacheFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>StaticCacheFilter</filter-name>
+    <url-pattern>/cached/*</url-pattern>
+  </filter-mapping>
+
   <servlet>
     <servlet-name>default</servlet-name>
     <servlet-class>org.apache.catalina.servlets.DefaultServlet</servlet-class>
@@ -77,6 +86,10 @@
   <servlet-mapping>
     <servlet-name>default</servlet-name>
     <url-pattern>/_app/*</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/cached/*</url-pattern>
   </servlet-mapping>
 
   <servlet>
