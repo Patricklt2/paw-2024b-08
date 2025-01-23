@@ -11,7 +11,7 @@ export type Roles = 'USER' | 'ADMIN' | 'ROOT-ADMIN' | 'BLOCKED';
 export type Languages = 'es' | 'en';
 
 export type ResourceLink<
-	Type extends Resources,
+	Type extends Resources = Resources,
 	ID extends string = string
 > = `/api/v1/${Type}/${ID}`;
 
