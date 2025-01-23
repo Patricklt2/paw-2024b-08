@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as m from '$lib/paraglide/messages.js';
-	import { changeLanguage } from '$lib/i18n.svelte';
+	import { changeLanguage } from '$lib/modules/i18n.svelte';
 </script>
 
 <h1>{m.hello_world({ name: 'SvelteKit User' })}</h1>
