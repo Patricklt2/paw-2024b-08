@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Here you import the component you want to test
 	import Thread from '$lib/components/thread.svelte';
+	import Component from './component.svelte';
 
 	let inputs = $state({}) as Record<string, string>;
 
@@ -8,8 +9,8 @@
 		Object.fromEntries(Object.entries(inputs).map(([key, value]) => [key, eval(`(${value})`)]))
 	);
 
-	let width = $state(100);
-	let height = $state(100);
+	let width = $state(80);
+	let height = $state(60);
 
 	let key = $state(false);
 	let hide = $state(false);
@@ -32,22 +33,17 @@
 	}
 </script>
 
-{#snippet component()}
-	{/* @ts-ignore */ null}
-	<!-- You only need to change this name to the component you want to test -->
-	<Thread {...variables} />
-{/snippet}
-
 {#snippet try_catch()}
 	<div
-		class="flex {hide
-			? 'h-screen'
-			: 'h-full'} w-full items-center justify-center rounded-xl bg-gray-200 {hide ? 'p-0' : 'p-16'}"
+		class:h-screen={hide}
+		class:h-full={!hide}
+		class:p-16={!hide}
+		class="flex w-full items-center justify-center rounded-xl bg-gray-200"
 	>
-		<div bind:this={box} style:width={width + '%'} style:height={height + '%'}>
+		<div bind:this={box} style:width={width + 'vw'} style:height={height + 'vh'}>
 			{#key key}
 				<svelte:boundary>
-					{@render component()}
+					<Component {...variables} />
 
 					{#snippet failed(error, reset)}
 						<div class="flex flex-col items-center justify-center gap-4">
@@ -65,8 +61,8 @@
 <svelte:body onkeydown={toggle_hide} />
 
 {#if !hide}
-	<div class="flex h-screen w-screen flex-col items-center justify-center p-8 pt-2">
-		<div class="flex h-full max-h-40 w-full items-center justify-around gap-4">
+	<div class="flex min-h-screen w-screen flex-col items-center justify-start gap-4 p-8 py-2">
+		<div class="flex h-32 w-full items-center justify-around gap-4">
 			<div class="flex h-full w-2/3 flex-wrap items-center justify-evenly overflow-y-auto">
 				{#each Object.keys(inputs) as name}
 					<div class="flex w-1/4 flex-col p-1">
@@ -90,10 +86,13 @@
 					>
 				</div>
 			</div>
-			<div class="flex h-full w-1/3 min-w-12 flex-col justify-center gap-4">
+			<div
+				class="flex h-full w-1/3 min-w-12 flex-col justify-center gap-4"
+				title="% of screen width"
+			>
 				<div class="flex w-full flex-col gap-2">
 					<label for="width" class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
-						Width {width}% ({box?.offsetWidth}px +- 10px)
+						Width {width}vw ({box?.offsetWidth}px +- 10px)
 					</label>
 					<input
 						id="width"
@@ -102,13 +101,14 @@
 						class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-gray-200 dark:bg-gray-700"
 					/>
 				</div>
-				<div class="flex w-full flex-col gap-2">
+				<div class="flex w-full flex-col gap-2" title="% of screen height">
 					<label for="height" class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
-						Height {height}% ({box?.offsetHeight}px +- 10px)
+						Height {height}vh ({box?.offsetHeight}px +- 10px)
 					</label>
 					<input
 						id="height"
 						type="range"
+						max={200}
 						bind:value={height}
 						class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-gray-200 dark:bg-gray-700"
 					/>
