@@ -12,7 +12,7 @@
 
 	let key = $state(false);
 
-	let box: HTMLDivElement;
+	let box: HTMLDivElement | null = $state(null);
 
 	function add() {
 		const name = prompt('Variable name');
@@ -53,7 +53,7 @@
 		<div class="flex h-full w-1/3 min-w-12 flex-col justify-center gap-4">
 			<div class="flex w-full flex-col gap-2">
 				<label for="width" class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
-					Width {width}%
+					Width {width}% ({box?.clientWidth}px)
 				</label>
 				<input
 					id="width"
@@ -64,7 +64,7 @@
 			</div>
 			<div class="flex w-full flex-col gap-2">
 				<label for="height" class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
-					Height {height}%
+					Height {height}% ({box?.clientHeight}px)
 				</label>
 				<input
 					id="height"
@@ -80,22 +80,23 @@
 			class="flex items-center justify-center rounded-xl bg-gray-200 p-24"
 			style:width={width + '%'}
 			style:height={height + '%'}
-			bind:this={box}
 		>
-			{#key key}
-				<svelte:boundary>
-					{/* @ts-ignore */ null}
-					<Thread {...variables} />
+			<div class="h-full w-full" bind:this={box}>
+				{#key key}
+					<svelte:boundary>
+						{/* @ts-ignore */ null}
+						<Thread {...variables} />
 
-					{#snippet failed(error, reset)}
-						<div class="flex flex-col items-center justify-center gap-4">
-							<p>Something went wrong:</p>
-							<pre>{error}</pre>
-							<button onclick={reset}>oops! try again</button>
-						</div>
-					{/snippet}
-				</svelte:boundary>
-			{/key}
+						{#snippet failed(error, reset)}
+							<div class="flex flex-col items-center justify-center gap-4">
+								<p>Something went wrong:</p>
+								<pre>{error}</pre>
+								<button onclick={reset}>oops! try again</button>
+							</div>
+						{/snippet}
+					</svelte:boundary>
+				{/key}
+			</div>
 		</div>
 	</div>
 </div>
