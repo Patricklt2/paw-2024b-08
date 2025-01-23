@@ -1,12 +1,17 @@
 <script lang="ts">
+	import { base } from '$app/paths';
 	import type * as API from '$lib/types/api';
 
 	interface PageProps {
 		thread: API.Thread;
-		metadata: API.ThreadMetadata;
 	}
 
-	let { thread, metadata }: PageProps = $props();
+	let { thread }: PageProps = $props();
+
+	let user: API.User = $derived(fetch(`${base}/${thread.user}`).then((res) => res.json()));
+	let meta: API.ThreadMetadata = $derived(
+		fetch(`${base}/${thread.user}`).then((res) => res.json())
+	);
 </script>
 
 <div data-thread class="flex h-full w-full flex-row rounded-md bg-white p-4 shadow-md">
