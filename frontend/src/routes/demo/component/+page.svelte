@@ -14,6 +14,7 @@
 
 	let key = $state(false);
 	let hide = $state(false);
+	let min = $state(false);
 
 	let box: HTMLDivElement | null = $state(null);
 
@@ -40,7 +41,12 @@
 		class:p-16={!hide}
 		class="flex w-full items-center justify-center rounded-xl bg-gray-200"
 	>
-		<div bind:this={box} style:width={width + 'vw'} style:height={height + 'vh'}>
+		<div
+			bind:this={box}
+			style:width={width + 'vw'}
+			style:height={!min ? height + 'vh' : ''}
+			style:min-height={min ? height + 'vh' : ''}
+		>
 			{#key key}
 				<svelte:boundary>
 					<Component {...variables} />
@@ -102,9 +108,12 @@
 					/>
 				</div>
 				<div class="flex w-full flex-col gap-2" title="% of screen height">
-					<label for="height" class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
-						Height {height}vh ({box?.offsetHeight}px +- 10px)
-					</label>
+					<div class="mb-2 flex items-center gap-2">
+						<input type="checkbox" bind:checked={min} title="Min" />
+						<label for="height" class="block text-sm font-medium text-gray-900 dark:text-white">
+							{min ? 'Min' : ''} Height {height}vh ({box?.offsetHeight}px +- 10px)
+						</label>
+					</div>
 					<input
 						id="height"
 						type="range"
