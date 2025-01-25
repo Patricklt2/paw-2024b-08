@@ -4,14 +4,14 @@
 	import { request } from '$lib/modules/api';
 	import { base } from '$app/paths';
 
-	interface PageProps {
-		// Whether to show a preview of the thread (shorter body)
+	interface Params {
+		/** Whether to show a preview of the thread (shorter body) */
 		preview: boolean;
-		// The thread to display (undefined if loading)
-		thread?: API.Thread;
+		/** The thread to display (undefined or null if loading) */
+		thread?: API.Thread | null;
 	}
 
-	let { thread, preview = false }: PageProps = $props();
+	let { thread, preview = false }: Params = $props();
 
 	const hang = new Promise(() => null);
 	let user = $derived(thread ? request<API.User>(thread.user) : null);
