@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type * as API from '$lib/types/api';
 
+	import UserBox from './UserBox.svelte';
+
 	import { request } from '$lib/modules/api';
 	import { base } from '$app/paths';
 
@@ -95,20 +97,16 @@
 	</div>
 	<div class="col-span-2 col-start-2 row-start-3">
 		<div class="flex h-full w-full flex-col items-end justify-center">
-			<!-- TODO: Rather than using thread for availability, {#await user}
-				
-			{:then } 
-				
-			{/await} -->
 			{#if !thread}
-				<div
-					class="flex h-full w-full items-center justify-center gap-4 py-2 motion-safe:animate-pulse"
-				>
-					<div class="h-3 w-full rounded-full bg-gray-200 dark:bg-gray-700"></div>
-					<div class="h-11 w-16 rounded-full bg-gray-200 dark:bg-gray-700"></div>
-				</div>
+				<UserBox />
 			{:else}
-				{new Date().toLocaleDateString()}
+				{@const subtitle = new Date(thread.created_at).toLocaleDateString()}
+
+				{#await user}
+					<UserBox {subtitle} />
+				{:then user}
+					<UserBox {user} {subtitle} />
+				{/await}
 			{/if}
 		</div>
 	</div>
