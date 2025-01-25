@@ -1,6 +1,4 @@
 <script lang="ts">
-	// Here you import the component you want to test
-	import Thread from '$lib/components/thread.svelte';
 	import Component from './component.svelte';
 
 	let inputs = $state({}) as Record<string, string>;
