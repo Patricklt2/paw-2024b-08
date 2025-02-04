@@ -1,6 +1,6 @@
 <script>
 	// Import here the component you want to test
-	import Thread from '$lib/components/thread.svelte';
+	import Thread from '$lib/components/Thread.svelte';
 
 	const variables = $props();
 </script>
