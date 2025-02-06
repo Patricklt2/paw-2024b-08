@@ -8,7 +8,7 @@
 	import Tag from './Tag.svelte';
 
 	interface Params {
-		/** Whether to show a preview of the thread (shorter body) */
+		/** Whether to show a preview of the thread (shorter body and linked) */
 		preview: boolean;
 		/** The thread to display (undefined or null if loading) */
 		thread?: API.Thread | null;
