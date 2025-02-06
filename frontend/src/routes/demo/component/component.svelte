@@ -1,9 +1,8 @@
 <script>
 	// Import here the component you want to test
-	import Thread from '$lib/components/Thread.svelte';
+	import Component from '$lib/components/Thread.svelte';
 
 	const variables = $props();
 </script>
 
-<!-- You only need to change the component name to the one you want to test -->
-<Thread {...variables} />
+<Component {...variables} />
