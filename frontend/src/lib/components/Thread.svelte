@@ -3,6 +3,7 @@
 
 	import UserBox from './UserBox.svelte';
 
+	import * as m from '$lib/paraglide/messages.js';
 	import { request } from '$lib/modules/api';
 	import { base } from '$app/paths';
 	import Tag from './Tag.svelte';
@@ -114,6 +115,8 @@
 						<UserBox {subtitle} />
 					{:then user}
 						<UserBox {user} {subtitle} />
+					{:catch error}
+						<UserBox subtitle={`${m.error()} ${error}`} />
 					{/await}
 				{/if}
 			</div>
