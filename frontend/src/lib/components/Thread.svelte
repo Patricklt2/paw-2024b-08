@@ -5,6 +5,7 @@
 
 	import { request } from '$lib/modules/api';
 	import { base } from '$app/paths';
+	import Tag from './Tag.svelte';
 
 	interface Params {
 		/** Whether to show a preview of the thread (shorter body) */
@@ -89,9 +90,9 @@
 		{/if}
 	</div>
 	<div class="row-start-3">
-		<div class="flex h-full w-full items-center gap-2 pl-2">
+		<div class="flex h-full w-full items-center gap-2 pl-4">
 			{#each thread?.tags ?? [] as tag}
-				<span class="rounded border bg-blue-300">{tag}</span>
+				<Tag {tag} />
 			{/each}
 		</div>
 	</div>
