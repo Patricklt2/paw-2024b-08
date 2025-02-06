@@ -4,6 +4,7 @@ let renderKey: string | null = $state(null);
 
 runtime.defineSetLocale(function (newLocale) {
 	localStorage.setItem('locale', newLocale);
+	document.documentElement.lang = newLocale;
 	return (renderKey = newLocale);
 });
 
