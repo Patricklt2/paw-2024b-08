@@ -9,9 +9,7 @@ runtime.defineSetLocale(function (newLocale) {
 
 runtime.defineGetLocale(function () {
 	const lang = localStorage.getItem('locale') || navigator.language;
-	return runtime.isAvailableLocale(lang)
-		? (lang as runtime.AvailableLanguageTag)
-		: runtime.baseLocale;
+	return runtime.isLocale(lang) ? lang : runtime.baseLocale;
 });
 
 /**

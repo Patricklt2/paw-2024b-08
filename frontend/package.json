@@ -18,7 +18,7 @@
 	"devDependencies": {
 		"@eslint/compat": "^1.2.5",
 		"@eslint/js": "^9.18.0",
-		"@inlang/paraglide-js": "^2.0.0-beta.7",
+		"@inlang/paraglide-js": "^2.0.0-beta.16",
 		"@playwright/test": "^1.45.3",
 		"@sveltejs/adapter-static": "^3.0.6",
 		"@sveltejs/kit": "^2.16.1",
