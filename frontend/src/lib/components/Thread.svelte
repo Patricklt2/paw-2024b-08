@@ -65,7 +65,7 @@
 			/>
 		</svg>
 	</div>
-	<div class="col-span-full row-start-2 w-full pl-4">
+	<div class="col-span-full row-start-2 w-full px-4">
 		{#if !thread}
 			<div class="flex h-full flex-col justify-center gap-2 pr-4 motion-safe:animate-pulse">
 				<div class="h-3 w-full rounded-full bg-gray-200 dark:bg-gray-700"></div>
@@ -74,7 +74,7 @@
 			</div>
 		{:else if preview}
 			<div class="relative h-full overflow-hidden">
-				<p class="ml-2 h-full overflow-y-hidden break-words">
+				<p class="ml-2 h-full overflow-y-hidden text-lg/tight break-words">
 					{thread.body}
 				</p>
 				<div class="blurrer absolute bottom-0 w-full">
@@ -84,7 +84,7 @@
 				</div>
 			</div>
 		{:else}
-			<p class="h-full break-words">
+			<p class="h-full text-lg/tight break-words">
 				{thread.body}
 			</p>
 		{/if}
