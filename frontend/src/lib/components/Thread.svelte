@@ -23,9 +23,10 @@
 
 {#if preview}
 	<a
-		href="{base}/thread/{thread?.id}"
+		href={thread ? `${base}/thread/${thread.id}` : '#'}
 		class="thread grid h-full w-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg"
 		style:--body-size="minmax(auto, 6rem)"
+		aria-disabled={!thread}
 	>
 		{@render inner()}
 	</a>
