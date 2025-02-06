@@ -2,7 +2,7 @@
 	import type * as API from '$lib/types/api';
 
 	import * as m from '$lib/paraglide/messages.js';
-	import { request } from '$lib/modules/api';
+	import { request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 
 	interface Params {
