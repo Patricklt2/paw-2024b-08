@@ -46,7 +46,16 @@
 				<div class="h-3 w-3/5 rounded-full bg-gray-200 dark:bg-gray-700"></div>
 			</div>
 		{:else}
-			<h3 class="overflow-hidden text-lg font-bold break-words">{thread.title}</h3>
+			<div class="flex gap-4">
+				<img
+					src="{base}/cached/ticks/{thread.correct ? 'solved' : 'pending'}.png"
+					alt={thread.correct ? 'Solved' : 'Pending'}
+					class="mt-2 size-8"
+				/>
+				<h3 class="overflow-hidden pt-2 text-2xl font-bold break-words text-sky-800">
+					{thread.title}
+				</h3>
+			</div>
 		{/if}
 	</div>
 	<div class="col-start-3 flex justify-end">
