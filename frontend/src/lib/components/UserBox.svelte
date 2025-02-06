@@ -40,7 +40,7 @@
 			{/if}
 		</div>
 		<a href={user_site}>
-			<img src={user.image} alt={username} class="size-10 rounded-full" />
+			<img src={user.image} alt={username} class="size-10 rounded-full object-cover" />
 		</a>
 	{/if}
 </div>
