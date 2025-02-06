@@ -54,7 +54,7 @@
 				{@const type = key as 'followers' | 'threads' | 'articles'}
 
 				{#snippet pill(data?: string)}
-					<span class="rounded-full bg-white px-1.5 font-bold text-nowrap text-clip">
+					<span class="rounded-full bg-white px-2 font-bold text-nowrap text-clip">
 						{data}
 					</span>
 				{/snippet}
