@@ -1,4 +1,29 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
-	"hello_world": "¡Hola, {name} desde es!"
+	"hello_world": "¡Hola, {name} desde es!",
+
+	"loading": "Cargando...",
+	"error": "¡Error!",
+
+	"community_chip_followers": {
+		"match": {
+			"count=0": "Sin seguidores",
+			"count=1": "1 seguidor",
+			"count=*": "{count} seguidores"
+		}
+	},
+	"community_chip_threads": {
+		"match": {
+			"count=0": "Sin posts",
+			"count=1": "1 post",
+			"count=*": "{count} posts"
+		}
+	},
+	"community_chip_articles": {
+		"match": {
+			"count=0": "Sin artículos",
+			"count=1": "1 artículo",
+			"count=*": "{count} artículos"
+		}
+	}
 }
