@@ -1,12 +1,12 @@
 <script lang="ts">
 	import type * as API from '$lib/types/api';
 
+	import Tag from './Tag.svelte';
 	import UserBox from './UserBox.svelte';
 
 	import * as m from '$lib/paraglide/messages.js';
 	import { request } from '$lib/modules/api';
 	import { base } from '$app/paths';
-	import Tag from './Tag.svelte';
 
 	interface Params {
 		/** Whether to show a preview of the thread (shorter body and linked) */
