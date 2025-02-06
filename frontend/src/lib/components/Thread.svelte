@@ -16,9 +16,8 @@
 
 	let { thread, preview = false }: Params = $props();
 
-	const hang = new Promise(() => null);
-	let user = $derived(thread ? request<API.User>(thread.user) : null);
-	let meta = $derived(thread ? request<API.ThreadMetadata>(thread.meta) : hang);
+	let user = $derived(request<API.User>(thread?.user ?? null));
+	let meta = $derived(request<API.ThreadMetadata>(thread?.meta ?? null));
 </script>
 
 {#if preview}
