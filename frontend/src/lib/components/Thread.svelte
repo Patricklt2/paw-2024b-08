@@ -38,7 +38,7 @@
 {/if}
 
 {#snippet inner()}
-	<div class="thread grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg">
+	<article class="thread grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg">
 		<div class="col-span-2 w-full px-4">
 			{#if !thread}
 				<div class="flex h-full flex-col justify-center gap-4 py-2 motion-safe:animate-pulse">
@@ -121,7 +121,7 @@
 				{/if}
 			</div>
 		</div>
-	</div>
+	</article>
 {/snippet}
 
 <style>
