@@ -1,4 +1,5 @@
 import forms from '@tailwindcss/forms';
+import prose from '@tailwindcss/typography';
 import type { Config } from 'tailwindcss';
 
 export default {
@@ -8,5 +9,5 @@ export default {
 		extend: {}
 	},
 
-	plugins: [forms]
+	plugins: [forms, prose]
 } satisfies Config;
