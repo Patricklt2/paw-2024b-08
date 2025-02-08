@@ -9,7 +9,7 @@
 .carta-input,
 .carta-font-code,
 .carta-renderer {
-	@apply !h-full !min-h-none;
+	@apply !h-full !min-h-auto;
 }
 
 .carta-editor {
