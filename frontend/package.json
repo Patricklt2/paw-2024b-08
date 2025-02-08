@@ -23,6 +23,7 @@
 		"@sveltejs/adapter-static": "^3.0.6",
 		"@sveltejs/kit": "^2.16.1",
 		"@sveltejs/vite-plugin-svelte": "^5.0.3",
+		"@tailwindcss/typography": "^0.5.16",
 		"@tailwindcss/vite": "^4.0.0",
 		"autoprefixer": "^10.4.20",
 		"eslint": "^9.18.0",
@@ -41,6 +42,12 @@
 		"vitest": "^3.0.3"
 	},
 	"dependencies": {
-		"@tailwindcss/forms": "^0.5.9"
+		"@cartamd/plugin-attachment": "^4.1.1",
+		"@cartamd/plugin-code": "^4.0.6",
+		"@cartamd/plugin-emoji": "^4.2.1",
+		"@cartamd/plugin-slash": "^4.1.2",
+		"@tailwindcss/forms": "^0.5.9",
+		"carta-md": "^4.6.7",
+		"isomorphic-dompurify": "^2.21.0"
 	}
 }
