@@ -1,34 +1,50 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.ImageService;
-
+import ar.edu.itba.paw.webapp.dto.ImageDto;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import javax.validation.Valid;
+import javax.ws.rs.*;
 import org.springframework.http.MediaType;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
+import javax.ws.rs.core.Context;
 
-import org.springframework.web.bind.annotation.ResponseBody;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.UriInfo;
+import java.net.URI;
 
-@Controller
+@Path("images")
+@Component
 public class ImageController {
-    private final ImageService is;
 
     @Autowired
-    public ImageController(final ImageService is) {
-        this.is = is;
-    }
+    private ImageService imageService;
 
-    @RequestMapping(path = "/api/images/{id:\\d+}", produces = MediaType.IMAGE_JPEG_VALUE)
-    public @ResponseBody byte[] get(@PathVariable long id) {
-        final Image image = is.findById(id);
+    @Context
+    private UriInfo uriInfo;
 
-        if (image == null) {
-            throw new NotFoundException("Image", null);
+    @GET
+    @Path("/{id}")
+    @Produces(MediaType.IMAGE_JPEG_VALUE)
+    public Response getImage(@PathParam("id") long id) {
+        final Image image = imageService.findById(id);
+
+        if(image == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
         }
 
-        return image.getContent();
+        return Response.ok(image.getContent()).build();
+    }
+
+    @POST
+    @Path("/")
+    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Response createImage(@Valid ImageDto imageDto) {
+        final Image image = imageService.create(imageDto.getAttachmentsBytes());
+        final URI uri = uriInfo.getAbsolutePathBuilder().path(String.valueOf(image.getId())).build();
+
+        return Response.created(uri).build();
     }
 }
