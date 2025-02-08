@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { send } from '$lib/modules/api.svelte';
+
 	import { Carta, MarkdownEditor, Markdown } from 'carta-md';
 	import { code } from '@cartamd/plugin-code';
 	import { emoji } from '@cartamd/plugin-emoji';
@@ -23,7 +25,20 @@
 				supportedMimeTypes: ['image/png', 'image/jpeg', 'image/gif'],
 				async upload(file) {
 					console.log('Uploading file:', file);
-					return 'http://pawserver.it.itba.edu.ar/paw-2024b-08/api/images/11';
+
+					const body = new FormData();
+					body.append('image', file);
+
+					try {
+						const response = await send.auth('/api/v1/images' {
+							method: 'POST',
+							body
+						});
+
+						return response.text();
+					} catch (e) {
+						console.error('Ups', e);
+					}
 				}
 			})
 		]
