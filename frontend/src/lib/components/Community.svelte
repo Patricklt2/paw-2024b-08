@@ -24,18 +24,18 @@
 </script>
 
 {#if linked}
-	<a href={community ? `${base}/community/${community.name}` : '#'} class="h-full w-full">
+	<a href={community ? `${base}/community/${community.name}` : '#'} class="size-full">
 		{@render inner()}
 	</a>
 {:else}
-	<div class="contents h-full w-full">
+	<div class="contents size-full">
 		{@render inner()}
 	</div>
 {/if}
 
 {#snippet inner()}
 	<div
-		class="community grid h-full w-full gap-x-2 rounded-lg bg-gradient-to-b from-sky-800 from-50% to-white to-50% p-4"
+		class="community grid size-full gap-x-2 rounded-lg bg-gradient-to-b from-sky-800 from-50% to-white to-50% p-4"
 	>
 		<div class="row-span-2 flex size-full items-center justify-center rounded-lg bg-white p-1.5">
 			<img
