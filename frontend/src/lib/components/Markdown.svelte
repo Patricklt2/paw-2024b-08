@@ -1,23 +1,3 @@
-<!-- <script lang="ts">
-	import DOMPurify from 'isomorphic-dompurify';
-	import { marked } from 'marked';
-
-	import 'github-markdown-css/github-markdown.css';
-
-	interface Params {
-		/** The markdown content */
-		input: string;
-	}
-
-	let { input }: Params = $props();
-</script>
-
-<div class="markdown-body size-full">
-	{#await marked.parse(input) then md}
-		{@html DOMPurify.sanitize(md)}
-	{/await}
-</div> -->
-
 <script lang="ts">
 	import { Carta, MarkdownEditor, Markdown } from 'carta-md';
 	import { code } from '@cartamd/plugin-code';
