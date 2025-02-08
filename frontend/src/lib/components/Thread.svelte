@@ -93,6 +93,8 @@
 					</div>
 				</div>
 			{:else}
+				{@const value = `${thread.body}\n\n${thread.images.map((url, i) => `![${i}](${url})`).join('\n')}`}
+
 				<p class="h-full text-lg/tight break-words">
 					<Markdown {value} />
 				</p>
