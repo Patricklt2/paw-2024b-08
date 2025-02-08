@@ -5,6 +5,9 @@
 	"loading": "Loading...",
 	"error": "Error!",
 
+	"follow": "Follow",
+	"following": "Following",
+
 	"community_chip_followers": {
 		"match": {
 			"count=0": "No followers",

@@ -2,7 +2,7 @@
 	import type * as API from '$lib/types/api';
 
 	import * as m from '$lib/paraglide/messages.js';
-	import { request } from '$lib/modules/api.svelte';
+	import { request, send } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 
 	interface Params {
@@ -18,7 +18,25 @@
 		onfollow: (follow: boolean) => void;
 	}
 
-	let { community, linked = false }: Params = $props();
+	let { community, linked = false, onfollow }: Params = $props();
+
+	/**
+	 * Null: Loading
+	 * True: Following
+	 * False: Not following
+	 */
+	let follows: Promise<boolean | null> = $derived.by(async () => {
+		if (!community) return null;
+
+		try {
+			await send.auth(`/api/v1/communities/${community.name}/subscriptions`);
+		} catch (error) {
+			if (error === 404) return false;
+			throw error;
+		}
+
+		return true;
+	});
 
 	let meta = $derived(request<API.CommunityMetadata>(community?.meta ?? null));
 </script>
@@ -50,16 +68,26 @@
 			</h3>
 		</div>
 		<div class="col-start-3 row-start-1 flex items-end gap-2 py-4">
+			{#snippet pill(data?: string, onclick?: () => void)}
+				{@const css = 'rounded-full bg-white px-2 font-bold text-nowrap text-clip'}
+
+				{#if onclick}
+					<button
+						{onclick}
+						class="{css} cursor-pointer transition-colors duration-300 hover:bg-slate-900 hover:text-white"
+					>
+						{data}
+					</button>
+				{:else}
+					<span class={css}>
+						{data}
+					</span>
+				{/if}
+			{/snippet}
+
 			{#each ['followers', 'threads', 'articles'] as key}
 				{@const type = key as 'followers' | 'threads' | 'articles'}
 
-				{#snippet pill(data?: string)}
-					<span class="rounded-full bg-white px-2 font-bold text-nowrap text-clip">
-						{data}
-					</span>
-				{/snippet}
-
-				<!-- TODO: Traducir -->
 				{#await meta}
 					{@render pill(m.loading())}
 				{:then data}
@@ -68,6 +96,18 @@
 					{@render pill(`${m.error()} ${error}`)}
 				{/await}
 			{/each}
+
+			{#await follows}
+				{@render pill(m.loading())}
+			{:then following}
+				{#if following === null}
+					{@render pill(m.loading())}
+				{:else}
+					{@render pill(following ? m.following() : m.follow(), () => onfollow(!following))}
+				{/if}
+			{:catch error}
+				{@render pill(`${m.error()} ${error}`)}
+			{/await}
 		</div>
 		<p class="col-span-2 col-start-2 row-start-2 p-2">{community?.description}</p>
 	</div>
