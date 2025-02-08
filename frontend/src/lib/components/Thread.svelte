@@ -86,8 +86,8 @@
 						{thread.body}
 					</p>
 					<div class="blurrer absolute bottom-0 w-full">
-						{#each new Array(20).fill(null).map((_, i) => (i + 1) * 0.1) as blur}
-							<div class="h-1 w-[110%]" style:--blur="{blur}px"></div>
+						{#each { length: 20 }, i}
+							<div class="h-1 w-[110%]" style:--blur="{(i + 1) * 0.1}px"></div>
 						{/each}
 					</div>
 				</div>
