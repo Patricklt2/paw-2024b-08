@@ -134,4 +134,12 @@ public class UserArticleServiceImpl implements UserArticleService {
         LOGGER.debug("Getting articles for community {} in page {} > order created at desc", community, pageNum);
         return userArticleDao.getByCommunityPaginatedCreatedAtDesc(community, pageNum, pageSize);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserArticle> searchArticlesByText(String query) {
+        LOGGER.debug("Searching for articles query:{}", query);
+
+        return userArticleDao.searchArticlesByText(query);
+    }
 }

@@ -167,4 +167,30 @@ public class CommunityJpaDao implements CommunityDao {
             throw new InvalidEntryException("Community does not exist", e);
         }
     }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<Community> searchCommunitiesByText(final String query){
+        String processedQueryStr = query.toLowerCase().trim()
+                .replaceAll("[^a-zA-Z0-9.\\s]", "");
+
+        if (processedQueryStr.isBlank()) {
+            return List.of();
+        }
+
+        processedQueryStr = processedQueryStr.replaceAll("\\s+", ":* | ") + ":*";
+
+        return em.createNativeQuery("""
+                SELECT *
+                FROM communities_view c
+                WHERE to_tsquery('english', :query) @@ to_tsvector('english', community)
+                ORDER BY ts_rank_cd(
+                    to_tsvector('english', c.community),
+                    to_tsquery('english', :query)
+                ) DESC, c.community
+                """, Community.class)
+                .setParameter("query", processedQueryStr)
+                .setMaxResults(15)
+                .getResultList();
+    }
 }

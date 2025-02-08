@@ -140,4 +140,12 @@ public class CommunityServiceImpl implements CommunityService {
             LOGGER.warn("Community {} does not exist, gracefully ignoring", community.getId());
         }
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Community> searchCommunitiesByText(String query) {
+        LOGGER.debug("Searching for communities query:{}", query);
+
+        return communityDao.searchCommunitiesByText(query);
+    }
 }

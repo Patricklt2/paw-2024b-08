@@ -422,6 +422,41 @@ public class UserThreadJpaDao implements UserThreadDao {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
+    public List<UserThread> searchByTextAndTags(final String queryText, final List<Long> tags, final boolean requireAllTerms){
+        String processedQueryStr = queryText.replaceAll("[^a-zA-Z0-9.\\s]", "").toLowerCase().trim();
+
+        if (processedQueryStr.isBlank()) {
+            return List.of();
+        }
+
+        if (!requireAllTerms) {
+            processedQueryStr = processedQueryStr
+                    .replaceAll("\\s+", ":* | ") + ":*";
+        } else {
+            processedQueryStr = processedQueryStr
+                    .replaceAll("\\s+", ":* & ") + ":*";
+        }
+
+        return em.createNativeQuery("""
+                SELECT *
+                FROM threads_view
+                LEFT JOIN thread_tags tt ON id = tt.thread_id
+                WHERE to_tsquery('english', :query) @@ to_tsvector('english', title || ' ' || body)
+                    AND is_hidden = FALSE
+                    AND tt.tag_id IN ( :tags )
+                ORDER BY ts_rank_cd(
+                    to_tsvector('english', title || ' ' || body),
+                    to_tsquery('english', :query)
+                ) DESC
+                """, UserThread.class)
+                .setParameter("query", processedQueryStr)
+                .setMaxResults(10)
+                .getResultList();
+    }
+
+
+    @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {
         try {
             em.merge(thread.getPersistable().setCorrect(answer));

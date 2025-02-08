@@ -101,4 +101,12 @@ public interface CommunityService {
      * @throws IllegalArgumentException if the community is invalid.
      */
     void deleteCommunity(final Community community);
+
+    /**
+     * Returns a list of partial matches on communities by name in the DB
+     *
+     * @param query The community or communities to search for
+     * @return A list of the found Communities
+     */
+    List<Community> searchCommunitiesByText(final String query);
 }

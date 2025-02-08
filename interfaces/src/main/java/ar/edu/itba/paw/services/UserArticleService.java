@@ -78,4 +78,12 @@ public interface UserArticleService {
      */
     Pagination<UserArticle> getByCommunityPaginatedCreatedAtDesc(final Community community,
             final int pageNum, final int pageSize);
+
+    /**
+     * Returns a list of partial matches on Articles by name in the Service
+     *
+     * @param query The Article or Articles to search for
+     * @return A list of the found Articles
+     */
+    List<UserArticle> searchArticlesByText(final String query);
 }
