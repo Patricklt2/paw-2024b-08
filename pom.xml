@@ -25,6 +25,7 @@
     <hibernate-validator.version>6.2.4.Final</hibernate-validator.version>
     <thymeleaf.version>3.1.2.RELEASE</thymeleaf.version>
     <commons-fileupload.version>1.3.2</commons-fileupload.version>
+    <jersey.version>2.43</jersey.version>
 
     <junit.version>4.13.2</junit.version>
     <mockito-core.version>2.25.1</mockito-core.version>
@@ -237,6 +238,44 @@
         <artifactId>logback-ext-spring</artifactId>
         <version>${org.logback-extensions.version}</version>
         <scope>runtime</scope>
+      </dependency>
+
+      <!-- JERSEY -->
+      <dependency>
+        <groupId>org.glassfish.jersey.containers</groupId>
+        <artifactId>jersey-container-servlet-core</artifactId>
+        <version>${jersey.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>org.glassfish.jersey.ext</groupId>
+        <artifactId>jersey-spring5</artifactId>
+        <version>${jersey.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>org.glassfish.jersey.core</groupId>
+        <artifactId>jersey-server</artifactId>
+        <version>${jersey.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>javax.validation</groupId>
+            <artifactId>validation-api</artifactId>
+          </exclusion>
+        </exclusions>
+      </dependency>
+
+      <!-- JERSEY JSON -->
+      <dependency>
+        <groupId>org.glassfish.jersey.media</groupId>
+        <artifactId>jersey-media-moxy</artifactId>
+        <version>${jersey.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>org.glassfish.jersey.media</groupId>
+        <artifactId>jersey-media-jaxb</artifactId>
+        <version>${jersey.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
