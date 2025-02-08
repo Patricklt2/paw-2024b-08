@@ -24,20 +24,20 @@
 {#if preview}
 	<a
 		href={thread ? `${base}/thread/${thread.id}` : '#'}
-		class="h-full w-full"
+		class="size-full"
 		style:--body-size="minmax(auto, 6rem)"
 		aria-disabled={!thread}
 	>
 		{@render inner()}
 	</a>
 {:else}
-	<div class="contents h-full w-full" style:--body-size="1fr">
+	<div class="contents size-full" style:--body-size="1fr">
 		{@render inner()}
 	</div>
 {/if}
 
 {#snippet inner()}
-	<div class="thread grid h-full w-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg">
+	<div class="thread grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg">
 		<div class="col-span-2 w-full px-4">
 			{#if !thread}
 				<div class="flex h-full flex-col justify-center gap-4 py-2 motion-safe:animate-pulse">
@@ -98,14 +98,14 @@
 			{/if}
 		</div>
 		<div class="row-start-3">
-			<div class="flex h-full w-full items-center gap-2 pl-4">
+			<div class="flex size-full items-center gap-2 pl-4">
 				{#each thread?.tags ?? [] as tag}
 					<Tag {tag} />
 				{/each}
 			</div>
 		</div>
 		<div class="col-span-2 col-start-2 row-start-3">
-			<div class="flex h-full w-full flex-col items-end justify-center">
+			<div class="flex size-full flex-col items-end justify-center">
 				{#if !thread}
 					<UserBox />
 				{:else}
