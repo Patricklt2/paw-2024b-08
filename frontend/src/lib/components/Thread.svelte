@@ -7,6 +7,7 @@
 	import * as m from '$lib/paraglide/messages.js';
 	import { request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
+	import Markdown from './Markdown.svelte';
 
 	interface Params {
 		/** Whether to show a preview of the thread (shorter body and linked) */
@@ -93,7 +94,7 @@
 				</div>
 			{:else}
 				<p class="h-full text-lg/tight break-words">
-					{thread.body}
+					<Markdown {value} />
 				</p>
 			{/if}
 		</div>
