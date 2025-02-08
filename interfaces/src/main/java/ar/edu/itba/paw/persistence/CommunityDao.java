@@ -92,4 +92,12 @@ public interface CommunityDao {
      * @return A map of Community : UserThread
      */
     Map<Community, UserThread> getOneWeeklyThreadPerCommunity();
+
+    /**
+     * Returns a list of partial matches on communities by name in the DB
+     *
+     * @param query The community or communities to search for
+     * @return A list of the found Communities
+     */
+    List<Community> searchCommunitiesByText(final String query);
 }

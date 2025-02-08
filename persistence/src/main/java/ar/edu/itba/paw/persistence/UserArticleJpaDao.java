@@ -163,4 +163,30 @@ public class UserArticleJpaDao implements UserArticleDao {
 
         return new Pagination<>(articles, pageNum, pageSize, total);
     }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<UserArticle> searchArticlesByText(final String query){
+        String processedQueryStr = query.toLowerCase().trim()
+                .replaceAll("[^a-zA-Z0-9.\\s]", "");
+
+        if (processedQueryStr.isBlank()) {
+            return List.of();
+        }
+
+        processedQueryStr = processedQueryStr.replaceAll("\\s+", ":* | ") + ":*";
+
+        return em.createNativeQuery("""
+                SELECT *
+                FROM articles_view a
+                WHERE to_tsquery('english', :query) @@ to_tsvector('english', title)
+                ORDER BY ts_rank_cd(
+                    to_tsvector('english', a.title),
+                    to_tsquery('english', :query)
+                ) DESC, a.title
+                """, UserArticle.class)
+                .setParameter("query", processedQueryStr)
+                .setMaxResults(15)
+                .getResultList();
+    }
 }

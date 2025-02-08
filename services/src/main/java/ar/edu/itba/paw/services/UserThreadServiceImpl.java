@@ -92,6 +92,14 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<UserThread> searchByTextAndTags(final String queryText, final List<Tag> tags, final boolean requireAllTerms) {
+        LOGGER.debug("Searching for threads with query text: {} and tags: {}", queryText, tags);
+        return userThreadDao.searchByTextAndTags(queryText, tags.stream().map(Tag::getId)
+                .toList(), requireAllTerms);
+    }
+    
+    @Override
     @Transactional
     public void deleteThread(final UserThread thread) {
         userThreadDao.delete(thread);

@@ -47,6 +47,16 @@ public interface UserThreadService {
     List<UserThread> searchByText(final String queryText, final boolean requireAllTerms);
 
     /**
+     * Search the threads by text and tags in the Service
+     *
+     * @param queryText       The text for which hits will be searched for.
+     * @param requireAllTerms Indicates whether search will be inclusive or
+     *                        exclusive.
+     * @return A list of UserThreads.
+     */
+    List<UserThread> searchByTextAndTags(final String queryText, final List<Tag> tags, final boolean requireAllTerms);
+
+    /**
      * Deletes a thread in the service.
      *
      * @param thread The thread to be deleted.
