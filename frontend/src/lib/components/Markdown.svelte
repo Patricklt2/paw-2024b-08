@@ -33,7 +33,7 @@
 		/** The markdown content */
 		value: string;
 		/** Wheter to enable editing, defaults to false */
-		editor: boolean;
+		editor?: boolean;
 	}
 
 	let { value = $bindable(), editor = false }: Params = $props();
