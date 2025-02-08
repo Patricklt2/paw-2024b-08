@@ -1,0 +1,93 @@
+import type { ResourceLink } from '$lib/types/api';
+
+import { base } from '$app/paths';
+
+let token = $state(localStorage?.getItem('token') ?? null);
+
+/**
+ * Send a request to the API
+ *
+ * @param path The path to the endpoint
+ * @param options The fetch options
+ * @returns The fetch response
+ * @throws The HTTP status code if the request fails
+ */
+export async function send(path: string, options?: RequestInit) {
+	const response = await fetch(base + path, options);
+
+	if (!response.ok) {
+		throw response.status;
+	}
+
+	return response;
+}
+
+/**
+ * Send an authorized request to the API
+ *
+ * @param path The path to the endpoint
+ * @param options The fetch options
+ * @returns The fetch response
+ * @throws The HTTP status code if the request fails
+ */
+send.auth = async function (path: string, options?: RequestInit) {
+	return send(path, {
+		...options,
+		headers: {
+			...options?.headers,
+			Authorization: `Bearer ${token}`
+		}
+	});
+};
+
+/**
+ * Enable authorized requests to the API
+ *
+ * @param form The data to send to the API
+ * 			   - username: string
+ * 			   - password: string
+ * @throws The HTTP status code if the request fails
+ */
+export async function login(form: FormData) {
+	const response = await send('/login', {
+		method: 'POST',
+		body: form
+	});
+
+	token = await response.text();
+	localStorage.setItem('token', token);
+}
+
+/**
+ * Request a resource from the API, or becomes a hanging promise if `null`
+ *
+ * The hanging promise is intended for cascade loading, so the UI can
+ * display a loading indicator until the resource is available.
+ *
+ * @param path The path to the resource, null for a hanging promise
+ * @returns The resource from the API
+ * @throws The HTTP status code if the request fails
+ */
+export async function request<Resource = unknown>(path: ResourceLink | null) {
+	if (path === null) return new Promise<Resource>(() => {});
+
+	const response = await send(path);
+	return response.json() as Promise<Resource>;
+}
+
+/**
+ * Request an authorized resource from the API, or becomes a hanging promise if `null`
+ *
+ * The hanging promise is intended for cascade loading, so the UI can
+ * display a loading indicator until the resource is available.
+ *
+ * @param path The path to the resource, null for a hanging promise
+ * @returns The resource from the API
+ * @throws The HTTP status code if the request fails
+ */
+request.auth = async function <Resource = unknown>(path: ResourceLink | null) {
+	if (path === null) return new Promise<Resource>(() => {});
+
+	const response = await send.auth(path);
+	return response.json() as Promise<Resource>;
+};

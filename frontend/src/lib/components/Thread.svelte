@@ -1,0 +1,137 @@
+<script lang="ts">
+	import type * as API from '$lib/types/api';
+
+	import Tag from './Tag.svelte';
+	import UserBox from './UserBox.svelte';
+
+	import * as m from '$lib/paraglide/messages.js';
+	import { request } from '$lib/modules/api.svelte';
+	import { base } from '$app/paths';
+	import Markdown from './Markdown.svelte';
+
+	interface Params {
+		/** Whether to show a preview of the thread (shorter body and linked) */
+		preview: boolean;
+		/** The thread to display (undefined or null if loading) */
+		thread?: API.Thread | null;
+	}
+
+	let { thread, preview = false }: Params = $props();
+
+	let user = $derived(request<API.User>(thread?.user ?? null));
+	let meta = $derived(request<API.ThreadMetadata>(thread?.meta ?? null));
+</script>
+
+{#if preview}
+	<a
+		href={thread ? `${base}/thread/${thread.id}` : '#'}
+		class="size-full"
+		style:--body-size="minmax(auto, 6rem)"
+		aria-disabled={!thread}
+	>
+		{@render inner()}
+	</a>
+{:else}
+	<div class="contents size-full" style:--body-size="1fr">
+		{@render inner()}
+	</div>
+{/if}
+
+{#snippet inner()}
+	<article class="thread grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg">
+		<div class="col-span-2 w-full px-4">
+			{#if !thread}
+				<div class="flex h-full flex-col justify-center gap-4 py-2 motion-safe:animate-pulse">
+					<div class="h-3 w-full rounded-full bg-gray-200 dark:bg-gray-700"></div>
+					<div class="h-3 w-3/5 rounded-full bg-gray-200 dark:bg-gray-700"></div>
+				</div>
+			{:else}
+				<div class="flex gap-4">
+					<img
+						src="{base}/cached/ticks/{thread.correct ? 'solved' : 'pending'}.png"
+						alt={thread.correct ? 'Solved' : 'Pending'}
+						class="mt-2 size-8"
+					/>
+					<h3 class="overflow-hidden pt-2 text-2xl font-bold break-words text-sky-800">
+						{thread.title}
+					</h3>
+				</div>
+			{/if}
+		</div>
+		<div class="col-start-3 flex justify-end">
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				fill="none"
+				viewBox="0 0 24 24"
+				stroke-width="1.5"
+				stroke="currentColor"
+				class="size-8 rounded-full p-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
+			>
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"
+				/>
+			</svg>
+		</div>
+		<div class="col-span-full row-start-2 w-full px-4">
+			{#if !thread}
+				<div class="flex h-full flex-col justify-center gap-2 pr-4 motion-safe:animate-pulse">
+					<div class="h-3 w-full rounded-full bg-gray-200 dark:bg-gray-700"></div>
+					<div class="h-3 w-full rounded-full bg-gray-200 dark:bg-gray-700"></div>
+					<div class="h-3 w-3/5 rounded-full bg-gray-200 dark:bg-gray-700"></div>
+				</div>
+			{:else if preview}
+				<div class="relative h-full overflow-hidden">
+					<p class="ml-2 h-full overflow-y-hidden text-lg/tight break-words">
+						{thread.body}
+					</p>
+					<div class="blurrer absolute bottom-0 w-full">
+						{#each { length: 20 }, i}
+							<div class="h-1 w-[110%]" style:--blur="{(i + 1) * 0.1}px"></div>
+						{/each}
+					</div>
+				</div>
+			{:else}
+				{@const value = `${thread.body}\n\n${thread.images.map((url, i) => `![${i}](${url})`).join('\n')}`}
+				<Markdown {value} />
+			{/if}
+		</div>
+		<div class="row-start-3">
+			<div class="flex size-full items-center gap-2 pl-4">
+				{#each thread?.tags ?? [] as tag}
+					<Tag {tag} />
+				{/each}
+			</div>
+		</div>
+		<div class="col-span-2 col-start-2 row-start-3">
+			<div class="flex size-full flex-col items-end justify-center">
+				{#if !thread}
+					<UserBox />
+				{:else}
+					{@const subtitle = new Date(thread.created_at).toLocaleDateString()}
+
+					{#await user}
+						<UserBox {subtitle} />
+					{:then user}
+						<UserBox {user} {subtitle} />
+					{:catch error}
+						<UserBox subtitle={`${m.error()} ${error}`} />
+					{/await}
+				{/if}
+			</div>
+		</div>
+	</article>
+{/snippet}
+
+<style>
+	.thread {
+		grid-template-columns: 1fr 9rem 3rem;
+		grid-template-rows: auto var(--body-size) 3.5rem;
+	}
+
+	.blurrer > * {
+		backdrop-filter: blur(var(--blur));
+		margin-left: -5%;
+	}
+</style>

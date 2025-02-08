@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+@import 'carta-md/default.css';
+@plugin '@tailwindcss/typography';
+
+/* I'm too lazy to rewrite all of carta-md/default.css */
+.carta-wrapper,
+.carta-container,
+.carta-input-wrapper,
+.carta-input,
+.carta-font-code,
+.carta-renderer {
+	@apply !h-full !min-h-auto;
+}
+
+.carta-editor {
+	@apply size-full min-h-60 bg-white dark:bg-gray-800;
+}
+
+.carta-font-code {
+	@apply font-mono text-lg;
+}
+
+.carta-renderer,
+.carta-viewer {
+	@apply prose lg:prose-lg dark:prose-invert prose-h1:m-0 prose-h2:m-0 prose-h3:m-0 prose-h4:m-0 max-w-none;
+}
+
+.carta-input,
+.carta-renderer,
+.carta-viewer {
+	scrollbar-width: none;
+}
