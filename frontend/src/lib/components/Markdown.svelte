@@ -30,7 +30,7 @@
 					body.append('image', file);
 
 					try {
-						const response = await send.auth('/api/v1/images' {
+						const response = await send.auth('/api/v1/images', {
 							method: 'POST',
 							body
 						});
@@ -38,6 +38,7 @@
 						return response.text();
 					} catch (e) {
 						console.error('Ups', e);
+						return null;
 					}
 				}
 			})
