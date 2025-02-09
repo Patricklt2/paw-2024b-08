@@ -1,9 +1,9 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
 
+import javax.validation.Valid;
+import javax.ws.rs.BeanParam;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -14,7 +14,6 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
-import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -22,6 +21,7 @@ import org.springframework.stereotype.Component;
 import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.ImageService;
+import ar.edu.itba.paw.webapp.dto.ImageDto;
 
 @Path("images")
 @Component
@@ -49,13 +49,9 @@ public class ImageController {
     @POST
     @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Response createImage(@FormDataParam("image") InputStream file) {
-        try {
-            final Image image = imageService.create(file.readAllBytes());
-            final URI uri = uriInfo.getAbsolutePathBuilder().path(image.getId().toString()).build();
-            return Response.created(uri).build();
-        } catch (IOException e) {
-            return Response.status(Response.Status.BAD_REQUEST).build();
-        }
+    public Response createImage(@BeanParam @Valid ImageDto file) {
+        final Image image = imageService.create(file.getImage());
+        final URI uri = uriInfo.getAbsolutePathBuilder().path(image.getId().toString()).build();
+        return Response.created(uri).build();
     }
 }

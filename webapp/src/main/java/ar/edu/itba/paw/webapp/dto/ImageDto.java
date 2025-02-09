@@ -1,23 +1,35 @@
 package ar.edu.itba.paw.webapp.dto;
 
-import ar.edu.itba.paw.webapp.dto.constraints.UploadedFile;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
+import java.io.InputStream;
+
+import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
+import org.glassfish.jersey.media.multipart.FormDataParam;
+
+import ar.edu.itba.paw.webapp.dto.constraints.UploadedFile;
 
 public class ImageDto {
-    @UploadedFile
-    private MultipartFile attachments;
+    @FormDataParam("image")
+    private InputStream image;
 
-    public void setAttachments(MultipartFile attachments) {
-        this.attachments = attachments;
+    @UploadedFile
+    @FormDataParam("image")
+    private FormDataContentDisposition fd;
+
+    public void setImage(InputStream image, FormDataContentDisposition fd) {
+        this.image = image;
+        this.fd = fd;
     }
 
-    public byte[] getAttachmentsBytes() {
+    public byte[] getImage() {
         try {
-            return attachments.getBytes();
+            return image.readAllBytes();
         } catch (IOException e) {
             return null;
         }
+    }
+
+    public FormDataContentDisposition getDisposition() {
+        return fd;
     }
 }

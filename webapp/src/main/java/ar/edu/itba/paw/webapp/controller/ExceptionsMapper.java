@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import javax.inject.Singleton;
+import javax.validation.ConstraintViolationException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.Status;
 import javax.ws.rs.ext.ExceptionMapper;
@@ -22,6 +23,7 @@ public class ExceptionsMapper implements ExceptionMapper<Exception> {
     public Response toResponse(Exception e) {
         // Force each exception to be handled by its own method
         return switch (e) {
+            case ConstraintViolationException o -> toResponse(o);
             case InvalidAttachmentTypeException o -> toResponse(o);
             case NotFoundException o -> toResponse(o);
             case TagExistsException o -> toResponse(o);
@@ -32,6 +34,10 @@ public class ExceptionsMapper implements ExceptionMapper<Exception> {
             // Any unexpected exception goes here
             default -> fail(Status.INTERNAL_SERVER_ERROR, e);
         };
+    }
+
+    public Response toResponse(ConstraintViolationException e) {
+        return fail(Status.BAD_REQUEST, e);
     }
 
     public Response toResponse(InvalidAttachmentTypeException e) {
