@@ -23,8 +23,8 @@ import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.ImageService;
 import ar.edu.itba.paw.webapp.dto.ImageDto;
 
-@Path("images")
 @Component
+@Path("images")
 public class ImageController {
 
     @Autowired
