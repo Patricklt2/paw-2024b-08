@@ -3,14 +3,22 @@
 @plugin '@tailwindcss/typography';
 
 /* I'm too lazy to rewrite all of carta-md/default.css */
-.carta-wrapper,
-.carta-container,
-.carta-input-wrapper,
-.carta-input,
-.carta-font-code,
-.carta-renderer {
-	@apply !h-full !min-h-auto;
+.carta-wrapper {
+	/* 100% - Tooltip */
+	height: calc(100% - 2rem);
 }
+
+.carta-container,
+.carta-input,
+.carta-renderer {
+	@apply !h-full;
+}
+
+.carta-input,
+.carta-renderer {
+	@apply !m-0 !py-4;
+}
+/* End of crime scene */
 
 .carta-editor {
 	@apply size-full min-h-60 bg-white dark:bg-gray-800;
