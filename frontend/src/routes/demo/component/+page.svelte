@@ -19,7 +19,7 @@
 	function add() {
 		const name = prompt('Variable name');
 		if (!name) return;
-		inputs = { ...inputs, [name]: '0' };
+		inputs = { ...inputs, [name]: '1' };
 	}
 
 	function remove(name: string) {
