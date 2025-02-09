@@ -51,7 +51,7 @@ public class ImageController {
     public Response createImage(@FormDataParam("image") InputStream file) {
         try {
             final Image image = imageService.create(file.readAllBytes());
-            final URI uri = uriInfo.getAbsolutePathBuilder().path(String.valueOf(image.getId())).build();
+            final URI uri = uriInfo.getAbsolutePathBuilder().path(image.getId().toString()).build();
             return Response.created(uri).build();
         } catch (IOException e) {
             return Response.status(Response.Status.BAD_REQUEST).build();
