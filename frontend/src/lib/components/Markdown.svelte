@@ -41,7 +41,7 @@
 							body
 						});
 
-						return response.text();
+						return response.headers.get('Location');
 					} catch (e) {
 						console.error('Ups', e);
 						return null;
