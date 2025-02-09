@@ -1,4 +1,4 @@
-import type { ResourceLink } from '$lib/types/api';
+import type { ResourceLink, Resources } from '$lib/types/api';
 
 import { base } from '$app/paths';
 
@@ -91,3 +91,20 @@ request.auth = async function <Resource = unknown>(path: ResourceLink | null) {
 	const response = await send.auth(path);
 	return response.json() as Promise<Resource>;
 };
+
+/**
+ * Create a resource on the API (POST with Authorization)
+ *
+ * @param type The type of resource to create
+ * @param payload The data to send to the API
+ * @returns The location of the created resource
+ * @throws The HTTP status code if the request fails
+ */
+export async function create(type: Resources, payload: FormData) {
+	const response = await send.auth(`/api/v1/${type}`, {
+		method: 'POST',
+		body: payload
+	});
+
+	return response.headers.get('Location');
+}

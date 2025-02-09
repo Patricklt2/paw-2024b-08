@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { send } from '$lib/modules/api.svelte';
+	import { create } from '$lib/modules/api.svelte';
 
 	import { Carta, MarkdownEditor, Markdown, type Theme } from 'carta-md';
 	import { code } from '@cartamd/plugin-code';
@@ -30,18 +30,11 @@
 			attachment({
 				supportedMimeTypes: ['image/png', 'image/jpeg', 'image/gif'],
 				async upload(file) {
-					console.log('Uploading file:', file);
-
-					const body = new FormData();
-					body.append('image', file);
+					const payload = new FormData();
+					payload.append('image', file);
 
 					try {
-						const response = await send.auth('/api/v1/images', {
-							method: 'POST',
-							body
-						});
-
-						return response.headers.get('Location');
+						return create('images', payload);
 					} catch (e) {
 						console.error('Ups', e);
 						return null;
