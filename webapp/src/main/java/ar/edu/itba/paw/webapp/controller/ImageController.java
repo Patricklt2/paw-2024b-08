@@ -31,7 +31,7 @@ public class ImageController {
     public Response getImage(@PathParam("id") long id) {
         final Image image = imageService.findById(id);
 
-        if(image == null) {
+        if (image == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
 
