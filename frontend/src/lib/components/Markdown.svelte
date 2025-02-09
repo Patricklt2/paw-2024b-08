@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { send } from '$lib/modules/api.svelte';
 
-	import { Carta, MarkdownEditor, Markdown } from 'carta-md';
+	import { Carta, MarkdownEditor, Markdown, type Theme } from 'carta-md';
 	import { code } from '@cartamd/plugin-code';
 	import { emoji } from '@cartamd/plugin-emoji';
 	import { slash } from '@cartamd/plugin-slash';
@@ -15,10 +15,16 @@
 	import '@cartamd/plugin-slash/default.css';
 	import '@cartamd/plugin-attachment/default.css';
 
+	const code_theme: Theme = 'dark-plus';
 	const carta = new Carta({
 		sanitizer: DOMPurify.sanitize,
+		shikiOptions: {
+			themes: [code_theme]
+		},
 		extensions: [
-			code(),
+			code({
+				theme: code_theme
+			}),
 			emoji(),
 			slash(),
 			attachment({
