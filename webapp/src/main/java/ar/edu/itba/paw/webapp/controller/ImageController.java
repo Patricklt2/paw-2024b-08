@@ -20,6 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.ImageService;
 
 @Path("images")
@@ -39,7 +40,7 @@ public class ImageController {
         final Image image = imageService.findById(id);
 
         if (image == null) {
-            return Response.status(Response.Status.NOT_FOUND).build();
+            throw new NotFoundException("Image not found");
         }
 
         return Response.ok(image.getContent()).build();
