@@ -34,8 +34,8 @@ public class UserAnswerHidden {
     /**
      * For testing purposes
      *
-     * @param id        Test id
-     * @param answer    Test answer
+     * @param id     Test id
+     * @param answer Test answer
      */
     public UserAnswerHidden(final long id, final UserAnswer answer) {
         this.id = id;

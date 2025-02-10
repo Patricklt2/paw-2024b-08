@@ -34,8 +34,8 @@ public class UserThreadClosed {
     /**
      * For testing purposes
      *
-     * @param id            Test id
-     * @param thread        Test Thread
+     * @param id     Test id
+     * @param thread Test Thread
      */
     public UserThreadClosed(final long id, final UserThread thread) {
         this.id = id;

@@ -43,8 +43,8 @@ public class Image implements Identified<Long> {
     /**
      * For testing purposes
      *
-     * @param id        Test id
-     * @param content   Test content
+     * @param id      Test id
+     * @param content Test content
      */
     public Image(final long id, final byte[] content) {
         this.id = id;

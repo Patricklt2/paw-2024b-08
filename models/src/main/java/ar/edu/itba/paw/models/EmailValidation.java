@@ -32,8 +32,8 @@ public class EmailValidation {
     }
 
     /**
-     * @param user    The identifier of the user to validate.
-     * @param token     The token that will be used to validate the user.
+     * @param user  The identifier of the user to validate.
+     * @param token The token that will be used to validate the user.
      */
     public EmailValidation(User user, String token) {
         this.user = user;
@@ -43,10 +43,10 @@ public class EmailValidation {
     /**
      * For testing purposes
      *
-     * @param userId        Test uid
-     * @param user          Test user
-     * @param token         Test token
-     * @param createdAt     Test creation date
+     * @param userId    Test uid
+     * @param user      Test user
+     * @param token     Test token
+     * @param createdAt Test creation date
      */
     public EmailValidation(long userId, User user, String token, Date createdAt) {
         this.userId = userId;

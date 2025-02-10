@@ -44,14 +44,15 @@ public class UserArticleReport extends Report {
     /**
      * For testing Purposes
      *
-     * @param id                Test Id
-     * @param user              Test user
-     * @param reportReason      Test reason
-     * @param reportDate        Test date
-     * @param reportStatus      Test status
-     * @param reportedContent   Test content
+     * @param id              Test Id
+     * @param user            Test user
+     * @param reportReason    Test reason
+     * @param reportDate      Test date
+     * @param reportStatus    Test status
+     * @param reportedContent Test content
      */
-    public UserArticleReport(final long id, final User user, final String reportReason, final Date reportDate, final ReportStatus reportStatus, final UserArticle reportedContent) {
+    public UserArticleReport(final long id, final User user, final String reportReason, final Date reportDate,
+            final ReportStatus reportStatus, final UserArticle reportedContent) {
         super(user, reportReason, reportDate, reportStatus);
         this.id = id;
         this.reportedContent = reportedContent;

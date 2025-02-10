@@ -34,8 +34,8 @@ public class UserThreadHidden {
     /**
      * For testing purposes
      *
-     * @param id        Test id
-     * @param thread    Test thread
+     * @param id     Test id
+     * @param thread Test thread
      */
     public UserThreadHidden(final long id, final UserThread thread) {
         this.id = id;
