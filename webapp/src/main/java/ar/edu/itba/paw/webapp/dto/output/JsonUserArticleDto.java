@@ -1,0 +1,43 @@
+package ar.edu.itba.paw.webapp.dto.output;
+
+import java.net.URI;
+import java.util.List;
+
+import javax.ws.rs.core.UriInfo;
+
+import ar.edu.itba.paw.models.UserArticle;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class JsonUserArticleDto {
+    private Long id;
+    private String title;
+    private String body;
+    private String created_at;
+    private URI user;
+    private URI community;
+    private List<URI> images;
+    private List<String> tags;
+
+    /**
+     * Create an UserArticle entity.
+     */
+    public JsonUserArticleDto(final UserArticle article, final UriInfo uri) {
+        this(
+                article.getId(),
+                article.getTitle(),
+                article.getBody(),
+                article.getCreatedAt().toString(),
+                uri.getBaseUriBuilder().path("users").path(article.getUser().getUsername()).build(),
+                uri.getBaseUriBuilder().path("communities").path(article.getCommunity().getCommunity()).build(),
+                article.getAttachments().stream()
+                        .map(i -> uri.getBaseUriBuilder().path("images").path(i.toString()).build()).toList(),
+                article.getTags().stream().map(t -> t.getTag()).toList());
+    }
+}
