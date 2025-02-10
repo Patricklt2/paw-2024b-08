@@ -206,12 +206,6 @@
       </dependency>
 
       <dependency>
-        <groupId>com.sun.mail</groupId>
-        <artifactId>mail</artifactId>
-        <version>${mail.version}</version>
-      </dependency>
-
-      <dependency>
         <groupId>org.slf4j</groupId>
         <artifactId>slf4j-api</artifactId>
         <version>${org.slf4j.version}</version>
