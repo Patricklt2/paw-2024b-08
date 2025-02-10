@@ -46,12 +46,12 @@
   </properties>
 
   <modules>
-    <module>webapp</module>
+    <module>frontend</module>
+    <module>models</module>
+    <module>interfaces</module>
     <module>persistence</module>
     <module>services</module>
-    <module>interfaces</module>
-    <module>models</module>
-    <module>frontend</module>
+    <module>webapp</module>
   </modules>
 
   <dependencyManagement>
