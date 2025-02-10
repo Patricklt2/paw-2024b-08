@@ -19,10 +19,13 @@ import javax.persistence.OneToOne;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
+import lombok.NoArgsConstructor;
+
 /**
  * Represents a thread.
  */
 @Entity
+@NoArgsConstructor
 @Table(name = "threads_view")
 public class UserThread extends UserContent {
     @Id
@@ -59,11 +62,6 @@ public class UserThread extends UserContent {
     @Column(name = "popularity", insertable = false, updatable = false)
     @SuppressWarnings("unused")
     private long popularity;
-
-    @SuppressWarnings("unused")
-    UserThread() {
-        // Happy Hibernate noises
-    }
 
     /**
      * @param user        The user that created the thread.
@@ -218,6 +216,7 @@ public class UserThread extends UserContent {
     }
 
     @Entity
+    @NoArgsConstructor
     @Table(name = "threads")
     @SuppressWarnings({ "FieldMayBeFinal", "unused" })
     public static class Persistable {
@@ -252,10 +251,6 @@ public class UserThread extends UserContent {
         @ManyToOne(optional = true)
         @JoinColumn(name = "community_id", referencedColumnName = "id")
         private Community community;
-
-        Persistable() {
-            // Happy Hibernate noises
-        }
 
         Persistable(final long id, final User user, final String title, final String body, final Set<Tag> tags,
                 final Set<Image> attachments,

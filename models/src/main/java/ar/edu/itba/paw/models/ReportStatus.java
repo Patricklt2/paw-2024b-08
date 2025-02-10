@@ -7,7 +7,10 @@ import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+import lombok.NoArgsConstructor;
+
 @Entity
+@NoArgsConstructor
 @Table(name = "report_status")
 public class ReportStatus implements Identified<Long> {
     @Id
@@ -16,11 +19,6 @@ public class ReportStatus implements Identified<Long> {
 
     @Column(unique = true, columnDefinition = "VARCHAR(16)")
     private String status;
-
-    @SuppressWarnings("unused")
-    ReportStatus() {
-        // Happy Hibernate noises
-    }
 
     private ReportStatus(final long id, final String status) {
         this.id = id;

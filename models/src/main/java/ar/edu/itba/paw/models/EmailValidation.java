@@ -5,10 +5,13 @@ import java.util.Objects;
 
 import javax.persistence.*;
 
+import lombok.NoArgsConstructor;
+
 /**
  * Represents the email validation scheme
  */
 @Entity
+@NoArgsConstructor
 @Table(name = "email_validation")
 public class EmailValidation {
     @Id
@@ -25,11 +28,6 @@ public class EmailValidation {
 
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private Date createdAt;
-
-    @SuppressWarnings("unused")
-    EmailValidation() {
-        // Happy Hibernate noises
-    }
 
     /**
      * @param user  The identifier of the user to validate.

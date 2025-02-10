@@ -7,10 +7,13 @@ import javax.persistence.OneToOne;
 import javax.persistence.PrimaryKeyJoinColumn;
 import javax.persistence.Table;
 
+import lombok.NoArgsConstructor;
+
 /**
  * Represents a hidden answer entry.
  */
 @Entity
+@NoArgsConstructor
 @Table(name = "answer_hidden")
 public class UserAnswerHidden {
     @Id
@@ -21,11 +24,6 @@ public class UserAnswerHidden {
     @OneToOne
     @PrimaryKeyJoinColumn(name = "answer_id")
     private UserAnswer answer;
-
-    @SuppressWarnings("unused")
-    UserAnswerHidden() {
-        // Happy Hibernate noises
-    }
 
     public UserAnswerHidden(final UserAnswer answer) {
         this.answer = answer;

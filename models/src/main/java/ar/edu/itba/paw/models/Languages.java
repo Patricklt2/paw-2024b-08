@@ -4,10 +4,14 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
+
+import lombok.NoArgsConstructor;
+
 import java.util.Locale;
 import java.util.Objects;
 
 @Entity
+@NoArgsConstructor
 @Table(name = "languages")
 public class Languages implements Identified<Long> {
     @Id
@@ -16,11 +20,6 @@ public class Languages implements Identified<Long> {
 
     @Column(unique = true, columnDefinition = "VARCHAR(10)")
     private String language;
-
-    @SuppressWarnings("unused")
-    Languages() {
-        // Happy Hibernate noises
-    }
 
     private Languages(final long id, final String language) {
         this.id = id;

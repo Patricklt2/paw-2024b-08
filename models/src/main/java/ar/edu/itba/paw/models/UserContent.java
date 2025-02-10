@@ -8,11 +8,14 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.MappedSuperclass;
 
+import lombok.NoArgsConstructor;
+
 /**
  * Represents a user created content with a {@code userId}, {@code body} and
  * {@code createdAt} timestamp, with support for {@code isHidden}.
  */
 @MappedSuperclass
+@NoArgsConstructor
 public abstract class UserContent implements Identified<Long>, WithAttachments {
     @ManyToOne(optional = false)
     @JoinColumn(name = "user_id")
@@ -26,11 +29,6 @@ public abstract class UserContent implements Identified<Long>, WithAttachments {
 
     @Column(name = "is_hidden", nullable = false, insertable = false, updatable = false)
     private boolean isHidden;
-
-    @SuppressWarnings("unused")
-    UserContent() {
-        // Happy Hibernate noises
-    }
 
     /**
      * @param user The user that created the content.

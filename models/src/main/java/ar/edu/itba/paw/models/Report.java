@@ -8,7 +8,10 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.MappedSuperclass;
 
+import lombok.NoArgsConstructor;
+
 @MappedSuperclass
+@NoArgsConstructor
 public abstract class Report implements Identified<Long> {
     @ManyToOne(optional = false)
     @JoinColumn(name = "user_id")
@@ -24,11 +27,6 @@ public abstract class Report implements Identified<Long> {
     @JoinColumn(name = "report_status")
     @SuppressWarnings("FieldMayBeFinal")
     private ReportStatus reportStatus = ReportStatus.Type.OPEN.get();
-
-    @SuppressWarnings("unused")
-    Report() {
-        // Happy Hibernate noises
-    }
 
     /**
      * @param user         The user that created the report.

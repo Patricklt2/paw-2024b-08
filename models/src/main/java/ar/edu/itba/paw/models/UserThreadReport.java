@@ -13,7 +13,10 @@ import javax.persistence.ManyToOne;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
+import lombok.NoArgsConstructor;
+
 @Entity
+@NoArgsConstructor
 @Table(name = "thread_reports")
 public class UserThreadReport extends Report {
     @Id
@@ -25,11 +28,6 @@ public class UserThreadReport extends Report {
     @ManyToOne(optional = false)
     @JoinColumn(name = "thread_id")
     private UserThread reportedContent;
-
-    @SuppressWarnings("unused")
-    UserThreadReport() {
-        // Happy Hibernate noises
-    }
 
     /**
      * @param user           The user that created the report.

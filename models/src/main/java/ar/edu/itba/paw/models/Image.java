@@ -12,10 +12,13 @@ import javax.persistence.Id;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
+import lombok.NoArgsConstructor;
+
 /**
  * Represents an image.
  */
 @Entity
+@NoArgsConstructor
 @Table(name = "images")
 public class Image implements Identified<Long> {
     @Id
@@ -27,11 +30,6 @@ public class Image implements Identified<Long> {
     @Column
     @Basic(fetch = FetchType.LAZY)
     private byte[] content;
-
-    @SuppressWarnings("unused")
-    Image() {
-        // Happy Hibernate noises
-    }
 
     /**
      * @param content The image content.

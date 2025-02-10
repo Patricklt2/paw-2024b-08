@@ -18,10 +18,13 @@ import javax.persistence.ManyToOne;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
+import lombok.NoArgsConstructor;
+
 /**
  * Represents an article.
  */
 @Entity
+@NoArgsConstructor
 @Table(name = "articles_view")
 public class UserArticle extends UserContent {
     @Id
@@ -44,11 +47,6 @@ public class UserArticle extends UserContent {
     @ManyToOne(optional = false)
     @JoinColumn(name = "community_id")
     private Community community;
-
-    @SuppressWarnings("unused")
-    UserArticle() {
-        // Happy Hibernate noises
-    }
 
     public UserArticle(final User user, final String title, final String body, final Set<Image> attachments,
             final Set<Tag> tags, final Community community) {
@@ -135,6 +133,7 @@ public class UserArticle extends UserContent {
 
     @Entity
     @Table(name = "articles")
+    @NoArgsConstructor
     @SuppressWarnings({ "FieldMayBeFinal", "unused" })
     public static class Persistable {
         @Id
@@ -164,10 +163,6 @@ public class UserArticle extends UserContent {
         @ManyToOne(optional = false)
         @JoinColumn(name = "community_id", referencedColumnName = "id")
         private Community community;
-
-        Persistable() {
-            // Happy Hibernate noises
-        }
 
         Persistable(final long id, final User user, final String title, final String body, final Set<Tag> tags,
                 final Set<Image> attachments, final Community community) {

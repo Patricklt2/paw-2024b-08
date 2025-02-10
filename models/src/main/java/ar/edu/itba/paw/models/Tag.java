@@ -10,10 +10,13 @@ import javax.persistence.Id;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
+import lombok.NoArgsConstructor;
+
 /**
  * Represents a tag.
  */
 @Entity
+@NoArgsConstructor
 @Table(name = "tags")
 public class Tag implements Identified<Long>, Comparable<Tag> {
     @Id
@@ -24,11 +27,6 @@ public class Tag implements Identified<Long>, Comparable<Tag> {
 
     @Column(unique = true, columnDefinition = "VARCHAR(255)")
     private String tag;
-
-    @SuppressWarnings("unused")
-    Tag() {
-        // Happy Hibernate noises
-    }
 
     /**
      * @param tag The tag name.

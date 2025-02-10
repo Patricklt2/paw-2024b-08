@@ -20,10 +20,13 @@ import javax.persistence.OneToMany;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
+import lombok.NoArgsConstructor;
+
 /**
  * Represents an answer to a thread.
  */
 @Entity
+@NoArgsConstructor
 @Table(name = "answers_view")
 public class UserAnswer extends UserContent {
     @Id
@@ -58,11 +61,6 @@ public class UserAnswer extends UserContent {
     @OneToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "answer_replies", joinColumns = @JoinColumn(name = "parent_id"), inverseJoinColumns = @JoinColumn(name = "reply_id"))
     private Set<UserAnswer> replies = new HashSet<>();
-
-    @SuppressWarnings("unused")
-    UserAnswer() {
-        // Happy Hibernate noises
-    }
 
     /**
      * @param user        The user that created the answer.
@@ -234,6 +232,7 @@ public class UserAnswer extends UserContent {
 
     @Entity
     @Table(name = "answers")
+    @NoArgsConstructor
     @SuppressWarnings({ "FieldMayBeFinal", "unused" })
     public static class Persistable {
         @Id
@@ -267,10 +266,6 @@ public class UserAnswer extends UserContent {
         @OneToMany(fetch = FetchType.LAZY)
         @JoinTable(name = "answer_replies", joinColumns = @JoinColumn(name = "parent_id"), inverseJoinColumns = @JoinColumn(name = "reply_id"))
         private Set<UserAnswer> replies;
-
-        Persistable() {
-            // Happy Hibernate noises
-        }
 
         Persistable(final long id, final User user, final UserThread userThread, final String body, final long level,
                 final Set<Image> attachments, final Set<User> upvotes, final Set<UserAnswer> replies) {

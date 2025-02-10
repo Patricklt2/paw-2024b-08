@@ -7,10 +7,13 @@ import javax.persistence.MapsId;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
+import lombok.NoArgsConstructor;
+
 /**
  * Represents a hidden thread entry.
  */
 @Entity
+@NoArgsConstructor
 @Table(name = "thread_hidden")
 public class UserThreadHidden {
     @Id
@@ -21,11 +24,6 @@ public class UserThreadHidden {
     @OneToOne
     @JoinColumn(name = "thread_id")
     private UserThread thread;
-
-    @SuppressWarnings("unused")
-    UserThreadHidden() {
-        // Happy Hibernate noises
-    }
 
     public UserThreadHidden(final UserThread thread) {
         this.thread = thread;

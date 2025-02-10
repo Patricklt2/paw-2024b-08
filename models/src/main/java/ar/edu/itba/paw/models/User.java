@@ -7,10 +7,13 @@ import java.util.Objects;
 
 import javax.persistence.*;
 
+import lombok.NoArgsConstructor;
+
 /**
  * Represents a user.
  */
 @Entity
+@NoArgsConstructor
 @Table(name = "users")
 public class User implements Identified<Long> {
     @Id
@@ -49,11 +52,6 @@ public class User implements Identified<Long> {
     @SuppressWarnings("unused")
     // Maybe later you might be useful
     private Set<UserAnswer> upvoted;
-
-    @SuppressWarnings("unused")
-    User() {
-        // Happy Hibernate noises
-    }
 
     /**
      * @param email    The email of the user.
@@ -295,6 +293,7 @@ public class User implements Identified<Long> {
     }
 
     @Entity
+    @NoArgsConstructor
     @Table(name = "user_scores")
     private static class Score {
         @Id
@@ -307,11 +306,6 @@ public class User implements Identified<Long> {
 
         @Column(nullable = false, insertable = false, updatable = false)
         private long position;
-
-        @SuppressWarnings("unused")
-        Score() {
-            // Happy Hibernate noises
-        }
 
         /**
          * For testing purposes

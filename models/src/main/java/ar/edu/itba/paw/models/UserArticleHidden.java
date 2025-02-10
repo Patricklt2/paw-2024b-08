@@ -7,10 +7,13 @@ import javax.persistence.MapsId;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
+import lombok.NoArgsConstructor;
+
 /**
  * Represents a hidden article entry.
  */
 @Entity
+@NoArgsConstructor
 @Table(name = "article_hidden")
 public class UserArticleHidden {
     @Id
@@ -21,11 +24,6 @@ public class UserArticleHidden {
     @OneToOne
     @JoinColumn(name = "article_id")
     private UserArticle article;
-
-    @SuppressWarnings("unused")
-    UserArticleHidden() {
-        // Happy Hibernate noises
-    }
 
     public UserArticleHidden(final UserArticle article) {
         this.article = article;

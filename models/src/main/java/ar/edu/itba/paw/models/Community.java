@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.models;
 
 import javax.persistence.*;
+
+import lombok.NoArgsConstructor;
+
 import java.util.Date;
 import java.util.Objects;
 import java.util.Set;
@@ -10,6 +13,7 @@ import java.util.TreeSet;
  * Represents a community.
  */
 @Entity
+@NoArgsConstructor
 @Table(name = "communities_view")
 public class Community implements Identified<Long> {
     @Id
@@ -50,11 +54,6 @@ public class Community implements Identified<Long> {
     @ManyToMany
     @JoinTable(name = "community_tags", joinColumns = @JoinColumn(name = "community_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags;
-
-    @SuppressWarnings("unused")
-    Community() {
-        // Happy Hibernate noises
-    }
 
     /**
      * @param creator          The user that created the community.
@@ -219,6 +218,7 @@ public class Community implements Identified<Long> {
 
     @Entity
     @Table(name = "communities")
+    @NoArgsConstructor
     @SuppressWarnings({ "FieldMayBeFinal", "unused" })
     public static class Persistable {
         @Id
@@ -250,10 +250,6 @@ public class Community implements Identified<Long> {
         @ManyToMany
         @JoinTable(name = "community_tags", joinColumns = @JoinColumn(name = "community_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
         private Set<Tag> tags;
-
-        Persistable() {
-            // Happy Hibernate noises
-        }
 
         Persistable(long id, User creator, Image communityPicture, String community, Set<Tag> tags, String description,
                 boolean isClosed) {

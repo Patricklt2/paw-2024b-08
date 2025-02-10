@@ -10,23 +10,20 @@ import javax.persistence.Id;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
+import lombok.NoArgsConstructor;
+
 @Entity
+@NoArgsConstructor
 @Table(name = "roles")
 public class Roles implements Identified<Long>, Comparable<Roles> {
     @Id
     @Column(insertable = false, updatable = false)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "roles_id_seq")
     @SequenceGenerator(sequenceName = "roles_id_seq", name = "roles_id_seq", allocationSize = 1)
-    @SuppressWarnings("unused")
     private long id;
 
     @Column(unique = true, columnDefinition = "VARCHAR(16)")
     private String role;
-
-    @SuppressWarnings("unused")
-    Roles() {
-        // Happy Hibernate noises
-    }
 
     private Roles(final long id, final String role) {
         this.role = role;
