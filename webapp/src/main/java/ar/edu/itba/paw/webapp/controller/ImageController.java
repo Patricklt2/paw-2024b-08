@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.ImageService;
-import ar.edu.itba.paw.webapp.dto.ImageDto;
+import ar.edu.itba.paw.webapp.dto.input.ImageDto;
 
 @Component
 @Path("images")

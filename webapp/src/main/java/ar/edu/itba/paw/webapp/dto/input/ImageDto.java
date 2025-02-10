@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.dto;
+package ar.edu.itba.paw.webapp.dto.input;
 
 import java.io.IOException;
 import java.io.InputStream;
