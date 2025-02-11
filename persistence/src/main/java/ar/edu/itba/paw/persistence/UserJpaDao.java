@@ -78,15 +78,15 @@ public class UserJpaDao implements UserDao {
 
     @Override
     @SuppressWarnings("unchecked")
-    public Pagination<User> getAllUsersPaginated(final int pageNum, final int pageSize) {
+    public Pagination<User> getAllUsersPaginated(final int start, final int limit) {
         final List<Long> userIds = em
                 .createNativeQuery("""
                         SELECT id
                         FROM users
                         ORDER BY id DESC
                         """)
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -107,12 +107,12 @@ public class UserJpaDao implements UserDao {
                         """)
                 .getSingleResult();
 
-        return new Pagination<>(users, pageNum, pageSize, total.longValue());
+        return new Pagination<>(users, start, limit, total.intValue());
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public Pagination<User> getAllUsersByCommunityPaginated(final int pageNum, final int pageSize,
+    public Pagination<User> getAllUsersByCommunityPaginated(final int start, final int limit,
             final Community community) {
         final List<Long> userIds = em
                 .createNativeQuery("""
@@ -124,8 +124,8 @@ public class UserJpaDao implements UserDao {
                         ORDER BY user_id DESC
                         """)
                 .setParameter("communityId", community.getId())
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -146,20 +146,20 @@ public class UserJpaDao implements UserDao {
                         """)
                 .getSingleResult();
 
-        return new Pagination<>(users, pageNum, pageSize, total.longValue());
+        return new Pagination<>(users, start, limit, total.intValue());
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public Pagination<User> getAllUsersPaginatedScore(final int pageNum, final int pageSize) {
+    public Pagination<User> getAllUsersPaginatedScore(final int start, final int limit) {
         final List<Long> userIds = em
                 .createNativeQuery("""
                         SELECT user_id
                         FROM user_scores
                         ORDER BY score DESC
                         """)
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -180,12 +180,12 @@ public class UserJpaDao implements UserDao {
                         """)
                 .getSingleResult();
 
-        return new Pagination<>(users, pageNum, pageSize, total.longValue());
+        return new Pagination<>(users, start, limit, total.intValue());
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public Pagination<User> getAllBlockedUsersPaginated(final int pageNum, final int pageSize) {
+    public Pagination<User> getAllBlockedUsersPaginated(final int start, final int limit) {
         final List<Long> userIds = em
                 .createNativeQuery("""
                         SELECT user_id
@@ -194,8 +194,8 @@ public class UserJpaDao implements UserDao {
                         WHERE roles.role = 'BLOCKED'
                         ORDER BY id DESC
                         """)
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -219,7 +219,7 @@ public class UserJpaDao implements UserDao {
                         """)
                 .getSingleResult();
 
-        return new Pagination<>(users, pageNum, pageSize, total.longValue());
+        return new Pagination<>(users, start, limit, total.intValue());
     }
 
     @Override

@@ -5,17 +5,17 @@ import java.util.Objects;
 
 public class Pagination<T> {
     private final List<T> content;
-    private final long pageNumber;
-    private final long pageSize;
-    private final long total;
+    private final int start;
+    private final int limit;
+    private final int total;
 
-    public Pagination(List<T> content, long pageNumber, long pageSize, long total) {
-        if (pageNumber < 1 || pageSize < 1)
+    public Pagination(List<T> content, int start, int limit, int total) {
+        if (start < 0 || limit < 1)
             throw new IllegalArgumentException("Invalid Pagination parameters");
 
         this.content = content;
-        this.pageNumber = pageNumber;
-        this.pageSize = pageSize;
+        this.start = start;
+        this.limit = limit;
         this.total = total;
     }
 
@@ -23,20 +23,16 @@ public class Pagination<T> {
         return content;
     }
 
-    public long getPageNumber() {
-        return pageNumber;
+    public int getStart() {
+        return start;
     }
 
-    public long getPageSize() {
-        return pageSize;
+    public int getLimit() {
+        return limit;
     }
 
-    public long getTotal() {
+    public int getTotal() {
         return total;
-    }
-
-    public long getTotalPages() {
-        return (long) Math.ceil(total / (float) pageSize);
     }
 
     @Override
@@ -48,14 +44,14 @@ public class Pagination<T> {
             return false;
 
         return Objects.equals(content, other.getContent()) &&
-                Objects.equals(pageNumber, other.getPageNumber()) &&
-                Objects.equals(pageSize, other.getPageSize()) &&
+                Objects.equals(start, other.getStart()) &&
+                Objects.equals(limit, other.getLimit()) &&
                 Objects.equals(total, other.getTotal());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(content, pageNumber, pageSize, total);
+        return Objects.hash(content, start, limit, total);
     }
 
     @Override
@@ -66,7 +62,7 @@ public class Pagination<T> {
             contentClass = content.getFirst().getClass().getSimpleName();
         }
 
-        return String.format("%s[Type T = %s, PageNumber = %d, TotalPages = %d]",
-                getClass().getSimpleName(), contentClass, getPageNumber(), getTotalPages());
+        return String.format("%s[Type T = %s, PageNumber = %d]",
+                getClass().getSimpleName(), contentClass, getStart());
     }
 }

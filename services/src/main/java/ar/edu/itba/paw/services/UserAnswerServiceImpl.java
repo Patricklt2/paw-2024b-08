@@ -162,41 +162,41 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswer> findByThreadPaginatedCreatedAtAsc(final UserThread thread, final int pageNum,
-            final int pageSize) {
+    public Pagination<UserAnswer> findByThreadPaginatedCreatedAtAsc(final UserThread thread, final int start,
+            final int limit) {
         LOGGER.debug("Searching for answers of thread {} > order createdAt ASC", thread);
-        return userAnswerDao.findByThreadPaginatedCreatedAtAsc(thread, pageNum, pageSize);
+        return userAnswerDao.findByThreadPaginatedCreatedAtAsc(thread, start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswer> findByThreadPaginatedCreatedAtDesc(final UserThread thread, final int pageNum,
-            final int pageSize) {
+    public Pagination<UserAnswer> findByThreadPaginatedCreatedAtDesc(final UserThread thread, final int start,
+            final int limit) {
         LOGGER.debug("Searching for answers of thread {} > order createdAt DESC", thread);
-        return userAnswerDao.findByThreadPaginatedCreatedAtDesc(thread, pageNum, pageSize);
+        return userAnswerDao.findByThreadPaginatedCreatedAtDesc(thread, start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswer> findByThreadPaginatedVotesAsc(final UserThread thread, final int pageNum,
-            final int pageSize) {
+    public Pagination<UserAnswer> findByThreadPaginatedVotesAsc(final UserThread thread, final int start,
+            final int limit) {
         LOGGER.debug("Searching for answers of thread {} > order votes ASC", thread);
-        return userAnswerDao.findByThreadPaginatedVotesAsc(thread, pageNum, pageSize);
+        return userAnswerDao.findByThreadPaginatedVotesAsc(thread, start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswer> findByThreadPaginatedVotesDesc(final UserThread thread, final int pageNum,
-            final int pageSize) {
+    public Pagination<UserAnswer> findByThreadPaginatedVotesDesc(final UserThread thread, final int start,
+            final int limit) {
         LOGGER.debug("Searching for answers of thread {} > order votes DESC", thread);
-        return userAnswerDao.findByThreadPaginatedVotesDesc(thread, pageNum, pageSize);
+        return userAnswerDao.findByThreadPaginatedVotesDesc(thread, start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswer> findByAnswerPaginated(final UserAnswer answer, final int pageNum,
-            final int pageSize) {
+    public Pagination<UserAnswer> findByAnswerPaginated(final UserAnswer answer, final int start,
+            final int limit) {
         LOGGER.debug("Searching for answers of answer {}", answer);
-        return userAnswerDao.findByAnswerPaginated(answer, pageNum, pageSize);
+        return userAnswerDao.findByAnswerPaginated(answer, start, limit);
     }
 }

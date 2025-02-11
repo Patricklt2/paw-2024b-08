@@ -36,13 +36,13 @@ public class UserThreadJpaDao implements UserThreadDao {
     /**
      * Retrieves a page of the most recent threads in the DB
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @param order    Order to be sorted by.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of threads to retrieve.
+     * @param order Order to be sorted by.
      * @return A list of paginated threads in the specified page.
      */
     @SuppressWarnings("unchecked")
-    private Pagination<UserThread> getPaginatedSorted(final int pageNum, final int pageSize, Orders order) {
+    private Pagination<UserThread> getPaginatedSorted(final int start, final int limit, Orders order) {
         final String query = String
                 .format("""
                         SELECT id
@@ -53,8 +53,8 @@ public class UserThreadJpaDao implements UserThreadDao {
                         """, order.sql());
 
         final List<Long> threadIds = em.createNativeQuery(query)
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -71,7 +71,7 @@ public class UserThreadJpaDao implements UserThreadDao {
                 .setParameter("ids", threadIds)
                 .getResultList();
 
-        final long total = ((Number) Objects
+        final int total = ((Number) Objects
                 .requireNonNull(em.createNativeQuery("""
                         SELECT COUNT(*)
                         FROM (
@@ -80,46 +80,46 @@ public class UserThreadJpaDao implements UserThreadDao {
                             WHERE is_hidden = FALSE
                             GROUP BY id
                         ) AS useless
-                        """).getSingleResult())).longValue();
+                        """).getSingleResult())).intValue();
 
-        return new Pagination<>(threads, pageNum, pageSize, total);
+        return new Pagination<>(threads, start, limit, total);
     }
 
     @Override
-    public Pagination<UserThread> getPaginatedCreatedAtAsc(final int pageNum, final int pageSize) {
-        return getPaginatedSorted(pageNum, pageSize, Orders.CreatedAtAsc);
+    public Pagination<UserThread> getPaginatedCreatedAtAsc(final int start, final int limit) {
+        return getPaginatedSorted(start, limit, Orders.CreatedAtAsc);
     }
 
     @Override
-    public Pagination<UserThread> getPaginatedCreatedAtDesc(final int pageNum, final int pageSize) {
-        return getPaginatedSorted(pageNum, pageSize, Orders.CreatedAtDesc);
+    public Pagination<UserThread> getPaginatedCreatedAtDesc(final int start, final int limit) {
+        return getPaginatedSorted(start, limit, Orders.CreatedAtDesc);
     }
 
     @Override
-    public Pagination<UserThread> getPaginatedAnswerCountAsc(final int pageNum, final int pageSize) {
-        return getPaginatedSorted(pageNum, pageSize, Orders.AnswerCountAsc);
+    public Pagination<UserThread> getPaginatedAnswerCountAsc(final int start, final int limit) {
+        return getPaginatedSorted(start, limit, Orders.AnswerCountAsc);
     }
 
     @Override
-    public Pagination<UserThread> getPaginatedAnswerCountDesc(final int pageNum, final int pageSize) {
-        return getPaginatedSorted(pageNum, pageSize, Orders.AnswerCountDesc);
+    public Pagination<UserThread> getPaginatedAnswerCountDesc(final int start, final int limit) {
+        return getPaginatedSorted(start, limit, Orders.AnswerCountDesc);
     }
 
     @Override
-    public Pagination<UserThread> getPaginatedTrending(final int pageNum, final int pageSize) {
-        return getPaginatedSorted(pageNum, pageSize, Orders.Trending);
+    public Pagination<UserThread> getPaginatedTrending(final int start, final int limit) {
+        return getPaginatedSorted(start, limit, Orders.Trending);
     }
 
     /**
      * Retrieves a page of threads for a community
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @param order    Order to be sorted by.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of threads to retrieve.
+     * @param order Order to be sorted by.
      * @return A list of paginated threads in the specified page.
      */
     @SuppressWarnings("unchecked")
-    private Pagination<UserThread> getByCommunityPaginatedSorted(final int pageNum, final int pageSize, Orders order,
+    private Pagination<UserThread> getByCommunityPaginatedSorted(final int start, final int limit, Orders order,
             Community community) {
         final String query = String
                 .format("""
@@ -132,8 +132,8 @@ public class UserThreadJpaDao implements UserThreadDao {
 
         final List<Long> threadIds = em.createNativeQuery(query)
                 .setParameter("communityId", community.getId())
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -150,7 +150,7 @@ public class UserThreadJpaDao implements UserThreadDao {
                 .setParameter("ids", threadIds)
                 .getResultList();
 
-        final long total = ((Number) Objects
+        final int total = ((Number) Objects
                 .requireNonNull(em.createNativeQuery("""
                         SELECT COUNT(*)
                         FROM (
@@ -163,39 +163,39 @@ public class UserThreadJpaDao implements UserThreadDao {
                         """)
                         .setParameter("communityId", community.getId())
                         .getSingleResult()))
-                .longValue();
+                .intValue();
 
-        return new Pagination<>(threads, pageNum, pageSize, total);
+        return new Pagination<>(threads, start, limit, total);
     }
 
     @Override
-    public Pagination<UserThread> getByCommunityPaginatedCreatedAtAsc(final int pageNum, final int pageSize,
+    public Pagination<UserThread> getByCommunityPaginatedCreatedAtAsc(final int start, final int limit,
             Community community) {
-        return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.CreatedAtAsc, community);
+        return getByCommunityPaginatedSorted(start, limit, Orders.CreatedAtAsc, community);
     }
 
     @Override
-    public Pagination<UserThread> getByCommunityPaginatedCreatedAtDesc(final int pageNum, final int pageSize,
+    public Pagination<UserThread> getByCommunityPaginatedCreatedAtDesc(final int start, final int limit,
             Community community) {
-        return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.CreatedAtDesc, community);
+        return getByCommunityPaginatedSorted(start, limit, Orders.CreatedAtDesc, community);
     }
 
     @Override
-    public Pagination<UserThread> getByCommunityPaginatedAnswerCountAsc(final int pageNum, final int pageSize,
+    public Pagination<UserThread> getByCommunityPaginatedAnswerCountAsc(final int start, final int limit,
             Community community) {
-        return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.AnswerCountAsc, community);
+        return getByCommunityPaginatedSorted(start, limit, Orders.AnswerCountAsc, community);
     }
 
     @Override
-    public Pagination<UserThread> getByCommunityPaginatedAnswerCountDesc(final int pageNum, final int pageSize,
+    public Pagination<UserThread> getByCommunityPaginatedAnswerCountDesc(final int start, final int limit,
             Community community) {
-        return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.AnswerCountDesc, community);
+        return getByCommunityPaginatedSorted(start, limit, Orders.AnswerCountDesc, community);
     }
 
     @Override
-    public Pagination<UserThread> getByCommunityPaginatedTrending(final int pageNum, final int pageSize,
+    public Pagination<UserThread> getByCommunityPaginatedTrending(final int start, final int limit,
             Community community) {
-        return getByCommunityPaginatedSorted(pageNum, pageSize, Orders.Trending, community);
+        return getByCommunityPaginatedSorted(start, limit, Orders.Trending, community);
     }
 
     @Override
@@ -206,14 +206,14 @@ public class UserThreadJpaDao implements UserThreadDao {
     /**
      * Retrieve the user's threads in the DB
      *
-     * @param user     The user to search for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @param order    Order to be sorted by.
+     * @param user  The user to search for.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of threads to retrieve.
+     * @param order Order to be sorted by.
      * @return A list of paginated threads that the user has created.
      */
     @SuppressWarnings("unchecked")
-    private Pagination<UserThread> findByUserPaginatedSorted(final User user, final int pageNum, final int pageSize,
+    private Pagination<UserThread> findByUserPaginatedSorted(final User user, final int start, final int limit,
             Orders order) {
         final String query = String.format("""
                 SELECT id
@@ -226,8 +226,8 @@ public class UserThreadJpaDao implements UserThreadDao {
 
         final List<Long> threadIds = em.createNativeQuery(query)
                 .setParameter("user", user.getId())
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -244,7 +244,7 @@ public class UserThreadJpaDao implements UserThreadDao {
                 .setParameter("ids", threadIds)
                 .getResultList();
 
-        final long total = ((Number) Objects
+        final int total = ((Number) Objects
                 .requireNonNull(em.createNativeQuery("""
                         SELECT COUNT(*)
                         FROM (
@@ -257,56 +257,52 @@ public class UserThreadJpaDao implements UserThreadDao {
                         """)
                         .setParameter("user", user.getId())
                         .getSingleResult()))
-                .longValue();
+                .intValue();
 
-        return new Pagination<>(threads, pageNum, pageSize, total);
+        return new Pagination<>(threads, start, limit, total);
     }
 
     @Override
-    public Pagination<UserThread> findByUserPaginatedCreatedAtAsc(final User user, final int pageNum,
-            final int pageSize) {
-        return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.CreatedAtAsc);
+    public Pagination<UserThread> findByUserPaginatedCreatedAtAsc(final User user, final int start, final int limit) {
+        return findByUserPaginatedSorted(user, start, limit, Orders.CreatedAtAsc);
     }
 
     @Override
-    public Pagination<UserThread> findByUserPaginatedCreatedAtDesc(final User user, final int pageNum,
-            final int pageSize) {
-        return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.CreatedAtDesc);
+    public Pagination<UserThread> findByUserPaginatedCreatedAtDesc(final User user, final int start, final int limit) {
+        return findByUserPaginatedSorted(user, start, limit, Orders.CreatedAtDesc);
     }
 
     @Override
-    public Pagination<UserThread> findByUserPaginatedAnswerCountAsc(final User user, final int pageNum,
-            final int pageSize) {
-        return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.AnswerCountAsc);
+    public Pagination<UserThread> findByUserPaginatedAnswerCountAsc(final User user, final int start, final int limit) {
+        return findByUserPaginatedSorted(user, start, limit, Orders.AnswerCountAsc);
     }
 
     @Override
-    public Pagination<UserThread> findByUserPaginatedAnswerCountDesc(final User user, final int pageNum,
-            final int pageSize) {
-        return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.AnswerCountDesc);
+    public Pagination<UserThread> findByUserPaginatedAnswerCountDesc(final User user, final int start,
+            final int limit) {
+        return findByUserPaginatedSorted(user, start, limit, Orders.AnswerCountDesc);
     }
 
     @Override
-    public Pagination<UserThread> findByUserPaginatedTrending(final User user, final int pageNum,
-            final int pageSize) {
-        return findByUserPaginatedSorted(user, pageNum, pageSize, Orders.Trending);
+    public Pagination<UserThread> findByUserPaginatedTrending(final User user, final int start, final int limit) {
+        return findByUserPaginatedSorted(user, start, limit, Orders.Trending);
     }
 
     /**
      * Retrieves the threads that have all the specified tags in the DB
      *
-     * @param tags     The tags' ids to search for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
-     * @param order    Order to be sorted by.
+     * @param tags  The tags' ids to search for.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of threads to retrieve.
+     * @param order Order to be sorted by.
      * @return A list of paginated threads that have the specified tags.
      * @throws IllegalArgumentException If the tags list is empty.
      */
     @SuppressWarnings("unchecked")
-    private Pagination<UserThread> findByTagsIdsPaginatedSorted(final List<Long> tags, final int pageNum,
-            final int pageSize, Orders order) {
+    private Pagination<UserThread> findByTagsIdsPaginatedSorted(final List<Long> tags, final int start, final int limit,
+            Orders order) {
         if (tags.isEmpty()) {
-            return new Pagination<>(List.of(), pageNum, pageSize, 0);
+            return new Pagination<>(List.of(), start, limit, 0);
         }
 
         final String sql = String
@@ -323,8 +319,8 @@ public class UserThreadJpaDao implements UserThreadDao {
 
         final List<Long> threadIds = em.createNativeQuery(sql)
                 .setParameter("tags", tags)
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -342,7 +338,7 @@ public class UserThreadJpaDao implements UserThreadDao {
                 .setParameter("ids", threadIds)
                 .getResultList();
 
-        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery("""
+        final int total = ((Number) Objects.requireNonNull(em.createNativeQuery("""
                 SELECT COUNT(*)
                 FROM (
                     SELECT id
@@ -354,39 +350,39 @@ public class UserThreadJpaDao implements UserThreadDao {
                 ) AS useless
                 """)
                 .setParameter("tags", tags)
-                .getSingleResult())).longValue();
+                .getSingleResult())).intValue();
 
-        return new Pagination<>(threads, pageNum, pageSize, total);
+        return new Pagination<>(threads, start, limit, total);
     }
 
     @Override
-    public Pagination<UserThread> findByTagsIdsPaginatedCreatedAtAsc(final List<Long> tags, final int pageNum,
-            final int pageSize) {
-        return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.CreatedAtAsc);
+    public Pagination<UserThread> findByTagsIdsPaginatedCreatedAtAsc(final List<Long> tags, final int start,
+            final int limit) {
+        return findByTagsIdsPaginatedSorted(tags, start, limit, Orders.CreatedAtAsc);
     }
 
     @Override
-    public Pagination<UserThread> findByTagsIdsPaginatedCreatedAtDesc(final List<Long> tags, final int pageNum,
-            final int pageSize) {
-        return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.CreatedAtDesc);
+    public Pagination<UserThread> findByTagsIdsPaginatedCreatedAtDesc(final List<Long> tags, final int start,
+            final int limit) {
+        return findByTagsIdsPaginatedSorted(tags, start, limit, Orders.CreatedAtDesc);
     }
 
     @Override
-    public Pagination<UserThread> findByTagsIdsPaginatedAnswerCountAsc(final List<Long> tags, final int pageNum,
-            final int pageSize) {
-        return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.AnswerCountAsc);
+    public Pagination<UserThread> findByTagsIdsPaginatedAnswerCountAsc(final List<Long> tags, final int start,
+            final int limit) {
+        return findByTagsIdsPaginatedSorted(tags, start, limit, Orders.AnswerCountAsc);
     }
 
     @Override
-    public Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int pageNum,
-            final int pageSize) {
-        return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.AnswerCountDesc);
+    public Pagination<UserThread> findByTagsIdsPaginatedAnswerCountDesc(final List<Long> tags, final int start,
+            final int limit) {
+        return findByTagsIdsPaginatedSorted(tags, start, limit, Orders.AnswerCountDesc);
     }
 
     @Override
-    public Pagination<UserThread> findByTagsIdsPaginatedTrending(final List<Long> tags, final int pageNum,
-            final int pageSize) {
-        return findByTagsIdsPaginatedSorted(tags, pageNum, pageSize, Orders.Trending);
+    public Pagination<UserThread> findByTagsIdsPaginatedTrending(final List<Long> tags, final int start,
+            final int limit) {
+        return findByTagsIdsPaginatedSorted(tags, start, limit, Orders.Trending);
     }
 
     @Override
@@ -423,7 +419,8 @@ public class UserThreadJpaDao implements UserThreadDao {
 
     @Override
     @SuppressWarnings("unchecked")
-    public List<UserThread> searchByTextAndTags(final String queryText, final List<Long> tags, final boolean requireAllTerms){
+    public List<UserThread> searchByTextAndTags(final String queryText, final List<Long> tags,
+            final boolean requireAllTerms) {
         String processedQueryStr = queryText.replaceAll("[^a-zA-Z0-9.\\s]", "").toLowerCase().trim();
 
         if (processedQueryStr.isBlank()) {
@@ -454,7 +451,6 @@ public class UserThreadJpaDao implements UserThreadDao {
                 .setMaxResults(10)
                 .getResultList();
     }
-
 
     @Override
     public void markCorrect(UserThread thread, UserAnswer answer) {

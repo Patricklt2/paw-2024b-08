@@ -75,7 +75,7 @@ public class CommunityJpaDao implements CommunityDao {
 
     @Override
     @SuppressWarnings("unchecked")
-    public Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize) {
+    public Pagination<Community> getAllCommunitiesPaginated(final int start, final int limit) {
         final List<Long> communityIds = em
                 .createNativeQuery("""
                         SELECT id
@@ -83,8 +83,8 @@ public class CommunityJpaDao implements CommunityDao {
                         WHERE is_closed = FALSE
                         ORDER BY follower_count DESC
                         """)
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -107,7 +107,7 @@ public class CommunityJpaDao implements CommunityDao {
                         """)
                 .getSingleResult();
 
-        return new Pagination<>(communities, pageNum, pageSize, total.longValue());
+        return new Pagination<>(communities, start, limit, total.intValue());
     }
 
     @Override
@@ -170,7 +170,7 @@ public class CommunityJpaDao implements CommunityDao {
 
     @Override
     @SuppressWarnings("unchecked")
-    public List<Community> searchCommunitiesByText(final String query){
+    public List<Community> searchCommunitiesByText(final String query) {
         String processedQueryStr = query.toLowerCase().trim()
                 .replaceAll("[^a-zA-Z0-9.\\s]", "");
 

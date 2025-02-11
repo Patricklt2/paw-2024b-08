@@ -257,7 +257,7 @@ public class UserAnswerJpaDaoTest {
     public void testFindByThreadIdPaginatedCreatedAtDesc() {
         final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
 
-        final UserAnswer maybeAnswer = answerDao.findByThreadPaginatedCreatedAtDesc(answer.getThread(), 1,
+        final UserAnswer maybeAnswer = answerDao.findByThreadPaginatedCreatedAtDesc(answer.getThread(), 0,
                 10).getContent().getFirst();
 
         Assert.assertNotNull(maybeAnswer);
@@ -279,7 +279,7 @@ public class UserAnswerJpaDaoTest {
     public void testFindByThreadIdPaginatedVotesDesc() {
         final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
 
-        final UserAnswer maybeAnswer = answerDao.findByThreadPaginatedVotesDesc(answer.getThread(), 1,
+        final UserAnswer maybeAnswer = answerDao.findByThreadPaginatedVotesDesc(answer.getThread(), 0,
                 10).getContent().getFirst();
 
         Assert.assertNotNull(maybeAnswer);
@@ -327,7 +327,7 @@ public class UserAnswerJpaDaoTest {
         final UserAnswer answer = JpaTestUtils.Preexisting.Answers.RIGHT;
         final UserAnswer reply = JpaTestUtils.Preexisting.Answers.INCEPTION;
 
-        final Pagination<UserAnswer> replies = answerDao.findByAnswerPaginated(answer, 1, 10);
+        final Pagination<UserAnswer> replies = answerDao.findByAnswerPaginated(answer, 0, 10);
 
         Assert.assertEquals(1, replies.getTotal());
         Assert.assertEquals(reply, replies.getContent().getFirst());

@@ -58,12 +58,12 @@ public interface CommunityService {
     /**
      * Retrieves a paginated list of all communities.
      *
-     * @param pageNum  The page number to retrieve.
-     * @param pageSize The number of communities per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of communities to retrieve.
      * @return A Pagination object containing the list of communities for the
      *         specified page and size.
      */
-    Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize);
+    Pagination<Community> getAllCommunitiesPaginated(final int start, final int limit);
 
     /**
      * Retrieves the latest thread of each community.

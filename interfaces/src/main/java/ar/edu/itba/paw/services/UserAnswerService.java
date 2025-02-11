@@ -109,57 +109,57 @@ public interface UserAnswerService {
      * Get the answers to a thread by a thread in the Service, ordered by
      * creation date ascending.
      *
-     * @param thread   The thread to search answers from.
-     * @param pageNum  Page number required.
-     * @param pageSize Maximum page size.
+     * @param thread The thread to search answers from.
+     * @param start  The first index to retrieve.
+     * @param limit  The upper limit of answers to retrieve.
      * @return The Paginated thread if found.
      */
-    Pagination<UserAnswer> findByThreadPaginatedCreatedAtAsc(final UserThread thread, final int pageNum,
-            final int pageSize);
+    Pagination<UserAnswer> findByThreadPaginatedCreatedAtAsc(final UserThread thread, final int start,
+            final int limit);
 
     /**
      * Get the answers to a thread by a thread in the Service, ordered by
      * creation date descending.
      *
-     * @param thread   The thread to search answers from.
-     * @param pageNum  Page number required.
-     * @param pageSize Maximum page size.
+     * @param thread The thread to search answers from.
+     * @param start  The first index to retrieve.
+     * @param limit  The upper limit of answers to retrieve.
      * @return The Paginated thread if found.
      */
-    Pagination<UserAnswer> findByThreadPaginatedCreatedAtDesc(final UserThread thread, final int pageNum,
-            final int pageSize);
+    Pagination<UserAnswer> findByThreadPaginatedCreatedAtDesc(final UserThread thread, final int start,
+            final int limit);
 
     /**
      * Get the answers to a thread by a thread in the Service, ordered by
      * vote count ascending.
      *
-     * @param thread   The thread to search answers from.
-     * @param pageNum  Page number required.
-     * @param pageSize Maximum page size.
+     * @param thread The thread to search answers from.
+     * @param start  The first index to retrieve.
+     * @param limit  The upper limit of answers to retrieve.
      * @return The Paginated thread if found.
      */
-    Pagination<UserAnswer> findByThreadPaginatedVotesAsc(final UserThread thread, final int pageNum,
-            final int pageSize);
+    Pagination<UserAnswer> findByThreadPaginatedVotesAsc(final UserThread thread, final int start,
+            final int limit);
 
     /**
      * Get the answers to a thread by a thread in the Service, ordered by
      * vote count descending.
      *
-     * @param thread   The thread to search answers from.
-     * @param pageNum  Page number required.
-     * @param pageSize Maximum page size.
+     * @param thread The thread to search answers from.
+     * @param start  The first index to retrieve.
+     * @param limit  The upper limit of answers to retrieve.
      * @return The Paginated thread if found.
      */
-    Pagination<UserAnswer> findByThreadPaginatedVotesDesc(final UserThread thread, final int pageNum,
-            final int pageSize);
+    Pagination<UserAnswer> findByThreadPaginatedVotesDesc(final UserThread thread, final int start,
+            final int limit);
 
     /**
      * Get the answers to an answer in the Service
      *
-     * @param answer   Answer for which all answers will be picked up
-     * @param pageNum  Page number required.
-     * @param pageSize Maximum page size.
+     * @param answer Answer for which all answers will be picked up
+     * @param start  The first index to retrieve.
+     * @param limit  The upper limit of answers to retrieve.
      * @return The Paginated answers to the answer if found.
      */
-    Pagination<UserAnswer> findByAnswerPaginated(final UserAnswer answer, final int pageNum, final int pageSize);
+    Pagination<UserAnswer> findByAnswerPaginated(final UserAnswer answer, final int start, final int limit);
 }

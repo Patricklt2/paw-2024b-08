@@ -42,10 +42,10 @@ public class UserReportsServiceImpl implements UserReportsService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize) {
+    public Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int start,
+            final int limit) {
         LOGGER.debug("Searching for all thread reports for user {}.", user);
-        return userReportsDao.getThreadReportsToUserPaginated(user, pageNum, pageSize);
+        return userReportsDao.getThreadReportsToUserPaginated(user, start, limit);
     }
 
     @Override
@@ -57,30 +57,30 @@ public class UserReportsServiceImpl implements UserReportsService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize) {
+    public Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int start, final int limit) {
         LOGGER.debug("Searching for all open thread reports.");
-        return userReportsDao.getOpenThreadReportsPaginated(pageNum, pageSize);
+        return userReportsDao.getOpenThreadReportsPaginated(start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int pageNum, final int pageSize) {
+    public Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int start, final int limit) {
         LOGGER.debug("Searching for all approved thread reports.");
-        return userReportsDao.getApprovedThreadReportsPaginated(pageNum, pageSize);
+        return userReportsDao.getApprovedThreadReportsPaginated(start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int pageNum, final int pageSize) {
+    public Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int start, final int limit) {
         LOGGER.debug("Searching for all rejected thread reports.");
-        return userReportsDao.getRejectedThreadReportsPaginated(pageNum, pageSize);
+        return userReportsDao.getRejectedThreadReportsPaginated(start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize) {
+    public Pagination<UserThreadReport> getAllThreadReportsPaginated(final int start, final int limit) {
         LOGGER.debug("Searching for all thread reports.");
-        return userReportsDao.getAllThreadReportsPaginated(pageNum, pageSize);
+        return userReportsDao.getAllThreadReportsPaginated(start, limit);
     }
 
     @Override
@@ -102,38 +102,38 @@ public class UserReportsServiceImpl implements UserReportsService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize) {
+    public Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int start,
+            final int limit) {
         LOGGER.debug("Searching for all answer reports with user {}.", user.getId());
-        return userReportsDao.getAnswerReportsToUserPaginated(user, pageNum, pageSize);
+        return userReportsDao.getAnswerReportsToUserPaginated(user, start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final int pageNum, final int pageSize) {
+    public Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final int start, final int limit) {
         LOGGER.debug("Searching for all open answer reports.");
-        return userReportsDao.getOpenAnswerReportsPaginated(pageNum, pageSize);
+        return userReportsDao.getOpenAnswerReportsPaginated(start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final int pageNum, final int pageSize) {
+    public Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final int start, final int limit) {
         LOGGER.debug("Searching for all approved answer reports.");
-        return userReportsDao.getApprovedAnswerReportsPaginated(pageNum, pageSize);
+        return userReportsDao.getApprovedAnswerReportsPaginated(start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final int pageNum, final int pageSize) {
+    public Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final int start, final int limit) {
         LOGGER.debug("Searching for all rejected answer reports.");
-        return userReportsDao.getRejectedAnswerReportsPaginated(pageNum, pageSize);
+        return userReportsDao.getRejectedAnswerReportsPaginated(start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int pageNum, final int pageSize) {
+    public Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int start, final int limit) {
         LOGGER.debug("Searching for all answer reports.");
-        return userReportsDao.getAllAnswerReportsPaginated(pageNum, pageSize);
+        return userReportsDao.getAllAnswerReportsPaginated(start, limit);
     }
 
     @Override
@@ -282,30 +282,30 @@ public class UserReportsServiceImpl implements UserReportsService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserArticleReport> getOpenArticleReportsPaginated(final int pageNum, final int pageSize) {
+    public Pagination<UserArticleReport> getOpenArticleReportsPaginated(final int start, final int limit) {
         LOGGER.debug("Searching for all open article reports.");
-        return userReportsDao.getOpenArticleReportsPaginated(pageNum, pageSize);
+        return userReportsDao.getOpenArticleReportsPaginated(start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserArticleReport> getApprovedArticleReportsPaginated(final int pageNum, final int pageSize) {
+    public Pagination<UserArticleReport> getApprovedArticleReportsPaginated(final int start, final int limit) {
         LOGGER.debug("Searching for all approved article reports.");
-        return userReportsDao.getApprovedArticleReportsPaginated(pageNum, pageSize);
+        return userReportsDao.getApprovedArticleReportsPaginated(start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserArticleReport> getRejectedArticleReportsPaginated(final int pageNum, final int pageSize) {
+    public Pagination<UserArticleReport> getRejectedArticleReportsPaginated(final int start, final int limit) {
         LOGGER.debug("Searching for all rejected article reports.");
-        return userReportsDao.getRejectedArticleReportsPaginated(pageNum, pageSize);
+        return userReportsDao.getRejectedArticleReportsPaginated(start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserArticleReport> getAllArticleReportsPaginated(final int pageNum, final int pageSize) {
+    public Pagination<UserArticleReport> getAllArticleReportsPaginated(final int start, final int limit) {
         LOGGER.debug("Searching for all article reports.");
-        return userReportsDao.getAllArticleReportsPaginated(pageNum, pageSize);
+        return userReportsDao.getAllArticleReportsPaginated(start, limit);
     }
 
     @Override
@@ -317,9 +317,9 @@ public class UserReportsServiceImpl implements UserReportsService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize) {
+    public Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int start,
+            final int limit) {
         LOGGER.debug("Searching for all article reports with user {}.", user.getId());
-        return userReportsDao.getArticleReportsToUserPaginated(user, pageNum, pageSize);
+        return userReportsDao.getArticleReportsToUserPaginated(user, start, limit);
     }
 }

@@ -154,7 +154,7 @@ public class UserThreadJpaDaoTest {
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
-                .findByTagsIdsPaginatedAnswerCountAsc(List.of(tag.getId()), 1, 10).getContent();
+                .findByTagsIdsPaginatedAnswerCountAsc(List.of(tag.getId()), 0, 10).getContent();
 
         Assert.assertEquals(2, threads.size());
         Assert.assertEquals(noCorrect, threads.getFirst());
@@ -168,7 +168,7 @@ public class UserThreadJpaDaoTest {
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
-                .findByTagsIdsPaginatedAnswerCountDesc(List.of(tag.getId()), 1, 10).getContent();
+                .findByTagsIdsPaginatedAnswerCountDesc(List.of(tag.getId()), 0, 10).getContent();
 
         Assert.assertEquals(2, threads.size());
         Assert.assertEquals(full, threads.getFirst());
@@ -182,7 +182,7 @@ public class UserThreadJpaDaoTest {
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
-                .findByTagsIdsPaginatedCreatedAtAsc(List.of(tag.getId()), 1, 10).getContent();
+                .findByTagsIdsPaginatedCreatedAtAsc(List.of(tag.getId()), 0, 10).getContent();
 
         Assert.assertEquals(2, threads.size());
         Assert.assertEquals(noCorrect, threads.getFirst());
@@ -196,7 +196,7 @@ public class UserThreadJpaDaoTest {
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
-                .findByTagsIdsPaginatedCreatedAtDesc(List.of(tag.getId()), 1, 10).getContent();
+                .findByTagsIdsPaginatedCreatedAtDesc(List.of(tag.getId()), 0, 10).getContent();
 
         Assert.assertEquals(2, threads.size());
         Assert.assertEquals(full, threads.getFirst());
@@ -211,7 +211,7 @@ public class UserThreadJpaDaoTest {
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
-                .findByUserPaginatedAnswerCountAsc(user, 1, 10).getContent();
+                .findByUserPaginatedAnswerCountAsc(user, 0, 10).getContent();
 
         Assert.assertEquals(3, threads.size());
         Assert.assertEquals(simple, threads.get(0));
@@ -225,7 +225,7 @@ public class UserThreadJpaDaoTest {
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
-                .findByUserPaginatedAnswerCountDesc(user, 1, 10).getContent();
+                .findByUserPaginatedAnswerCountDesc(user, 0, 10).getContent();
 
         Assert.assertEquals(3, threads.size());
         Assert.assertEquals(full, threads.getFirst());
@@ -237,7 +237,7 @@ public class UserThreadJpaDaoTest {
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
-                .findByUserPaginatedCreatedAtAsc(user, 1, 10).getContent();
+                .findByUserPaginatedCreatedAtAsc(user, 0, 10).getContent();
 
         Assert.assertEquals(3, threads.size());
         Assert.assertEquals(full, threads.getLast());
@@ -249,7 +249,7 @@ public class UserThreadJpaDaoTest {
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
         List<UserThread> threads = threadDao
-                .findByUserPaginatedCreatedAtDesc(user, 1, 10).getContent();
+                .findByUserPaginatedCreatedAtDesc(user, 0, 10).getContent();
 
         Assert.assertEquals(3, threads.size());
         Assert.assertEquals(full, threads.getFirst());
@@ -261,7 +261,7 @@ public class UserThreadJpaDaoTest {
         final UserThread simple = JpaTestUtils.Preexisting.Threads.SIMPLE;
         final UserThread noCorrect = JpaTestUtils.Preexisting.Threads.NO_CORRECT;
 
-        List<UserThread> threads = threadDao.getPaginatedAnswerCountAsc(1, 10).getContent();
+        List<UserThread> threads = threadDao.getPaginatedAnswerCountAsc(0, 10).getContent();
 
         Assert.assertEquals(3, threads.size());
         Assert.assertEquals(simple, threads.getFirst());
@@ -272,7 +272,7 @@ public class UserThreadJpaDaoTest {
     public void testGetPaginatedAnswerCountDesc() {
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
-        List<UserThread> threads = threadDao.getPaginatedAnswerCountDesc(1, 10).getContent();
+        List<UserThread> threads = threadDao.getPaginatedAnswerCountDesc(0, 10).getContent();
 
         Assert.assertEquals(3, threads.size());
         Assert.assertEquals(full, threads.getFirst());
@@ -283,7 +283,7 @@ public class UserThreadJpaDaoTest {
         final UserThread simple = JpaTestUtils.Preexisting.Threads.SIMPLE;
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
-        List<UserThread> threads = threadDao.getPaginatedCreatedAtAsc(1, 10).getContent();
+        List<UserThread> threads = threadDao.getPaginatedCreatedAtAsc(0, 10).getContent();
 
         Assert.assertEquals(3, threads.size());
         Assert.assertTrue(threads.indexOf(full) > threads.indexOf(simple));
@@ -294,7 +294,7 @@ public class UserThreadJpaDaoTest {
         final UserThread simple = JpaTestUtils.Preexisting.Threads.SIMPLE;
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
 
-        List<UserThread> threads = threadDao.getPaginatedCreatedAtDesc(1, 10).getContent();
+        List<UserThread> threads = threadDao.getPaginatedCreatedAtDesc(0, 10).getContent();
 
         Assert.assertEquals(3, threads.size());
         Assert.assertTrue(threads.indexOf(full) < threads.indexOf(simple));
@@ -342,7 +342,7 @@ public class UserThreadJpaDaoTest {
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
         final Community community = JpaTestUtils.Preexisting.Communities.TERMINIDS;
 
-        List<UserThread> threads = threadDao.getByCommunityPaginatedCreatedAtAsc(1, 10, community).getContent();
+        List<UserThread> threads = threadDao.getByCommunityPaginatedCreatedAtAsc(0, 10, community).getContent();
 
         Assert.assertEquals(1, threads.size());
         Assert.assertEquals(full, threads.getFirst());
@@ -353,7 +353,7 @@ public class UserThreadJpaDaoTest {
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
         final Community community = JpaTestUtils.Preexisting.Communities.TERMINIDS;
 
-        List<UserThread> threads = threadDao.getByCommunityPaginatedCreatedAtDesc(1, 10, community).getContent();
+        List<UserThread> threads = threadDao.getByCommunityPaginatedCreatedAtDesc(0, 10, community).getContent();
 
         Assert.assertEquals(1, threads.size());
         Assert.assertEquals(full, threads.getFirst());
@@ -364,7 +364,7 @@ public class UserThreadJpaDaoTest {
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
         final Community community = JpaTestUtils.Preexisting.Communities.TERMINIDS;
 
-        List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountAsc(1, 10, community).getContent();
+        List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountAsc(0, 10, community).getContent();
 
         Assert.assertEquals(1, threads.size());
         Assert.assertEquals(full, threads.getFirst());
@@ -375,7 +375,7 @@ public class UserThreadJpaDaoTest {
         final UserThread full = JpaTestUtils.Preexisting.Threads.FULL;
         final Community community = JpaTestUtils.Preexisting.Communities.TERMINIDS;
 
-        List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountDesc(1, 10, community).getContent();
+        List<UserThread> threads = threadDao.getByCommunityPaginatedAnswerCountDesc(0, 10, community).getContent();
 
         Assert.assertEquals(1, threads.size());
         Assert.assertEquals(full, threads.getFirst());

@@ -87,7 +87,7 @@ public class UserJpaDaoTest {
     public void testGetAllUsersPaginated() {
         final User user = JpaTestUtils.Preexisting.Users.HUMAN;
 
-        Pagination<User> users = userDao.getAllUsersPaginated(1, 10);
+        Pagination<User> users = userDao.getAllUsersPaginated(0, 10);
 
         Assert.assertEquals(3, users.getTotal());
         Assert.assertTrue(users.getContent().contains(user));
@@ -97,7 +97,7 @@ public class UserJpaDaoTest {
     public void testGetAllBlockedUsersPaginated() {
         final User user = JpaTestUtils.Preexisting.Users.BOT;
 
-        Pagination<User> users = userDao.getAllBlockedUsersPaginated(1, 10);
+        Pagination<User> users = userDao.getAllBlockedUsersPaginated(0, 10);
 
         Assert.assertEquals(1, users.getTotal());
         Assert.assertEquals(user, users.getContent().getFirst());
@@ -107,7 +107,7 @@ public class UserJpaDaoTest {
     public void testGetAllUsersByCommunity() {
         final User user = JpaTestUtils.Preexisting.Users.HUMAN;
         final Community community = JpaTestUtils.Preexisting.Communities.HELLDIVERS;
-        Pagination<User> users = userDao.getAllUsersByCommunityPaginated(1, 10, community);
+        Pagination<User> users = userDao.getAllUsersByCommunityPaginated(0, 10, community);
 
         Assert.assertEquals(3, users.getTotal());
         Assert.assertTrue(users.getContent().contains(user));
@@ -116,7 +116,7 @@ public class UserJpaDaoTest {
     @Test
     public void testGetAllUsersByScore() {
         final User user = JpaTestUtils.Preexisting.Users.HUMAN;
-        Pagination<User> users = userDao.getAllUsersPaginatedScore(1, 10);
+        Pagination<User> users = userDao.getAllUsersPaginatedScore(0, 10);
 
         Assert.assertEquals(3, users.getTotal());
         Assert.assertTrue(users.getContent().contains(user));

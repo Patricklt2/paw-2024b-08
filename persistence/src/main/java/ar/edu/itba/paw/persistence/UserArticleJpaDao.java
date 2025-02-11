@@ -78,8 +78,8 @@ public class UserArticleJpaDao implements UserArticleDao {
 
     @Override
     @SuppressWarnings("unchecked")
-    public Pagination<UserArticle> getByCommunityPaginatedCreatedAtAsc(final Community community, final int pageNum,
-            final int pageSize) {
+    public Pagination<UserArticle> getByCommunityPaginatedCreatedAtAsc(final Community community, final int start,
+            final int limit) {
         final List<Long> ids = em.createNativeQuery("""
                         SELECT a.id
                         FROM articles_view a
@@ -88,8 +88,8 @@ public class UserArticleJpaDao implements UserArticleDao {
                         ORDER BY created_at ASC
                 """)
                 .setParameter("community", community.getId())
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -103,7 +103,7 @@ public class UserArticleJpaDao implements UserArticleDao {
                 .setParameter("ids", ids)
                 .getResultList();
 
-        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery("""
+        final int total = ((Number) Objects.requireNonNull(em.createNativeQuery("""
                 SELECT COUNT(*)
                 FROM (
                     SELECT id
@@ -115,15 +115,15 @@ public class UserArticleJpaDao implements UserArticleDao {
                 """)
                 .setParameter("community", community.getId())
                 .getSingleResult()))
-                .longValue();
+                .intValue();
 
-        return new Pagination<>(articles, pageNum, pageSize, total);
+        return new Pagination<>(articles, start, limit, total);
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public Pagination<UserArticle> getByCommunityPaginatedCreatedAtDesc(final Community community, final int pageNum,
-            final int pageSize) {
+    public Pagination<UserArticle> getByCommunityPaginatedCreatedAtDesc(final Community community, final int start,
+            final int limit) {
         final List<Long> ids = em.createNativeQuery("""
                         SELECT a.id
                         FROM articles_view a
@@ -132,8 +132,8 @@ public class UserArticleJpaDao implements UserArticleDao {
                         ORDER BY created_at DESC
                 """)
                 .setParameter("community", community.getId())
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -147,7 +147,7 @@ public class UserArticleJpaDao implements UserArticleDao {
                 .setParameter("ids", ids)
                 .getResultList();
 
-        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery("""
+        final int total = ((Number) Objects.requireNonNull(em.createNativeQuery("""
                 SELECT COUNT(*)
                 FROM (
                     SELECT id
@@ -159,14 +159,14 @@ public class UserArticleJpaDao implements UserArticleDao {
                 """)
                 .setParameter("community", community.getId())
                 .getSingleResult()))
-                .longValue();
+                .intValue();
 
-        return new Pagination<>(articles, pageNum, pageSize, total);
+        return new Pagination<>(articles, start, limit, total);
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public List<UserArticle> searchArticlesByText(final String query){
+    public List<UserArticle> searchArticlesByText(final String query) {
         String processedQueryStr = query.toLowerCase().trim()
                 .replaceAll("[^a-zA-Z0-9.\\s]", "");
 

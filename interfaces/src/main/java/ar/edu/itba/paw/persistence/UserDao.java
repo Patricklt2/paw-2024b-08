@@ -37,40 +37,38 @@ public interface UserDao {
     /**
      * Get all the users in the DB.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of users per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of users to retrieve.
      * @return A List of all the users in the db.
      */
-    Pagination<User> getAllUsersPaginated(final int pageNum, final int pageSize);
+    Pagination<User> getAllUsersPaginated(final int start, final int limit);
 
     /**
      * Get all the users in the DB ordered by their score.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of users per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of users to retrieve.
      * @return A List of all the users in the db.
      */
-    Pagination<User> getAllUsersPaginatedScore(final int pageNum, final int pageSize);
+    Pagination<User> getAllUsersPaginatedScore(final int start, final int limit);
 
     /**
      * Get all the blocked users in the DB.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of users per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of users to retrieve.
      * @return A List of all the blocked users in the db.
      */
-    Pagination<User> getAllBlockedUsersPaginated(final int pageNum, final int pageSize);
-
+    Pagination<User> getAllBlockedUsersPaginated(final int start, final int limit);
 
     /**
      * Get all the users in a community in the DB.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of users per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of users to retrieve.
      * @return A List of all the users in a community in the db.
      */
-    Pagination<User> getAllUsersByCommunityPaginated(final int pageNum, final int pageSize, final Community community);
-
+    Pagination<User> getAllUsersByCommunityPaginated(final int start, final int limit, final Community community);
 
     /**
      * Set a user's profile picture in the DB
@@ -99,7 +97,7 @@ public interface UserDao {
     /**
      * Set a user's community in the DB
      *
-     * @param user The user to set the community for.
+     * @param user      The user to set the community for.
      * @param community The community to be assigned to the user.
      */
     void setUserCommunity(final User user, final Community community);
@@ -115,7 +113,7 @@ public interface UserDao {
     /**
      * Remove a user's community in the DB
      *
-     * @param user The user to set the community for.
+     * @param user      The user to set the community for.
      * @param community The community to be assigned to the user.
      */
     void removeUserCommunity(final User user, final Community community);

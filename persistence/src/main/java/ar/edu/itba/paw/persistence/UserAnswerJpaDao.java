@@ -74,14 +74,14 @@ public class UserAnswerJpaDao implements UserAnswerDao {
     /**
      * Get the answers to a thread by the thread's id in the DB
      *
-     * @param thread   The thread to search answers from.
-     * @param pageNum  Page number required.
-     * @param pageSize Maximum page size.
-     * @return The Paginated thread if found.
+     * @param thread The thread to search answers from.
+     * @param start  The first index to retrieve.
+     * @param limit  The upper limit of answers to retrieve.
+     * @return The Paginated thread's answers if found.
      */
     @SuppressWarnings("unchecked")
-    private Pagination<UserAnswer> findByThreadPaginatedSorted(final UserThread thread, final int pageNum,
-            final int pageSize, Orders order) {
+    private Pagination<UserAnswer> findByThreadPaginatedSorted(final UserThread thread, final int start,
+            final int limit, Orders order) {
         final String query = String
                 .format("""
                         SELECT id
@@ -95,8 +95,8 @@ public class UserAnswerJpaDao implements UserAnswerDao {
 
         final List<Long> answerIds = em.createNativeQuery(query)
                 .setParameter("thread", thread.getId())
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -114,7 +114,7 @@ public class UserAnswerJpaDao implements UserAnswerDao {
                 .setParameter("ids", answerIds)
                 .getResultList();
 
-        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery("""
+        final int total = ((Number) Objects.requireNonNull(em.createNativeQuery("""
                 SELECT COUNT(*)
                 FROM (
                     SELECT id
@@ -126,15 +126,15 @@ public class UserAnswerJpaDao implements UserAnswerDao {
                 ) AS useless
                 """)
                 .setParameter("thread", thread.getId())
-                .getSingleResult())).longValue();
+                .getSingleResult())).intValue();
 
-        return new Pagination<>(answers, pageNum, pageSize, total);
+        return new Pagination<>(answers, start, limit, total);
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public Pagination<UserAnswer> findByAnswerPaginated(final UserAnswer answer, final int pageNum,
-            final int pageSize) {
+    public Pagination<UserAnswer> findByAnswerPaginated(final UserAnswer answer, final int start,
+            final int limit) {
 
         final List<Long> answerIds = em.createNativeQuery("""
                 SELECT id
@@ -144,8 +144,8 @@ public class UserAnswerJpaDao implements UserAnswerDao {
                 ORDER BY created_at ASC
                 """)
                 .setParameter("parent", answer.getId())
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -159,7 +159,7 @@ public class UserAnswerJpaDao implements UserAnswerDao {
                 .setParameter("ids", answerIds)
                 .getResultList();
 
-        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery("""
+        final int total = ((Number) Objects.requireNonNull(em.createNativeQuery("""
                 SELECT COUNT(*)
                 FROM (
                     SELECT id
@@ -170,33 +170,33 @@ public class UserAnswerJpaDao implements UserAnswerDao {
                 ) AS useless
                 """)
                 .setParameter("parent", answer.getId())
-                .getSingleResult())).longValue();
+                .getSingleResult())).intValue();
 
-        return new Pagination<>(answers, pageNum, pageSize, total);
+        return new Pagination<>(answers, start, limit, total);
     }
 
     @Override
-    public Pagination<UserAnswer> findByThreadPaginatedCreatedAtAsc(final UserThread thread, final int pageNum,
-            final int pageSize) {
-        return findByThreadPaginatedSorted(thread, pageNum, pageSize, Orders.CreatedAtAsc);
+    public Pagination<UserAnswer> findByThreadPaginatedCreatedAtAsc(final UserThread thread, final int start,
+            final int limit) {
+        return findByThreadPaginatedSorted(thread, start, limit, Orders.CreatedAtAsc);
     }
 
     @Override
-    public Pagination<UserAnswer> findByThreadPaginatedCreatedAtDesc(final UserThread thread, final int pageNum,
-            final int pageSize) {
-        return findByThreadPaginatedSorted(thread, pageNum, pageSize, Orders.CreatedAtDesc);
+    public Pagination<UserAnswer> findByThreadPaginatedCreatedAtDesc(final UserThread thread, final int start,
+            final int limit) {
+        return findByThreadPaginatedSorted(thread, start, limit, Orders.CreatedAtDesc);
     }
 
     @Override
-    public Pagination<UserAnswer> findByThreadPaginatedVotesAsc(final UserThread thread, final int pageNum,
-            final int pageSize) {
-        return findByThreadPaginatedSorted(thread, pageNum, pageSize, Orders.VotesAsc);
+    public Pagination<UserAnswer> findByThreadPaginatedVotesAsc(final UserThread thread, final int start,
+            final int limit) {
+        return findByThreadPaginatedSorted(thread, start, limit, Orders.VotesAsc);
     }
 
     @Override
-    public Pagination<UserAnswer> findByThreadPaginatedVotesDesc(final UserThread thread, final int pageNum,
-            final int pageSize) {
-        return findByThreadPaginatedSorted(thread, pageNum, pageSize, Orders.VotesDesc);
+    public Pagination<UserAnswer> findByThreadPaginatedVotesDesc(final UserThread thread, final int start,
+            final int limit) {
+        return findByThreadPaginatedSorted(thread, start, limit, Orders.VotesDesc);
     }
 
     @Override

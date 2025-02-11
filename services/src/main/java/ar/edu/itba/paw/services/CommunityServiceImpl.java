@@ -94,9 +94,9 @@ public class CommunityServiceImpl implements CommunityService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for all communities with page {} and page {}", pageNum, pageSize);
-        return communityDao.getAllCommunitiesPaginated(pageNum, pageSize);
+    public Pagination<Community> getAllCommunitiesPaginated(final int start, final int limit) {
+        LOGGER.debug("Searching for all communities with start {} and limit {}", start, limit);
+        return communityDao.getAllCommunitiesPaginated(start, limit);
     }
 
     @Override

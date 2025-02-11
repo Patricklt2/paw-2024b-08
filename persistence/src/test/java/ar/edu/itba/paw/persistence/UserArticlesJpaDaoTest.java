@@ -112,7 +112,7 @@ public class UserArticlesJpaDaoTest {
         final UserArticle article = JpaTestUtils.Preexisting.Articles.REPUBLIC_MANIFEST;
 
         List<UserArticle> articles = userArticleDao
-                .getByCommunityPaginatedCreatedAtAsc(community, 1, 10).getContent();
+                .getByCommunityPaginatedCreatedAtAsc(community, 0, 10).getContent();
 
         Assert.assertEquals(1, articles.size());
         Assert.assertEquals(article, articles.getLast());
@@ -124,7 +124,7 @@ public class UserArticlesJpaDaoTest {
         final UserArticle article = JpaTestUtils.Preexisting.Articles.AUTOMATON_WARFARE;
 
         List<UserArticle> articles = userArticleDao
-                .getByCommunityPaginatedCreatedAtDesc(community, 1, 10).getContent();
+                .getByCommunityPaginatedCreatedAtDesc(community, 0, 10).getContent();
 
         Assert.assertEquals(1, articles.size());
         Assert.assertEquals(article, articles.getFirst());

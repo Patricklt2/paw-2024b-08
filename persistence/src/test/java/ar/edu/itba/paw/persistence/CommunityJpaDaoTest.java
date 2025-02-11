@@ -108,7 +108,7 @@ public class CommunityJpaDaoTest {
         final Community c1 = JpaTestUtils.Preexisting.Communities.HELLDIVERS;
         final Community c2 = JpaTestUtils.Preexisting.Communities.TERMINIDS;
 
-        List<Community> communities = communityDao.getAllCommunitiesPaginated(1, 10).getContent();
+        List<Community> communities = communityDao.getAllCommunitiesPaginated(0, 10).getContent();
 
         Assert.assertEquals(2, communities.size());
         Assert.assertEquals(c1, communities.getFirst());

@@ -60,24 +60,24 @@ public interface UserArticleService {
      * date ascending.
      *
      * @param community The community to search for.
-     * @param pageNum   The page number to retrieve (1-indexed).
-     * @param pageSize  The number of articles per page.
+     * @param start     The first index to retrieve.
+     * @param limit     The upper limit of articles to retrieve.
      * @return A list of paginated articles in the specified page.
      */
-    Pagination<UserArticle> getByCommunityPaginatedCreatedAtAsc(final Community community, final int pageNum,
-            final int pageSize);
+    Pagination<UserArticle> getByCommunityPaginatedCreatedAtAsc(final Community community, final int start,
+            final int limit);
 
     /**
      * Retrieves a page of community articles in the service, ordered by creation
      * date descending.
      *
      * @param community The community to search for.
-     * @param pageNum   The page number to retrieve (1-indexed).
-     * @param pageSize  The number of articles per page.
+     * @param start     The first index to retrieve.
+     * @param limit     The number of articles per page.
      * @return A list of paginated articles in the specified page.
      */
-    Pagination<UserArticle> getByCommunityPaginatedCreatedAtDesc(final Community community,
-            final int pageNum, final int pageSize);
+    Pagination<UserArticle> getByCommunityPaginatedCreatedAtDesc(final Community community, final int start,
+            final int limit);
 
     /**
      * Returns a list of partial matches on Articles by name in the Service

@@ -121,18 +121,18 @@ public class UserArticleServiceImpl implements UserArticleService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserArticle> getByCommunityPaginatedCreatedAtAsc(final Community community, final int pageNum,
-            final int pageSize) {
-        LOGGER.debug("Getting articles for community {} in page {} > order created at asc", community, pageNum);
-        return userArticleDao.getByCommunityPaginatedCreatedAtAsc(community, pageNum, pageSize);
+    public Pagination<UserArticle> getByCommunityPaginatedCreatedAtAsc(final Community community, final int start,
+            final int limit) {
+        LOGGER.debug("Getting articles for community {} in index {} > order created at asc", community, start);
+        return userArticleDao.getByCommunityPaginatedCreatedAtAsc(community, start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<UserArticle> getByCommunityPaginatedCreatedAtDesc(final Community community, final int pageNum,
-            final int pageSize) {
-        LOGGER.debug("Getting articles for community {} in page {} > order created at desc", community, pageNum);
-        return userArticleDao.getByCommunityPaginatedCreatedAtDesc(community, pageNum, pageSize);
+    public Pagination<UserArticle> getByCommunityPaginatedCreatedAtDesc(final Community community, final int start,
+            final int limit) {
+        LOGGER.debug("Getting articles for community {} in index {} > order created at desc", community, start);
+        return userArticleDao.getByCommunityPaginatedCreatedAtDesc(community, start, limit);
     }
 
     @Override

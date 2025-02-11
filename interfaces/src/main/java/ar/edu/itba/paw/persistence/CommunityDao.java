@@ -77,12 +77,12 @@ public interface CommunityDao {
     /**
      * Retrieves all communities in a paginated format.
      *
-     * @param pageNum  The page number to retrieve.
-     * @param pageSize The number of communities per page.
+     * @param start    The first index to retrieve.
+     * @param pageSize The upper limit of communities to retrieve.
      * @return A Pagination object containing the list of communities for the
      *         specified page and other pagination data.
      */
-    Pagination<Community> getAllCommunitiesPaginated(final int pageNum, final int pageSize);
+    Pagination<Community> getAllCommunitiesPaginated(final int start, final int limit);
 
     /**
      * Retrieves the latest thread of each community.

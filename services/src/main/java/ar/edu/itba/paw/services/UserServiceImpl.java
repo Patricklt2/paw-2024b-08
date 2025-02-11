@@ -162,31 +162,31 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<User> getAllUsersPaginated(final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for users with page {} and page {}", pageNum, pageSize);
-        return userDao.getAllUsersPaginated(pageNum, pageSize);
+    public Pagination<User> getAllUsersPaginated(final int start, final int limit) {
+        LOGGER.debug("Searching for users with start {} and limit {}", start, limit);
+        return userDao.getAllUsersPaginated(start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<User> getAllBlockedUsersPaginated(final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for blocked users with page {} and page {}", pageNum, pageSize);
-        return userDao.getAllBlockedUsersPaginated(pageNum, pageSize);
+    public Pagination<User> getAllBlockedUsersPaginated(final int start, final int limit) {
+        LOGGER.debug("Searching for blocked users with start {} and limit {}", start, limit);
+        return userDao.getAllBlockedUsersPaginated(start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<User> getAllUsersPaginatedScore(final int pageNum, final int pageSize) {
-        LOGGER.debug("Searching for users with page {} and page {} > ordering by score", pageNum, pageSize);
-        return userDao.getAllUsersPaginatedScore(pageNum, pageSize);
+    public Pagination<User> getAllUsersPaginatedScore(final int start, final int limit) {
+        LOGGER.debug("Searching for users with start {} and limit {} > ordering by score", start, limit);
+        return userDao.getAllUsersPaginatedScore(start, limit);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Pagination<User> getAllUsersByCommunityPaginated(final int pageNum, final int pageSize,
+    public Pagination<User> getAllUsersByCommunityPaginated(final int start, final int limit,
             Community community) {
-        LOGGER.debug("Searching for users in community {} with page {} and page {}", community, pageNum, pageSize);
-        return userDao.getAllUsersByCommunityPaginated(pageNum, pageSize, community);
+        LOGGER.debug("Searching for users in community {} with start {} and limit {}", community, start, limit);
+        return userDao.getAllUsersByCommunityPaginated(start, limit, community);
     }
 
     @Override

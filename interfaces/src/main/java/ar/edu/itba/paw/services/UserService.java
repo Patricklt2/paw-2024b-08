@@ -99,35 +99,35 @@ public interface UserService {
     /**
      * Get all the users in the Service.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of users per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of users to retrieve.
      * @return A List of all the users in the Service.
      */
-    Pagination<User> getAllUsersPaginated(final int pageNum, final int pageSize);
+    Pagination<User> getAllUsersPaginated(final int start, final int limit);
 
     /**
      * Get all the blocked users in the Service.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of users per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of users to retrieve.
      * @return A List of all the blocked users in the Service.
      */
-    Pagination<User> getAllBlockedUsersPaginated(final int pageNum, final int pageSize);
+    Pagination<User> getAllBlockedUsersPaginated(final int start, final int limit);
 
     /**
      * Get all the users in the Service ordered by their score.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of users per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of users to retrieve.
      * @return A List of all the users in the Service ordered by their score.
      */
-    Pagination<User> getAllUsersPaginatedScore(final int pageNum, final int pageSize);
+    Pagination<User> getAllUsersPaginatedScore(final int start, final int limit);
 
     /**
      * Get the top 3 scoring users in the Service.
      * 
      * @implNote This method calls {@link #getAllUsersPaginatedScore()}
-     *           with <code>pageNum</code> = 1 and <code>pageSize</code> = 3.
+     *           with <code>start</code> = 0 and <code>limit</code> = 3.
      *
      * @return A List of all the users in the Service ordered by their score.
      */
@@ -185,12 +185,12 @@ public interface UserService {
     /**
      * Get all the users in a community in the Service.
      *
-     * @param pageNum   The page number to retrieve (1-indexed).
-     * @param pageSize  The number of users per page.
+     * @param start     The first index to retrive.
+     * @param limit     The upper limit of users to retrieve.
      * @param community The community to search.
      * @return A List of all the users in the Service ordered by their score.
      */
-    Pagination<User> getAllUsersByCommunityPaginated(final int pageNum, final int pageSize, final Community community);
+    Pagination<User> getAllUsersByCommunityPaginated(final int start, final int limit, final Community community);
 
     /**
      * Set a user's language in the service

@@ -24,49 +24,49 @@ public interface UserReportsService {
     /**
      * Get all the answers' reports to a user in the service.
      *
-     * @param user     The user to search for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
+     * @param user  The user to search for.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return A list of paginated answers' reports.
      */
-    Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize);
+    Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int start,
+            final int limit);
 
     /**
      * Retrieve all the open answer reports in the Service.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of answers per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return A list of paginated answer reports
      */
-    Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final int pageNum, final int pageSize);
+    Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final int start, final int limit);
 
     /**
      * Retrieve all the approved answer reports in the Service.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of answers per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return A list of paginated answer reports
      */
-    Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final int pageNum, final int pageSize);
+    Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final int start, final int limit);
 
     /**
      * Retrieve all the rejected answer reports in the Service.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of answers per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return A list of paginated answer reports
      */
-    Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final int pageNum, final int pageSize);
+    Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final int start, final int limit);
 
     /**
      * Retrieve all the answer reports in the Service.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of answers per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return A list of paginated answer reports
      */
-    Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int pageNum, final int pageSize);
+    Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int start, final int limit);
 
     /**
      * Report an article in the service.
@@ -100,49 +100,49 @@ public interface UserReportsService {
     /**
      * Get all the user's thread with reports in the service.
      *
-     * @param user     The user to search for.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
+     * @param user  The user to search for.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return
      */
-    Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize);
+    Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int start,
+            final int limit);
 
     /**
      * Retrieve all the open thread reports in the Service.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return A list of paginated thread reports
      */
-    Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize);
+    Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int start, final int limit);
 
     /**
      * Retrieve all the approved thread reports in the Service.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return A list of paginated thread reports
      */
-    Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int pageNum, final int pageSize);
+    Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int start, final int limit);
 
     /**
      * Retrieve all the rejected thread reports in the Service.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return A list of paginated thread reports
      */
-    Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int pageNum, final int pageSize);
+    Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int start, final int limit);
 
     /**
      * Retrieve all the thread reports in the Service.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of threads per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return A list of paginated thread reports
      */
-    Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize);
+    Pagination<UserThreadReport> getAllThreadReportsPaginated(final int start, final int limit);
 
     /**
      * Accepts a user answer report and hides the associated answer in the service.
@@ -241,38 +241,38 @@ public interface UserReportsService {
     /**
      * Retrieve all the open article reports in the DB.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of articles per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return A list of paginated article reports.
      */
-    Pagination<UserArticleReport> getOpenArticleReportsPaginated(final int pageNum, final int pageSize);
+    Pagination<UserArticleReport> getOpenArticleReportsPaginated(final int start, final int limit);
 
     /**
      * Retrieve all the approved article reports in the DB.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of articles per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return A list of paginated article reports.
      */
-    Pagination<UserArticleReport> getApprovedArticleReportsPaginated(final int pageNum, final int pageSize);
+    Pagination<UserArticleReport> getApprovedArticleReportsPaginated(final int start, final int limit);
 
     /**
      * Retrieve all the rejected article reports in the DB.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of articles per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return A list of paginated article reports.
      */
-    Pagination<UserArticleReport> getRejectedArticleReportsPaginated(final int pageNum, final int pageSize);
+    Pagination<UserArticleReport> getRejectedArticleReportsPaginated(final int start, final int limit);
 
     /**
      * Retrieve all the article reports in the DB.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of articles per page.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return A list of paginated article reports.
      */
-    Pagination<UserArticleReport> getAllArticleReportsPaginated(final int pageNum, final int pageSize);
+    Pagination<UserArticleReport> getAllArticleReportsPaginated(final int start, final int limit);
 
     /**
      * Retrieve an article report by its id in the DB.
@@ -286,11 +286,11 @@ public interface UserReportsService {
      * Retrieve paginated reports of articles associated with a specific user in the
      * DB.
      *
-     * @param user     The user whose article reports to retrieve.
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
+     * @param user  The user whose article reports to retrieve.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of reports to retrieve.
      * @return A list of paginated article reports for the user.
      */
-    Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize);
+    Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int start,
+            final int limit);
 }

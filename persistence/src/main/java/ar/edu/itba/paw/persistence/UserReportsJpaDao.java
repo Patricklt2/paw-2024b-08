@@ -44,13 +44,13 @@ public class UserReportsJpaDao implements UserReportsDao {
     /**
      * Retrieves a page of answer reports in the DB.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
-     * @param filter   The filter to be applied when querying.
+     * @param start  The first index to retrieve.
+     * @param limit  the upper limit of reports to retrieve.
+     * @param filter The filter to be applied when querying.
      * @return A list of paginated answer reports.
      */
     @SuppressWarnings("unchecked")
-    private Pagination<UserAnswerReport> getAnswerReportsPaginated(final long pageNum, final long pageSize,
+    private Pagination<UserAnswerReport> getAnswerReportsPaginated(final int start, final int limit,
             ReportFilters filter) {
         final String query = String
                 .format("""
@@ -62,8 +62,8 @@ public class UserReportsJpaDao implements UserReportsDao {
                         """, filter.getSqlQuery());
 
         final List<Long> reportIds = em.createNativeQuery(query)
-                .setFirstResult((int) ((pageNum - 1) * pageSize))
-                .setMaxResults((int) pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -93,30 +93,30 @@ public class UserReportsJpaDao implements UserReportsDao {
                             ) AS useless
                         """, filter.getSqlQuery());
 
-        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
-                .getSingleResult())).longValue();
+        final int total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
+                .getSingleResult())).intValue();
 
-        return new Pagination<>(reports, pageNum, pageSize, total);
+        return new Pagination<>(reports, start, limit, total);
     }
 
     @Override
-    public Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final int pageNum, final int pageSize) {
-        return getAnswerReportsPaginated(pageNum, pageSize, ReportFilters.Open);
+    public Pagination<UserAnswerReport> getOpenAnswerReportsPaginated(final int start, final int limit) {
+        return getAnswerReportsPaginated(start, limit, ReportFilters.Open);
     }
 
     @Override
-    public Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final int pageNum, final int pageSize) {
-        return getAnswerReportsPaginated(pageNum, pageSize, ReportFilters.Approved);
+    public Pagination<UserAnswerReport> getApprovedAnswerReportsPaginated(final int start, final int limit) {
+        return getAnswerReportsPaginated(start, limit, ReportFilters.Approved);
     }
 
     @Override
-    public Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final int pageNum, final int pageSize) {
-        return getAnswerReportsPaginated(pageNum, pageSize, ReportFilters.Rejected);
+    public Pagination<UserAnswerReport> getRejectedAnswerReportsPaginated(final int start, final int limit) {
+        return getAnswerReportsPaginated(start, limit, ReportFilters.Rejected);
     }
 
     @Override
-    public Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int pageNum, final int pageSize) {
-        return getAnswerReportsPaginated(pageNum, pageSize, ReportFilters.All);
+    public Pagination<UserAnswerReport> getAllAnswerReportsPaginated(final int start, final int limit) {
+        return getAnswerReportsPaginated(start, limit, ReportFilters.All);
     }
 
     @Override
@@ -126,8 +126,8 @@ public class UserReportsJpaDao implements UserReportsDao {
 
     @Override
     @SuppressWarnings("unchecked")
-    public Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize) {
+    public Pagination<UserAnswerReport> getAnswerReportsToUserPaginated(final User user, final int start,
+            final int limit) {
         final List<Long> reportIds = em.createNativeQuery("""
                 SELECT r.id
                 FROM answer_reports r
@@ -136,8 +136,8 @@ public class UserReportsJpaDao implements UserReportsDao {
                 ORDER BY r.created_at
                 """)
                 .setParameter("user", user.getId())
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -163,7 +163,7 @@ public class UserReportsJpaDao implements UserReportsDao {
                 .setParameter("user", user.getId())
                 .getSingleResult();
 
-        return new Pagination<>(reports, pageNum, pageSize, total.longValue());
+        return new Pagination<>(reports, start, limit, total.intValue());
     }
 
     @Override
@@ -184,13 +184,13 @@ public class UserReportsJpaDao implements UserReportsDao {
     /**
      * Retrieves a page of thread reports in the DB.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
-     * @param filter   The filter to be applied when querying.
+     * @param start  The first index to retrieve.
+     * @param limit  The upper limit of reports to retrieve.
+     * @param filter The filter to be applied when querying.
      * @return A list of paginated thread reports.
      */
     @SuppressWarnings("unchecked")
-    private Pagination<UserThreadReport> getThreadReportsPaginated(final int pageNum, final int pageSize,
+    private Pagination<UserThreadReport> getThreadReportsPaginated(final int start, final int limit,
             ReportFilters filter) {
         final String query = String.format("""
                 SELECT r.id
@@ -201,8 +201,8 @@ public class UserReportsJpaDao implements UserReportsDao {
                 """, filter.getSqlQuery());
 
         final List<Long> reportIds = em.createNativeQuery(query)
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -231,30 +231,30 @@ public class UserReportsJpaDao implements UserReportsDao {
                 ) AS useless
                 """, filter.getSqlQuery());
 
-        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
-                .getSingleResult())).longValue();
+        final int total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
+                .getSingleResult())).intValue();
 
-        return new Pagination<>(reports, pageNum, pageSize, total);
+        return new Pagination<>(reports, start, limit, total);
     }
 
     @Override
-    public Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, ReportFilters.Open);
+    public Pagination<UserThreadReport> getOpenThreadReportsPaginated(final int start, final int limit) {
+        return getThreadReportsPaginated(start, limit, ReportFilters.Open);
     }
 
     @Override
-    public Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, ReportFilters.Approved);
+    public Pagination<UserThreadReport> getApprovedThreadReportsPaginated(final int start, final int limit) {
+        return getThreadReportsPaginated(start, limit, ReportFilters.Approved);
     }
 
     @Override
-    public Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, ReportFilters.Rejected);
+    public Pagination<UserThreadReport> getRejectedThreadReportsPaginated(final int start, final int limit) {
+        return getThreadReportsPaginated(start, limit, ReportFilters.Rejected);
     }
 
     @Override
-    public Pagination<UserThreadReport> getAllThreadReportsPaginated(final int pageNum, final int pageSize) {
-        return getThreadReportsPaginated(pageNum, pageSize, ReportFilters.All);
+    public Pagination<UserThreadReport> getAllThreadReportsPaginated(final int start, final int limit) {
+        return getThreadReportsPaginated(start, limit, ReportFilters.All);
     }
 
     @Override
@@ -264,8 +264,8 @@ public class UserReportsJpaDao implements UserReportsDao {
 
     @Override
     @SuppressWarnings("unchecked")
-    public Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize) {
+    public Pagination<UserThreadReport> getThreadReportsToUserPaginated(final User user, final int start,
+            final int limit) {
         final List<Long> reportIds = em.createNativeQuery("""
                 SELECT r.id
                 FROM thread_reports r
@@ -274,8 +274,8 @@ public class UserReportsJpaDao implements UserReportsDao {
                 ORDER BY r.created_at DESC
                 """)
                 .setParameter("user", user.getId())
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -301,7 +301,7 @@ public class UserReportsJpaDao implements UserReportsDao {
                 .setParameter("user", user.getId())
                 .getSingleResult();
 
-        return new Pagination<>(reports, pageNum, pageSize, total.longValue());
+        return new Pagination<>(reports, start, limit, total.intValue());
     }
 
     @Override
@@ -321,13 +321,13 @@ public class UserReportsJpaDao implements UserReportsDao {
     /**
      * Retrieves a page of article reports in the DB.
      *
-     * @param pageNum  The page number to retrieve (1-indexed).
-     * @param pageSize The number of reports per page.
-     * @param filter   The filter to be applied when querying.
+     * @param start  The first index to retrieve.
+     * @param limit  The upper limit of reports to retrieve.
+     * @param filter The filter to be applied when querying.
      * @return A list of paginated thread reports.
      */
     @SuppressWarnings("unchecked")
-    private Pagination<UserArticleReport> getArticleReportsPaginated(final int pageNum, final int pageSize,
+    private Pagination<UserArticleReport> getArticleReportsPaginated(final int start, final int limit,
             ReportFilters filter) {
         final String query = String.format("""
                 SELECT r.id
@@ -338,8 +338,8 @@ public class UserReportsJpaDao implements UserReportsDao {
                 """, filter.getSqlQuery());
 
         final List<Long> reportIds = em.createNativeQuery(query)
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -368,30 +368,30 @@ public class UserReportsJpaDao implements UserReportsDao {
                 ) AS useless
                 """, filter.getSqlQuery());
 
-        final long total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
-                .getSingleResult())).longValue();
+        final int total = ((Number) Objects.requireNonNull(em.createNativeQuery(totalQuery)
+                .getSingleResult())).intValue();
 
-        return new Pagination<>(reports, pageNum, pageSize, total);
+        return new Pagination<>(reports, start, limit, total);
     }
 
     @Override
-    public Pagination<UserArticleReport> getOpenArticleReportsPaginated(final int pageNum, final int pageSize) {
-        return getArticleReportsPaginated(pageNum, pageSize, ReportFilters.Open);
+    public Pagination<UserArticleReport> getOpenArticleReportsPaginated(final int start, final int limit) {
+        return getArticleReportsPaginated(start, limit, ReportFilters.Open);
     }
 
     @Override
-    public Pagination<UserArticleReport> getApprovedArticleReportsPaginated(final int pageNum, final int pageSize) {
-        return getArticleReportsPaginated(pageNum, pageSize, ReportFilters.Approved);
+    public Pagination<UserArticleReport> getApprovedArticleReportsPaginated(final int start, final int limit) {
+        return getArticleReportsPaginated(start, limit, ReportFilters.Approved);
     }
 
     @Override
-    public Pagination<UserArticleReport> getRejectedArticleReportsPaginated(final int pageNum, final int pageSize) {
-        return getArticleReportsPaginated(pageNum, pageSize, ReportFilters.Rejected);
+    public Pagination<UserArticleReport> getRejectedArticleReportsPaginated(final int start, final int limit) {
+        return getArticleReportsPaginated(start, limit, ReportFilters.Rejected);
     }
 
     @Override
-    public Pagination<UserArticleReport> getAllArticleReportsPaginated(final int pageNum, final int pageSize) {
-        return getArticleReportsPaginated(pageNum, pageSize, ReportFilters.All);
+    public Pagination<UserArticleReport> getAllArticleReportsPaginated(final int start, final int limit) {
+        return getArticleReportsPaginated(start, limit, ReportFilters.All);
     }
 
     @Override
@@ -401,8 +401,8 @@ public class UserReportsJpaDao implements UserReportsDao {
 
     @Override
     @SuppressWarnings("unchecked")
-    public Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int pageNum,
-            final int pageSize) {
+    public Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int start,
+            final int limit) {
         final List<Long> reportIds = em.createNativeQuery("""
                 SELECT r.id
                 FROM article_reports r
@@ -411,8 +411,8 @@ public class UserReportsJpaDao implements UserReportsDao {
                 ORDER BY r.created_at
                 """)
                 .setParameter("user", user.getId())
-                .setFirstResult((pageNum - 1) * pageSize)
-                .setMaxResults(pageSize)
+                .setFirstResult(start)
+                .setMaxResults(limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -438,6 +438,6 @@ public class UserReportsJpaDao implements UserReportsDao {
                 .setParameter("user", user.getId())
                 .getSingleResult();
 
-        return new Pagination<>(reports, pageNum, pageSize, total.longValue());
+        return new Pagination<>(reports, start, limit, total.intValue());
     }
 }
