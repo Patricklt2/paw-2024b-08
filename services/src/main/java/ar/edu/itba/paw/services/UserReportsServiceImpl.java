@@ -326,36 +326,42 @@ public class UserReportsServiceImpl implements UserReportsService {
     @Override
     @Transactional
     public void approve(UserThreadReport report) {
+        LOGGER.debug("Approving thread report {}", report);
         setReportStatus(report, ReportStatus.Type.APPROVED.get());
     }
 
     @Override
     @Transactional
     public void approve(UserAnswerReport report) {
+        LOGGER.debug("Approving answer report {}", report);
         setReportStatus(report, ReportStatus.Type.APPROVED.get());
     }
 
     @Override
     @Transactional
     public void approve(UserArticleReport report) {
+        LOGGER.debug("Approving article report {}", report);
         setReportStatus(report, ReportStatus.Type.APPROVED.get());
     }
 
     @Override
     @Transactional
     public void reject(UserThreadReport report) {
+        LOGGER.debug("Rejecting thread report {}", report);
         setReportStatus(report, ReportStatus.Type.REJECTED.get());
     }
 
     @Override
     @Transactional
     public void reject(UserAnswerReport report) {
+        LOGGER.debug("Rejecting answer report {}", report);
         setReportStatus(report, ReportStatus.Type.REJECTED.get());
     }
 
     @Override
     @Transactional
     public void reject(UserArticleReport report) {
+        LOGGER.debug("Rejecting article report {}", report);
         setReportStatus(report, ReportStatus.Type.REJECTED.get());
     }
 }
