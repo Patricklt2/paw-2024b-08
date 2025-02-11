@@ -293,4 +293,46 @@ public interface UserReportsService {
      */
     Pagination<UserArticleReport> getArticleReportsToUserPaginated(final User user, final int start,
             final int limit);
+
+    /**
+     * Set a report as approved in the service.
+     *
+     * @param report The report to approve.
+     */
+    void approve(final UserThreadReport report);
+
+    /**
+     * Set a report as approved in the service.
+     *
+     * @param report The report to approve.
+     */
+    void approve(final UserAnswerReport report);
+
+    /**
+     * Set a report as approved in the service.
+     *
+     * @param report The report to approve.
+     */
+    void approve(final UserArticleReport report);
+
+    /**
+     * Set a report as rejected in the service.
+     *
+     * @param report The report to reject.
+     */
+    void reject(final UserThreadReport report);
+
+    /**
+     * Set a report as rejected in the service.
+     *
+     * @param report The report to reject.
+     */
+    void reject(final UserAnswerReport report);
+
+    /**
+     * Set a report as rejected in the service.
+     *
+     * @param report The report to reject.
+     */
+    void reject(final UserArticleReport report);
 }

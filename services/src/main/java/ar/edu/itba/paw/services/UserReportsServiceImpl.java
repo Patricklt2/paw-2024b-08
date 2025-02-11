@@ -322,4 +322,40 @@ public class UserReportsServiceImpl implements UserReportsService {
         LOGGER.debug("Searching for all article reports with user {}.", user.getId());
         return userReportsDao.getArticleReportsToUserPaginated(user, start, limit);
     }
+
+    @Override
+    @Transactional
+    public void approve(UserThreadReport report) {
+        setReportStatus(report, ReportStatus.Type.APPROVED.get());
+    }
+
+    @Override
+    @Transactional
+    public void approve(UserAnswerReport report) {
+        setReportStatus(report, ReportStatus.Type.APPROVED.get());
+    }
+
+    @Override
+    @Transactional
+    public void approve(UserArticleReport report) {
+        setReportStatus(report, ReportStatus.Type.APPROVED.get());
+    }
+
+    @Override
+    @Transactional
+    public void reject(UserThreadReport report) {
+        setReportStatus(report, ReportStatus.Type.REJECTED.get());
+    }
+
+    @Override
+    @Transactional
+    public void reject(UserAnswerReport report) {
+        setReportStatus(report, ReportStatus.Type.REJECTED.get());
+    }
+
+    @Override
+    @Transactional
+    public void reject(UserArticleReport report) {
+        setReportStatus(report, ReportStatus.Type.REJECTED.get());
+    }
 }
