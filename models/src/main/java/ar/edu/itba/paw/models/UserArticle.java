@@ -18,13 +18,14 @@ import javax.persistence.ManyToOne;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
+import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
  * Represents an article.
  */
 @Entity
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
 @Table(name = "articles_view")
 public class UserArticle extends UserContent {
     @Id
@@ -133,7 +134,7 @@ public class UserArticle extends UserContent {
 
     @Entity
     @Table(name = "articles")
-    @NoArgsConstructor
+    @NoArgsConstructor(access = AccessLevel.PACKAGE)
     @SuppressWarnings({ "FieldMayBeFinal", "unused" })
     public static class Persistable {
         @Id

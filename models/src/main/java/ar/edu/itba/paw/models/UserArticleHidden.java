@@ -7,13 +7,14 @@ import javax.persistence.MapsId;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
+import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
  * Represents a hidden article entry.
  */
 @Entity
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
 @Table(name = "article_hidden")
 public class UserArticleHidden {
     @Id

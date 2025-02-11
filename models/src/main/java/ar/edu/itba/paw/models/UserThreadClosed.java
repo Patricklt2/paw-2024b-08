@@ -7,13 +7,14 @@ import javax.persistence.OneToOne;
 import javax.persistence.PrimaryKeyJoinColumn;
 import javax.persistence.Table;
 
+import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
  * Represents a hidden thread entry.
  */
 @Entity
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
 @Table(name = "thread_closed")
 public class UserThreadClosed {
     @Id

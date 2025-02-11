@@ -7,13 +7,14 @@ import java.util.Objects;
 
 import javax.persistence.*;
 
+import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
  * Represents a user.
  */
 @Entity
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
 @Table(name = "users")
 public class User implements Identified<Long> {
     @Id
@@ -293,7 +294,7 @@ public class User implements Identified<Long> {
     }
 
     @Entity
-    @NoArgsConstructor
+    @NoArgsConstructor(access = AccessLevel.PACKAGE)
     @Table(name = "user_scores")
     private static class Score {
         @Id

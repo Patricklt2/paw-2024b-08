@@ -8,10 +8,11 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.MappedSuperclass;
 
+import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 @MappedSuperclass
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
 public abstract class Report implements Identified<Long> {
     @ManyToOne(optional = false)
     @JoinColumn(name = "user_id")

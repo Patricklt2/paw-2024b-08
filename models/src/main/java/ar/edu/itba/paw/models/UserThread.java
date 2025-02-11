@@ -19,13 +19,14 @@ import javax.persistence.OneToOne;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
+import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
  * Represents a thread.
  */
 @Entity
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
 @Table(name = "threads_view")
 public class UserThread extends UserContent {
     @Id
@@ -216,7 +217,7 @@ public class UserThread extends UserContent {
     }
 
     @Entity
-    @NoArgsConstructor
+    @NoArgsConstructor(access = AccessLevel.PACKAGE)
     @Table(name = "threads")
     @SuppressWarnings({ "FieldMayBeFinal", "unused" })
     public static class Persistable {

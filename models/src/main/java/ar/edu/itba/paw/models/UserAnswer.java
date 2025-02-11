@@ -20,13 +20,14 @@ import javax.persistence.OneToMany;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
+import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
  * Represents an answer to a thread.
  */
 @Entity
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
 @Table(name = "answers_view")
 public class UserAnswer extends UserContent {
     @Id
@@ -232,7 +233,7 @@ public class UserAnswer extends UserContent {
 
     @Entity
     @Table(name = "answers")
-    @NoArgsConstructor
+    @NoArgsConstructor(access = AccessLevel.PACKAGE)
     @SuppressWarnings({ "FieldMayBeFinal", "unused" })
     public static class Persistable {
         @Id

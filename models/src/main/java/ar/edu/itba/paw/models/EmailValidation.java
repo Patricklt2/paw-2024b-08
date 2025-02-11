@@ -5,13 +5,14 @@ import java.util.Objects;
 
 import javax.persistence.*;
 
+import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
  * Represents the email validation scheme
  */
 @Entity
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
 @Table(name = "email_validation")
 public class EmailValidation {
     @Id

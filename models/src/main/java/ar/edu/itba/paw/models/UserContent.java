@@ -8,6 +8,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.MappedSuperclass;
 
+import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
@@ -15,7 +16,7 @@ import lombok.NoArgsConstructor;
  * {@code createdAt} timestamp, with support for {@code isHidden}.
  */
 @MappedSuperclass
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
 public abstract class UserContent implements Identified<Long>, WithAttachments {
     @ManyToOne(optional = false)
     @JoinColumn(name = "user_id")

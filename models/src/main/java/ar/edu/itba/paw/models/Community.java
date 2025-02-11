@@ -2,6 +2,7 @@ package ar.edu.itba.paw.models;
 
 import javax.persistence.*;
 
+import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 import java.util.Date;
@@ -13,7 +14,7 @@ import java.util.TreeSet;
  * Represents a community.
  */
 @Entity
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
 @Table(name = "communities_view")
 public class Community implements Identified<Long> {
     @Id
@@ -218,7 +219,7 @@ public class Community implements Identified<Long> {
 
     @Entity
     @Table(name = "communities")
-    @NoArgsConstructor
+    @NoArgsConstructor(access = AccessLevel.PACKAGE)
     @SuppressWarnings({ "FieldMayBeFinal", "unused" })
     public static class Persistable {
         @Id

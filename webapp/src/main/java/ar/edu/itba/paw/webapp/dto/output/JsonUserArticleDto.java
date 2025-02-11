@@ -6,6 +6,7 @@ import java.util.List;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.UserArticle;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,8 +14,8 @@ import lombok.Setter;
 
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class JsonUserArticleDto {
     private Long id;
     private String title;
