@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import javax.inject.Singleton;
 import javax.validation.ConstraintViolationException;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.Status;
 import javax.ws.rs.ext.ExceptionMapper;
@@ -30,6 +31,9 @@ public class ExceptionsMapper implements ExceptionMapper<Exception> {
             case UserAlreadyRepliedException o -> toResponse(o);
             case UserAlreadyVotedException o -> toResponse(o);
             case UserExistsException o -> toResponse(o);
+
+            // Jersey exceptions
+            case WebApplicationException o -> fail(o.getResponse().getStatusInfo().toEnum(), e);
 
             // Any unexpected exception goes here
             default -> fail(Status.INTERNAL_SERVER_ERROR, e);
