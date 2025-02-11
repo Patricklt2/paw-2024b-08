@@ -25,6 +25,7 @@ public class ExceptionsMapper implements ExceptionMapper<Exception> {
         // Force each exception to be handled by its own method
         return switch (e) {
             case ConstraintViolationException o -> toResponse(o);
+            case IllegalArgumentException o -> toResponse(o);
             case InvalidAttachmentTypeException o -> toResponse(o);
             case NotFoundException o -> toResponse(o);
             case TagExistsException o -> toResponse(o);
@@ -41,6 +42,10 @@ public class ExceptionsMapper implements ExceptionMapper<Exception> {
     }
 
     public Response toResponse(ConstraintViolationException e) {
+        return fail(Status.BAD_REQUEST, e);
+    }
+
+    public Response toResponse(IllegalArgumentException e) {
         return fail(Status.BAD_REQUEST, e);
     }
 
