@@ -65,7 +65,7 @@ public class ExceptionsMapper implements ExceptionMapper<Exception> {
     }
 
     private Response fail(Status status, Exception e) {
-        LOGGER.error("{}: {}", e.getClass().getName(), e.getMessage());
+        LOGGER.error("API error", e);
         return Response.status(status).build();
     }
 }
