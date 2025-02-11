@@ -535,7 +535,7 @@ public class UserThreadJpaDao implements UserThreadDao {
             return null;
         }
 
-        final long offset = (long) (Math.random() * total);
+        final int offset = (int) (Math.random() * total);
 
         try {
             return em.createQuery("""
@@ -545,7 +545,7 @@ public class UserThreadJpaDao implements UserThreadDao {
                         AND createdAt >= NOW() - INTERVAL '7 day'
                         AND answerCount <= 3
                     """, UserThread.class)
-                    .setFirstResult((int) offset)
+                    .setFirstResult(Math.max(0, offset))
                     .setMaxResults(1)
                     .getSingleResult();
         } catch (NoResultException e) {
@@ -570,7 +570,7 @@ public class UserThreadJpaDao implements UserThreadDao {
             return null;
         }
 
-        final long offset = (long) (Math.random() * total);
+        final int offset = (int) (Math.random() * total);
 
         try {
             return em.createQuery("""
@@ -580,7 +580,7 @@ public class UserThreadJpaDao implements UserThreadDao {
                         AND UserThread.community = :community
                     """, UserThread.class)
                     .setParameter("community", community)
-                    .setFirstResult((int) offset)
+                    .setFirstResult(Math.max(offset, 0))
                     .setMaxResults(1)
                     .getSingleResult();
         } catch (NoResultException e) {
