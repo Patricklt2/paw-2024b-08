@@ -34,8 +34,6 @@ public class JsonPaginationDto<T> {
         this.size = pagination.getContent().size();
         this.results = pagination.getContent().stream().map(generator::identify).toList();
 
-        final Links links;
-
         final URI prev = uri.getAbsolutePathBuilder()
                 .queryParam("start", Math.max(0, this.start - this.limit))
                 .queryParam("limit", this.limit)
@@ -48,42 +46,14 @@ public class JsonPaginationDto<T> {
 
         final boolean has_prev = this.start > 0; // this.start != 0
         final boolean has_next = this.start + this.limit < pagination.getTotal();
-
-        if (has_prev && has_next) {
-            links = new PrevNext(prev, next);
-        } else if (has_prev) {
-            links = new Prev(prev);
-        } else if (has_next) {
-            links = new Next(next);
-        } else {
-            links = new Links();
-        }
-
-        this._links = links;
+        this._links = new Links(has_prev ? prev : null, has_next ? next : null);
     }
 
+    @Getter
+    @Setter
+    @AllArgsConstructor
     @NoArgsConstructor(access = AccessLevel.PACKAGE)
     private static class Links {
-    };
-
-    @Getter
-    @AllArgsConstructor
-    @NoArgsConstructor(access = AccessLevel.PACKAGE)
-    private static class Prev extends Links {
-        private URI prev;
-    }
-
-    @Getter
-    @AllArgsConstructor
-    @NoArgsConstructor(access = AccessLevel.PACKAGE)
-    private static class Next extends Links {
-        private URI next;
-    }
-
-    @Getter
-    @AllArgsConstructor
-    @NoArgsConstructor(access = AccessLevel.PACKAGE)
-    private static class PrevNext extends Links {
         private URI prev;
         private URI next;
     }
