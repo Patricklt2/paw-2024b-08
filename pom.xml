@@ -261,6 +261,18 @@
         </exclusions>
       </dependency>
 
+      <dependency>
+        <groupId>org.glassfish.jersey.ext</groupId>
+        <artifactId>jersey-bean-validation</artifactId>
+        <version>${org.glassfish.jersey.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>org.jboss.logging</groupId>
+            <artifactId>jboss-logging</artifactId>
+          </exclusion>
+        </exclusions>
+      </dependency>
+
       <!-- JERSEY JSON -->
       <dependency>
         <groupId>org.glassfish.jersey.media</groupId>
