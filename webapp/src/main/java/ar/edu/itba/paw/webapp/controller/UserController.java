@@ -10,6 +10,7 @@ import javax.ws.rs.BeanParam;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
+import javax.ws.rs.PATCH;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -23,17 +24,28 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
+import ar.edu.itba.paw.models.EmailValidation;
 import ar.edu.itba.paw.models.Languages;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
+import ar.edu.itba.paw.services.EmailValidationService;
 import ar.edu.itba.paw.services.UserService;
+import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
 import ar.edu.itba.paw.webapp.dto.input.UserDto;
+import ar.edu.itba.paw.webapp.dto.input.UserSettingsDto;
+import ar.edu.itba.paw.webapp.dto.input.ValidationDto;
 
 @Component
 @Path("users")
 public class UserController {
     @Autowired
     private UserService us;
+
+    @Autowired
+    private EmailValidationService evs;
+
+    @Autowired
+    private JwtTokenUtil jwt;
 
     @Context
     private UriInfo uriInfo;
@@ -55,7 +67,7 @@ public class UserController {
         final User user = us.findByUsername(username);
 
         if (user == null) {
-            throw new NotFoundException("User not found");
+            throw new NotFoundException("User");
         }
 
         return Response.ok(user).build();
@@ -71,5 +83,55 @@ public class UserController {
 
         return Response.created(uriInfo.getAbsolutePathBuilder().path(user.getId().toString()).build())
                 .entity(user.getUsername()).build();
+    }
+
+    @POST
+    @Path("/validate")
+    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Response validateUser(@BeanParam @Valid ValidationDto form) {
+        final EmailValidation ev = evs.findByToken(form.getToken());
+
+        if (ev == null) {
+            throw new NotFoundException("Token");
+        }
+
+        final User user = ev.getUser();
+
+        if (!form.getUser().equals(user.getUsername())) {
+            throw new NotFoundException("Token");
+        }
+
+        us.verifyUser(user);
+
+        return Response.noContent().build();
+    }
+
+    @POST
+    @Path("/login")
+    @Produces(MediaType.TEXT_PLAIN_VALUE)
+    public Response loginUser() {
+        final User user = us.getCurrentUser();
+
+        if (user == null) {
+            throw new NotFoundException("User");
+        }
+
+        return Response.ok(jwt.create(user)).build();
+    }
+
+    @PATCH
+    @Path("/{username}")
+    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Response updateUser(@BeanParam @Valid UserSettingsDto form) {
+        final User user = us.getCurrentUser();
+
+        if (user == null) {
+            throw new NotFoundException("User");
+        }
+
+        form.getLanguage().ifPresent(lang -> us.setPreferredLanguage(user, lang));
+        form.getImage().ifPresent(id -> us.setUserPicture(user, id));
+
+        return Response.noContent().build();
     }
 }
