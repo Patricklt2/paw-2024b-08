@@ -22,9 +22,9 @@ public class WebUserDetailsService implements UserDetailsService {
     }
 
     @Override
-    public WebUserDetails loadUserByUsername(String email)
+    public WebUserDetails loadUserByUsername(String username)
             throws UsernameNotFoundException {
-        User user = us.findByEmail(email);
+        User user = us.findByUsername(username);
 
         if (user == null) {
             throw new UsernameNotFoundException("User not found");
