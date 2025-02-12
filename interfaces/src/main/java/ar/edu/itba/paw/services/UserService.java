@@ -167,6 +167,15 @@ public interface UserService {
     void setUserPicture(User user, byte[] image);
 
     /**
+     * Set a user's profile picture in the service
+     *
+     * @param user  User to set the profile picture for.
+     * @param image The image that will be used as the profile picture.
+     * @throws IllegalArgumentException If the image isn't found.
+     */
+    void setUserPicture(User user, long image);
+
+    /**
      * Follow a community in the service
      *
      * @param user      The user to set the community for.

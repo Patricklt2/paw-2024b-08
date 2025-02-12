@@ -242,6 +242,28 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void setUserPicture(User user, long image) {
+        LOGGER.debug("Setting profile picture to user {}", user);
+
+        LOGGER.debug("Searching profile picture in DAO for user {}", user);
+        final Image pfp = imageService.findById(image);
+
+        if (pfp == null) {
+            LOGGER.error("Image not found");
+            throw new NotFoundException("Image");
+        }
+
+        try {
+            LOGGER.debug("Setting profile picture {} to user {}", pfp, user);
+            userDao.setUserPicture(user, pfp);
+            LOGGER.info("Set profile picture {} to user {}", pfp.getId(), user.getId());
+        } catch (InvalidEntryException e) {
+            LOGGER.error("Invalid user profile picture", e);
+            throw new IllegalArgumentException("Invalid user profile picture");
+        }
+    }
+
+    @Override
     @Transactional
     public void setPreferredLanguage(final User user, final String language) {
         LOGGER.debug("Setting language to user {}", user);
