@@ -49,10 +49,10 @@ public class UserController {
     }
 
     @GET
-    @Path("/{id}")
+    @Path("/{username}")
     @Produces(MediaType.APPLICATION_JSON_VALUE)
-    public Response getUser(@PathParam("id") long id) {
-        final User user = us.findById(id);
+    public Response getUser(@PathParam("username") String username) {
+        final User user = us.findByUsername(username);
 
         if (user == null) {
             throw new NotFoundException("User not found");
