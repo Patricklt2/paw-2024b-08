@@ -7,12 +7,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.services.UserService;
 
-@Component
+@Service
 public class WebUserDetailsService implements UserDetailsService {
     private final UserService us;
 
@@ -22,6 +23,7 @@ public class WebUserDetailsService implements UserDetailsService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public WebUserDetails loadUserByUsername(String username)
             throws UsernameNotFoundException {
         User user = us.findByUsername(username);
