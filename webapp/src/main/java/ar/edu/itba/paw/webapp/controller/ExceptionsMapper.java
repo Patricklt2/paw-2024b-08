@@ -1,30 +1,21 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import javax.inject.Singleton;
-import javax.validation.ConstraintViolationException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.Status;
 import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
-
 import ar.edu.itba.paw.models.exceptions.*;
+import lombok.extern.slf4j.Slf4j;
 
-@Singleton
-@Component
+@Slf4j
 @Provider
 public class ExceptionsMapper implements ExceptionMapper<Exception> {
-    private static final Logger LOGGER = LoggerFactory.getLogger(ExceptionsMapper.class);
-
     @Override
     public Response toResponse(Exception e) {
         // Force each exception to be handled by its own method
         return switch (e) {
-            case ConstraintViolationException o -> toResponse(o);
             case IllegalArgumentException o -> toResponse(o);
             case InvalidAttachmentTypeException o -> toResponse(o);
             case NotFoundException o -> toResponse(o);
@@ -39,10 +30,6 @@ public class ExceptionsMapper implements ExceptionMapper<Exception> {
             // Any unexpected exception goes here
             default -> fail(Status.INTERNAL_SERVER_ERROR, e);
         };
-    }
-
-    public Response toResponse(ConstraintViolationException e) {
-        return fail(Status.BAD_REQUEST, e);
     }
 
     public Response toResponse(IllegalArgumentException e) {
@@ -74,7 +61,7 @@ public class ExceptionsMapper implements ExceptionMapper<Exception> {
     }
 
     private Response fail(Status status, Exception e) {
-        LOGGER.error("API error", e);
+        log.error("API error", e);
         return Response.status(status).build();
     }
 }
