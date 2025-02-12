@@ -13,6 +13,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
+import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -68,6 +69,7 @@ public class JwtTokenUtil {
         log.debug("Creating token for user: {}", user);
         return Jwts.builder()
                 .subject(user.getUsername())
+                .claim("roles", user.getRoles().stream().map(Roles::toString).toArray(String[]::new))
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + EXPIRY_TIME))
                 .signWith(key, alg).compact();
