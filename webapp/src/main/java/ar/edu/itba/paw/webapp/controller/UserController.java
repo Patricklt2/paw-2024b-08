@@ -34,6 +34,7 @@ import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
 import ar.edu.itba.paw.webapp.dto.input.UserDto;
 import ar.edu.itba.paw.webapp.dto.input.UserSettingsDto;
 import ar.edu.itba.paw.webapp.dto.input.ValidationDto;
+import ar.edu.itba.paw.webapp.dto.output.JsonUserDto;
 
 @Component
 @Path("users")
@@ -70,7 +71,7 @@ public class UserController {
             throw new NotFoundException("User");
         }
 
-        return Response.ok(user).build();
+        return Response.ok(new JsonUserDto(user, uriInfo)).build();
     }
 
     @POST
