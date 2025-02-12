@@ -1,12 +1,9 @@
 package ar.edu.itba.paw.webapp.config;
 
 import java.io.IOException;
-import java.util.concurrent.TimeUnit;
 
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -15,20 +12,25 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.filter.GenericFilterBean;
 
 import ar.edu.itba.paw.models.Roles;
-import ar.edu.itba.paw.models.exceptions.*;
+import ar.edu.itba.paw.webapp.config.auth.BearerAuthorizationFilter;
+import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
 import ar.edu.itba.paw.webapp.config.auth.WebUserAuthDecision;
 
 @EnableWebSecurity
@@ -46,6 +48,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     @Autowired
     private WebUserAuthDecision ad;
 
+    @Autowired
+    private BearerAuthorizationFilter bearer;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -62,15 +67,22 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         return super.authenticationManagerBean();
     }
 
-    @Override
-    public void configure(WebSecurity web) throws Exception {
-        web.ignoring().requestMatchers("/css/**", "/js/**", "/resources/**", "/400", "/403", "/404", "/405", "/408",
-                "/500");
+    @Bean
+    public JwtTokenUtil jwtTokenUtil() throws IOException {
+        final String token = env.getProperty("security.hs512.key");
+
+        if (token == null) {
+            throw new IOException("Missing JWT secret key");
+        }
+
+        return new JwtTokenUtil(token);
     }
 
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .headers(headers -> headers.cacheControl().disable())
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/createThread").access((a, c) -> ad.isValidated(a.get()))
                         .requestMatchers(HttpMethod.GET, "/thread/{id}")
@@ -147,37 +159,27 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers("/admin/{username}/reports/**")
                         .access((authentication, context) -> ad.usernameExists(context.getVariables().get("username")))
                         .requestMatchers(HttpMethod.POST, "/api/**").permitAll())
-                .formLogin(login -> login
-                        .usernameParameter("email")
-                        .passwordParameter("password")
-                        .loginPage("/login")
-                        .defaultSuccessUrl("/"))
-                .userDetailsService(userDetailsService)
-                .rememberMe(me -> me
-                        .rememberMeParameter("remember_me")
-                        .userDetailsService(userDetailsService)
-                        .key(env.getProperty("security.rememberme.key"))
-                        .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30)))
                 .exceptionHandling(handling -> handling
-                        .accessDeniedPage("/403"))
+                        .authenticationEntryPoint(new UnauthorizedRequestHandler())
+                        .accessDeniedHandler(new ForbiddenRequestHandler()))
                 .csrf(csrf -> csrf.disable())
-                .addFilterBefore(new DecisionExceptionHandler(), UsernamePasswordAuthenticationFilter.class);
+                .httpBasic(Customizer.withDefaults())
+                .addFilterBefore(bearer, UsernamePasswordAuthenticationFilter.class);
     }
 
-    private class DecisionExceptionHandler extends GenericFilterBean {
+    private class UnauthorizedRequestHandler implements AuthenticationEntryPoint {
         @Override
-        public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
-                throws IOException, ServletException {
-            try {
-                chain.doFilter(req, res);
-            } catch (NotFoundException e) {
-                req.getRequestDispatcher("/404").forward(req, res);
-            } catch (InvalidAttachmentTypeException | TagExistsException | TagHierarchyException
-                    | UserAlreadyRepliedException | UserAlreadyVotedException | UserExistsException e) {
-                req.getRequestDispatcher("/400").forward(req, res);
-            } catch (UserNotVerifiedException e) {
-                req.getRequestDispatcher("/unverified").forward(req, res);
-            }
+        public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException e)
+                throws IOException {
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+        }
+    }
+
+    private class ForbiddenRequestHandler implements AccessDeniedHandler {
+        @Override
+        public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException e)
+                throws IOException {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
         }
     }
 }
