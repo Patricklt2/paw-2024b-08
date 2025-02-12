@@ -2,4 +2,4 @@ postgresql.db.url=
 postgresql.db.name=
 postgresql.db.pswd=
 
-security.rememberme.key=
+security.hs512.key=
