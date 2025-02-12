@@ -58,8 +58,7 @@ public class UserArticlesController {
     @Produces(MediaType.TEXT_PLAIN_VALUE)
     public Response create(@BeanParam @Valid UserArticleDto form) {
         final UserArticle article = as.create(
-                // TODO: Find out who the hell is the user
-                us.findById(4),
+                us.getCurrentUser(),
                 form.getTitle(),
                 form.getBody(),
                 form.getTags(),

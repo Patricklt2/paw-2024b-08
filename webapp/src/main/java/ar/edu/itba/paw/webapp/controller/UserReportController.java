@@ -111,8 +111,7 @@ public class UserReportController {
         }
 
         final Report report = rs.reportUserThread(
-                // TODO: Find out who the hell is the user
-                us.findById(4),
+                us.getCurrentUser(),
                 resource,
                 form.getBody());
 
@@ -182,8 +181,7 @@ public class UserReportController {
         }
 
         final Report report = rs.reportUserAnswer(
-                // TODO: Find out who the hell is the user
-                us.findById(4),
+                us.getCurrentUser(),
                 resource,
                 form.getBody());
 
@@ -253,8 +251,7 @@ public class UserReportController {
         }
 
         final Report report = rs.report(
-                // TODO: Find out who the hell is the user
-                us.findById(4),
+                us.getCurrentUser(),
                 resource,
                 form.getBody());
 
