@@ -25,7 +25,7 @@ import ar.edu.itba.paw.webapp.dto.input.ImageDto;
 
 @Component
 @Path("images")
-public class ImageController {
+public class ImagesController {
     @Autowired
     private ImageService imageService;
 

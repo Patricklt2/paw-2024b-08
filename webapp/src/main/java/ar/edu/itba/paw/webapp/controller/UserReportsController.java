@@ -44,7 +44,7 @@ import ar.edu.itba.paw.webapp.dto.output.JsonReportDto;
 
 @Component
 @Path("reports")
-public class UserReportController {
+public class UserReportsController {
     @Autowired
     private UserReportsService rs;
 

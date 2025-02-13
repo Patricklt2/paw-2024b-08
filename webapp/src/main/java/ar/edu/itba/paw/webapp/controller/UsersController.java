@@ -39,7 +39,7 @@ import ar.edu.itba.paw.webapp.dto.output.JsonUserDto;
 
 @Component
 @Path("users")
-public class UserController {
+public class UsersController {
     @Autowired
     private UserService us;
 

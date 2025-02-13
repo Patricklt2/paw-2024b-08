@@ -25,7 +25,7 @@ import ar.edu.itba.paw.webapp.dto.output.JsonPaginationDto;
 
 @Component
 @Path("admins")
-public class AdminController {
+public class AdminsController {
     @Autowired
     private UserService us;
 

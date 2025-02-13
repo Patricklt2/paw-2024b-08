@@ -27,7 +27,7 @@ import ar.edu.itba.paw.webapp.dto.output.JsonUriArrayDto;
 
 @Component
 @Path("search")
-public class SearchController {
+public class SearchsController {
     @Autowired
     private UserThreadService ts;
 
