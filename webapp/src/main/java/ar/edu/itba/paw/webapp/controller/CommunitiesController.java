@@ -8,6 +8,7 @@ import javax.ws.rs.DELETE;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -138,7 +139,7 @@ public class CommunitiesController {
         final Community community = cs.findByName(name);
 
         if (community == null) {
-            return Response.status(Response.Status.NOT_FOUND).build();
+            throw new NotFoundException("Community");
         }
 
         final Pagination<UserThread> threads = switch (order) {
@@ -169,7 +170,7 @@ public class CommunitiesController {
         final Community community = cs.findByName(name);
 
         if (community == null) {
-            return Response.status(Response.Status.NOT_FOUND).build();
+            throw new NotFoundException("Community");
         }
 
         final Pagination<UserArticle> articles = switch (order) {
@@ -183,5 +184,56 @@ public class CommunitiesController {
                 .build();
 
         return Response.ok(new JsonPaginationDto<>(articles, generator, uriInfo)).build();
+    }
+
+    @GET
+    @Path("/{name}/subscriptions")
+    public Response subscribed(@PathParam("name") final String name) {
+        final Community community = cs.findByName(name);
+
+        if (community == null) {
+            throw new NotFoundException("Community");
+        }
+
+        final boolean subscribed = cs.userIsInCommunity(us.getCurrentUser(), community);
+
+        if (subscribed) {
+            return Response.ok().build();
+        } else {
+            // Not an error per se, so don't throw with NotFoundException
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+    }
+
+    @PUT
+    @Path("/{name}/subscriptions")
+    public Response subscribe(@PathParam("name") final String name) {
+        final Community community = cs.findByName(name);
+
+        if (community == null) {
+            throw new NotFoundException("Community");
+        }
+
+        if (!cs.userIsInCommunity(us.getCurrentUser(), community)) {
+            us.followCommunity(us.getCurrentUser(), community);
+        }
+
+        return Response.created(uriInfo.getAbsolutePath()).build();
+    }
+
+    @DELETE
+    @Path("/{name}/subscriptions")
+    public Response unsubscribe(@PathParam("name") final String name) {
+        final Community community = cs.findByName(name);
+
+        if (community == null) {
+            throw new NotFoundException("Community");
+        }
+
+        if (cs.userIsInCommunity(us.getCurrentUser(), community)) {
+            us.unfollowCommunity(us.getCurrentUser(), community);
+        }
+
+        return Response.noContent().build();
     }
 }
