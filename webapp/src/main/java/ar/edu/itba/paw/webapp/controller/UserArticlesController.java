@@ -45,7 +45,7 @@ public class UserArticlesController {
     public Response get(@PathParam("id") long id) {
         final UserArticle article = as.find(id);
 
-        if (article == null) {
+        if (article == null || article.isHidden()) {
             throw new NotFoundException("Article not found");
         }
 
