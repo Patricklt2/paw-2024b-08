@@ -79,6 +79,6 @@ public class SearchController {
                 .map(u -> uriInfo.getBaseUriBuilder().path("users").path(u.getUsername()).build())
                 .toList();
 
-        return Response.ok(uris).build();
+        return Response.ok(new JsonUriArrayDto(uris)).build();
     }
 }
