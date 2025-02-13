@@ -10,12 +10,12 @@ import org.springframework.web.servlet.ModelAndView;
 import java.util.List;
 
 @Controller
-public class SearchController {
+public class OldSearchController {
 
     private final UserThreadService userThreadService;
 
     @Autowired
-    public SearchController(UserThreadService userThreadService) {
+    public OldSearchController(UserThreadService userThreadService) {
         this.userThreadService = userThreadService;
     }
 
