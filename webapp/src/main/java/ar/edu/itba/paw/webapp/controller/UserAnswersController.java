@@ -1,0 +1,175 @@
+package ar.edu.itba.paw.webapp.controller;
+
+import java.net.URI;
+import java.util.List;
+
+import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
+import javax.ws.rs.BeanParam;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
+import javax.ws.rs.GET;
+import javax.ws.rs.PATCH;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.UriInfo;
+
+import org.glassfish.jersey.media.multipart.FormDataParam;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
+
+import ar.edu.itba.paw.models.Pagination;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserAnswer;
+import ar.edu.itba.paw.models.UserThread;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
+import ar.edu.itba.paw.services.UserAnswerService;
+import ar.edu.itba.paw.services.UserService;
+import ar.edu.itba.paw.services.UserThreadService;
+import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
+import ar.edu.itba.paw.webapp.dto.input.UserAnswerDto;
+import ar.edu.itba.paw.webapp.dto.output.JsonPaginationDto;
+import ar.edu.itba.paw.webapp.dto.output.JsonUserAnswerDto;
+import ar.edu.itba.paw.webapp.dto.output.JsonUserAnswerMetaDto;
+
+@Component
+@Path("answers")
+public class UserAnswersController {
+    @Autowired
+    private UserService us;
+
+    @Autowired
+    private UserThreadService ts;
+
+    @Autowired
+    private UserAnswerService as;
+
+    @Context
+    private UriInfo uriInfo;
+
+    @GET
+    @Path("/{id}")
+    public Response get(@PathParam("id") long id) {
+        final UserAnswer answer = as.findById(id);
+
+        if (answer == null || answer.isHidden()) {
+            throw new NotFoundException("Answer");
+        }
+
+        return Response.ok(new JsonUserAnswerDto(answer, uriInfo)).build();
+    }
+
+    @POST
+    @Path("/")
+    @Produces(MediaType.TEXT_PLAIN_VALUE)
+    public Response create(@BeanParam @Valid UserAnswerDto form) {
+        final UserThread thread = ts.findById(form.getThread());
+
+        if (thread == null || thread.isHidden()) {
+            throw new NotFoundException("Thread");
+        }
+
+        final UserAnswer answer = as.create(us.getCurrentUser(), thread, form.getBody(), List.of());
+
+        final URI uri = uriInfo.getAbsolutePathBuilder().path(answer.getId().toString()).build();
+
+        return Response.created(uri).entity(answer.getId()).build();
+    }
+
+    @PATCH
+    @Path("/{id}")
+    @Produces(MediaType.TEXT_PLAIN_VALUE)
+    public Response update(@PathParam("id") long id) {
+        final UserAnswer answer = as.findById(id);
+        final User user = us.getCurrentUser();
+
+        if (answer == null || answer.isHidden()) {
+            throw new NotFoundException("Answer");
+        }
+
+        final String message;
+        if (!as.hasVoted(answer, user)) {
+            as.upVote(user, answer);
+            message = "upvoted";
+        } else {
+            as.removeVote(user, answer);
+            message = "upvoten't";
+        }
+
+        return Response.ok(message).build();
+    }
+
+    @DELETE
+    @Path("/{id}")
+    public Response delete(@PathParam("id") long id) {
+        final UserAnswer answer = as.findById(id);
+
+        if (answer == null || answer.isHidden()) {
+            throw new NotFoundException("Answer");
+        }
+
+        as.hideAnswer(answer);
+
+        return Response.noContent().build();
+    }
+
+    @GET
+    @Path("/{id}/answers")
+    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    public Response answers(
+            @PathParam("id") long id,
+            @BeanParam @Valid PaginationDto page) {
+        final UserAnswer answer = as.findById(id);
+
+        if (answer == null || answer.isHidden()) {
+            throw new NotFoundException("Answer");
+        }
+
+        final Pagination<UserAnswer> answers = as.findByAnswerPaginated(answer, page.getStart(), page.getLimit());
+
+        JsonPaginationDto.URIGenerator<UserAnswer> generator = a -> uriInfo.getBaseUriBuilder()
+                .path("answers")
+                .path(a.getId().toString()).build();
+
+        return Response.ok(new JsonPaginationDto<>(answers, generator, uriInfo)).build();
+    }
+
+    @POST
+    @Path("/{id}")
+    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Produces(MediaType.TEXT_PLAIN_VALUE)
+    public Response reply(
+            @PathParam("id") long id,
+            @NotBlank @Size(max = 256, message = "{javax.validation.constraints.Size.max}") @FormDataParam("body") String body) {
+        final UserAnswer answer = as.findById(id);
+
+        if (answer == null || answer.isHidden()) {
+            throw new NotFoundException("Answer");
+        }
+
+        final UserAnswer reply = as.create(us.getCurrentUser(), answer, body, List.of());
+
+        final URI uri = uriInfo.getBaseUriBuilder().path("answers").path(reply.getId().toString()).build();
+
+        return Response.created(uri).entity(reply.getId()).build();
+    }
+
+    @GET
+    @Path("/{id}/metadata")
+    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    public Response meta(@PathParam("id") long id) {
+        final UserAnswer answer = as.findById(id);
+
+        if (answer == null || answer.isHidden()) {
+            throw new NotFoundException("Answer");
+        }
+
+        return Response.ok(new JsonUserAnswerMetaDto(answer)).build();
+    }
+}
