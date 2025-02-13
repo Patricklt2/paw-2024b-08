@@ -97,8 +97,13 @@ public class UsersController {
             throw new NotFoundException("User");
         }
 
-        form.getLanguage().ifPresent(lang -> us.setPreferredLanguage(user, lang));
-        form.getImage().ifPresent(id -> us.setUserPicture(user, id));
+        if (form.getLanguage() != null) {
+            us.setPreferredLanguage(user, form.getLanguage());
+        }
+
+        if (form.getImage() != null) {
+            us.setUserPicture(user, form.getImage());
+        }
 
         return Response.noContent().build();
     }
