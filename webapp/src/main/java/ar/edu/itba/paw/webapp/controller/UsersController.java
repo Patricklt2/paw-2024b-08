@@ -87,6 +87,22 @@ public class UsersController {
                 .entity(user.getUsername()).build();
     }
 
+    @PATCH
+    @Path("/{username}")
+    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Response updateUser(@BeanParam @Valid UserSettingsDto form) {
+        final User user = us.getCurrentUser();
+
+        if (user == null) {
+            throw new NotFoundException("User");
+        }
+
+        form.getLanguage().ifPresent(lang -> us.setPreferredLanguage(user, lang));
+        form.getImage().ifPresent(id -> us.setUserPicture(user, id));
+
+        return Response.noContent().build();
+    }
+
     @POST
     @Path("/validate")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -119,21 +135,5 @@ public class UsersController {
         }
 
         return Response.ok(jwt.create(user)).build();
-    }
-
-    @PATCH
-    @Path("/{username}")
-    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Response updateUser(@BeanParam @Valid UserSettingsDto form) {
-        final User user = us.getCurrentUser();
-
-        if (user == null) {
-            throw new NotFoundException("User");
-        }
-
-        form.getLanguage().ifPresent(lang -> us.setPreferredLanguage(user, lang));
-        form.getImage().ifPresent(id -> us.setUserPicture(user, id));
-
-        return Response.noContent().build();
     }
 }
