@@ -84,6 +84,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .headers(headers -> headers.cacheControl().disable())
                 .authorizeHttpRequests(requests -> requests
+                        .requestMatchers("/api/v1/users/login").authenticated()
                         .requestMatchers("/createThread").access((a, c) -> ad.isValidated(a.get()))
                         .requestMatchers(HttpMethod.GET, "/thread/{id}")
                         .access((authentication, context) -> ad.canSeeThread(
