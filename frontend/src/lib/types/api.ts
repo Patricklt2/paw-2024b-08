@@ -13,7 +13,7 @@ export type Languages = 'es' | 'en';
 export type ResourceLink<
 	Type extends Resources = Resources,
 	ID extends string = string
-> = `/api/v1/${Type}/${ID}`;
+> = `${string}/api/v1/${Type}/${ID}`;
 
 export type Paginated<Type extends Resources> = {
 	_links: {
@@ -80,6 +80,7 @@ export type Article = {
 export type Community = {
 	name: string;
 	description: string;
+	tags: string[];
 	meta: ResourceLink<'communities', `${Community['name']}/metadata`>;
 	image: ResourceLink<'images'>;
 	admin: ResourceLink<'users'>;
