@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.dto.output;
 
+import java.net.URI;
 import java.util.List;
 
 import lombok.AccessLevel;
@@ -12,6 +13,6 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
-public class JsonArrayDto<T> {
-    private List<T> results;
+public class JsonUriArrayDto {
+    private List<URI> results;
 }

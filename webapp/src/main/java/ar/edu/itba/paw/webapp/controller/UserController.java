@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import java.net.URI;
 import java.util.List;
 
 import javax.validation.Valid;
@@ -33,7 +34,7 @@ import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
 import ar.edu.itba.paw.webapp.dto.input.UserDto;
 import ar.edu.itba.paw.webapp.dto.input.UserSettingsDto;
 import ar.edu.itba.paw.webapp.dto.input.ValidationDto;
-import ar.edu.itba.paw.webapp.dto.output.JsonArrayDto;
+import ar.edu.itba.paw.webapp.dto.output.JsonUriArrayDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUserDto;
 
 @Component
@@ -55,10 +56,10 @@ public class UserController {
     @Path("/")
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response topUsers(@Min(1) @Max(100) @DefaultValue("3") @QueryParam("limit") int limit) {
-        final List<String> users = us.getAllUsersPaginatedScore(0, limit).getContent().stream()
-                .map(u -> uriInfo.getAbsolutePathBuilder().path(u.getUsername()).build().toString()).toList();
+        final List<URI> users = us.getAllUsersPaginatedScore(0, limit).getContent().stream()
+                .map(u -> uriInfo.getAbsolutePathBuilder().path(u.getUsername()).build()).toList();
 
-        return Response.ok(new JsonArrayDto<>(users)).build();
+        return Response.ok(new JsonUriArrayDto(users)).build();
     }
 
     @GET
