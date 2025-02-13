@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.ws.rs.core.UriInfo;
 
+import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.UserArticle;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -39,6 +40,6 @@ public class JsonUserArticleDto {
                 uri.getBaseUriBuilder().path("communities").path(article.getCommunity().getCommunity()).build(),
                 article.getAttachments().stream()
                         .map(i -> uri.getBaseUriBuilder().path("images").path(i.toString()).build()).toList(),
-                article.getTags().stream().map(t -> t.getTag()).toList());
+                article.getTags().stream().map(Tag::getTag).toList());
     }
 }

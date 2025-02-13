@@ -26,7 +26,7 @@ public class JsonCommunityDto {
     public JsonCommunityDto(final Community community, final UriInfo uri) {
         this.name = community.getCommunity();
         this.description = community.getDescription();
-        this.tags = community.getTags().stream().map(Tag::toString).toList();
+        this.tags = community.getTags().stream().map(Tag::getTag).toList();
         this.meta = uri.getAbsolutePathBuilder().path("metadata").build();
         this.admin = uri.getBaseUriBuilder().path("users").path(community.getCreator().getUsername()).build();
 
