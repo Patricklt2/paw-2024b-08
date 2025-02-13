@@ -80,6 +80,11 @@ public class UserThreadServiceImpl implements UserThreadService {
     @Override
     @Transactional
     public void markCorrect(UserThread thread, UserAnswer answer) {
+        if (!thread.equals(answer.getThread())) {
+            LOGGER.warn("Answer {} does not belong to thread {}", answer.getId(), thread.getId());
+            throw new IllegalArgumentException("Answer does not belong to thread.");
+        }
+
         userThreadDao.markCorrect(thread, answer);
         LOGGER.info("Marked answer {} as correct in thread {}", answer.getId(), thread.getId());
     }
