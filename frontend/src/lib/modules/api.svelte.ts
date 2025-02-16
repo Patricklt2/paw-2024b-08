@@ -1,20 +1,29 @@
 import type { User, ResourceLink, Resources } from '$lib/types/api';
 
 import { base } from '$app/paths';
-import { page } from '$app/state';
+import { browser } from '$app/environment';
+import { PUBLIC_API_ORIGIN } from '$env/static/public';
 
-let token = $state(localStorage?.token ?? null);
-let username = $state(localStorage?.username ?? null);
+let token = $state(browser ? localStorage.token : null);
+let username = $state(browser ? localStorage.username : null);
+
+export class ApiError extends Error {
+	constructor(readonly status: number) {
+		super(`API request failed with status ${status}`);
+	}
+}
 
 /**
  * Send a request to the API
  *
  * @param path The path to the endpoint
  * @param options The fetch options
+ * @param fetch The fetch function to use
  * @returns The fetch response
- * @throws The HTTP status code if the request fails
+ * @throws TypeError if the path is not a valid URL
+ * @throws An {@link ApiError} if the request fails
  */
-export async function send(path: string, options?: RequestInit) {
+export async function send(path: string, options?: RequestInit, fetch = window.fetch) {
 	let url;
 	try {
 		// Check if the path is a valid URL
@@ -22,13 +31,13 @@ export async function send(path: string, options?: RequestInit) {
 	} catch (e) {
 		if (!(e instanceof TypeError)) throw e;
 		// Assume it's a relative path (/api/v1/...)
-		url = new URL(base + path, page.url);
+		url = new URL(base + path, PUBLIC_API_ORIGIN);
 	}
 
 	const response = await fetch(url, options);
 
 	if (!response.ok) {
-		throw response.status;
+		throw new ApiError(response.status);
 	}
 
 	return response;
@@ -39,17 +48,23 @@ export async function send(path: string, options?: RequestInit) {
  *
  * @param path The path to the endpoint
  * @param options The fetch options
+ * @param fetch The fetch function to use
  * @returns The fetch response
- * @throws The HTTP status code if the request fails
+ * @throws TypeError if the path is not a valid URL
+ * @throws An {@link ApiError} if the request fails
  */
-send.auth = async function (path: string, options?: RequestInit) {
-	return send(path, {
-		...options,
-		headers: {
-			...options?.headers,
-			Authorization: `Bearer ${token}`
-		}
-	});
+send.auth = async function (path: string, options?: RequestInit, fetch = window.fetch) {
+	return send(
+		path,
+		{
+			...options,
+			headers: {
+				...options?.headers,
+				Authorization: `Bearer ${token}`
+			}
+		},
+		fetch
+	);
 };
 
 /**
@@ -59,13 +74,19 @@ send.auth = async function (path: string, options?: RequestInit) {
  * If undefined, it will attempt a token refresh.
  * 			   - username: string
  * 			   - password: string
- * @throws The HTTP status code if the request fails
+ * @param fetch The fetch function to use
+ * @throws TypeError if the path is not a valid URL
+ * @throws An {@link ApiError} if the request fails
  */
-export async function login(form?: FormData) {
-	const response = await send('/api/v1/login', {
-		method: 'POST',
-		body: form
-	});
+export async function login(form?: FormData, fetch = window.fetch) {
+	const response = await send(
+		'/api/v1/login',
+		{
+			method: 'POST',
+			body: form
+		},
+		fetch
+	);
 
 	const usr = form?.get('username');
 	if (typeof usr === 'string') {
@@ -83,8 +104,11 @@ export async function login(form?: FormData) {
 export async function logout() {
 	token = null;
 	username = null;
-	localStorage.removeItem('token');
-	localStorage.removeItem('username');
+
+	if (browser) {
+		localStorage.removeItem('token');
+		localStorage.removeItem('username');
+	}
 }
 
 /**
@@ -94,13 +118,15 @@ export async function logout() {
  * display a loading indicator until the resource is available.
  *
  * @param path The path to the resource, null for a hanging promise
+ * @param fetch The fetch function to use
  * @returns The resource from the API
- * @throws The HTTP status code if the request fails
+ * @throws TypeError if the path is not a valid URL
+ * @throws An {@link ApiError} if the request fails
  */
-export async function request<Resource = unknown>(path: ResourceLink | null) {
+export async function request<Resource = unknown>(path: ResourceLink | null, fetch = window.fetch) {
 	if (path === null) return new Promise<Resource>(() => {});
 
-	const response = await send(path);
+	const response = await send(path, undefined, fetch);
 	return response.json() as Promise<Resource>;
 }
 
@@ -111,13 +137,18 @@ export async function request<Resource = unknown>(path: ResourceLink | null) {
  * display a loading indicator until the resource is available.
  *
  * @param path The path to the resource, null for a hanging promise
+ * @param fetch The fetch function to use
  * @returns The resource from the API
- * @throws The HTTP status code if the request fails
+ * @throws TypeError if the path is not a valid URL
+ * @throws An {@link ApiError} if the request fails
  */
-request.auth = async function <Resource = unknown>(path: ResourceLink | null) {
+request.auth = async function <Resource = unknown>(
+	path: ResourceLink | null,
+	fetch = window.fetch
+) {
 	if (path === null) return new Promise<Resource>(() => {});
 
-	const response = await send.auth(path);
+	const response = await send.auth(path, undefined, fetch);
 	return response.json() as Promise<Resource>;
 };
 
@@ -126,14 +157,20 @@ request.auth = async function <Resource = unknown>(path: ResourceLink | null) {
  *
  * @param type The type of resource to create
  * @param payload The data to send to the API
+ * @param fetch The fetch function to use
  * @returns The location of the created resource
- * @throws The HTTP status code if the request fails
+ * @throws TypeError if the path is not a valid URL
+ * @throws An {@link ApiError} if the request fails
  */
-export async function create(type: Resources, payload: FormData) {
-	const response = await send.auth(`/api/v1/${type}`, {
-		method: 'POST',
-		body: payload
-	});
+export async function create(type: Resources, payload: FormData, fetch = window.fetch) {
+	const response = await send.auth(
+		`/api/v1/${type}`,
+		{
+			method: 'POST',
+			body: payload
+		},
+		fetch
+	);
 
 	return response.headers.get('Location');
 }
@@ -141,9 +178,12 @@ export async function create(type: Resources, payload: FormData) {
 /**
  * Retrieve the current user data, or null if not logged in
  *
+ * @param fetch The fetch function to use
  * @returns The current user data
+ * @throws TypeError if the path is not a valid URL
+ * @throws An {@link ApiError} if the request fails
  */
-export async function current_user() {
+export async function current_user(fetch = window.fetch) {
 	if (!username) return null;
-	return request<User>(`/api/v1/users/${username}`);
+	return request<User>(`/api/v1/users/${username}`, fetch);
 }
