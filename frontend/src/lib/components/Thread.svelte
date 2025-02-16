@@ -82,15 +82,20 @@
 					<div class="h-3 w-3/5 rounded-full bg-gray-200 dark:bg-gray-700"></div>
 				</div>
 			{:else if preview}
+				{@const lines = thread.body.slice(0, 448).split('\n')}
 				<div class="relative h-full overflow-hidden">
-					<p class="ml-2 h-full overflow-y-hidden text-lg/tight break-words">
-						{thread.body}
-					</p>
-					<div class="blurrer absolute bottom-0 w-full">
-						{#each { length: 20 }, i}
-							<div class="h-1 w-[110%]" style:--blur="{(i + 1) * 0.1}px"></div>
+					<p class="ml-2 overflow-y-hidden text-lg/tight break-words">
+						{#each lines.slice(0, 4) as s}
+							{s}<br />
 						{/each}
-					</div>
+					</p>
+					{#if thread.body.length > 256 || lines.length > 2}
+						<div class="blurrer absolute bottom-0 w-full">
+							{#each { length: 20 }, i}
+								<div class="h-1 w-[110%]" style:--blur="{(i + 1) * 0.1}px"></div>
+							{/each}
+						</div>
+					{/if}
 				</div>
 			{:else}
 				{@const value = `${thread.body}\n\n${thread.images.map((url, i) => `![${i}](${url})`).join('\n')}`}
