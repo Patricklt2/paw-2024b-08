@@ -54,12 +54,13 @@ send.auth = async function (path: string, options?: RequestInit) {
 /**
  * Enable authorized requests to the API
  *
- * @param form The data to send to the API
+ * @param form The data to send to the API.
+ * If undefined, it will attempt a token refresh.
  * 			   - username: string
  * 			   - password: string
  * @throws The HTTP status code if the request fails
  */
-export async function login(form: FormData) {
+export async function login(form?: FormData) {
 	const response = await send('/api/v1/login', {
 		method: 'POST',
 		body: form
