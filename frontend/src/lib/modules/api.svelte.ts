@@ -1,6 +1,7 @@
 import type { ResourceLink, Resources } from '$lib/types/api';
 
 import { base } from '$app/paths';
+import { page } from '$app/state';
 
 let token = $state(localStorage?.getItem('token') ?? null);
 
@@ -13,7 +14,17 @@ let token = $state(localStorage?.getItem('token') ?? null);
  * @throws The HTTP status code if the request fails
  */
 export async function send(path: string, options?: RequestInit) {
-	const response = await fetch(base + path, options);
+	let url;
+	try {
+		// Check if the path is a valid URL
+		url = new URL(path);
+	} catch (e) {
+		if (!(e instanceof TypeError)) throw e;
+		// Assume it's a relative path (/api/v1/...)
+		url = new URL(base + path, page.url);
+	}
+
+	const response = await fetch(url, options);
 
 	if (!response.ok) {
 		throw response.status;
