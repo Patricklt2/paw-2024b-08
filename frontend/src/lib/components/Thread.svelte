@@ -26,7 +26,7 @@
 	<a
 		href={thread ? `${base}/thread/${thread.id}` : '#'}
 		class="size-full"
-		style:--body-size="minmax(auto, 6rem)"
+		style:--body-size="clamp(auto, auto, 6rem)"
 		aria-disabled={!thread}
 	>
 		{@render inner()}
@@ -103,7 +103,7 @@
 			{/if}
 		</div>
 		<div class="row-start-3">
-			<div class="flex size-full items-center gap-2 pl-4">
+			<div class="flex size-full flex-wrap items-center gap-2 pl-4">
 				{#each thread?.tags ?? [] as tag}
 					<Tag {tag} />
 				{/each}
