@@ -10,8 +10,8 @@ import javax.ws.rs.BeanParam;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
-import javax.ws.rs.PATCH;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -82,29 +82,6 @@ public class UserAnswersController {
         return Response.created(uri).entity(answer.getId()).build();
     }
 
-    @PATCH
-    @Path("/{id}")
-    @Produces(MediaType.TEXT_PLAIN_VALUE)
-    public Response update(@PathParam("id") long id) {
-        final UserAnswer answer = as.findById(id);
-        final User user = us.getCurrentUser();
-
-        if (answer == null || answer.isHidden()) {
-            throw new NotFoundException("Answer");
-        }
-
-        final String message;
-        if (!as.hasVoted(answer, user)) {
-            as.upVote(user, answer);
-            message = "upvoted";
-        } else {
-            as.removeVote(user, answer);
-            message = "upvoten't";
-        }
-
-        return Response.ok(message).build();
-    }
-
     @DELETE
     @Path("/{id}")
     public Response delete(@PathParam("id") long id) {
@@ -171,5 +148,58 @@ public class UserAnswersController {
         }
 
         return Response.ok(new JsonUserAnswerMetaDto(answer)).build();
+    }
+
+    @GET
+    @Path("/{id}/upvote")
+    @Produces(MediaType.TEXT_PLAIN_VALUE)
+    public Response getUpvote(@PathParam("id") long id) {
+        final UserAnswer answer = as.findById(id);
+        final User user = us.getCurrentUser();
+
+        if (answer == null || answer.isHidden()) {
+            throw new NotFoundException("Answer");
+        }
+
+        if (as.hasVoted(answer, user)) {
+            return Response.noContent().build();
+        } else {
+            // Not an error per se, so don't throw with NotFoundException
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+    }
+
+    @PUT
+    @Path("/{id}/upvote")
+    public Response upvote(@PathParam("id") long id) {
+        final UserAnswer answer = as.findById(id);
+        final User user = us.getCurrentUser();
+
+        if (answer == null || answer.isHidden()) {
+            throw new NotFoundException("Answer");
+        }
+
+        if (!as.hasVoted(answer, user)) {
+            as.upVote(user, answer);
+        }
+
+        return Response.created(uriInfo.getAbsolutePath()).build();
+    }
+
+    @DELETE
+    @Path("/{id}/upvote")
+    public Response removeUpvote(@PathParam("id") long id) {
+        final UserAnswer answer = as.findById(id);
+        final User user = us.getCurrentUser();
+
+        if (answer == null || answer.isHidden()) {
+            throw new NotFoundException("Answer");
+        }
+
+        if (as.hasVoted(answer, user)) {
+            as.removeVote(user, answer);
+        }
+
+        return Response.noContent().build();
     }
 }
