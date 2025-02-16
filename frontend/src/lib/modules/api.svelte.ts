@@ -60,7 +60,7 @@ send.auth = async function (path: string, options?: RequestInit) {
  * @throws The HTTP status code if the request fails
  */
 export async function login(form: FormData) {
-	const response = await send('/login', {
+	const response = await send('/api/v1/login', {
 		method: 'POST',
 		body: form
 	});
