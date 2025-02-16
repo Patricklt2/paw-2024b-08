@@ -1,12 +1,9 @@
 <script lang="ts">
-	import { renderKeyOnLanguage } from '$lib/modules/i18n.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
 	// @ts-ignore - SvelteKit fails to find the module, but it exists
 	import SearchIcon from '~icons/mdi/search';
-
-	import '../app.css';
 
 	let { children } = $props();
 
@@ -22,19 +19,17 @@
 	});
 </script>
 
-{#key renderKeyOnLanguage()}
-	<div class="web grid min-h-screen w-full">
-		<nav class="h-full w-full bg-sky-800">
-			{@render navbar(current)}
-		</nav>
-		<main class="w-full bg-neutral-100">
-			{@render children()}
-		</main>
-		<footer class="w-full border-t border-neutral-300 bg-neutral-100 py-6 text-center">
-			{@render footer()}
-		</footer>
-	</div>
-{/key}
+<div class="web grid min-h-screen w-full">
+	<nav class="h-full w-full bg-sky-800">
+		{@render navbar(current)}
+	</nav>
+	<main class="w-full bg-neutral-100">
+		{@render children()}
+	</main>
+	<footer class="w-full border-t border-neutral-300 bg-neutral-100 py-6 text-center">
+		{@render footer()}
+	</footer>
+</div>
 
 {#snippet navbar(current: CurrentPage)}
 	<div class="flex h-full flex-col">
