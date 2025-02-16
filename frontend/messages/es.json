@@ -6,6 +6,12 @@
 	"loading": "Cargando...",
 	"error": "¡Error!",
 
+	"navbar_home": "Inicio",
+	"navbar_community": "Comunidad",
+	"navbar_admin": "Admin",
+	"navbar_search": "Buscar threads...",
+	"navbar_login": "Iniciar sesión",
+
 	"follow": "Seguir",
 	"following": "Siguiendo",
 
