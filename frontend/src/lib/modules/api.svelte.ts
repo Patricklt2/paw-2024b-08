@@ -1,9 +1,10 @@
-import type { ResourceLink, Resources } from '$lib/types/api';
+import type { User, ResourceLink, Resources } from '$lib/types/api';
 
 import { base } from '$app/paths';
 import { page } from '$app/state';
 
-let token = $state(localStorage?.getItem('token') ?? null);
+let token = $state(localStorage?.token ?? null);
+let username = $state(localStorage?.username ?? null);
 
 /**
  * Send a request to the API
@@ -66,8 +67,24 @@ export async function login(form?: FormData) {
 		body: form
 	});
 
+	const usr = form?.get('username');
+	if (typeof usr === 'string') {
+		username = usr;
+		localStorage.username = username;
+	}
+
 	token = await response.text();
-	localStorage.setItem('token', token);
+	localStorage.token = token;
+}
+
+/**
+ * Disable authorized requests to the API
+ */
+export async function logout() {
+	token = null;
+	username = null;
+	localStorage.removeItem('token');
+	localStorage.removeItem('username');
 }
 
 /**
@@ -119,4 +136,14 @@ export async function create(type: Resources, payload: FormData) {
 	});
 
 	return response.headers.get('Location');
+}
+
+/**
+ * Retrieve the current user data, or null if not logged in
+ *
+ * @returns The current user data
+ */
+export async function current_user() {
+	if (!username) return null;
+	return request<User>(`/api/v1/users/${username}`);
 }
