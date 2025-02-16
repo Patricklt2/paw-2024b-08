@@ -78,12 +78,16 @@ send.auth = async function (path: string, options?: RequestInit, fetch = window.
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails
  */
-export async function login(form?: FormData, fetch = window.fetch) {
+export async function login(form?: FormData, fetch = window.fetch): Promise<void> {
 	const response = await send(
 		'/api/v1/login',
 		{
 			method: 'POST',
-			body: form
+			headers: {
+				Authorization: form
+					? `Basic ${btoa(`${form.get('username')}:${form.get('password')}`)}`
+					: `Bearer ${token}`
+			}
 		},
 		fetch
 	);
