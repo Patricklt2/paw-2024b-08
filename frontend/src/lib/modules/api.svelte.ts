@@ -206,6 +206,67 @@ export async function create(type: Resources, payload: FormData, fetch = window.
 }
 
 /**
+ * Create a resource on the API (PUT with Authorization)
+ *
+ * @param resource The path to the resource to PUT
+ * @param fetch The fetch function to use
+ * @throws TypeError if the path is not a valid URL
+ * @throws An {@link ApiError} if the request fails
+ * @returns The location of the updated resource
+ */
+export async function put(resource: ResourceLink, fetch = window.fetch) {
+	const response = await send.auth(resource, { method: 'PUT' }, fetch);
+	return response.headers.get('Location');
+}
+
+/**
+ * Update a resource on the API (PATCH with Authorization)
+ *
+ * @param resource The path to the resource to PATCH
+ * @param payload The data to send to the API
+ * @param fetch The fetch function to use
+ */
+export async function patch(resource: ResourceLink, payload: FormData, fetch = window.fetch) {
+	await send.auth(
+		resource,
+		{
+			method: 'PATCH',
+			body: payload
+		},
+		fetch
+	);
+}
+
+/**
+ * Delete a resource on the API (DELETE with Authorization)
+ *
+ * @param resource The path to the resource to DELETE
+ * @param fetch The fetch function to use
+ * @throws TypeError if the path is not a valid URL
+ * @throws An {@link ApiError} if the request fails
+ */
+export async function del(resource: ResourceLink, fetch = window.fetch) {
+	await send.auth(resource, { method: 'DELETE' }, fetch);
+}
+
+/**
+ * Check if a resource is available for the current user
+ *
+ * @param resource The path to the resource to check
+ * @param fetch The fetch function to use
+ * @returns True if the resource exists for the current user, false otherwise
+ */
+export async function exists(resource: ResourceLink, fetch = window.fetch) {
+	try {
+		await send.auth(resource, undefined, fetch);
+		return true;
+	} catch (e) {
+		if (e instanceof ApiError && e.status === 404) return false;
+		throw e;
+	}
+}
+
+/**
  * Retrieve the current user data, or null if not logged in
  *
  * @param fetch The fetch function to use
