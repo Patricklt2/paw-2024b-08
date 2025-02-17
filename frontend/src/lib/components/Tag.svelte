@@ -16,5 +16,5 @@
 	{...props}
 	class="rounded-xl border bg-sky-200 px-2.5 py-1 text-sm font-semibold text-blue-800 transition-colors duration-300 ease-in-out hover:border-sky-900 hover:bg-cyan-600 hover:text-white"
 >
-	#{m[props.tag as keyof typeof m] ?? props.tag}
+	#{m.tags({ tag: props.tag }) ?? props.tag}
 </a>
