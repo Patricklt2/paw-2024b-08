@@ -162,7 +162,7 @@
 </div>
 
 {#if error}
-	<Toast message={error} />
+	<Toast message={error} --bg-color="red" --color="black" />
 {/if}
 
 <style>
