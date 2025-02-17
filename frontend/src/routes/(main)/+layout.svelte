@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	// @ts-ignore - SvelteKit fails to find the module, but it exists
 	import SearchIcon from '~icons/mdi/search';
+	import { current_user } from '$lib/modules/api.svelte';
 
 	let { children } = $props();
 
@@ -78,14 +79,16 @@
 				</button>
 			</form>
 			<div class="flex h-full items-start justify-end">
-				<a
-					href="{base}/login"
-					class="flex items-center justify-center rounded-full bg-neutral-100
-					px-5 py-1.5 text-lg font-bold text-sky-800
-					transition-colors duration-300 hover:bg-sky-950 hover:text-neutral-100"
-				>
-					{m.navbar_login()}
-				</a>
+				{#await current_user() then user}
+					<a
+						href="{base}/{user ? `user/${user}` : 'login'}"
+						class="flex items-center justify-center rounded-full bg-neutral-100
+						px-5 py-1.5 text-lg font-bold text-sky-800
+						transition-colors duration-300 hover:bg-sky-950 hover:text-neutral-100"
+					>
+						{user ? m.navbar_profile() : m.navbar_login()}
+					</a>
+				{/await}
 			</div>
 		</div>
 	</div>

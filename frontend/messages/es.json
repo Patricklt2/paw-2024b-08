@@ -11,6 +11,7 @@
 	"navbar_admin": "Admin",
 	"navbar_search": "Buscar threads...",
 	"navbar_login": "Iniciar sesión",
+	"navbar_profile": "Perfil",
 
 	"login_title": "Iniciar sesión",
 	"login_email": "Email",

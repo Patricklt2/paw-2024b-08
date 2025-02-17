@@ -11,6 +11,7 @@
 	"navbar_admin": "Admin",
 	"navbar_search": "Search threads...",
 	"navbar_login": "Login",
+	"navbar_profile": "Profile",
 
 	"login_title": "Login",
 	"login_email": "Email",
