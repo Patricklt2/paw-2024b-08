@@ -1,0 +1,173 @@
+<script lang="ts">
+	import type * as API from '$lib/types/api';
+
+	import Toast from './Toast.svelte';
+	import UserBox from './UserBox.svelte';
+	import Markdown from './Markdown.svelte';
+
+	import * as m from '$lib/paraglide/messages.js';
+	import { del, exists, put, request } from '$lib/modules/api.svelte';
+	import { base } from '$app/paths';
+
+	interface Params {
+		/** Whether the answer is correct (defaults to false) */
+		correct?: boolean;
+		/** Whether the user is the owner of the answer (mark correct button) */
+		owner?: boolean;
+		/** The thread to display (undefined or null if loading) */
+		answer?: API.Answer | null;
+		/**
+		 * Callback when the correct button is clicked
+		 *
+		 * @param id The answer ID to mark as correct
+		 */
+		oncorrect?: (id: number) => void;
+	}
+
+	let { answer, correct = false, owner = false, oncorrect }: Params = $props();
+
+	let user = $derived(request<API.User>(answer?.user ?? null));
+	let meta = $derived(request<API.AnswerMetadata>(answer?.meta ?? null));
+	let vote = $derived(answer ? exists(`/api/v1/answers/${answer.id}/upvote`) : null);
+
+	let error: string | null = $state(null);
+	async function upvote() {
+		if (!answer) return;
+
+		try {
+			await put(`/api/v1/answers/${answer.id}/upvote`);
+		} catch (e) {
+			console.error(e);
+			error = 'Failed to upvote answer';
+		}
+	}
+
+	async function delvote() {
+		if (!answer) return;
+
+		try {
+			await del(`/api/v1/answers/${answer.id}/upvote`);
+		} catch (e) {
+			console.error(e);
+			error = 'Failed to remove upvote';
+		}
+	}
+</script>
+
+<div class="answer grid size-full gap-4 rounded-2xl bg-slate-200 p-4">
+	<div class="ml-4 flex w-fit gap-4">
+		{#if !answer}
+			<UserBox position="right" />
+		{:else}
+			{@const subtitle = new Date(answer.created_at).toLocaleDateString()}
+
+			{#if correct || owner}
+				<div class="w-full">
+					{#if correct}
+						<img src="{base}/cached/ticks/solved.png" alt="Solved" class="mt-2 size-8" />
+					{:else if owner}
+						<button
+							onclick={() => oncorrect?.(answer.id)}
+							class="cursor-pointer"
+							title="Mark as correct"
+						>
+							<img src="{base}/cached/ticks/pending.png" alt="Pending" class="mt-2 size-8" />
+						</button>
+					{/if}
+				</div>
+			{/if}
+
+			{#await user}
+				<UserBox {subtitle} position="right" />
+			{:then user}
+				<UserBox {user} {subtitle} position="right" />
+			{:catch error}
+				<UserBox subtitle={`${m.error()} ${error}`} position="right" />
+			{/await}
+		{/if}
+	</div>
+	<div>
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			fill="none"
+			viewBox="0 0 24 24"
+			stroke-width="1.5"
+			stroke="currentColor"
+			class="size-8 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
+		>
+			<path
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"
+			/>
+		</svg>
+	</div>
+	<div class="row-start-2 pl-4">
+		{#if !answer}
+			<div class="flex h-full flex-col justify-center gap-4 py-2 motion-safe:animate-pulse">
+				<div class="h-2 w-full rounded-full bg-gray-200 dark:bg-gray-700"></div>
+				<div class="h-2 w-3/5 rounded-full bg-gray-200 dark:bg-gray-700"></div>
+			</div>
+		{:else}
+			{@const value = `${answer.body}\n\n${answer.images.map((url, i) => `![${i}](${url})`).join('\n')}`}
+			<Markdown {value} />
+		{/if}
+	</div>
+	<div class="row-start-2 mb-2 flex flex-col items-center justify-end gap-2">
+		{#await meta then data}
+			<p>{data.upvotes}</p>
+		{/await}
+		{#await vote}
+			{@render disabled()}
+		{:then v}
+			<button onclick={v ? delvote : upvote} aria-label={v ? 'Remove upvote' : 'Upvote'}>
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					fill={v ? 'currentColor' : 'none'}
+					viewBox="0 0 24 24"
+					stroke-width="1.5"
+					stroke="currentColor"
+					class="size-6 cursor-pointer transition-colors {v
+						? 'hover:text-red-500'
+						: 'hover:text-blue-500'}"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d="M6.633 10.25c.806 0 1.533-.446 2.031-1.08a9.041 9.041 0 0 1 2.861-2.4c.723-.384 1.35-.956 1.653-1.715a4.498 4.498 0 0 0 .322-1.672V2.75a.75.75 0 0 1 .75-.75 2.25 2.25 0 0 1 2.25 2.25c0 1.152-.26 2.243-.723 3.218-.266.558.107 1.282.725 1.282m0 0h3.126c1.026 0 1.945.694 2.054 1.715.045.422.068.85.068 1.285a11.95 11.95 0 0 1-2.649 7.521c-.388.482-.987.729-1.605.729H13.48c-.483 0-.964-.078-1.423-.23l-3.114-1.04a4.501 4.501 0 0 0-1.423-.23H5.904m10.598-9.75H14.25M5.904 18.5c.083.205.173.405.27.602.197.4-.078.898-.523.898h-.908c-.889 0-1.713-.518-1.972-1.368a12 12 0 0 1-.521-3.507c0-1.553.295-3.036.831-4.398C3.387 9.953 4.167 9.5 5 9.5h1.053c.472 0 .745.556.5.96a8.958 8.958 0 0 0-1.302 4.665c0 1.194.232 2.333.654 3.375Z"
+					/>
+				</svg>
+			</button>
+		{:catch}
+			{@render disabled()}
+		{/await}
+
+		{#snippet disabled()}
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				fill="none"
+				viewBox="0 0 24 24"
+				stroke-width="1.5"
+				stroke="currentColor"
+				class="size-6 text-slate-500"
+			>
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="M6.633 10.25c.806 0 1.533-.446 2.031-1.08a9.041 9.041 0 0 1 2.861-2.4c.723-.384 1.35-.956 1.653-1.715a4.498 4.498 0 0 0 .322-1.672V2.75a.75.75 0 0 1 .75-.75 2.25 2.25 0 0 1 2.25 2.25c0 1.152-.26 2.243-.723 3.218-.266.558.107 1.282.725 1.282m0 0h3.126c1.026 0 1.945.694 2.054 1.715.045.422.068.85.068 1.285a11.95 11.95 0 0 1-2.649 7.521c-.388.482-.987.729-1.605.729H13.48c-.483 0-.964-.078-1.423-.23l-3.114-1.04a4.501 4.501 0 0 0-1.423-.23H5.904m10.598-9.75H14.25M5.904 18.5c.083.205.173.405.27.602.197.4-.078.898-.523.898h-.908c-.889 0-1.713-.518-1.972-1.368a12 12 0 0 1-.521-3.507c0-1.553.295-3.036.831-4.398C3.387 9.953 4.167 9.5 5 9.5h1.053c.472 0 .745.556.5.96a8.958 8.958 0 0 0-1.302 4.665c0 1.194.232 2.333.654 3.375Z"
+				/>
+			</svg>
+		{/snippet}
+	</div>
+</div>
+
+{#if error}
+	<Toast message={error} />
+{/if}
+
+<style>
+	.answer {
+		grid-template-rows: auto 1fr;
+		grid-template-columns: 1fr auto;
+	}
+</style>

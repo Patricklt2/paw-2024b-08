@@ -1,6 +1,6 @@
 <script>
 	// Import here the component you want to test
-	import Component from '$lib/components/Thread.svelte';
+	import Component from '$lib/components/Answer.svelte';
 
 	const variables = $props();
 </script>
