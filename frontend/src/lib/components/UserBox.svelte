@@ -32,8 +32,28 @@
 		{#if position === 'left'}
 			{@render title(username, href, subtitle)}
 		{/if}
-		<a {href}>
-			<img src={user.image} alt={username} class="size-10 rounded-full object-cover" />
+		<a {href} class="grid size-10 grid-cols-1 grid-rows-1">
+			<img
+				src={user.image}
+				alt={username}
+				class="col-start-1 row-start-1 size-full rounded-full object-cover"
+			/>
+
+			{#snippet laurel(rank: 'gold' | 'silver' | 'bronze')}
+				<img
+					src="{base}/cached/laurels/{rank}.png"
+					alt="{rank} user"
+					class="z-10 col-start-1 row-start-1 size-12 overflow-visible object-cover"
+				/>
+			{/snippet}
+
+			{#if user.rank === 1}
+				{@render laurel('gold')}
+			{:else if user.rank === 2}
+				{@render laurel('silver')}
+			{:else if user.rank === 3}
+				{@render laurel('bronze')}
+			{/if}
 		</a>
 		{#if position === 'right'}
 			{@render title(username, href, subtitle)}
