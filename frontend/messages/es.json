@@ -12,6 +12,20 @@
 	"navbar_search": "Buscar threads...",
 	"navbar_login": "Iniciar sesión",
 
+	"login_title": "Iniciar sesión",
+	"login_email": "Email",
+	"login_password": "Contraseña",
+	"login_button": "Iniciar sesión",
+	"login_incentive": "¿No tenés cuenta?",
+	"login_error": "Email o contraseña inválidos",
+
+	"signup_title": "Registrarse",
+	"signup_repeat_password": "Confirmar contraseña",
+	"signup_button": "Registrarse",
+	"signup_incentive": "¿Ya tenés cuenta?",
+	"signup_error_duplicate": "Email ya en uso, probá iniciar sesión",
+	"signup_error_password": "Las contraseñas no coinciden",
+
 	"follow": "Seguir",
 	"following": "Siguiendo",
 
