@@ -13,6 +13,10 @@
 	"navbar_login": "Login",
 	"navbar_profile": "Profile",
 
+	"landing_toast_signup": "We sent you an email to verify your account",
+	"landing_toast_verified": "Your account has been verified!",
+	"landing_toast_deleted": "Successfully deleted",
+
 	"login_title": "Login",
 	"login_email": "Email",
 	"login_password": "Password",

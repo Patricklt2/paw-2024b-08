@@ -13,6 +13,10 @@
 	"navbar_login": "Iniciar sesión",
 	"navbar_profile": "Perfil",
 
+	"landing_toast_signup": "Te enviamos un mail para verificar tu cuenta",
+	"landing_toast_verified": "¡Se verificó tu cuenta!",
+	"landing_toast_deleted": "Eliminado exitosamente",
+
 	"login_title": "Iniciar sesión",
 	"login_email": "Email",
 	"login_password": "Contraseña",

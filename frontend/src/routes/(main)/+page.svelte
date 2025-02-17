@@ -3,8 +3,12 @@
 	import type * as API from '$lib/types/api';
 
 	import Thread from '$lib/components/Thread.svelte';
+	import Toast from '$lib/components/Toast.svelte';
 
 	import { request } from '$lib/modules/api.svelte';
+	import { page } from '$app/state';
+
+	import * as m from '$lib/paraglide/messages';
 
 	let { data }: PageProps = $props();
 </script>
@@ -32,3 +36,15 @@
 		{/await}
 	</div>
 </div>
+
+{#if page.url.searchParams.has('created')}
+	<Toast message={m.landing_toast_signup()} --bg-color="#1D4ED8" --color="white" />
+{/if}
+
+{#if page.url.searchParams.has('verified')}
+	<Toast message={m.landing_toast_verified()} --bg-color="#16A34A" --color="white" />
+{/if}
+
+{#if page.url.searchParams.has('deleted')}
+	<Toast message={m.landing_toast_deleted()} --bg-color="#1D4ED8" --color="white" />
+{/if}
