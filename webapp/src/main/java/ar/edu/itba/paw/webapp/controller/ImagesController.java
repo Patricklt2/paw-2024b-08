@@ -1,11 +1,14 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import java.io.ByteArrayInputStream;
 import java.net.URI;
+import java.util.Date;
 
 import javax.validation.Valid;
 import javax.ws.rs.BeanParam;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
+import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -21,7 +24,6 @@ import org.springframework.stereotype.Component;
 import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.ImageService;
-import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.dto.input.ImageDto;
 
 @Component
@@ -36,14 +38,20 @@ public class ImagesController {
     @GET
     @Path("/{id}")
     @Produces(MediaType.IMAGE_JPEG_VALUE)
-    public Response getImage(@PathParam("id") long id) {
+    public Response getImage(@HeaderParam("If-Modified-Since") String modified, @PathParam("id") long id) {
         final Image image = imageService.findById(id);
 
         if (image == null) {
             throw new NotFoundException("Image not found");
         }
 
-        return Response.ok(image.getContent()).cacheControl(new Cache().week()).build();
+        // Hopefully this fixes the heap overflow
+        if (modified != null) {
+            return Response.notModified().build();
+        }
+
+        // Any value in lastModified will do, as long as it's not null
+        return Response.ok(new ByteArrayInputStream(image.getContent())).lastModified(new Date()).build();
     }
 
     @POST
