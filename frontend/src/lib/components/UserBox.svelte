@@ -64,7 +64,7 @@
 <!-- I'm so sorry -->
 {#snippet title(username?: string, href_or_css?: string, subtitle?: string)}
 	{#if username}
-		<div class="flex flex-col items-end justify-center">
+		<div class="flex flex-col {position === 'left' ? 'items-end' : 'items-start'} justify-center">
 			<a href={href_or_css} class="font-bold">
 				{username}
 			</a>
@@ -75,7 +75,11 @@
 			{/if}
 		</div>
 	{:else}
-		<div class="flex size-full flex-col items-end justify-center">
+		<div
+			class="flex size-full flex-col {position === 'left'
+				? 'items-end'
+				: 'items-start'} justify-center"
+		>
 			<div class="h-3 w-full {href_or_css}"></div>
 			{#if subtitle}
 				<span>
