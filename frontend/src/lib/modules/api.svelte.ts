@@ -4,8 +4,9 @@ import { base } from '$app/paths';
 import { browser } from '$app/environment';
 import { PUBLIC_API_ORIGIN } from '$env/static/public';
 
-let token = $state(browser ? localStorage.token : null);
-let username = $state(browser ? localStorage.username : null);
+let token = $state(browser ? (localStorage.token as string) : null);
+let revalidation = $state(browser ? parseInt(localStorage.revalidation as string) : null);
+let username = $state(browser ? (localStorage.username as string) : null);
 
 export class ApiError extends Error {
 	constructor(readonly status: number) {
@@ -46,6 +47,8 @@ export async function send(path: string, options?: RequestInit, fetch = window.f
 /**
  * Send an authorized request to the API
  *
+ * @note If revalidation is deemed necessary, it will attempt to refresh the token
+ *
  * @param path The path to the endpoint
  * @param options The fetch options
  * @param fetch The fetch function to use
@@ -54,6 +57,10 @@ export async function send(path: string, options?: RequestInit, fetch = window.f
  * @throws An {@link ApiError} if the request fails
  */
 send.auth = async function (path: string, options?: RequestInit, fetch = window.fetch) {
+	if (revalidation && new Date(revalidation) < new Date()) {
+		await login(undefined, fetch);
+	}
+
 	return send(
 		path,
 		{
@@ -72,34 +79,53 @@ send.auth = async function (path: string, options?: RequestInit, fetch = window.
  *
  * @param form The data to send to the API.
  * If undefined, it will attempt a token refresh.
- * 			   - username: string
+ * 			   - email: string
  * 			   - password: string
  * @param fetch The fetch function to use
+ * @throws TypeError if the form data is invalid
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails
  */
 export async function login(form?: FormData, fetch = window.fetch): Promise<void> {
+	let user: string = '';
+	let pass: string = '';
+
+	if (form) {
+		const e = form.get('email');
+		const p = form.get('password');
+
+		if (typeof e !== 'string' || typeof p !== 'string') {
+			throw new TypeError('Invalid form data');
+		}
+
+		user = e.split('@')[0];
+		pass = p;
+	}
+
+	// IMPORTANT! Never use send.auth here, as it will cause an infinite loop on revalidation
 	const response = await send(
 		'/api/v1/login',
 		{
 			method: 'POST',
 			headers: {
 				Authorization: form
-					? `Basic ${btoa(`${form.get('username')}:${form.get('password')}`)}`
+					? 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(`${user}:${pass}`)))
 					: `Bearer ${token}`
 			}
 		},
 		fetch
 	);
 
-	const usr = form?.get('username');
-	if (typeof usr === 'string') {
-		username = usr;
+	if (form) {
+		username = user;
 		localStorage.username = username;
 	}
 
 	token = await response.text();
 	localStorage.token = token;
+
+	revalidation = new Date().getTime() + 2 * 60 * 60 * 1000;
+	localStorage.revalidation = revalidation;
 }
 
 /**
