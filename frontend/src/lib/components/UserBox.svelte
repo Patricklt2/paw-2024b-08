@@ -7,30 +7,45 @@
 		user?: API.User | null;
 		/** The subtitle to display (optional) */
 		subtitle?: string;
+		/** The position for the username and subtitle (defaults to left) */
+		position?: 'left' | 'right' | 'hidden';
 	}
 
-	let { user, subtitle }: Params = $props();
+	let { user, subtitle, position = 'left' }: Params = $props();
 </script>
 
 <div class="flex size-full items-center justify-end gap-4">
 	{#if !user}
 		{@const loading_css = 'rounded-full bg-gray-200 motion-safe:animate-pulse dark:bg-gray-700'}
 
-		<div class="flex size-full flex-col items-end justify-center">
-			<div class="h-3 w-full {loading_css}"></div>
-			{#if subtitle}
-				<span>
-					{subtitle}
-				</span>
-			{/if}
-		</div>
+		{#if position === 'left'}
+			{@render title(undefined, loading_css, subtitle)}
+		{/if}
 		<div class="size-10 min-w-10 {loading_css}"></div>
+		{#if position === 'right'}
+			{@render title(undefined, loading_css, subtitle)}
+		{/if}
 	{:else}
 		{@const username = user.email.split('@')[0]}
-		{@const user_site = `${base}/user/${username}`}
+		{@const href = `${base}/user/${username}`}
 
+		{#if position === 'left'}
+			{@render title(username, href, subtitle)}
+		{/if}
+		<a {href}>
+			<img src={user.image} alt={username} class="size-10 rounded-full object-cover" />
+		</a>
+		{#if position === 'right'}
+			{@render title(username, href, subtitle)}
+		{/if}
+	{/if}
+</div>
+
+<!-- I'm so sorry -->
+{#snippet title(username?: string, href_or_css?: string, subtitle?: string)}
+	{#if username}
 		<div class="flex flex-col items-end justify-center">
-			<a href={user_site} class="font-bold">
+			<a href={href_or_css} class="font-bold">
 				{username}
 			</a>
 			{#if subtitle}
@@ -39,8 +54,14 @@
 				</span>
 			{/if}
 		</div>
-		<a href={user_site}>
-			<img src={user.image} alt={username} class="size-10 rounded-full object-cover" />
-		</a>
+	{:else}
+		<div class="flex size-full flex-col items-end justify-center">
+			<div class="h-3 w-full {href_or_css}"></div>
+			{#if subtitle}
+				<span>
+					{subtitle}
+				</span>
+			{/if}
+		</div>
 	{/if}
-</div>
+{/snippet}
