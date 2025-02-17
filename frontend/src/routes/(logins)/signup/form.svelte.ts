@@ -1,5 +1,7 @@
 import { ApiError, create } from '$lib/modules/api.svelte';
 import { fail, redirect } from '@sveltejs/kit';
+import { base } from '$app/paths';
+
 import forms from '$lib/modules/forms.svelte';
 
 async function handler(form: FormData) {
@@ -26,7 +28,7 @@ async function handler(form: FormData) {
 		});
 	}
 
-	redirect(303, '/?created');
+	redirect(303, `${base}/?created`);
 }
 
 export const { onsubmit, form } = forms<typeof handler>(handler);
