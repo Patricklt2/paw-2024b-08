@@ -24,6 +24,7 @@ import ar.edu.itba.paw.models.UserArticle;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserArticleService;
 import ar.edu.itba.paw.services.UserService;
+import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.dto.input.UserArticleDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUserArticleDto;
 
@@ -49,7 +50,7 @@ public class UserArticlesController {
             throw new NotFoundException("Article not found");
         }
 
-        return Response.ok(new JsonUserArticleDto(article, uriInfo)).build();
+        return Response.ok(new JsonUserArticleDto(article, uriInfo)).cacheControl(new Cache().day()).build();
     }
 
     @POST

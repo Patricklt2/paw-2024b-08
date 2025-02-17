@@ -31,6 +31,7 @@ import ar.edu.itba.paw.services.CommunityService;
 import ar.edu.itba.paw.services.UserArticleService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
+import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.dto.input.CommunityDto;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonCommunityDto;
@@ -65,7 +66,8 @@ public class CommunitiesController {
                 .path(c.getCommunity())
                 .build();
 
-        return Response.ok(new JsonPaginationDto<>(community, generator, uriInfo)).build();
+        return Response.ok(new JsonPaginationDto<>(community, generator, uriInfo)).cacheControl(new Cache().day())
+                .build();
     }
 
     @GET
@@ -78,7 +80,7 @@ public class CommunitiesController {
             throw new NotFoundException("Community");
         }
 
-        return Response.ok(new JsonCommunityDto(community, uriInfo)).build();
+        return Response.ok(new JsonCommunityDto(community, uriInfo)).cacheControl(new Cache().day()).build();
     }
 
     @POST
@@ -126,7 +128,7 @@ public class CommunitiesController {
             throw new NotFoundException("Community");
         }
 
-        return Response.ok(new JsonCommunityMetaDto(community)).build();
+        return Response.ok(new JsonCommunityMetaDto(community)).cacheControl(new Cache().minute()).build();
     }
 
     @GET

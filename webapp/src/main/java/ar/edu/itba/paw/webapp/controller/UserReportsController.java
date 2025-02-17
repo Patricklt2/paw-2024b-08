@@ -37,6 +37,7 @@ import ar.edu.itba.paw.services.UserArticleService;
 import ar.edu.itba.paw.services.UserReportsService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
+import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.input.ReportDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonPaginationDto;
@@ -96,7 +97,7 @@ public class UserReportsController {
             throw new NotFoundException("Report not found");
         }
 
-        return Response.ok(new JsonReportDto(report, uriInfo)).build();
+        return Response.ok(new JsonReportDto(report, uriInfo)).cacheControl(new Cache().minute()).build();
     }
 
     @POST
@@ -166,7 +167,7 @@ public class UserReportsController {
             throw new NotFoundException("Report not found");
         }
 
-        return Response.ok(new JsonReportDto(report, uriInfo)).build();
+        return Response.ok(new JsonReportDto(report, uriInfo)).cacheControl(new Cache().minute()).build();
     }
 
     @POST
@@ -236,7 +237,7 @@ public class UserReportsController {
             throw new NotFoundException("Report not found");
         }
 
-        return Response.ok(new JsonReportDto(report, uriInfo)).build();
+        return Response.ok(new JsonReportDto(report, uriInfo)).cacheControl(new Cache().minute()).build();
     }
 
     @POST

@@ -31,6 +31,7 @@ import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.EmailValidationService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
+import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.dto.input.UserDto;
 import ar.edu.itba.paw.webapp.dto.input.UserSettingsDto;
 import ar.edu.itba.paw.webapp.dto.input.ValidationDto;
@@ -59,7 +60,7 @@ public class UsersController {
         final List<URI> users = us.getAllUsersPaginatedScore(0, limit).getContent().stream()
                 .map(u -> uriInfo.getAbsolutePathBuilder().path(u.getUsername()).build()).toList();
 
-        return Response.ok(new JsonUriArrayDto(users)).build();
+        return Response.ok(new JsonUriArrayDto(users)).cacheControl(new Cache().week()).build();
     }
 
     @GET
@@ -72,7 +73,7 @@ public class UsersController {
             throw new NotFoundException("User");
         }
 
-        return Response.ok(new JsonUserDto(user, uriInfo)).build();
+        return Response.ok(new JsonUserDto(user, uriInfo)).cacheControl(new Cache().day()).build();
     }
 
     @POST

@@ -30,6 +30,7 @@ import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
+import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.input.UserThreadDto;
 import ar.edu.itba.paw.webapp.dto.input.UserThreadSettingsDto;
@@ -84,7 +85,7 @@ public class UserThreadsController {
             throw new NotFoundException("Thread");
         }
 
-        return Response.ok(new JsonUserThreadDto(thread, uriInfo)).build();
+        return Response.ok(new JsonUserThreadDto(thread, uriInfo)).cacheControl(new Cache().day()).build();
     }
 
     @POST
@@ -162,7 +163,7 @@ public class UserThreadsController {
             throw new NotFoundException("Thread");
         }
 
-        return Response.ok(new JsonUserThreadMetaDto(thread)).build();
+        return Response.ok(new JsonUserThreadMetaDto(thread)).cacheControl(new Cache().minute()).build();
     }
 
     @GET

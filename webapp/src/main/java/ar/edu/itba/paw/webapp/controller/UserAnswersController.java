@@ -32,6 +32,7 @@ import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
+import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.input.UserAnswerDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonPaginationDto;
@@ -62,7 +63,7 @@ public class UserAnswersController {
             throw new NotFoundException("Answer");
         }
 
-        return Response.ok(new JsonUserAnswerDto(answer, uriInfo)).build();
+        return Response.ok(new JsonUserAnswerDto(answer, uriInfo)).cacheControl(new Cache().day()).build();
     }
 
     @POST
@@ -147,7 +148,7 @@ public class UserAnswersController {
             throw new NotFoundException("Answer");
         }
 
-        return Response.ok(new JsonUserAnswerMetaDto(answer)).build();
+        return Response.ok(new JsonUserAnswerMetaDto(answer)).cacheControl(new Cache().minute()).build();
     }
 
     @GET

@@ -21,6 +21,7 @@ import org.springframework.stereotype.Component;
 import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.ImageService;
+import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.dto.input.ImageDto;
 
 @Component
@@ -42,7 +43,7 @@ public class ImagesController {
             throw new NotFoundException("Image not found");
         }
 
-        return Response.ok(image.getContent()).build();
+        return Response.ok(image.getContent()).cacheControl(new Cache().week()).build();
     }
 
     @POST
