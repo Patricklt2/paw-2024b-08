@@ -14,7 +14,9 @@
 	let { user, subtitle, position = 'left' }: Params = $props();
 </script>
 
-<div class="flex size-full items-center justify-end gap-4">
+<div
+	class="flex size-full items-center {position === 'left' ? 'justify-end' : 'justify-start'}  gap-4"
+>
 	{#if !user}
 		{@const loading_css = 'rounded-full bg-gray-200 motion-safe:animate-pulse dark:bg-gray-700'}
 
