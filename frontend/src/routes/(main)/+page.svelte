@@ -9,7 +9,7 @@
 	let { data }: PageProps = $props();
 </script>
 
-<div class="my-8 flex size-full justify-center">
+<div class="flex size-full justify-center py-8">
 	<div class="flex w-3/5 flex-col gap-4">
 		{#await data.threads}
 			{#each { length: 5 }}
