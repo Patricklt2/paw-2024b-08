@@ -77,11 +77,7 @@
 			{/if}
 		</div>
 	{:else}
-		<div
-			class="flex size-full flex-col {position === 'left'
-				? 'items-end'
-				: 'items-start'} justify-center"
-		>
+		<div class="flex size-full w-24 flex-col items-end justify-center">
 			<div class="h-3 w-full {href_or_css}"></div>
 			{#if subtitle}
 				<span>
