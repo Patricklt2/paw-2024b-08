@@ -35,9 +35,11 @@ export async function send(path: string, options?: RequestInit, fetch = window.f
 		url = new URL(base + path, PUBLIC_API_ORIGIN);
 	}
 
+	console.log('API request:', url.href, options);
 	const response = await fetch(url, options);
 
 	if (!response.ok) {
+		console.error(response);
 		throw new ApiError(response.status);
 	}
 
