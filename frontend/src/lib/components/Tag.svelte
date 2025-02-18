@@ -5,16 +5,23 @@
 	import { base } from '$app/paths';
 
 	interface Params extends HTMLAnchorAttributes {
-		tag: string;
+		/**
+		 * The tag to show, undefined for loading skeleton.
+		 */
+		tag?: string;
 	}
 
 	let props: Params = $props();
 </script>
 
 <a
-	href="{base}/search?tag={props.tag}"
+	href={props.tag ? `${base}/search?tag=${props.tag}` : '#'}
 	{...props}
 	class="rounded-xl border bg-sky-200 px-2.5 py-1 text-sm font-semibold text-blue-800 transition-colors duration-300 ease-in-out hover:border-sky-900 hover:bg-cyan-600 hover:text-white"
 >
-	#{m.tags({ tag: props.tag }) ?? props.tag}
+	{#if props.tag}
+		#{m.tags({ tag: props.tag }) ?? props.tag}
+	{:else}
+		<p class="motion-safe:animate-bounce">...</p>
+	{/if}
 </a>
