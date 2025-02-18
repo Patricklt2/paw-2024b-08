@@ -50,11 +50,12 @@ public class UserThreadJpaDao implements UserThreadDao {
                         WHERE is_hidden = FALSE
                         GROUP BY id, created_at, answer_count, popularity
                         %s, created_at DESC
+                        LIMIT :limit
                         """, order.sql());
 
         final List<Long> threadIds = em.createNativeQuery(query)
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -128,12 +129,13 @@ public class UserThreadJpaDao implements UserThreadDao {
                         WHERE is_hidden = FALSE AND community_id = :communityId
                         GROUP BY id, created_at, answer_count, popularity
                         %s, created_at DESC
+                        LIMIT :limit
                         """, order.sql());
 
         final List<Long> threadIds = em.createNativeQuery(query)
                 .setParameter("communityId", community.getId())
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -222,12 +224,13 @@ public class UserThreadJpaDao implements UserThreadDao {
                     AND is_hidden = FALSE
                 %s,
                     created_at DESC
+                LIMIT :limit
                 """, order.sql());
 
         final List<Long> threadIds = em.createNativeQuery(query)
                 .setParameter("user", user.getId())
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -315,12 +318,13 @@ public class UserThreadJpaDao implements UserThreadDao {
                         GROUP BY id, created_at, answer_count, popularity
                         %s,
                             created_at DESC
+                        LIMIT :limit
                         """, order.sql());
 
         final List<Long> threadIds = em.createNativeQuery(sql)
                 .setParameter("tags", tags)
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -411,9 +415,10 @@ public class UserThreadJpaDao implements UserThreadDao {
                     to_tsvector('english', title || ' ' || body),
                     to_tsquery('english', :query)
                 ) DESC
+                LIMIT :limit
                 """, UserThread.class)
                 .setParameter("query", processedQueryStr)
-                .setMaxResults(10)
+                .setParameter("limit", 10)
                 .getResultList();
     }
 
@@ -446,9 +451,10 @@ public class UserThreadJpaDao implements UserThreadDao {
                     to_tsvector('english', title || ' ' || body),
                     to_tsquery('english', :query)
                 ) DESC
+                LIMIT :limit
                 """, UserThread.class)
                 .setParameter("query", processedQueryStr)
-                .setMaxResults(10)
+                .setParameter("limit", 10)
                 .getResultList();
     }
 
@@ -544,9 +550,10 @@ public class UserThreadJpaDao implements UserThreadDao {
                         AND correct IS NULL
                         AND createdAt >= NOW() - INTERVAL '7 day'
                         AND answerCount <= 3
+                    LIMIT :limit
                     """, UserThread.class)
                     .setFirstResult(Math.max(0, offset))
-                    .setMaxResults(1)
+                    .setParameter("limit", 1)
                     .getSingleResult();
         } catch (NoResultException e) {
             return null;
@@ -578,10 +585,11 @@ public class UserThreadJpaDao implements UserThreadDao {
                     WHERE isHidden = FALSE
                         AND correct IS NULL
                         AND UserThread.community = :community
+                    LIMIT :limit
                     """, UserThread.class)
                     .setParameter("community", community)
                     .setFirstResult(Math.max(offset, 0))
-                    .setMaxResults(1)
+                    .setParameter("limit", 1)
                     .getSingleResult();
         } catch (NoResultException e) {
             return null;

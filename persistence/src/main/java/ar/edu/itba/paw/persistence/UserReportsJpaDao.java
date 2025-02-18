@@ -59,11 +59,12 @@ public class UserReportsJpaDao implements UserReportsDao {
                             JOIN answers_view ON r.answer_id = answers_view.id
                         %s
                         ORDER BY r.created_at DESC
+                        LIMIT :limit
                         """, filter.getSqlQuery());
 
         final List<Long> reportIds = em.createNativeQuery(query)
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -134,10 +135,11 @@ public class UserReportsJpaDao implements UserReportsDao {
                     JOIN answers_view ON r.answer_id = answers_view.id
                 WHERE answers_view.user_id = :user
                 ORDER BY r.created_at
+                LIMIT :limit
                 """)
                 .setParameter("user", user.getId())
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -198,11 +200,12 @@ public class UserReportsJpaDao implements UserReportsDao {
                     LEFT JOIN threads_view ON r.thread_id = threads_view.id
                 %s
                 ORDER BY r.created_at DESC
+                LIMIT :limit
                 """, filter.getSqlQuery());
 
         final List<Long> reportIds = em.createNativeQuery(query)
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -272,10 +275,11 @@ public class UserReportsJpaDao implements UserReportsDao {
                     JOIN threads_view ON r.thread_id = threads_view.id
                 WHERE threads_view.user_id = :user
                 ORDER BY r.created_at DESC
+                LIMIT :limit
                 """)
                 .setParameter("user", user.getId())
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -335,11 +339,12 @@ public class UserReportsJpaDao implements UserReportsDao {
                     LEFT JOIN articles_view ON r.article_id = articles_view.id
                 %s
                 ORDER BY r.created_at DESC
+                LIMIT :limit
                 """, filter.getSqlQuery());
 
         final List<Long> reportIds = em.createNativeQuery(query)
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -409,10 +414,11 @@ public class UserReportsJpaDao implements UserReportsDao {
                     JOIN articles_view ON r.article_id = articles_view.id
                 WHERE articles_view.user_id = :user
                 ORDER BY r.created_at
+                LIMIT :limit
                 """)
                 .setParameter("user", user.getId())
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())

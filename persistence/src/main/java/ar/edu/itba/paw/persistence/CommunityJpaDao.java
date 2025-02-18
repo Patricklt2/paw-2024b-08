@@ -82,9 +82,10 @@ public class CommunityJpaDao implements CommunityDao {
                         FROM communities_view
                         WHERE is_closed = FALSE
                         ORDER BY follower_count DESC
+                        LIMIT :limit
                         """)
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -188,9 +189,10 @@ public class CommunityJpaDao implements CommunityDao {
                     to_tsvector('english', c.community),
                     to_tsquery('english', :query)
                 ) DESC, c.community
+                LIMIT :limit
                 """, Community.class)
                 .setParameter("query", processedQueryStr)
-                .setMaxResults(15)
+                .setParameter("limit", 15)
                 .getResultList();
     }
 }

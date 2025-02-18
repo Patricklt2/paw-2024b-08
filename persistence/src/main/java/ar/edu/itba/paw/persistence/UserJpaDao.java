@@ -70,9 +70,10 @@ public class UserJpaDao implements UserDao {
                     to_tsvector('english', u.email),
                     to_tsquery('english', :query)
                 ) DESC, u.email
+                LIMIT :limit
                 """, User.class)
                 .setParameter("query", processedQueryStr)
-                .setMaxResults(15)
+                .setParameter("limit", 15)
                 .getResultList();
     }
 
@@ -84,9 +85,10 @@ public class UserJpaDao implements UserDao {
                         SELECT id
                         FROM users
                         ORDER BY id DESC
+                        LIMIT :limit
                         """)
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -122,10 +124,11 @@ public class UserJpaDao implements UserDao {
                             JOIN roles r ON r.id = ur.role_id
                         WHERE r.role != 'BLOCKED' AND community_id = :communityId
                         ORDER BY user_id DESC
+                        LIMIT :limit
                         """)
                 .setParameter("communityId", community.getId())
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -157,9 +160,10 @@ public class UserJpaDao implements UserDao {
                         SELECT user_id
                         FROM user_scores
                         ORDER BY score DESC
+                        LIMIT :limit
                         """)
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -193,9 +197,10 @@ public class UserJpaDao implements UserDao {
                             JOIN roles ON role_id = roles.id
                         WHERE roles.role = 'BLOCKED'
                         ORDER BY id DESC
+                        LIMIT :limit
                         """)
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())

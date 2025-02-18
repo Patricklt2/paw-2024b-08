@@ -56,8 +56,9 @@ public class TagJpaDao implements TagDao {
                 FROM thread_tags
                 GROUP BY tag_id
                 ORDER BY COUNT(tag_id) DESC
+                LIMIT :limit
                 """)
-                .setMaxResults(10)
+                .setParameter("limit", 10)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())

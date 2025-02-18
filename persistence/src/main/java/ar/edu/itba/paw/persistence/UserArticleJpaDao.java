@@ -86,10 +86,11 @@ public class UserArticleJpaDao implements UserArticleDao {
                         WHERE a.community_id = :community
                             AND is_hidden = FALSE
                         ORDER BY created_at ASC
+                        LIMIT :limit
                 """)
                 .setParameter("community", community.getId())
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -130,10 +131,11 @@ public class UserArticleJpaDao implements UserArticleDao {
                         WHERE community_id = :community
                             AND is_hidden = FALSE
                         ORDER BY created_at DESC
+                        LIMIT :limit
                 """)
                 .setParameter("community", community.getId())
                 .setFirstResult(start)
-                .setMaxResults(limit)
+                .setParameter("limit", limit)
                 .getResultList()
                 .stream()
                 .map(e -> ((BigInteger) e).longValue())
@@ -184,9 +186,10 @@ public class UserArticleJpaDao implements UserArticleDao {
                     to_tsvector('english', a.title),
                     to_tsquery('english', :query)
                 ) DESC, a.title
+                LIMIT :limit
                 """, UserArticle.class)
                 .setParameter("query", processedQueryStr)
-                .setMaxResults(15)
+                .setParameter("limit", 15)
                 .getResultList();
     }
 }
