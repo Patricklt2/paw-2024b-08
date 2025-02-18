@@ -56,6 +56,20 @@
 		}
 	},
 
+	"profile_title": "My profile",
+	"profile_content": "Content",
+	"profile_info": "Information",
+	"profile_email": "Email",
+	"profile_lang": "Language",
+	"profile_threads": "User's Threads",
+
+	"languages": {
+		"match": {
+			"lang=en": "English",
+			"lang=es": "Spanish"
+		}
+	},
+
 	"tags": {
 		"match": {
 			"tag=12.09": "Chemistry",

@@ -56,6 +56,20 @@
 		}
 	},
 
+	"profile_title": "Mi perfil",
+	"profile_content": "Contenido",
+	"profile_info": "Información",
+	"profile_email": "Email",
+	"profile_lang": "Idioma",
+	"profile_threads": "Preguntas del usuario",
+
+	"languages": {
+		"match": {
+			"lang=en": "Inglés",
+			"lang=es": "Español"
+		}
+	},
+
 	"tags": {
 		"match": {
 			"tag=12.09": "Química",
