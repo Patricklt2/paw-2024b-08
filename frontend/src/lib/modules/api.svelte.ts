@@ -102,19 +102,28 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 		pass = p;
 	}
 
-	// IMPORTANT! Never use send.auth here, as it will cause an infinite loop on revalidation
-	const response = await send(
-		'/api/v1/users/login',
-		{
-			method: 'POST',
-			headers: {
-				Authorization: form
-					? 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(`${user}:${pass}`)))
-					: `Bearer ${token}`
-			}
-		},
-		fetch
-	);
+	let response;
+	try {
+		// IMPORTANT! Never use send.auth here, as it will cause an infinite loop on revalidation
+		response = await send(
+			'/api/v1/users/login',
+			{
+				method: 'POST',
+				headers: {
+					Authorization: form
+						? 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(`${user}:${pass}`)))
+						: `Bearer ${token}`
+				}
+			},
+			fetch
+		);
+	} catch (error) {
+		if (error instanceof ApiError && error.status === 401) {
+			await logout();
+		}
+
+		throw error;
+	}
 
 	if (form) {
 		username = user;
@@ -134,10 +143,12 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 export async function logout() {
 	token = null;
 	username = null;
+	revalidation = null;
 
 	if (browser) {
 		localStorage.removeItem('token');
 		localStorage.removeItem('username');
+		localStorage.removeItem('revalidation');
 	}
 }
 
