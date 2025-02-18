@@ -2,6 +2,7 @@
 	import * as m from '$lib/paraglide/messages.js';
 	import UserBox from '$lib/components/UserBox.svelte';
 	import type { PageData } from './$types';
+	import { base } from '$app/paths';
 
 	let { data }: { data: PageData } = $props();
 	const { user } = data;
@@ -36,15 +37,19 @@
 				class="col-start-2 flex size-full flex-col justify-center gap-2 rounded-3xl bg-white px-4"
 			>
 				<h1 class="text-2xl font-bold">{m.profile_content()}</h1>
-				<div class="flex gap-2">
-					<button
+				<div class="flex gap-2 text-center">
+					<a
+						href="{base}/user/{username}/threads"
 						class="h-fit w-full cursor-pointer rounded-full bg-blue-950 py-2 text-xl font-bold text-white transition-colors hover:bg-sky-300 hover:text-blue-950"
-						>{m.profile_threads()}</button
 					>
-					<button
+						{m.profile_threads()}
+					</a>
+					<a
+						href="{base}/user/{username}/articles"
 						class="h-fit w-full cursor-pointer rounded-full bg-blue-950 py-2 text-xl font-bold text-white transition-colors hover:bg-sky-300 hover:text-blue-950"
-						>pain</button
 					>
+						{m.profile_articles()}
+					</a>
 				</div>
 			</div>
 		</div>
