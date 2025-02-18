@@ -26,6 +26,7 @@
     <org.thymeleaf.version>3.1.2.RELEASE</org.thymeleaf.version>
     <commons-fileupload.version>1.3.2</commons-fileupload.version>
     <org.glassfish.jersey.version>2.43</org.glassfish.jersey.version>
+    <com.fasterxml.jackson.module.version>2.18.2</com.fasterxml.jackson.module.version>
 
     <junit.version>4.13.2</junit.version>
     <mockito-core.version>2.25.1</mockito-core.version>
@@ -286,6 +287,12 @@
         <groupId>org.glassfish.jersey.media</groupId>
         <artifactId>jersey-media-jaxb</artifactId>
         <version>${org.glassfish.jersey.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>com.fasterxml.jackson.module</groupId>
+        <artifactId>jackson-module-blackbird</artifactId>
+        <version>${com.fasterxml.jackson.module.version}</version>
       </dependency>
 
       <!-- JERSEY MULTIPART FORMDATA -->
