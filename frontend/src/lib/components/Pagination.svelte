@@ -21,6 +21,14 @@
 		 */
 		limit?: number;
 		/**
+		 * The order param.
+		 */
+		order?: string;
+		/**
+		 * The filter param.
+		 */
+		filter?: string;
+		/**
 		 * The component to render per element.
 		 */
 		children: Snippet<[ResourceLink]>;
@@ -30,12 +38,23 @@
 		loading: Snippet;
 	}
 
-	let { href, start = 0, limit = 25, children, loading }: Props = $props();
+	let {
+		href,
+		start = 0,
+		limit = 25,
+		order,
+		filter,
+		children,
+		loading
+	}: Props = $props();
 
 	let urls = $state([] as ResourceLink[]);
 
 	let done = $state(false);
+
 	let next: string | undefined = `${PUBLIC_API_ORIGIN}${base}${href}?start=${start}&limit=${limit}`;
+	if (order) next += `&order=${order}`;
+	if (filter) next += `&filter=${filter}`;
 
 	async function load() {
 		if (!next) return;
