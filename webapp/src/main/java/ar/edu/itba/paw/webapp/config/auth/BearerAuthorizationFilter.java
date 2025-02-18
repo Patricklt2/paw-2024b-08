@@ -41,6 +41,13 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
 
         final String token = header.split(" ")[1].trim();
         log.debug("Got token: {}", token);
+
+        if (token.isEmpty()) {
+            log.debug("Empty token");
+            chain.doFilter(request, response);
+            return;
+        }
+
         UserDetails userDetails = jwt.parse(token);
         log.debug("Got user details: {}", userDetails);
 
