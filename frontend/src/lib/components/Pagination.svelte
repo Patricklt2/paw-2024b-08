@@ -29,6 +29,10 @@
 		 */
 		filter?: string;
 		/**
+		 * Wether the user must be authenticated to fetch the resources.
+		 */
+		auth?: boolean;
+		/**
 		 * The component to render per element.
 		 */
 		children: Snippet<[ResourceLink]>;
@@ -44,6 +48,7 @@
 		limit = 25,
 		order,
 		filter,
+		auth = false,
 		children,
 		loading
 	}: Props = $props();
@@ -64,7 +69,8 @@
 		next = undefined;
 
 		try {
-			const response = await request<Paginated<Resources>>(url as ResourceLink);
+			const req = auth ? request : request.auth;
+			const response = await req<Paginated<Resources>>(url as ResourceLink);
 			urls.push(...response.results);
 			next = response._links.next;
 		} catch (e) {
