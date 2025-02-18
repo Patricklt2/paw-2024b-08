@@ -14,7 +14,9 @@
 	let { user, subtitle, position = 'left' }: Params = $props();
 </script>
 
-<div class="flex size-full items-center justify-end gap-4">
+<div
+	class="flex size-full items-center {position === 'left' ? 'justify-end' : 'justify-start'} gap-4"
+>
 	{#if !user}
 		{@const loading_css = 'rounded-full bg-gray-200 motion-safe:animate-pulse dark:bg-gray-700'}
 
@@ -33,11 +35,50 @@
 			{@render title(username, href, subtitle)}
 		{/if}
 		<a {href} class="grid size-10 grid-cols-1 grid-rows-1">
-			<img
-				src={user.image}
-				alt={username}
-				class="col-start-1 row-start-1 size-full rounded-full object-cover"
-			/>
+			{#if user.image}
+				<img
+					src={user.image}
+					alt={username}
+					class="col-start-1 row-start-1 size-full rounded-full object-cover"
+				/>
+			{:else}
+				{@const colors = {
+					A: '#AA47BD',
+					B: '#7D57C1',
+					C: '#7B1FA4',
+					D: '#79929E',
+					E: '#455A65',
+					F: '#EC417A',
+					G: '#C1175C',
+					H: '#5D6AC0',
+					I: '#0388D2',
+					J: '#0098A9',
+					K: '#00897B',
+					L: '#004D40',
+					M: '#68A039',
+					N: '#34691E',
+					O: '#8C6E63',
+					P: '#5D4138',
+					Q: '#EF6C00',
+					R: '#F6511E',
+					S: '#BD360B',
+					T: '#5D6AC0',
+					U: '#0388D2',
+					V: '#0098A9',
+					W: '#AA47BD',
+					X: '#7D57C1',
+					Y: '#7B1FA4',
+					Z: '#79929E'
+				}}
+				{@const initial = username.at(0)!.toUpperCase() as keyof typeof colors}
+
+				<span
+					style:background-color={colors[initial] ?? colors['A']}
+					class="col-start-1 row-start-1 flex size-full items-center justify-center rounded-full font-bold text-white"
+				>
+					{initial}
+				</span>
+			{/if}
 
 			{#snippet laurel(rank: 'gold' | 'silver' | 'bronze')}
 				<img
@@ -64,7 +105,7 @@
 <!-- I'm so sorry -->
 {#snippet title(username?: string, href_or_css?: string, subtitle?: string)}
 	{#if username}
-		<div class="flex flex-col items-end justify-center">
+		<div class="flex flex-col {position === 'left' ? 'items-end' : 'items-start'} justify-center">
 			<a href={href_or_css} class="font-bold">
 				{username}
 			</a>
@@ -75,7 +116,7 @@
 			{/if}
 		</div>
 	{:else}
-		<div class="flex size-full flex-col items-end justify-center">
+		<div class="flex size-full w-24 flex-col items-end justify-center">
 			<div class="h-3 w-full {href_or_css}"></div>
 			{#if subtitle}
 				<span>

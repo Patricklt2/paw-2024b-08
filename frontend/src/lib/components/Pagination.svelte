@@ -9,6 +9,7 @@
 	interface Props {
 		/**
 		 * The URL to the first page of the paginated resources.
+		 * @note origin and base must not be included.
 		 */
 		href: ResourceLink;
 		/**
