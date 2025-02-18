@@ -73,6 +73,12 @@
 		}
 	},
 
+	"errors_400": "We failed to understand what you said",
+	"errors_401": "Seems like you are not logged in",
+	"errors_403": "You are not allowed to do that",
+	"errors_404": "We couldn't find what you were looking for",
+	"errors_500": "Something went wrong, try again later",
+
 	"tags": {
 		"match": {
 			"tag=12.09": "Chemistry",
