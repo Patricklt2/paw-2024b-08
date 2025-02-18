@@ -33,7 +33,7 @@
 		</div>
 	</div>
 
-	<div class="flex w-full flex-col *:h-fit">
+	<div class="flex w-full flex-col gap-4 *:h-fit">
 		{@render inception('threads', thread.id)}
 		{#snippet inception(parent: 'threads' | 'answers', id: number, depth: number = 1)}
 			<Pagination href="/api/v1/{parent}/{id}/answers">
@@ -48,7 +48,7 @@
 						<Answer />
 					{:then answer}
 						<div
-							style="margin-left: {depth < 5 ? 3 : 0}rem;"
+							style="margin-left: {depth < 5 ? 3 : 1}rem;"
 							class="flex h-fit flex-col items-stretch gap-5"
 						>
 							<div class="w-full">
