@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.validation.constraints.NotBlank;
 import javax.ws.rs.BeanParam;
+import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -48,7 +49,7 @@ public class SearchsController {
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response threads(
             @BeanParam PaginationDto page,
-            @QueryParam("search") String search,
+            @DefaultValue("") @QueryParam("search") String search,
             @QueryParam("filter") List<String> tl) {
         final List<Tag> tags = tagService.getTags(tl);
 
