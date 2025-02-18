@@ -32,4 +32,11 @@ public class ImageDto {
     public FormDataContentDisposition getDisposition() {
         return fd;
     }
+
+    public void close() {
+        try {
+            image.close();
+        } catch (IOException e) {
+        }
+    }
 }

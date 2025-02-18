@@ -59,6 +59,7 @@ public class ImagesController {
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     public Response createImage(@BeanParam @Valid ImageDto file) {
         final Image image = imageService.create(file.getImage());
+        file.close();
         final URI uri = uriInfo.getAbsolutePathBuilder().path(image.getId().toString()).build();
         return Response.created(uri).build();
     }
