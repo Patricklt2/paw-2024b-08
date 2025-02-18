@@ -23,7 +23,7 @@
 		{#if position === 'left'}
 			{@render title(undefined, loading_css, subtitle)}
 		{/if}
-		<div class="size-10 min-w-10 {loading_css}"></div>
+		<div class="{position === 'hidden' ? 'size-full' : 'size-10'} min-w-10 {loading_css}"></div>
 		{#if position === 'right'}
 			{@render title(undefined, loading_css, subtitle)}
 		{/if}
@@ -34,7 +34,10 @@
 		{#if position === 'left'}
 			{@render title(username, href, subtitle)}
 		{/if}
-		<a {href} class="grid size-10 grid-cols-1 grid-rows-1">
+		<a
+			{href}
+			class="grid {position === 'hidden' ? 'size-full' : 'size-10'} grid-cols-1 grid-rows-1"
+		>
 			{#if user.image}
 				<img
 					src={user.image}
