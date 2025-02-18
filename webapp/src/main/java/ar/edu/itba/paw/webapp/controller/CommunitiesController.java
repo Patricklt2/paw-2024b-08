@@ -88,7 +88,6 @@ public class CommunitiesController {
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response create(@BeanParam @Valid final CommunityDto form) {
         if (cs.findByName(form.getName()) != null) {
-            // TODO: Create a custom CommunityExistsException that is thrown by the service
             throw new UserExistsException(null);
         }
 

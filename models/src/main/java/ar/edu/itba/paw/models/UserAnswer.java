@@ -47,6 +47,9 @@ public class UserAnswer extends UserContent {
     @Column
     private long level;
 
+    @Column(name = "replies_count", insertable = false, updatable = false)
+    private long replyCount;
+
     @Column(name = "votes_count", insertable = false, updatable = false)
     private long votesCount;
 
@@ -166,6 +169,11 @@ public class UserAnswer extends UserContent {
     public Set<User> getUpvotes() {
         return upvotes;
     }
+
+    /**
+     * @return The replies count of the answer.
+     */
+    public long getReplyCount() {return replyCount; }
 
     /**
      * @implNote The method increments the votes count if applicable.

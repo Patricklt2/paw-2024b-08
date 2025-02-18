@@ -16,6 +16,6 @@ public class JsonUserAnswerMetaDto {
     public JsonUserAnswerMetaDto(final UserAnswer answer) {
         this.upvotes = answer.getVotesCount();
         // TODO: FIX! BAD BAD CODE HERE!
-        this.answers = answer.getReplies().size();
+        this.answers = answer.getReplyCount();
     }
 }
