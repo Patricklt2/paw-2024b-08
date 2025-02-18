@@ -49,7 +49,7 @@ public class SearchsController {
     public Response threads(
             @BeanParam PaginationDto page,
             @QueryParam("search") String search,
-            @QueryParam("tag") List<String> tl) {
+            @QueryParam("filter") List<String> tl) {
         final List<Tag> tags = tagService.getTags(tl);
 
         if (search.isEmpty() && tags.isEmpty()) {
