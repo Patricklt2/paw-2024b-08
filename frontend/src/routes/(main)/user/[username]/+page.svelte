@@ -13,7 +13,7 @@
 	<h1 class="text-3xl font-bold">{m.profile_title()}</h1>
 	<div class="flex justify-center">
 		<div
-			class="profile-content grid h-4/7 w-2/3 max-w-4xl gap-x-8 gap-y-6 rounded-3xl bg-sky-800 p-8"
+			class="profile-content grid h-4/7 w-2/3 max-w-4xl gap-x-8 gap-y-6 rounded-3xl bg-sky-800 p-8 md-shadow"
 		>
 			<div class="row-span-2 flex flex-col items-center">
 				<div class="size-56 rounded-full">
