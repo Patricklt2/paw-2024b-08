@@ -56,7 +56,7 @@
 
 					{@render button(m.navbar_home(), base, current === 'home')}
 					{@render button(m.navbar_community(), `${base}/communities`, current === 'communities')}
-					{@render button(m.navbar_admin(), `${base}/admin/users`, current === 'admin')}
+					{@render button(m.navbar_admin(), `${base}/admin`, current === 'admin')}
 				</div>
 			</div>
 			<form action="{base}/search" class="relative m-auto h-3/5 w-1/2">
