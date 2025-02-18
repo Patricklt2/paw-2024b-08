@@ -60,7 +60,6 @@ public class UserThreadsController {
             @BeanParam @Valid final PaginationDto page,
             @QueryParam("filter") final String username,
             @DefaultValue("_") @QueryParam("order") final String order) {
-
         final Pagination<UserThread> threads;
         if (username != null) {
             final User user = us.findByUsername(username);
