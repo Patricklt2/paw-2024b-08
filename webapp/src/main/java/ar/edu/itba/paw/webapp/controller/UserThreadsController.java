@@ -24,6 +24,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Pagination;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
@@ -57,16 +58,37 @@ public class UserThreadsController {
     @Path("/")
     public Response list(
             @BeanParam @Valid final PaginationDto page,
+            @QueryParam("filter") final String username,
             @DefaultValue("_") @QueryParam("order") final String order) {
-        final Pagination<UserThread> threads = switch (order) {
-            case "newer" -> ts.getPaginatedCreatedAtDesc(page.getStart(), page.getLimit());
-            case "older" -> ts.getPaginatedCreatedAtAsc(page.getStart(), page.getLimit());
-            case "most_answers" ->
-                ts.getPaginatedAnswerCountDesc(page.getStart(), page.getLimit());
-            case "least_answers" ->
-                ts.getPaginatedAnswerCountAsc(page.getStart(), page.getLimit());
-            default -> ts.getPaginatedTrending(page.getStart(), page.getLimit());
-        };
+
+        final Pagination<UserThread> threads;
+        if (username != null) {
+            final User user = us.findByUsername(username);
+
+            if (user == null) {
+                throw new NotFoundException("User");
+            }
+
+            threads = switch (order) {
+                case "newer" -> ts.findByUserPaginatedCreatedAtDesc(user, page.getStart(), page.getLimit());
+                case "older" -> ts.findByUserPaginatedCreatedAtAsc(user, page.getStart(), page.getLimit());
+                case "most_answers" ->
+                    ts.findByUserPaginatedAnswerCountDesc(user, page.getStart(), page.getLimit());
+                case "least_answers" ->
+                    ts.findByUserPaginatedAnswerCountAsc(user, page.getStart(), page.getLimit());
+                default -> ts.findByUserPaginatedTrending(user, page.getStart(), page.getLimit());
+            };
+        } else {
+            threads = switch (order) {
+                case "newer" -> ts.getPaginatedCreatedAtDesc(page.getStart(), page.getLimit());
+                case "older" -> ts.getPaginatedCreatedAtAsc(page.getStart(), page.getLimit());
+                case "most_answers" ->
+                    ts.getPaginatedAnswerCountDesc(page.getStart(), page.getLimit());
+                case "least_answers" ->
+                    ts.getPaginatedAnswerCountAsc(page.getStart(), page.getLimit());
+                default -> ts.getPaginatedTrending(page.getStart(), page.getLimit());
+            };
+        }
 
         final JsonPaginationDto.URIGenerator<UserThread> generator = t -> uriInfo.getAbsolutePathBuilder()
                 .path(t.getId().toString())
