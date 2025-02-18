@@ -7,7 +7,7 @@
 
 	interface Params {
 		/** Whether to link to the community (auto-disabled while loading) */
-		linked: boolean;
+		linked?: boolean;
 		/** The community to display (undefined or null if loading) */
 		community?: API.Community | null;
 		/**
@@ -15,7 +15,7 @@
 		 *
 		 * @param follow True if the user wants to follow the community, false to unfollow
 		 */
-		onfollow: (follow: boolean) => void;
+		onfollow?: (follow: boolean) => void;
 	}
 
 	let { community, linked = false, onfollow }: Params = $props();
@@ -56,16 +56,28 @@
 		class="community grid size-full gap-x-2 rounded-lg bg-gradient-to-b from-sky-800 from-50% to-white to-50% p-4"
 	>
 		<div class="row-span-2 flex size-full items-center justify-center rounded-lg bg-white p-1.5">
-			<img
-				class="aspect-square size-full rounded-lg object-cover"
-				src={community?.image}
-				alt={community?.name}
-			/>
+			{#if community}
+				<img
+					class="aspect-square size-full rounded-lg object-cover"
+					src={community.image}
+					alt={community.name}
+				/>
+			{:else}
+				<div
+					class="aspect-square h-full max-h-56 rounded-lg bg-gray-200 motion-safe:animate-pulse dark:bg-gray-700"
+				></div>
+			{/if}
 		</div>
 		<div class="flex size-full items-end p-2">
-			<h3 class="truncate text-4xl font-bold text-white">
-				{community?.name}
-			</h3>
+			{#if community}
+				<h3 class="truncate text-4xl font-bold text-white">
+					{community.name}
+				</h3>
+			{:else}
+				<div
+					class="mb-2 h-3 w-2/3 rounded-lg bg-gray-200 motion-safe:animate-pulse dark:bg-gray-700"
+				></div>
+			{/if}
 		</div>
 		<div class="col-start-3 row-start-1 flex items-end gap-2 py-4">
 			{#snippet pill(data?: string, onclick?: () => void)}
@@ -103,7 +115,7 @@
 				{#if following === null}
 					{@render pill(m.loading())}
 				{:else}
-					{@render pill(following ? m.following() : m.follow(), () => onfollow(!following))}
+					{@render pill(following ? m.following() : m.follow(), () => onfollow?.(!following))}
 				{/if}
 			{:catch error}
 				{@render pill(`${m.error()} ${error}`)}
