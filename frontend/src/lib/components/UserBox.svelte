@@ -39,11 +39,9 @@
 			class="grid {position === 'hidden' ? 'size-full' : 'size-10'} grid-cols-1 grid-rows-1"
 		>
 			{#if user.image}
-				<img
-					src={user.image}
-					alt={username}
-					class="col-start-1 row-start-1 size-full rounded-full object-cover"
-				/>
+				<div class="col-start-1 row-start-1 flex size-full justify-center">
+					<img src={user.image} alt={username} class="size-5/6 rounded-full object-cover" />
+				</div>
 			{:else}
 				{@const colors = {
 					A: '#AA47BD',
@@ -87,9 +85,7 @@
 				<img
 					src="{base}/cached/laurels/{rank}.png"
 					alt="{rank} user"
-					class="z-10 col-start-1 row-start-1 {position === 'hidden'
-						? 'size-[110%]'
-						: 'size-12'} overflow-visible object-cover"
+					class="z-10 col-start-1 row-start-1 size-[110%] overflow-visible object-cover"
 				/>
 			{/snippet}
 
