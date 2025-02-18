@@ -34,7 +34,9 @@
 
 	let urls = $state([] as ResourceLink[]);
 
+	let done = $state(false);
 	let next: string | undefined = `${PUBLIC_API_ORIGIN}${base}${href}?start=${start}&limit=${limit}`;
+
 	async function load() {
 		if (!next) return;
 
@@ -52,6 +54,7 @@
 		} finally {
 			if (!next) {
 				observer.disconnect();
+				done = true;
 			}
 
 			promise = undefined;
@@ -85,7 +88,9 @@
 	{@render children(url)}
 {/each}
 
-<div bind:this={sentinel} class="h-0.5"></div>
+{#if !done}
+	<div bind:this={sentinel} class="h-0.5"></div>
+{/if}
 
 {#await promise}
 	{@render loading()}
