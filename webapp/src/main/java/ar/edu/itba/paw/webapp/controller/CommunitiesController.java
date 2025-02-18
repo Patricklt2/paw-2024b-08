@@ -27,7 +27,6 @@ import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.UserArticle;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
-import ar.edu.itba.paw.models.exceptions.UserExistsException;
 import ar.edu.itba.paw.services.CommunityService;
 import ar.edu.itba.paw.services.UserArticleService;
 import ar.edu.itba.paw.services.UserService;
