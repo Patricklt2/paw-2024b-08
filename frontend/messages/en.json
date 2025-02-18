@@ -66,6 +66,12 @@
 	"profile_threads": "User's Threads",
 	"profile_articles": "User's Articles",
 
+	"admin_title": "Admin Panel",
+	"admin_users": "Users",
+	"admin_blocked_U": "Blocked Users",
+	"admin_reports": "Reports",
+	"admin_blocked_TAA": "Blocked Content",
+
 	"languages": {
 		"match": {
 			"lang=en": "English",

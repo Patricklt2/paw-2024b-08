@@ -66,6 +66,12 @@
 	"profile_threads": "Preguntas del usuario",
 	"profile_articles": "Artículos del usuario",
 
+	"admin_title": "Panel de Administrador",
+	"admin_users": "Usuarios",
+	"admin_blocked_U": "Usuarios Bloqueados",
+	"admin_reports": "Reportes",
+	"admin_blocked_TAA": "Contenido Bloqueado",
+
 	"languages": {
 		"match": {
 			"lang=en": "Inglés",
