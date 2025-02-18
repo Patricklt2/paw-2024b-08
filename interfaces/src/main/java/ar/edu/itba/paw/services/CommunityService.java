@@ -9,6 +9,7 @@ import java.util.Map;
 
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
+import ar.edu.itba.paw.models.exceptions.CommunityExistsException;
 
 public interface CommunityService {
     /**
@@ -22,7 +23,7 @@ public interface CommunityService {
      * @param description The description of the community.
      * @return The created Community instance.
      * @throws IllegalArgumentException if no valid tags are provided.
-     * @throws NotFoundException        if the user, tags, or image creation fails.
+     * @throws CommunityExistsException if the community already exists.
      */
     Community create(final User creator, final String community, final byte[] image, final List<String> tags,
             final String description);

@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.exceptions.CommunityExistsException;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.persistence.CommunityDao;
@@ -55,8 +56,8 @@ public class CommunityServiceImpl implements CommunityService {
             LOGGER.info("Created community {}", c.getId());
             return c;
         } catch (InvalidEntryException e) {
-            LOGGER.error("User, Tag or Image (most probably User) not found", e);
-            throw new NotFoundException("User", e);
+            LOGGER.error("Community with name: {} .. already exists", community);
+            throw new CommunityExistsException(e);
         }
     }
 
