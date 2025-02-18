@@ -13,7 +13,7 @@
 	let { data }: PageProps = $props();
 	let { thread } = data;
 
-	let show_more: Record<number, boolean> = {};
+	let show_more: Record<number, boolean> = $state({});
 </script>
 
 <div class="thread-view mx-auto my-8 grid w-3/5 gap-6">
