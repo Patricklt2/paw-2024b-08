@@ -6,6 +6,8 @@
 	import { base } from '$app/paths';
 	import { PUBLIC_API_ORIGIN } from '$env/static/public';
 
+	import * as m from '$lib/paraglide/messages';
+
 	interface Props {
 		/**
 		 * The URL to the first page of the paginated resources.
@@ -33,6 +35,10 @@
 		 */
 		auth?: boolean;
 		/**
+		 * Wether to render the empty state when there are no resources.
+		 */
+		empty?: boolean;
+		/**
 		 * The component to render per element.
 		 */
 		children: Snippet<[ResourceLink]>;
@@ -49,6 +55,7 @@
 		order,
 		filter,
 		auth = false,
+		empty = true,
 		children,
 		loading
 	}: Props = $props();
@@ -64,6 +71,7 @@
 	async function load() {
 		if (!next) return;
 
+		console.log('Loading next page');
 		// Prevent multiple requests
 		const url = next;
 		next = undefined;
@@ -111,6 +119,16 @@
 
 {#each urls as url}
 	{@render children(url)}
+{:else}
+	{#if empty && done}
+		<div class="flex flex-col items-center">
+			<h3 class="text-lg font-bold">{m.pagination_empty()}</h3>
+			<img
+				src="https://cdn.dribbble.com/users/331307/screenshots/4688503/robot-drib.gif"
+				alt="No results found"
+			/>
+		</div>
+	{/if}
 {/each}
 
 {#if !done}
@@ -122,3 +140,33 @@
 {:catch}
 	<p>Failed to fetch next page</p>
 {/await}
+
+<style>
+	img {
+		--s: 40px;
+		--w: 250px;
+		--c: #59a2a7;
+		width: round(var(--w), 2 * var(--s));
+		aspect-ratio: 1;
+		object-fit: cover;
+		padding: var(--s);
+		border-radius: calc(1.5 * var(--s));
+		--R: calc(var(--s) / sqrt(2)) at;
+		--g: radial-gradient(var(--R) 50%, var(--c) calc(100% - 1px), #0000) 0 0 / calc(2 * var(--s))
+			calc(2 * var(--s));
+		--_c: #0000 100%, var(--c) calc(100% + 1px);
+		--_b: calc(2 * var(--s)) calc(51% - var(--s) / 2) repeat-x;
+		background:
+			var(--g),
+			radial-gradient(var(--R) 50% calc(100% + var(--s) / 2), var(--_c)) var(--s)
+				calc(100% - var(--s) / 2) / var(--_b),
+			radial-gradient(var(--R) 50% calc(var(--s) / -2), var(--_c)) var(--s) calc(var(--s) / 2) /
+				var(--_b);
+		--_m: var(--s) / calc(51% - var(--s) / 2) calc(2 * var(--s)) repeat-y;
+		mask:
+			var(--g),
+			radial-gradient(var(--R) calc(100% + var(--s) / 2) 50%, var(--_c)) calc(100% - var(--s) / 2)
+				var(--_m),
+			radial-gradient(var(--R) calc(var(--s) / -2) 50%, var(--_c)) calc(var(--s) / 2) var(--_m);
+	}
+</style>
