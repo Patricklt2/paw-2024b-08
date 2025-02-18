@@ -31,7 +31,7 @@
 		try {
 			await send.auth(`/api/v1/communities/${community.name}/subscriptions`);
 		} catch (error) {
-			if (error === 404) return false;
+			if (error === 404 || error === 401) return false;
 			throw error;
 		}
 
@@ -109,17 +109,17 @@
 				{/await}
 			{/each}
 
-			{#await follows}
-				{@render pill(m.loading())}
-			{:then following}
-				{#if following === null}
+			{#if onfollow}
+				{#await follows}
 					{@render pill(m.loading())}
-				{:else}
-					{@render pill(following ? m.following() : m.follow(), () => onfollow?.(!following))}
-				{/if}
-			{:catch error}
-				{@render pill(`${m.error()} ${error}`)}
-			{/await}
+				{:then following}
+					{#if following === null}
+						{@render pill(m.loading())}
+					{:else}
+						{@render pill(following ? m.following() : m.follow(), () => onfollow(!following))}
+					{/if}
+				{/await}
+			{/if}
 		</div>
 		<p class="col-span-2 col-start-2 row-start-2 p-2">{community?.description}</p>
 	</div>
