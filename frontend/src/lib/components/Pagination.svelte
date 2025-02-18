@@ -69,7 +69,7 @@
 		next = undefined;
 
 		try {
-			const req = auth ? request : request.auth;
+			const req = !auth ? request : request.auth;
 			const response = await req<Paginated<Resources>>(url as ResourceLink);
 			urls.push(...response.results);
 			next = response._links.next;
