@@ -38,48 +38,48 @@
 			{href}
 			class="grid {position === 'hidden' ? 'size-full' : 'size-10'} grid-cols-1 grid-rows-1"
 		>
-			{#if user.image}
-				<div class="col-start-1 row-start-1 flex size-full justify-center">
+			<div class="col-start-1 row-start-1 flex size-full justify-center">
+				{#if user.image}
 					<img src={user.image} alt={username} class="size-5/6 rounded-full object-cover" />
-				</div>
-			{:else}
-				{@const colors = {
-					A: '#AA47BD',
-					B: '#7D57C1',
-					C: '#7B1FA4',
-					D: '#79929E',
-					E: '#455A65',
-					F: '#EC417A',
-					G: '#C1175C',
-					H: '#5D6AC0',
-					I: '#0388D2',
-					J: '#0098A9',
-					K: '#00897B',
-					L: '#004D40',
-					M: '#68A039',
-					N: '#34691E',
-					O: '#8C6E63',
-					P: '#5D4138',
-					Q: '#EF6C00',
-					R: '#F6511E',
-					S: '#BD360B',
-					T: '#5D6AC0',
-					U: '#0388D2',
-					V: '#0098A9',
-					W: '#AA47BD',
-					X: '#7D57C1',
-					Y: '#7B1FA4',
-					Z: '#79929E'
-				}}
-				{@const initial = username.at(0)!.toUpperCase() as keyof typeof colors}
+				{:else}
+					{@const colors = {
+						A: '#AA47BD',
+						B: '#7D57C1',
+						C: '#7B1FA4',
+						D: '#79929E',
+						E: '#455A65',
+						F: '#EC417A',
+						G: '#C1175C',
+						H: '#5D6AC0',
+						I: '#0388D2',
+						J: '#0098A9',
+						K: '#00897B',
+						L: '#004D40',
+						M: '#68A039',
+						N: '#34691E',
+						O: '#8C6E63',
+						P: '#5D4138',
+						Q: '#EF6C00',
+						R: '#F6511E',
+						S: '#BD360B',
+						T: '#5D6AC0',
+						U: '#0388D2',
+						V: '#0098A9',
+						W: '#AA47BD',
+						X: '#7D57C1',
+						Y: '#7B1FA4',
+						Z: '#79929E'
+					}}
+					{@const initial = username.at(0)!.toUpperCase() as keyof typeof colors}
 
-				<span
-					style:background-color={colors[initial] ?? colors['A']}
-					class="col-start-1 row-start-1 flex size-full items-center justify-center rounded-full font-bold text-white"
-				>
-					{initial}
-				</span>
-			{/if}
+					<span
+						style:background-color={colors[initial] ?? colors['A']}
+						class="flex size-5/6 items-center justify-center rounded-full font-bold text-white"
+					>
+						{initial}
+					</span>
+				{/if}
+			</div>
 
 			{#snippet laurel(rank: 'gold' | 'silver' | 'bronze')}
 				<img
