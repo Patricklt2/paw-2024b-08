@@ -13,6 +13,13 @@
 	"navbar_login": "Iniciar sesión",
 	"navbar_profile": "Perfil",
 
+	"landing_order": "Ordenar por",
+	"landing_order_trending": "Tendencia",
+	"landing_order_latest": "Más reciente",
+	"landing_order_oldest": "Más antiguo",
+	"landing_order_most_answers": "Más respuestas",
+	"landing_order_least_answers": "Menos respuestas",
+
 	"landing_tags_trending": "Tags populares",
 	"landing_users_top": "Mejores usuarios",
 	"landing_toast_signup": "Te enviamos un mail para verificar tu cuenta",
