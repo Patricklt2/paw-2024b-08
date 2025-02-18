@@ -36,6 +36,9 @@
 	"follow": "Follow",
 	"following": "Following",
 
+	"community_threads": "Threads",
+	"community_articles": "Articles",
+
 	"community_chip_followers": {
 		"match": {
 			"count=0": "No followers",
@@ -78,6 +81,8 @@
 			"lang=es": "Spanish"
 		}
 	},
+
+	"pagination_empty": "This is empty, there's nothing to see here",
 
 	"errors_400": "We failed to understand what you said",
 	"errors_401": "Seems like you are not logged in",

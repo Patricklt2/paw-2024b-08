@@ -36,6 +36,9 @@
 	"follow": "Seguir",
 	"following": "Siguiendo",
 
+	"community_threads": "Preguntas",
+	"community_articles": "Artículos",
+
 	"community_chip_followers": {
 		"match": {
 			"count=0": "Sin seguidores",
@@ -45,9 +48,9 @@
 	},
 	"community_chip_threads": {
 		"match": {
-			"count=0": "Sin posts",
-			"count=1": "1 post",
-			"count=*": "{count} posts"
+			"count=0": "Sin preguntas",
+			"count=1": "1 pregunta",
+			"count=*": "{count} preguntas"
 		}
 	},
 	"community_chip_articles": {
@@ -78,6 +81,8 @@
 			"lang=es": "Español"
 		}
 	},
+
+	"pagination_empty": "Esto está vacío, no hay nada para ver",
 
 	"errors_400": "No entendimos lo que dijiste",
 	"errors_401": "Parece que no estás logueado",
