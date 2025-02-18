@@ -88,6 +88,11 @@
       <param-value>true</param-value>
     </init-param>
 
+    <init-param>
+      <param-name>jersey.config.server.contentLength.buffer</param-name>
+      <param-value>0</param-value>
+    </init-param>
+
     <load-on-startup>1</load-on-startup>
   </servlet>
   <servlet-mapping>
