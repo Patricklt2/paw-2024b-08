@@ -82,9 +82,10 @@ public class CommunityJpaDao implements CommunityDao {
                         FROM communities_view
                         WHERE is_closed = FALSE
                         ORDER BY follower_count DESC
+                        OFFSET :start
                         LIMIT :limit
                         """)
-                .setFirstResult(start)
+                .setParameter("start", start)
                 .setParameter("limit", limit)
                 .getResultList()
                 .stream()

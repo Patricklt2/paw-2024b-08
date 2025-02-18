@@ -86,10 +86,11 @@ public class UserArticleJpaDao implements UserArticleDao {
                         WHERE a.community_id = :community
                             AND is_hidden = FALSE
                         ORDER BY created_at ASC
+                        OFFSET :start
                         LIMIT :limit
                 """)
                 .setParameter("community", community.getId())
-                .setFirstResult(start)
+                .setParameter("start", start)
                 .setParameter("limit", limit)
                 .getResultList()
                 .stream()
@@ -131,10 +132,11 @@ public class UserArticleJpaDao implements UserArticleDao {
                         WHERE community_id = :community
                             AND is_hidden = FALSE
                         ORDER BY created_at DESC
+                        OFFSET :start
                         LIMIT :limit
                 """)
                 .setParameter("community", community.getId())
-                .setFirstResult(start)
+                .setParameter("start", start)
                 .setParameter("limit", limit)
                 .getResultList()
                 .stream()

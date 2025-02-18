@@ -91,12 +91,13 @@ public class UserAnswerJpaDao implements UserAnswerDao {
                             AND is_hidden = FALSE
                         %s,
                             created_at DESC
+                        OFFSET :start
                         LIMIT :limit
                         """, order.sql());
 
         final List<Long> answerIds = em.createNativeQuery(query)
                 .setParameter("thread", thread.getId())
-                .setFirstResult(start)
+                .setParameter("start", start)
                 .setParameter("limit", limit)
                 .getResultList()
                 .stream()
@@ -143,10 +144,11 @@ public class UserAnswerJpaDao implements UserAnswerDao {
                 WHERE parent_id = :parent
                     AND is_hidden = FALSE
                 ORDER BY created_at ASC
+                OFFSET :start
                 LIMIT :limit
                 """)
                 .setParameter("parent", answer.getId())
-                .setFirstResult(start)
+                .setParameter("start", start)
                 .setParameter("limit", limit)
                 .getResultList()
                 .stream()

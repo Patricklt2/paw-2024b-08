@@ -51,10 +51,11 @@ public class UserThreadJpaDao implements UserThreadDao {
                         GROUP BY id, created_at, answer_count, popularity
                         %s, created_at DESC
                         LIMIT :limit
+                        OFFSET :start
                         """, order.sql());
 
         final List<Long> threadIds = em.createNativeQuery(query)
-                .setFirstResult(start)
+                .setParameter("start", start)
                 .setParameter("limit", limit)
                 .getResultList()
                 .stream()
@@ -129,12 +130,13 @@ public class UserThreadJpaDao implements UserThreadDao {
                         WHERE is_hidden = FALSE AND community_id = :communityId
                         GROUP BY id, created_at, answer_count, popularity
                         %s, created_at DESC
+                        OFFSET :start
                         LIMIT :limit
                         """, order.sql());
 
         final List<Long> threadIds = em.createNativeQuery(query)
                 .setParameter("communityId", community.getId())
-                .setFirstResult(start)
+                .setParameter("start", start)
                 .setParameter("limit", limit)
                 .getResultList()
                 .stream()
@@ -224,12 +226,13 @@ public class UserThreadJpaDao implements UserThreadDao {
                     AND is_hidden = FALSE
                 %s,
                     created_at DESC
+                OFFSET :start
                 LIMIT :limit
                 """, order.sql());
 
         final List<Long> threadIds = em.createNativeQuery(query)
                 .setParameter("user", user.getId())
-                .setFirstResult(start)
+                .setParameter("start", start)
                 .setParameter("limit", limit)
                 .getResultList()
                 .stream()
@@ -318,12 +321,13 @@ public class UserThreadJpaDao implements UserThreadDao {
                         GROUP BY id, created_at, answer_count, popularity
                         %s,
                             created_at DESC
+                        OFFSET :start
                         LIMIT :limit
                         """, order.sql());
 
         final List<Long> threadIds = em.createNativeQuery(sql)
                 .setParameter("tags", tags)
-                .setFirstResult(start)
+                .setParameter("start", start)
                 .setParameter("limit", limit)
                 .getResultList()
                 .stream()
@@ -550,9 +554,10 @@ public class UserThreadJpaDao implements UserThreadDao {
                         AND correct IS NULL
                         AND createdAt >= NOW() - INTERVAL '7 day'
                         AND answerCount <= 3
+                    OFFSET :start
                     LIMIT :limit
                     """, UserThread.class)
-                    .setFirstResult(Math.max(0, offset))
+                    .setParameter("start", Math.max(0, offset))
                     .setParameter("limit", 1)
                     .getSingleResult();
         } catch (NoResultException e) {
@@ -585,10 +590,11 @@ public class UserThreadJpaDao implements UserThreadDao {
                     WHERE isHidden = FALSE
                         AND correct IS NULL
                         AND UserThread.community = :community
+                    OFFSET :start
                     LIMIT :limit
                     """, UserThread.class)
                     .setParameter("community", community)
-                    .setFirstResult(Math.max(offset, 0))
+                    .setParameter("start", Math.max(offset, 0))
                     .setParameter("limit", 1)
                     .getSingleResult();
         } catch (NoResultException e) {

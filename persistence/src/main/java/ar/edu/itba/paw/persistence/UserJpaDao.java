@@ -85,9 +85,10 @@ public class UserJpaDao implements UserDao {
                         SELECT id
                         FROM users
                         ORDER BY id DESC
+                        OFFSET :start
                         LIMIT :limit
                         """)
-                .setFirstResult(start)
+                .setParameter("start", start)
                 .setParameter("limit", limit)
                 .getResultList()
                 .stream()
@@ -124,10 +125,11 @@ public class UserJpaDao implements UserDao {
                             JOIN roles r ON r.id = ur.role_id
                         WHERE r.role != 'BLOCKED' AND community_id = :communityId
                         ORDER BY user_id DESC
+                        OFFSET :start
                         LIMIT :limit
                         """)
                 .setParameter("communityId", community.getId())
-                .setFirstResult(start)
+                .setParameter("start", start)
                 .setParameter("limit", limit)
                 .getResultList()
                 .stream()
@@ -160,9 +162,10 @@ public class UserJpaDao implements UserDao {
                         SELECT user_id
                         FROM user_scores
                         ORDER BY score DESC
+                        OFFSET :start
                         LIMIT :limit
                         """)
-                .setFirstResult(start)
+                .setParameter("start", start)
                 .setParameter("limit", limit)
                 .getResultList()
                 .stream()
@@ -197,9 +200,10 @@ public class UserJpaDao implements UserDao {
                             JOIN roles ON role_id = roles.id
                         WHERE roles.role = 'BLOCKED'
                         ORDER BY id DESC
+                        OFFSET :start
                         LIMIT :limit
                         """)
-                .setFirstResult(start)
+                .setParameter("start", start)
                 .setParameter("limit", limit)
                 .getResultList()
                 .stream()
