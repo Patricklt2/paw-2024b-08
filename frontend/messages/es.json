@@ -13,6 +13,8 @@
 	"navbar_login": "Iniciar sesión",
 	"navbar_profile": "Perfil",
 
+	"landing_tags_trending": "Tags populares",
+	"landing_users_top": "Mejores usuarios",
 	"landing_toast_signup": "Te enviamos un mail para verificar tu cuenta",
 	"landing_toast_verified": "¡Se verificó tu cuenta!",
 	"landing_toast_deleted": "Eliminado exitosamente",
