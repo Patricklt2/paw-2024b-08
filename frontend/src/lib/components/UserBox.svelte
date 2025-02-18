@@ -87,7 +87,9 @@
 				<img
 					src="{base}/cached/laurels/{rank}.png"
 					alt="{rank} user"
-					class="z-10 col-start-1 row-start-1 size-12 overflow-visible object-cover"
+					class="z-10 col-start-1 row-start-1 {position === 'hidden'
+						? 'size-[110%]'
+						: 'size-12'} overflow-visible object-cover"
 				/>
 			{/snippet}
 
