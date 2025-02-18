@@ -14,31 +14,27 @@
 	<h1 class="text-3xl font-bold">{m.admin_title()}</h1>
 	<div class="admin-panel grid size-full items-center justify-center gap-x-16">
 		<div class="admin-panel grid size-full gap-x-6">
-			<div class="flex size-full flex-col gap-y-2 pt-12 text-left text-lg font-bold *:h-fit *:w-full *:rounded-lg *:py-1.5 *:px-2 min-w-64">
-				<a
-					href="{base}/admin/users"
-					class={currentPath === '/users' ? 'bg-blue-500 text-white' : 'bg-none transition-colors hover:bg-gray-300'}
-				>
+			<div
+				class="flex size-full min-w-64 flex-col gap-y-2 pt-12 text-left text-lg font-bold *:h-fit *:w-full *:rounded-lg *:px-2 *:py-1.5"
+			>
+				<a href="{base}/admin/users" class={currentPath === '/users' ? 'selected' : 'not-selected'}>
 					{m.admin_users()}
 				</a>
-
 				<a
 					href="{base}/admin/blockedUsers"
-					class={currentPath === '/blockedUsers' ? 'bg-blue-500 text-white' : 'bg-none transition-colors hover:bg-gray-300'}
+					class={currentPath === '/blockedUsers' ? 'selected' : 'not-selected'}
 				>
 					{m.admin_blocked_U()}
 				</a>
-
 				<a
 					href="{base}/admin/reports/threads"
-					class={currentPath.split('/')[0] === 'reports' ? 'bg-blue-500 text-white' : 'bg-none transition-colors hover:bg-gray-300'}
+					class={currentPath.split('/')[0] === 'reports' ? 'selected' : 'not-selected'}
 				>
 					{m.admin_reports()}
 				</a>
-
 				<a
 					href="{base}/admin/blocked/threads"
-					class={currentPath.split('/')[0] === 'blocked' ? 'bg-blue-500 text-white' : 'bg-none transition-colors hover:bg-gray-300'}
+					class={currentPath.split('/')[0] === 'blocked' ? 'selected' : 'not-selected'}
 				>
 					{m.admin_blocked_TAA()}
 				</a>
@@ -55,5 +51,21 @@
 	.admin-panel {
 		grid-template-rows: auto;
 		grid-template-columns: auto 1fr;
+	}
+
+	.selected {
+		background-color: #007bff;
+		color: white;
+	}
+
+	.not-selected {
+		transition:
+			background-color 0.3s,
+			color 0.3s,
+			border-color 0.3s;
+	}
+
+	.not-selected:hover {
+		background-color: #e0e0e0;
 	}
 </style>
