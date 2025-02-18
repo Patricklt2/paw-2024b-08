@@ -3,7 +3,6 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.CommunityExistsException;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
-import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.persistence.CommunityDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
