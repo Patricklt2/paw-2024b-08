@@ -17,6 +17,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
+import ar.edu.itba.paw.models.exceptions.CommunityExistsException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -88,7 +89,7 @@ public class CommunitiesController {
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response create(@BeanParam @Valid final CommunityDto form) {
         if (cs.findByName(form.getName()) != null) {
-            throw new UserExistsException(null);
+            throw new CommunityExistsException(null);
         }
 
         final Community community = cs.create(
