@@ -8,12 +8,12 @@
 
 	let { children } = $props();
 
-	type CurrentPage = 'home' | 'communities' | 'admin' | undefined;
+	type CurrentPage = 'home' | 'community' | 'admin' | undefined;
 	let current: CurrentPage = $derived.by(() => {
 		if (page.url.pathname === `${base}/`) {
 			return 'home';
-		} else if (page.url.pathname.startsWith(`${base}/communities`)) {
-			return 'communities';
+		} else if (page.url.pathname.startsWith(`${base}/community`)) {
+			return 'community';
 		} else if (page.url.pathname.startsWith(`${base}/admin`)) {
 			return 'admin';
 		}
@@ -42,7 +42,11 @@
 		<div class="navbar-bottom mx-16 grid h-2/5 grid-flow-col">
 			<div class="flex h-full flex-col justify-end">
 				<div class="grid h-2/3 grid-flow-row grid-cols-3">
-					{#snippet button(text: string, href: string, selected: boolean)}
+					{#snippet button(
+						text: string,
+						href: `${string}/${typeof current}` | typeof base,
+						selected: boolean
+					)}
 						{@const classes = selected
 							? 'bg-neutral-100 text-sky-800'
 							: 'bg-sky-800 text-neutral-100 hover:bg-sky-950'}
@@ -55,8 +59,8 @@
 					{/snippet}
 
 					{@render button(m.navbar_home(), base, current === 'home')}
-					{@render button(m.navbar_community(), `${base}/communities`, current === 'communities')}
-					{@render button(m.navbar_admin(), `${base}/admin/users`, current === 'admin')}
+					{@render button(m.navbar_community(), `${base}/community`, current === 'community')}
+					{@render button(m.navbar_admin(), `${base}/admin`, current === 'admin')}
 				</div>
 			</div>
 			<form action="{base}/search" class="relative m-auto h-3/5 w-1/2">
