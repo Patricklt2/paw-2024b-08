@@ -8,6 +8,7 @@
 	import Toast from '$lib/components/Toast.svelte';
 	import { fail } from '@sveltejs/kit';
 	import type { ResourceLink } from '$lib/types/api';
+	import * as m from '$lib/paraglide/messages.js';
 
 	async function toggleBlock(user: API.User) {
 		try {
@@ -58,7 +59,7 @@
 			<input
 				type="text"
 				name="name"
-				placeholder="Search username..."
+				placeholder={m.admin_search_users()}
 				required
 				value={form()?.name ?? ''}
 				class="h-fit w-1/5 rounded-full border-2 border-gray-300 bg-white px-3 py-1"
@@ -66,14 +67,16 @@
 			<button
 				type="submit"
 				class="flex h-fit w-12 cursor-pointer items-center justify-center rounded-full
-					bg-sky-950 px-10 py-0.5 font-bold text-white transition-colors hover:bg-blue-500">Search</button
+					bg-sky-950 px-10 py-0.5 font-bold text-white transition-colors hover:bg-blue-500"
+				>{m.admin_search_button()}</button
 			>
 			{#if form()}
 				<button
 					type="button"
 					onclick={() => window.location.reload()}
 					class="flex h-fit w-12 cursor-pointer items-center justify-center rounded-full
-						bg-sky-950 px-10 py-0.5 font-bold text-white transition-colors hover:bg-blue-500">Reset</button
+						bg-sky-950 px-10 py-0.5 font-bold text-white transition-colors hover:bg-blue-500"
+					>{m.admin_reset_button()}</button
 				>
 			{/if}
 		</form>
@@ -85,17 +88,17 @@
 						<hr class="h-0.5 w-full border-0 bg-gray-300" />
 					{:then user}
 						<div class="panel-items grid">
-							<UserBox {user} position="right" subtitle="Rank: {user.rank.toString()}" />
+							<UserBox {user} position="right" subtitle="{m.admin_rank()}: {user.rank.toString()}" />
 							<div class="relative flex w-full items-center justify-center *:font-bold">
 								{#if user.roles.includes('BLOCKED')}
-									<h1 class="text-md absolute left-0 text-red-700">Bloqueado</h1>
+									<h1 class="text-md absolute left-0 text-red-700">{m.admin_status_blocked()}</h1>
 								{/if}
 
 								{#if user.roles.includes('ADMIN')}
 									<div
 										class="absolute left-1/2 flex -translate-x-1/2 transform items-center justify-center gap-x-2 text-lg text-slate-900"
 									>
-										<h1>Admin</h1>
+										<h1>{m.admin_status_admin()}</h1>
 										<svg
 											xmlns="http://www.w3.org/2000/svg"
 											fill="none"
@@ -118,7 +121,7 @@
 							>
 								<a
 									href="{base}/admin/{user.email.split('@')[0]}/reports/threads"
-									class="bg-neutral-500 hover:bg-neutral-600">Reportes</a
+									class="bg-neutral-500 hover:bg-neutral-600">{m.admin_reports_button()}</a
 								>
 								<button
 									type="button"
@@ -127,7 +130,9 @@
 										? 'bg-green-600 hover:bg-green-700'
 										: 'bg-red-700 hover:bg-red-800'}
 								>
-									{user.roles.includes('BLOCKED') ? 'Desbloquear' : 'Bloquear'}
+									{user.roles.includes('BLOCKED')
+										? `${m.admin_unblock_button()}`
+										: `${m.admin_block_button()}`}
 								</button>
 								<button
 									type="button"
@@ -136,14 +141,16 @@
 										? 'bg-blue-600 hover:bg-blue-700'
 										: 'bg-amber-600 hover:bg-amber-700'}
 								>
-									{user.roles.includes('ADMIN') ? 'Hacer Admin' : 'Quitar Admin'}
+									{user.roles.includes('ADMIN')
+										? `${m.admin_admin_button()}`
+										: `${m.admin_unadmin_button()}`}
 								</button>
 							</div>
 						</div>
 						<hr class="h-0.5 w-full border-0 bg-gray-300" />
 					{/await}
 				{:else}
-					<h1>No se encontraron usuarios!</h1>
+					<h1>{m.admin_no_users()}</h1>
 				{/each}
 			{:else}
 				<Pagination href={'/api/v1/admins/users/' as API.ResourceLink} limit={5}>
@@ -160,17 +167,17 @@
 							<hr class="h-0.5 w-full border-0 bg-gray-300" />
 						{:then user}
 							<div class="panel-items grid">
-								<UserBox {user} position="right" subtitle="Rank: {user.rank.toString()}" />
+								<UserBox {user} position="right" subtitle="{m.admin_rank()}: {user.rank.toString()}" />
 								<div class="relative flex w-full items-center justify-center *:font-bold">
 									{#if user.roles.includes('BLOCKED')}
-										<h1 class="text-md absolute left-0 text-red-700">Bloqueado</h1>
+										<h1 class="text-md absolute left-0 text-red-700">{m.admin_status_blocked()}</h1>
 									{/if}
 
 									{#if user.roles.includes('ADMIN')}
 										<div
 											class="absolute left-1/2 flex -translate-x-1/2 transform items-center justify-center gap-x-2 text-lg text-slate-900"
 										>
-											<h1>Admin</h1>
+											<h1>{m.admin_status_admin()}</h1>
 											<svg
 												xmlns="http://www.w3.org/2000/svg"
 												fill="none"
@@ -193,7 +200,7 @@
 								>
 									<a
 										href="{base}/admin/{user.email.split('@')[0]}/reports/threads"
-										class="bg-neutral-500 hover:bg-neutral-600">Reportes</a
+										class="bg-neutral-500 hover:bg-neutral-600">{m.admin_reports_button()}</a
 									>
 									<button
 										type="button"
@@ -202,7 +209,9 @@
 											? 'bg-green-600 hover:bg-green-700'
 											: 'bg-red-700 hover:bg-red-800'}
 									>
-										{user.roles.includes('BLOCKED') ? 'Desbloquear' : 'Bloquear'}
+										{user.roles.includes('BLOCKED')
+											? `${m.admin_unblock_button()}`
+											: `${m.admin_block_button()}`}
 									</button>
 									<button
 										type="button"
@@ -211,7 +220,9 @@
 											? 'bg-blue-600 hover:bg-blue-700'
 											: 'bg-amber-600 hover:bg-amber-700'}
 									>
-										{user.roles.includes('ADMIN') ? 'Hacer Admin' : 'Quitar Admin'}
+										{user.roles.includes('ADMIN')
+											? `${m.admin_admin_button()}`
+											: `${m.admin_unadmin_button()}`}
 									</button>
 								</div>
 							</div>

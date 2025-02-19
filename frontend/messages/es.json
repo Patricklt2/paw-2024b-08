@@ -82,6 +82,22 @@
 	"admin_reports": "Reportes",
 	"admin_blocked_TAA": "Contenido Bloqueado",
 
+	"admin_block_button": "Bloquear",
+	"admin_unblock_button": "Desbloquear",
+	"admin_admin_button": "Hacer Admin",
+	"admin_unadmin_button": "Quitar Admin",
+	"admin_reports_button": "Reportes",
+
+	"admin_status_admin": "Admin",
+	"admin_status_blocked": "Bloqueado",
+
+	"admin_search_users": "Buscar usuarios...",
+	"admin_search_button": "Buscar",
+	"admin_reset_button": "Reestablecer",
+
+	"admin_no_users": "No se encontraron usuarios",
+	"admin_rank": "Rango",
+
 	"languages": {
 		"match": {
 			"lang=en": "Inglés",
