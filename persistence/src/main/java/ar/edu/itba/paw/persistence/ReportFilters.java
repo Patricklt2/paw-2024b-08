@@ -5,8 +5,8 @@ import ar.edu.itba.paw.models.ReportStatus;
 public enum ReportFilters {
     All(),
     Open(ReportStatus.Type.OPEN.get(), false),
-    Approved(ReportStatus.Type.APPROVED.get()),
-    Rejected(ReportStatus.Type.REJECTED.get());
+    Approved(ReportStatus.Type.APPROVED.get(), false),
+    Rejected(ReportStatus.Type.REJECTED.get(), false);
 
     final String query;
     final String sqlQuery;
@@ -19,13 +19,13 @@ public enum ReportFilters {
     }
 
     ReportFilters(final ReportStatus status) {
-        this(status, true);
+        this(status, false);
     }
 
     ReportFilters() {
         this.query = "WHERE 1=1";
         this.sqlQuery = "WHERE 1=1";
-        this.includeHidden = true;
+        this.includeHidden = false;
     }
 
     private static String query(final long status) {
