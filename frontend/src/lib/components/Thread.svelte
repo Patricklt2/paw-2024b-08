@@ -21,6 +21,13 @@
 
 	let user = $derived(request<API.User>(thread?.user ?? null));
 	let meta = $derived(request<API.ThreadMetadata>(thread?.meta ?? null));
+	let comm = $derived(
+		thread
+			? thread.community
+				? request<API.Community>(thread.community)
+				: Promise.resolve()
+			: request(null)
+	) as Promise<API.Community | undefined>;
 </script>
 
 {#if preview}
@@ -56,6 +63,24 @@
 					<h3 class="overflow-hidden pt-2 text-2xl font-bold break-words text-sky-800">
 						{thread.title}
 					</h3>
+					{#await meta then data}
+						{#if data.closed}
+							<div class="flex pt-3.5">
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									viewBox="0 0 20 20"
+									fill="currentColor"
+									class="size-5 fill-gray-600"
+								>
+									<path
+										fill-rule="evenodd"
+										d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z"
+										clip-rule="evenodd"
+									/>
+								</svg>
+							</div>
+						{/if}
+					{/await}
 				</div>
 			{/if}
 		</div>
@@ -123,10 +148,10 @@
 				{:else}
 					{@const subtitle = new Date(thread.created_at).toLocaleDateString()}
 
-					{#await user}
+					{#await Promise.all([user, comm])}
 						<UserBox {subtitle} />
-					{:then user}
-						<UserBox {user} {subtitle} />
+					{:then [user, community]}
+						<UserBox {user} {community} {subtitle} />
 					{:catch error}
 						<UserBox subtitle={`${m.error()} ${error}`} />
 					{/await}
