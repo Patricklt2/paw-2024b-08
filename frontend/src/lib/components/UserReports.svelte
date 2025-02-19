@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$app/paths';
 	import { ApiError, request } from '$lib/modules/api.svelte';
 	import * as API from '$lib/types/api';
 	import { fail } from '@sveltejs/kit';
@@ -42,25 +43,48 @@
 	{#if !report}
 		<h1>pain</h1>
 	{:else}
+		{#if !userData || !resourceData}
+			<h1>Loading...</h1>
+		{:else}
 		<hr class="h-0.5 w-[90%] border-0 bg-gray-300" />
-		{#if report.type === 'threads'}
-			<h1 class="text-md">Titulo: {(resourceData as API.Thread)?.title}</h1>
-		{:else if report.type === 'answers'}
-			<h1 class="text-md">Respuesta: {(resourceData as API.Answer)?.body}</h1>
-		{:else if report.type === 'articles'}
-			<h1 class="text-md">Titulo: {(resourceData as API.Article)?.title}</h1>
-		{/if}
+		<div class=":*text-md flex gap-x-1">
+			{#if report.type === 'threads'}
+				<a href="{base}/thread/{resourceData?.id}" class="cursor-pointer font-bold text-blue-700"
+					>Titulo:</a
+				>
+				<h1>{(resourceData as API.Thread)?.title}</h1>
+			{:else if report.type === 'answers'}
+				<a href="{base}/answer/{resourceData?.id}" class="cursor-pointer font-bold text-blue-700"
+					>Respuesta:</a
+				>
+				<h1>{(resourceData as API.Answer)?.body}</h1>
+			{:else if report.type === 'articles'}
+				<a href="{base}/article/{resourceData?.id}" class="cursor-pointer font-bold text-blue-700"
+					>Titulo:</a
+				>
+				<h1>{(resourceData as API.Article)?.title}</h1>
+			{/if}
+		</div>
+		<div class=":*text-md flex gap-x-1">
+			<a
+				href="{base}/user/{userData?.email.split('@')[0]}"
+				class="cursor-pointer font-bold text-blue-700">Usuario:</a
+			>
+			<h1>{userData?.email.split('@')[0]}</h1>
+		</div>
 
-		<h1>Usuario: {userData?.email.split('@')[0]}</h1>
-		<h1>Razon: {report.body}</h1>
-
+		<div class=":*text-md flex gap-x-1">
+			<h1 class="font-bold text-blue-700">Razon:</h1>
+			<h1>{report.body}</h1>
+		</div>
 		<div
-			class="button-grid *:text-md grid h-fit w-fit gap-x-3 *:h-fit *:cursor-pointer *:rounded-md *:py-0.5 *:text-white *:transition-colors *:px-12"
+			class="button-grid *:text-md grid h-fit w-fit gap-x-3 *:h-fit *:cursor-pointer *:rounded-md *:px-12 *:py-0.5 *:text-white *:transition-colors"
 		>
 			<button class="bg-green-600 hover:bg-green-700">Aceptar</button>
 			<button class="bg-red-700 hover:bg-red-800">Rechazar</button>
 			<button class="bg-yellow-600 hover:bg-yellow-700">Ignorar</button>
 		</div>
+		{/if}
 	{/if}
 </div>
 
