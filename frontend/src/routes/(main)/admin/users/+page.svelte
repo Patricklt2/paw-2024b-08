@@ -88,7 +88,11 @@
 						<hr class="h-0.5 w-full border-0 bg-gray-300" />
 					{:then user}
 						<div class="panel-items grid">
-							<UserBox {user} position="right" subtitle="{m.admin_rank()}: {user.rank.toString()}" />
+							<UserBox
+								{user}
+								position="right"
+								subtitle="{m.admin_rank()}: {user.rank.toString()}"
+							/>
 							<div class="relative flex w-full items-center justify-center *:font-bold">
 								{#if user.roles.includes('BLOCKED')}
 									<h1 class="text-md absolute left-0 text-red-700">{m.admin_status_blocked()}</h1>
@@ -167,7 +171,11 @@
 							<hr class="h-0.5 w-full border-0 bg-gray-300" />
 						{:then user}
 							<div class="panel-items grid">
-								<UserBox {user} position="right" subtitle="{m.admin_rank()}: {user.rank.toString()}" />
+								<UserBox
+									{user}
+									position="right"
+									subtitle="{m.admin_rank()}: {user.rank.toString()}"
+								/>
 								<div class="relative flex w-full items-center justify-center *:font-bold">
 									{#if user.roles.includes('BLOCKED')}
 										<h1 class="text-md absolute left-0 text-red-700">{m.admin_status_blocked()}</h1>
