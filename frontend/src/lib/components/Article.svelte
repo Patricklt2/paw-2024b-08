@@ -139,7 +139,7 @@
 
 <style>
 	.article {
-		grid-template-columns: 1fr 9rem 3rem;
+		grid-template-columns: 1fr auto 3rem;
 		grid-template-rows: auto var(--body-size) 3.5rem;
 	}
 
