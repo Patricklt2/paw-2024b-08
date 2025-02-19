@@ -5,6 +5,7 @@
 	"copyright": "Todos los derechos reservados",
 	"loading": "Cargando...",
 	"error": "¡Error!",
+	"success": "¡Éxito!",
 
 	"navbar_home": "Inicio",
 	"navbar_community": "Comunidad",
@@ -76,7 +77,8 @@
 	"profile_email": "Email",
 	"profile_lang": "Idioma",
 	"profile_threads": "Preguntas del usuario",
-	"profile_articles": "Artículos del usuario",
+	"profile_logout": "Cerrar sesión",
+	"profile_edit": "Editar",
 
 	"admin_title": "Panel de Administrador",
 	"admin_users": "Usuarios",

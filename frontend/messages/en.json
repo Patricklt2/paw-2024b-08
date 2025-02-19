@@ -5,6 +5,7 @@
 	"copyright": "All rights reserved",
 	"loading": "Loading...",
 	"error": "Error!",
+	"success": "Success!",
 
 	"navbar_home": "Home",
 	"navbar_community": "Community",
@@ -76,7 +77,8 @@
 	"profile_email": "Email",
 	"profile_lang": "Language",
 	"profile_threads": "User's Threads",
-	"profile_articles": "User's Articles",
+	"profile_logout": "Logout",
+	"profile_edit": "Edit",
 
 	"admin_title": "Admin Panel",
 	"admin_users": "Users",

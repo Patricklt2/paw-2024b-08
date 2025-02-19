@@ -1,13 +1,73 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import UserBox from '$lib/components/UserBox.svelte';
 	import type { PageData } from './$types';
+
+	import UserBox from '$lib/components/UserBox.svelte';
+
+	import { create, current_username, logout, patch, send } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
+	import { goto } from '$app/navigation';
+
+	import * as m from '$lib/paraglide/messages.js';
+	import Toast from '$lib/components/Toast.svelte';
+	import { changeLanguage } from '$lib/modules/i18n.svelte';
 
 	let { data }: { data: PageData } = $props();
-
 	const user = $derived(data.user);
-	const username = $derived(user.email.split('@')[0]);
+
+	const username = data.user.email.split('@')[0];
+	const owner = current_username() === username;
+
+	let success = $state(null as boolean | null);
+
+	async function change_pfp(html: HTMLFormElement) {
+		success = null;
+		if (!html) return;
+
+		const form = new FormData(html);
+
+		let id: string;
+		try {
+			const resource = await create('images', form);
+			console.log(resource);
+			id = resource!.split('/').at(-1)!;
+		} catch (e) {
+			console.error(e);
+			success = false;
+			return;
+		}
+
+		const body = new FormData();
+		body.append('image', id);
+
+		try {
+			await patch(`/api/v1/users/${username}`, body);
+			success = true;
+		} catch (e) {
+			console.error(e);
+			success = false;
+		}
+	}
+
+	async function change_language(html: HTMLFormElement) {
+		success = null;
+		if (!html) return;
+
+		const form = new FormData(html);
+
+		try {
+			await patch(`/api/v1/users/${username}`, form);
+			success = true;
+			changeLanguage(form.get('language') as 'es' | 'en');
+		} catch (e) {
+			console.error(e);
+			success = false;
+		}
+	}
+
+	function bye() {
+		logout();
+		goto(base);
+	}
 </script>
 
 <div class="profile grid size-full gap-4 p-6">
@@ -18,7 +78,40 @@
 		>
 			<div class="row-span-2 flex flex-col items-center">
 				<div class="size-56 rounded-full">
-					<UserBox position="hidden" {user} />
+					{#if owner}
+						<form onchange={(e) => change_pfp(e.currentTarget)} class="group relative">
+							<div class="size-full transition-discrete duration-500 group-hover:blur-xs">
+								<UserBox position="hidden" {user} />
+							</div>
+							<label
+								for="image"
+								class="absolute top-0 left-0 z-20 flex size-full cursor-pointer
+									flex-col items-center justify-center text-white
+									opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+							>
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									viewBox="0 0 24 24"
+									fill="currentColor"
+									class="size-6"
+								>
+									<path
+										d="M21.731 2.269a2.625 2.625 0 0 0-3.712 0l-1.157 1.157 3.712 3.712 1.157-1.157a2.625 2.625 0 0 0 0-3.712ZM19.513 8.199l-3.712-3.712-12.15 12.15a5.25 5.25 0 0 0-1.32 2.214l-.8 2.685a.75.75 0 0 0 .933.933l2.685-.8a5.25 5.25 0 0 0 2.214-1.32L19.513 8.2Z"
+									/>
+								</svg>
+								{m.profile_edit()}
+							</label>
+							<input
+								type="file"
+								name="image"
+								id="image"
+								accept="image/jpeg,image/png,image/gif"
+								class="size-0"
+							/>
+						</form>
+					{:else}
+						<UserBox position="hidden" {user} />
+					{/if}
 				</div>
 				<h1 class="text-3xl font-bold text-white">{username}</h1>
 			</div>
@@ -29,9 +122,18 @@
 					<h1 class="text-2xl font-bold">{m.profile_email()}:&nbsp;</h1>
 					<p class="text-2xl">{user.email}</p>
 				</div>
-				<div class="flex">
-					<h1 class="text-2xl font-bold">{m.profile_lang()}:&nbsp;</h1>
-					<p class="text-2xl">{m.languages({ lang: user.language.toLowerCase() })}</p>
+				<div class="flex gap-1">
+					<h1 class="text-2xl font-bold">{m.profile_lang()}:</h1>
+					{#if owner}
+						<form onchange={(e) => change_language(e.currentTarget)} class="flex gap-2">
+							<select name="language" class="border px-4 text-lg font-bold">
+								<option value="en">English</option>
+								<option value="es">Español</option>
+							</select>
+						</form>
+					{:else}
+						<p class="text-2xl">{m.languages({ lang: user.language.toLowerCase() })}</p>
+					{/if}
 				</div>
 			</div>
 			<div
@@ -45,17 +147,25 @@
 					>
 						{m.profile_threads()}
 					</a>
-					<a
-						href="{base}/user/{username}/articles"
-						class="h-fit w-full cursor-pointer rounded-full bg-blue-950 py-2 text-xl font-bold text-white transition-colors hover:bg-sky-300 hover:text-blue-950"
-					>
-						{m.profile_articles()}
-					</a>
+					{#if owner}
+						<button
+							onclick={bye}
+							class="h-fit w-full cursor-pointer rounded-full bg-blue-950 py-2 text-xl font-bold text-white transition-colors hover:bg-sky-300 hover:text-blue-950"
+						>
+							{m.profile_logout()}
+						</button>
+					{/if}
 				</div>
 			</div>
 		</div>
 	</div>
 </div>
+
+{#if success}
+	<Toast message={m.success()} --bg-color="green" --color="white" />
+{:else if success === false}
+	<Toast message={m.error()} --bg-color="#00598a" --color="white" />
+{/if}
 
 <style>
 	.profile {

@@ -132,7 +132,7 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 		localStorage.username = username;
 	}
 
-	token = await response.text();
+	token = response.headers.get('Authorization');
 	localStorage.token = token;
 
 	revalidation = new Date().getTime() + 2 * 60 * 60 * 1000;
