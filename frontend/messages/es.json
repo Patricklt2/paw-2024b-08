@@ -123,6 +123,9 @@
 	"reports_accept_block_button": "Aceptar y Bloquear",
 
 	"create_title": "Título",
+	"create_community_name": "Nombre de comunidad",
+	"create_description": "Descripción",
+	"create_image": "Foto",
 	"create_button": "Crear",
 
 	"languages": {

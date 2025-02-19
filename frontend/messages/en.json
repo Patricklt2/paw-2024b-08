@@ -123,8 +123,11 @@
 	"reports_accept_block_button": "Accept and Block",
 
 	"create_title": "Title",
+	"create_community_name": "Community Name",
+	"create_description": "Description",
+	"create_image": "Image",
 	"create_button": "Create",
-	
+
 	"languages": {
 		"match": {
 			"lang=en": "English",
