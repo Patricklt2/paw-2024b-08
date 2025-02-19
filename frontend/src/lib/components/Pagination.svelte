@@ -31,6 +31,10 @@
 		 */
 		search?: string;
 		/**
+		 * The status param.
+		 */
+		status?: string;
+		/**
 		 * The filter param.
 		 */
 		filter?: string[];
@@ -58,6 +62,7 @@
 		limit = 25,
 		order,
 		search,
+		status,
 		filter = [],
 		auth = false,
 		empty = true,
@@ -72,6 +77,7 @@
 	let next: string | undefined = `${PUBLIC_API_ORIGIN}${base}${href}?start=${start}&limit=${limit}`;
 	if (order) next += `&order=${order}`;
 	if (search) next += `&search=${search}`;
+	if (status) next += `&status=${status}`;
 	if (filter.length) next += `&filter=${filter.join('&filter=')}`;
 
 	async function load() {

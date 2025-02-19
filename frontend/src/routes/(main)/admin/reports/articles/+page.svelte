@@ -6,15 +6,12 @@
 	import Toast from '$lib/components/Toast.svelte';
 	import UserReports from '$lib/components/UserReports.svelte';
 	import * as m from '$lib/paraglide/messages.js';
-	
+
 	let { data }: { data: PageData } = $props();
 </script>
 
-<div class="flex h-full w-full flex-col gap-y-2 pl-6 mb-3">
-	<Pagination
-		href={'/api/v1/reports/articles?start=0&limit=1000&status=open' as API.ResourceLink}
-		limit={5}
-	>
+<div class="mb-3 flex h-full w-full flex-col gap-y-2 pl-6">
+	<Pagination href={'/api/v1/reports/articles' as API.ResourceLink} status="open">
 		{#snippet loading()}
 			{#each { length: 5 }}
 				<h1>{m.loading()}</h1>
