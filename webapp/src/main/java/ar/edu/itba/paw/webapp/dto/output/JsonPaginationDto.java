@@ -34,12 +34,12 @@ public class JsonPaginationDto<T> {
         this.size = pagination.getContent().size();
         this.results = pagination.getContent().stream().map(generator::identify).toList();
 
-        final URI prev = uri.getAbsolutePathBuilder()
+        final URI prev = uri.getRequestUriBuilder()
                 .queryParam("start", Math.max(0, this.start - this.limit))
                 .queryParam("limit", this.limit)
                 .build();
 
-        final URI next = uri.getAbsolutePathBuilder()
+        final URI next = uri.getRequestUriBuilder()
                 .queryParam("start", Math.min(this.start + this.limit, pagination.getTotal()))
                 .queryParam("limit", this.limit)
                 .build();
