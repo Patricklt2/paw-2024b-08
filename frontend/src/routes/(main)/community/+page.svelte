@@ -38,7 +38,7 @@
 			{/snippet}
 		</Pagination>
 	</div>
-	<div class="w-1/6">
+	<div class="flex h-fit w-1/6 flex-col items-center gap-4 px-8">
 		{#await current_user() then user}
 			{#if user?.roles.includes('ADMIN')}
 				<a
