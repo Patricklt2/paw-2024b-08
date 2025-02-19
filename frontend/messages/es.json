@@ -122,6 +122,13 @@
 	"reports_reject_button": "Rechazar",
 	"reports_accept_block_button": "Aceptar y Bloquear",
 
+	"blocked_title": "Contenido Bloqueado",
+	"blocked_no_content": "No se encontro contenido bloqueado",
+	"blocked_unblock_button": "Desbloquear",
+	"blocked_threads": "Preguntas Bloqueadas",
+	"blocked_articles": "Articulos Bloqueados",
+	"blocked_answers": "Respuestas Bloqueadas",
+
 	"create_title": "Título",
 	"create_community_name": "Nombre de comunidad",
 	"create_description": "Descripción",

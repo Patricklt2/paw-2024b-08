@@ -79,7 +79,7 @@
 				class="button-grid grid h-fit w-fit gap-x-3 *:h-fit *:w-fit *:cursor-pointer *:rounded-md *:px-12 *:py-0.5 *:text-sm *:text-white *:transition-colors"
 			>
 				<button onclick={() => handleUnblock(report)} class="bg-yellow-600 hover:bg-yellow-700"
-					>Desbloquear</button
+					>{m.blocked_unblock_button()}</button
 				>
 			</div>
 		{:catch error}
