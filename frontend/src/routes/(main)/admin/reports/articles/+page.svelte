@@ -9,20 +9,20 @@
 	let { data }: { data: PageData } = $props();
 </script>
 
-<div class="flex h-full w-full flex-col gap-y-2 pl-6">
+<div class="flex h-full w-full flex-col gap-y-2 pl-6 mb-3">
 	<Pagination
 		href={'/api/v1/reports/articles?start=0&limit=1000&status=open' as API.ResourceLink}
 		limit={5}
 	>
 		{#snippet loading()}
 			{#each { length: 5 }}
-				<h1>Hola</h1>
+				<h1>Loading...</h1>
 			{/each}
 		{/snippet}
 
 		{#snippet children(resource)}
 			{#await request<API.Report>(resource)}
-				<h1>aaa</h1>
+				<h1>Loading...</h1>
 			{:then report}
 				<UserReports {report} />
 			{:catch error}
