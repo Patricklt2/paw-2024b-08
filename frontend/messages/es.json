@@ -26,6 +26,8 @@
 	"landing_toast_verified": "¡Se verificó tu cuenta!",
 	"landing_toast_deleted": "Eliminado exitosamente",
 
+	"search_something": "Intentá buscar algo...",
+
 	"login_title": "Iniciar sesión",
 	"login_email": "Email",
 	"login_password": "Contraseña",

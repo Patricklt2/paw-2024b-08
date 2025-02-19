@@ -1,4 +1,6 @@
 <script lang="ts">
+	import type { LayoutProps } from './$types';
+
 	import * as m from '$lib/paraglide/messages.js';
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
@@ -6,7 +8,7 @@
 	import SearchIcon from '~icons/mdi/search';
 	import { current_user } from '$lib/modules/api.svelte';
 
-	let { children } = $props();
+	let { children, data }: LayoutProps = $props();
 
 	type CurrentPage = 'home' | 'community' | 'admin' | undefined;
 	let current: CurrentPage = $derived.by(() => {
@@ -63,15 +65,18 @@
 					{@render button(m.navbar_admin(), `${base}/admin`, current === 'admin')}
 				</div>
 			</div>
-			<form action="{base}/search" class="relative m-auto h-3/5 w-1/2">
+			<form
+				action="{base}/search"
+				onsubmit={data.searchbar.onsubmit}
+				class="relative m-auto h-3/5 w-1/2"
+			>
 				<input
 					type="text"
-					name="q"
+					name="search"
 					id="search"
 					class="size-full rounded-full bg-white px-3"
 					placeholder={m.navbar_search()}
-					value={page.url.searchParams.get('q')}
-					required
+					value={data.searchbar.form()?.search ?? ''}
 				/>
 				<button
 					type="submit"

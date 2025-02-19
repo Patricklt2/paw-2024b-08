@@ -26,6 +26,8 @@
 	"landing_toast_verified": "Your account has been verified!",
 	"landing_toast_deleted": "Successfully deleted",
 
+	"search_something": "Try searching something...",
+
 	"login_title": "Login",
 	"login_email": "Email",
 	"login_password": "Password",
