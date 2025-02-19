@@ -2,7 +2,7 @@
 	import type * as API from '$lib/types/api';
 
 	import * as m from '$lib/paraglide/messages.js';
-	import { request, send } from '$lib/modules/api.svelte';
+	import { ApiError, request, send } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 
 	interface Params {
@@ -20,23 +20,26 @@
 
 	let { community, linked = false, onfollow }: Params = $props();
 
+	let key = $state(false);
+
 	/**
-	 * Null: Loading
-	 * True: Following
-	 * False: Not following
+	 * @returns null for loading
+	 * @returns true for following
+	 * @returns false for not following
 	 */
-	let follows: Promise<boolean | null> = $derived.by(async () => {
+	async function following() {
 		if (!community) return null;
 
 		try {
 			await send.auth(`/api/v1/communities/${community.name}/subscriptions`);
 		} catch (error) {
-			if (error === 404 || error === 401) return false;
+			if (!(error instanceof ApiError)) throw error;
+			if (error.status === 404 || error.status === 401) return false;
 			throw error;
 		}
 
 		return true;
-	});
+	}
 
 	let meta = $derived(request<API.CommunityMetadata>(community?.meta ?? null));
 </script>
@@ -110,15 +113,21 @@
 			{/each}
 
 			{#if onfollow}
-				{#await follows}
-					{@render pill(m.loading())}
-				{:then following}
-					{#if following === null}
+				{#key key}
+					{#await following()}
 						{@render pill(m.loading())}
-					{:else}
-						{@render pill(following ? m.following() : m.follow(), () => onfollow(!following))}
-					{/if}
-				{/await}
+					{:then following}
+						{#if following === null}
+							{@render pill(m.loading())}
+						{:else}
+							{@const msg = following ? m.following() : m.follow()}
+							{@render pill(msg, async () => {
+								await onfollow(!following);
+								key = !key;
+							})}
+						{/if}
+					{/await}
+				{/key}
 			{/if}
 		</div>
 		<p class="col-span-2 col-start-2 row-start-2 p-2">{community?.description}</p>
