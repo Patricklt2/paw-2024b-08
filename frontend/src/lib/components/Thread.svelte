@@ -3,11 +3,12 @@
 
 	import Tag from './Tag.svelte';
 	import UserBox from './UserBox.svelte';
+	import Markdown from './Markdown.svelte';
 
-	import * as m from '$lib/paraglide/messages.js';
 	import { request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
-	import Markdown from './Markdown.svelte';
+
+	import * as m from '$lib/paraglide/messages.js';
 
 	interface Params {
 		/** Whether to show a preview of the thread (shorter body and linked) */
