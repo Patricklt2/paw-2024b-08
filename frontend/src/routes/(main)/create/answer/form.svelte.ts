@@ -5,11 +5,16 @@ import { base } from '$app/paths';
 import forms from '$lib/modules/forms.svelte';
 
 async function handler(form: FormData) {
-	console.log('Thread form', form);
+	console.log('Answer form', form);
 
 	let resource;
 	try {
-		resource = await create('threads', form);
+		if (form.has('thread')) {
+			resource = await create('answers', form);
+		} else {
+			// @ts-expect-error SUDO
+			resource = await create(`answers/${form.get('answer')}`, form);
+		}
 	} catch (error) {
 		if (error instanceof ApiError) {
 			return fail(error.status, {

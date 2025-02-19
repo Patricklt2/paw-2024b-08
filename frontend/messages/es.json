@@ -102,6 +102,9 @@
 	"admin_no_users": "No se encontraron usuarios",
 	"admin_rank": "Rango",
 
+	"create_title": "Título",
+	"create_button": "Crear",
+
 	"languages": {
 		"match": {
 			"lang=en": "Inglés",

@@ -5,7 +5,8 @@ import { base } from '$app/paths';
 import forms from '$lib/modules/forms.svelte';
 
 async function handler(form: FormData) {
-	console.log('Thread form', form);
+	console.log('Thread form');
+	form.entries().forEach(console.log);
 
 	let resource;
 	try {

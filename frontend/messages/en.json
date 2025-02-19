@@ -101,6 +101,9 @@
 
 	"admin_no_users": "No users found",
 	"admin_rank": "Rank",
+
+	"create_title": "Title",
+	"create_button": "Create",
 	
 	"languages": {
 		"match": {
