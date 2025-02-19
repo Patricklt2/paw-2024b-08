@@ -24,7 +24,7 @@
 		formData.append('status', 'approved');
 		try {
 			const response = await patch(`/api/v1/reports/${report.type}/${report.id}`, formData);
-            const hide = await del(`/api/v1/${report.type}/${(await resourceData).id}`);
+            //const hide = await del(`/api/v1/${report.type}/${(await resourceData).id}`);
 
 			return {};
 		} catch (e) {
