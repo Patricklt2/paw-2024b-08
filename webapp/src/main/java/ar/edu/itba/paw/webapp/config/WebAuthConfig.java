@@ -14,7 +14,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -29,6 +28,7 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import ar.edu.itba.paw.models.Roles;
+import ar.edu.itba.paw.webapp.config.auth.BasicAuthorizationFilter;
 import ar.edu.itba.paw.webapp.config.auth.BearerAuthorizationFilter;
 import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
 import ar.edu.itba.paw.webapp.config.auth.WebUserAuthDecision;
@@ -51,6 +51,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     @Autowired
     private BearerAuthorizationFilter bearer;
 
+    @Autowired
+    private BasicAuthorizationFilter basic;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -65,6 +68,11 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     @Override
     public AuthenticationManager authenticationManagerBean() throws Exception {
         return super.authenticationManagerBean();
+    }
+
+    @Bean
+    public AuthenticationEntryPoint authenticationEntryPoint() {
+        return new UnauthorizedRequestHandler();
     }
 
     @Bean
@@ -110,7 +118,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .authenticationEntryPoint(new UnauthorizedRequestHandler())
                         .accessDeniedHandler(new ForbiddenRequestHandler()))
                 .csrf(csrf -> csrf.disable())
-                .httpBasic(Customizer.withDefaults())
+                .headers(h -> h.cacheControl().disable())
+                .addFilterBefore(basic, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(bearer, UsernamePasswordAuthenticationFilter.class);
     }
 

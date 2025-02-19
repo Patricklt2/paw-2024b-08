@@ -66,7 +66,7 @@ public class JwtTokenUtil {
     }
 
     public String create(final User user) {
-        log.debug("Creating token for user: {}", user);
+        log.debug("Creating token for user: {}", user.getUsername());
         return Jwts.builder()
                 .subject(user.getUsername())
                 .claim("roles", user.getRoles().stream().map(Roles::toString).toArray(String[]::new))

@@ -147,6 +147,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public User getCurrentUser() {
         Authentication session = SecurityContextHolder.getContext().getAuthentication();
         LOGGER.debug("Session: {}", session);
@@ -242,6 +243,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void setUserPicture(User user, long image) {
         LOGGER.debug("Setting profile picture to user {}", user);
 
