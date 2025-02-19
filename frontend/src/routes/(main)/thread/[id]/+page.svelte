@@ -10,22 +10,30 @@
 	import { request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 
+	import * as m from '$lib/paraglide/messages.js';
+
 	let { data }: PageProps = $props();
 	let thread = $derived(data.thread);
+
+	let meta = $derived(request<API.ThreadMetadata>(thread?.meta ?? null));
 
 	let show_more: Record<number, boolean> = $state({});
 </script>
 
 <div class="thread-view mx-auto my-8 grid w-3/5 gap-6">
 	{#snippet reply_button(answer?: number)}
-		<a
-			href="{base}/create/answer?{answer === undefined
-				? `thread=${thread.id}`
-				: `answer=${answer}`}"
-			class="w-fit cursor-pointer rounded-full bg-sky-800 px-4 py-2 font-bold text-white"
-		>
-			Reply
-		</a>
+		{#await meta then { closed }}
+			{#if !closed}
+				<a
+					href="{base}/create/answer?{answer === undefined
+						? `thread=${thread.id}`
+						: `answer=${answer}`}"
+					class="w-fit cursor-pointer rounded-full bg-sky-800 px-4 py-2 font-bold text-white"
+				>
+					{m.thread_reply()}
+				</a>
+			{/if}
+		{/await}
 	{/snippet}
 
 	<div class="flex h-full flex-col items-end gap-4">
