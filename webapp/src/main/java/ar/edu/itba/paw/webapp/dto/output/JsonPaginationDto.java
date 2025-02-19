@@ -35,13 +35,13 @@ public class JsonPaginationDto<T> {
         this.results = pagination.getContent().stream().map(generator::identify).toList();
 
         final URI prev = uri.getRequestUriBuilder()
-                .queryParam("start", Math.max(0, this.start - this.limit))
-                .queryParam("limit", this.limit)
+                .replaceQueryParam("start", Math.max(0, this.start - this.limit))
+                .replaceQueryParam("limit", this.limit)
                 .build();
 
         final URI next = uri.getRequestUriBuilder()
-                .queryParam("start", Math.min(this.start + this.limit, pagination.getTotal()))
-                .queryParam("limit", this.limit)
+                .replaceQueryParam("start", Math.min(this.start + this.limit, pagination.getTotal()))
+                .replaceQueryParam("limit", this.limit)
                 .build();
 
         final boolean has_prev = this.start > 0; // this.start != 0
