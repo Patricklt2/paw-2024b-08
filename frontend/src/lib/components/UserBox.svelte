@@ -126,7 +126,7 @@
 			{/if}
 		</div>
 	{:else}
-		<div class="flex size-full w-24 flex-col items-end justify-center">
+		<div class="flex size-full w-24 flex-col items-end justify-center text-neutral-400">
 			<div class="h-3 w-full {href_or_css}"></div>
 			{#if subtitle}
 				<span>
