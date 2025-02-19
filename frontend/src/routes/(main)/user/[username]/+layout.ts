@@ -1,6 +1,6 @@
 import { ApiError, request } from '$lib/modules/api.svelte';
 import { error } from '@sveltejs/kit';
-import type { PageLoad } from './$types';
+import type { LayoutLoad } from './$types';
 import type { User } from '$lib/types/api';
 
 export const load = (async ({ fetch, params }) => {
@@ -13,4 +13,4 @@ export const load = (async ({ fetch, params }) => {
 		}
 		error(500);
 	}
-}) satisfies PageLoad;
+}) satisfies LayoutLoad;
