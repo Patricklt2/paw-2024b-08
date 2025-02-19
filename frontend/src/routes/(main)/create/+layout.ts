@@ -9,5 +9,9 @@ export const load = (async () => {
 		redirect(303, `${base}/login`);
 	}
 
+	if (user.roles.includes('BLOCKED')) {
+		redirect(303, `${base}/blocked`);
+	}
+
 	return { user };
 }) satisfies LayoutLoad;
