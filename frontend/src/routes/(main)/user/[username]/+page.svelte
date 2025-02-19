@@ -5,8 +5,9 @@
 	import { base } from '$app/paths';
 
 	let { data }: { data: PageData } = $props();
-	const { user } = data;
-	const username = user.email.split('@')[0];
+
+	const user = $derived(data.user);
+	const username = $derived(user.email.split('@')[0]);
 </script>
 
 <div class="profile grid size-full gap-4 p-6">

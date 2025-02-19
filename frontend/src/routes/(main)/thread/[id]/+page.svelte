@@ -11,7 +11,7 @@
 	import Toast from '$lib/components/Toast.svelte';
 
 	let { data }: PageProps = $props();
-	let { thread } = data;
+	let thread = $derived(data.thread);
 
 	let show_more: Record<number, boolean> = $state({});
 </script>
