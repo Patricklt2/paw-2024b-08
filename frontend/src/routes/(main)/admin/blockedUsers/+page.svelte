@@ -31,7 +31,7 @@
 <div
 	class="flex h-full w-[95%] flex-col items-center justify-center rounded-4xl bg-white shadow-lg"
 >
-	<div class="flex size-full flex-col gap-y-4 p-4">
+	<div class="flex size-full flex-col gap-y-1 p-4">
 		<Pagination href={'/api/v1/admins/users/' as API.ResourceLink} limit={5}>
 			{#snippet loading()}
 				{#each { length: 5 }}

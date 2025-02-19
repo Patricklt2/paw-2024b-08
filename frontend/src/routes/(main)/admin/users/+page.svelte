@@ -54,7 +54,7 @@
 <div
 	class="flex h-full w-[95%] flex-col items-center justify-center rounded-4xl bg-white shadow-lg"
 >
-	<div class="flex size-full flex-col gap-y-4 p-4">
+	<div class="flex size-full flex-col gap-y-1 p-4">
 		<form {onsubmit} class="flex items-center gap-x-2">
 			<input
 				type="text"
