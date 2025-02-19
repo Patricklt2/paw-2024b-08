@@ -107,6 +107,21 @@
 	"admin_no_users": "No users found",
 	"admin_rank": "Rank",
 
+    "reports_title": "Reports",
+	"reports_user_reports": "User Reports",
+	"reports_no_reports": "No reports found",
+	"reports_thread_reports": "Thread Reports",
+	"reports_article_reports": "Article Reports",
+	"reports_answer_reports": "Answer Reports",
+	"reports_report_title": "Title",
+	"reports_report_answer": "Response",
+	"reports_report_reason": "Reason",
+	"reports_report_user": "User",
+
+	"reports_accept_button": "Accept",
+	"reports_reject_button": "Reject",
+	"reports_accept_block_button": "Accept and Block",
+
 	"create_title": "Title",
 	"create_button": "Create",
 	

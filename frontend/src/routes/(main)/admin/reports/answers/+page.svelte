@@ -5,6 +5,7 @@
 	import { request } from '$lib/modules/api.svelte';
 	import Toast from '$lib/components/Toast.svelte';
 	import UserReports from '$lib/components/UserReports.svelte';
+	import * as m from '$lib/paraglide/messages.js';
 
 	let { data }: { data: PageData } = $props();
 </script>
@@ -16,13 +17,13 @@
 	>
 		{#snippet loading()}
 			{#each { length: 5 }}
-				<h1>Loading...</h1>
+				<h1>{m.loading()}</h1>
 			{/each}
 		{/snippet}
 
 		{#snippet children(resource)}
 			{#await request<API.Report>(resource)}
-				<h1>Loading...</h1>
+				<h1>{m.loading()}</h1>
 			{:then report}
 				<UserReports {report} />
 			{:catch error}
