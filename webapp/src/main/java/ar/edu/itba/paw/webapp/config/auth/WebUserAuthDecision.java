@@ -1,10 +1,12 @@
 package ar.edu.itba.paw.webapp.config.auth;
 
 import java.util.Objects;
+import java.util.function.Supplier;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Community;
@@ -17,117 +19,22 @@ import ar.edu.itba.paw.models.exceptions.UserNotVerifiedException;
 import ar.edu.itba.paw.services.CommunityService;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserArticleService;
-import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 
 @Component("decisions")
 public class WebUserAuthDecision {
-    private final UserService us;
     private final UserThreadService ts;
     private final UserAnswerService as;
     private final UserArticleService ars;
     private final CommunityService cs;
 
     @Autowired
-    public WebUserAuthDecision(UserService us, UserThreadService ts, UserAnswerService as, UserArticleService ars,
+    public WebUserAuthDecision(UserThreadService ts, UserAnswerService as, UserArticleService ars,
             CommunityService cs) {
-        this.us = us;
         this.ts = ts;
         this.as = as;
         this.ars = ars;
         this.cs = cs;
-    }
-
-    /**
-     * Checks if the user exists and is not blocked
-     * 
-     * @implNote
-     *           1. The user must exist<br>
-     *           2. The user must have the user role<br>
-     *           3. The user must not have the blocked role<br>
-     *
-     * @param
-     * @return The decision
-     */
-    public AuthorizationDecision usernameExists(String username) {
-        User user = us.findByUsername(username);
-
-        if (user == null) {
-            throw new NotFoundException("User");
-        }
-
-        return new AuthorizationDecision(user.isUser() && !user.isBlocked());
-    }
-
-    /**
-     * Checks if the user is a validated and non-blocked user
-     * 
-     * @implNote
-     *           1. The user must be logged in<br>
-     *           2. The user must have the user role<br>
-     *           3. The user must not have the blocked role<br>
-     *
-     * @param auth The authentication object
-     * @return The decision
-     */
-    public AuthorizationDecision isValidated(Authentication auth) {
-        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
-            return new AuthorizationDecision(false);
-        }
-
-        User user = details.getUser();
-
-        if (!user.isUser()) {
-            throw new UserNotVerifiedException();
-        }
-
-        return new AuthorizationDecision(!user.isBlocked());
-    }
-
-    /**
-     * Checks if the username is the same as the logged user's username
-     * 
-     * @implNote
-     *           1. The user must be logged in<br>
-     *           2. The usernames must match<br>
-     *           3. The user must be a validated and non-blocked user<br>
-     *
-     * @param auth     The authentication object
-     * @param username The username to check
-     * @return The decision
-     */
-    public AuthorizationDecision ownsProfile(Authentication auth, String username) {
-        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
-            return new AuthorizationDecision(false);
-        }
-
-        User user = details.getUser();
-
-        if (!user.isUser()) {
-            throw new UserNotVerifiedException();
-        }
-
-        return new AuthorizationDecision(Objects.equals(username, user.getUsername()) && !user.isBlocked());
-    };
-
-    /**
-     * Checks if the user can see a thread
-     *
-     * @implNote
-     *           1. The thread must exist<br>
-     *           2. The thread must not be hidden<br>
-     *
-     * @param name The community name to check
-     * @return The decision
-     */
-    public AuthorizationDecision canSeeThread(long threadId) {
-        UserThread thread = ts.findById(threadId);
-
-        if (thread == null || thread.isHidden()) {
-            throw new NotFoundException("Thread");
-        }
-
-        return new AuthorizationDecision(true);
     }
 
     /**
@@ -137,32 +44,105 @@ public class WebUserAuthDecision {
      *           1. The user must be logged in<br>
      *           2. The user must be the thread creator or an admin<br>
      *           3. The user must be a validated and non-blocked user<br>
-     *           4. The thread must not be hidden<br>
      *
      * @param auth     The authentication object
      * @param threadId The thread id to check
      * @return The decision
      */
-    public AuthorizationDecision ownsThread(Authentication auth, long threadId) {
+    public AuthorizationDecision ownsThread(Supplier<Authentication> a, RequestAuthorizationContext c) {
+        final Authentication auth = a.get();
+        final long id = Long.parseLong(c.getVariables().get("id"));
+
+        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
+            return new AuthorizationDecision(false);
+        }
+
+        final User user = details.getUser();
+
+        if (!user.isUser() || user.isBlocked()) {
+            return new AuthorizationDecision(false);
+        }
+
+        final UserThread thread = ts.findById(id);
+
+        if (thread == null || thread.isHidden()) {
+            // Let the Controller decide
+            return new AuthorizationDecision(true);
+        }
+
+        return new AuthorizationDecision(Objects.equals(thread.getUser(), user));
+    }
+
+    /**
+     * Checks if the answer is owned by the logged user
+     * 
+     * @implNote
+     *           1. The user must be logged in<br>
+     *           2. The user must be the answer creator<br>
+     *           3. The user must be a validated and non-blocked user<br>
+     *
+     * @param auth     The authentication object
+     * @param threadId The answer id to check
+     * @return The decision
+     */
+    public AuthorizationDecision ownsAnswer(Supplier<Authentication> a, RequestAuthorizationContext c) {
+        final Authentication auth = a.get();
+        final long id = Long.parseLong(c.getVariables().get("id"));
+
         if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
             return new AuthorizationDecision(false);
         }
 
         User user = details.getUser();
 
-        if (!user.isUser()) {
-            throw new UserNotVerifiedException();
+        if (!user.isUser() || user.isBlocked()) {
+            return new AuthorizationDecision(false);
         }
 
-        UserThread thread = ts.findById(threadId);
+        final UserAnswer answer = as.findById(id);
 
-        if (thread == null || thread.isHidden()) {
-            throw new NotFoundException("Thread");
+        if (answer == null || answer.isHidden()) {
+            // Let the Controller decide
+            return new AuthorizationDecision(true);
         }
 
-        return new AuthorizationDecision(
-                (Objects.equals(thread.getUser(), user) || user.isAdmin())
-                        && !user.isBlocked());
+        return new AuthorizationDecision(Objects.equals(answer.getUser(), user));
+    }
+
+    /**
+     * Checks if the article is owned by the logged user
+     * 
+     * @implNote
+     *           1. The user must be logged in<br>
+     *           2. The user must be the article creator<br>
+     *           3. The user must be a validated and non-blocked user<br>
+     *
+     * @param auth     The authentication object
+     * @param threadId The article id to check
+     * @return The decision
+     */
+    public AuthorizationDecision ownsArticle(Supplier<Authentication> a, RequestAuthorizationContext c) {
+        final Authentication auth = a.get();
+        final long id = Long.parseLong(c.getVariables().get("id"));
+
+        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
+            return new AuthorizationDecision(false);
+        }
+
+        User user = details.getUser();
+
+        if (!user.isUser() || user.isBlocked()) {
+            return new AuthorizationDecision(false);
+        }
+
+        final UserArticle article = ars.find(id);
+
+        if (article == null || article.isHidden()) {
+            // Let the Controller decide
+            return new AuthorizationDecision(true);
+        }
+
+        return new AuthorizationDecision(Objects.equals(article.getUser(), user));
     }
 
     /**

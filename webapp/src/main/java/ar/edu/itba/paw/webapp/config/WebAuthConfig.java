@@ -94,7 +94,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/users")
                         .authenticated()
-
                         .requestMatchers(HttpMethod.POST, "/api/v1/users/login")
                         .authenticated()
 
@@ -103,13 +102,51 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
                         .requestMatchers(HttpMethod.POST, "/api/v1/threads")
                         .authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/threads/{id}")
+                        .access(ad::ownsThread)
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/threads/{id}")
+                        .access(ad::ownsThread)
 
-                        // .requestMatchers(HttpMethod.PATCH, "/api/v1/threads/{id}")
-                        // .access((a, c) -> ad.ownsThread(a.get(), c.))
+                        .requestMatchers(HttpMethod.POST, "/api/v1/answers")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/answers/{id}")
+                        .access(ad::ownsAnswer)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/answers/{id}/answers")
+                        .access(ad::ownsAnswer)
 
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/threads/{}")
-                        .access((a, c) -> ad.ownsThread(a.get(), Long.parseLong(c.getVariables().get("id"))))
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/threads/*")
+                        .requestMatchers("/api/v1/answers/{id}/upvote")
+                        .authenticated()
+
+                        .requestMatchers(HttpMethod.POST, "/api/v1/articles")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/articles/{id}")
+                        .access(ad::ownsArticle)
+
+                        .requestMatchers(HttpMethod.POST, "/api/v1/communities")
+                        .hasAuthority(Roles.Type.ADMIN.toString())
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/communities/{id}")
+                        .hasAuthority(Roles.Type.ADMIN.toString())
+
+                        .requestMatchers("/api/v1/communities/{name}/subscriptions")
+                        .authenticated()
+
+                        .requestMatchers(HttpMethod.GET, "/api/v1/search/users")
+                        .hasAuthority(Roles.Type.ADMIN.toString())
+
+                        .requestMatchers(HttpMethod.POST, "/api/v1/reports/{type}")
+                        .authenticated()
+
+                        .requestMatchers("/api/v1/reports/*")
+                        .hasAuthority(Roles.Type.ADMIN.toString())
+
+                        .requestMatchers("/api/v1/admins/*")
+                        .hasAuthority(Roles.Type.ADMIN.toString())
+
+                        .requestMatchers(HttpMethod.DELETE,
+                                "/api/v1/threads/{id}",
+                                "/api/v1/answers/{id}",
+                                "/api/v1/articles/{id}",
+                                "/api/v1/communities/{id}")
                         .hasAuthority(Roles.Type.ADMIN.toString())
 
                 // .requestMatchers(HttpMethod.POST, "/api/v1/threads/*/answers")
