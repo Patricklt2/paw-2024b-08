@@ -31,14 +31,16 @@
 		{/if}
 	{:else}
 		{@const username = user.email.split('@')[0]}
-		{@const href = `${base}/user/${username}`}
+		{@const href = position !== 'hidden' ? `${base}/user/${username}` : '#'}
 
 		{#if position === 'left'}
 			{@render title(username, href, subtitle)}
 		{/if}
 		<a
 			{href}
-			class="grid {position === 'hidden' ? 'size-full' : 'size-10'} grid-cols-1 grid-rows-1"
+			class="grid grid-cols-1 grid-rows-1 {position === 'hidden'
+				? 'size-full cursor-default'
+				: 'size-10'}"
 		>
 			<div class="col-start-1 row-start-1 flex size-full justify-center">
 				{#if user.image}
