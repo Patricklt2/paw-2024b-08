@@ -11,10 +11,16 @@
 
 	async function toggleBlock(user: API.User) {
 		try {
-			const response = await patch(`/api/v1/admins/users/${user.email.split('@')[0]}/block` as ResourceLink);
-			
-			user.roles = user.roles.includes('BLOCKED') ? user.roles.filter(role => role !== 'BLOCKED') : [...user.roles, 'BLOCKED'];
-			return response;
+			const response = await patch(
+				`/api/v1/admins/users/${user.email.split('@')[0]}/block` as ResourceLink
+			);
+
+			return {
+				...user,
+				roles: user.roles.includes('BLOCKED')
+					? user.roles.filter((role) => role !== 'BLOCKED')
+					: [...user.roles, 'BLOCKED']
+			};
 		} catch (e) {
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
@@ -25,10 +31,16 @@
 
 	async function toggleAdmin(user: API.User) {
 		try {
-			const response = await patch(`/api/v1/admins/users/${user.email.split('@')[0]}/admin` as ResourceLink);
+			const response = await patch(
+				`/api/v1/admins/users/${user.email.split('@')[0]}/admin` as ResourceLink
+			);
 
-			user.roles = user.roles.includes('ADMIN') ? user.roles.filter(role => role !== 'ADMIN') : [...user.roles, 'ADMIN'];
-			return response;
+			return {
+				...user,
+				roles: user.roles.includes('ADMIN')
+					? user.roles.filter((role) => role !== 'ADMIN')
+					: [...user.roles, 'ADMIN']
+			};
 		} catch (e) {
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
@@ -108,32 +120,24 @@
 									href="{base}/admin/{user.email.split('@')[0]}/reports/threads"
 									class="bg-neutral-500 hover:bg-neutral-600">Reportes</a
 								>
-								{#if user.roles.includes('BLOCKED')}
-									<button
-										type="button"
-										onclick={() => toggleBlock(user)}
-										class="bg-green-600 hover:bg-green-700">Desbloquear</button
-									>
-								{:else}
-									<button
-										type="button"
-										onclick={() => toggleBlock(user)}
-										class="bg-red-700 hover:bg-red-800">Bloquear</button
-									>
-								{/if}
-								{#if user.roles.includes('ADMIN')}
-									<button
-										type="button"
-										onclick={() => toggleAdmin(user)}
-										class="bg-amber-600 hover:bg-amber-700">Remover Admin</button
-									>
-								{:else}
-									<button
-										type="button"
-										onclick={() => toggleAdmin(user)}
-										class="bg-blue-600 hover:bg-blue-700">Hacer Admin</button
-									>
-								{/if}
+								<button
+									type="button"
+									onclick={() => toggleBlock(user)}
+									class={user.roles.includes('BLOCKED')
+										? 'bg-green-600 hover:bg-green-700'
+										: 'bg-red-700 hover:bg-red-800'}
+								>
+									{user.roles.includes('BLOCKED') ? 'Desbloquear' : 'Bloquear'}
+								</button>
+								<button
+									type="button"
+									onclick={() => toggleAdmin(user)}
+									class={user.roles.includes('ADMIN')
+										? 'bg-blue-600 hover:bg-blue-700'
+										: 'bg-amber-600 hover:bg-amber-700'}
+								>
+									{user.roles.includes('ADMIN') ? 'Hacer Admin' : 'Quitar Admin'}
+								</button>
 							</div>
 						</div>
 						<hr class="h-0.5 w-full border-0 bg-gray-300" />
@@ -191,32 +195,24 @@
 										href="{base}/admin/{user.email.split('@')[0]}/reports/threads"
 										class="bg-neutral-500 hover:bg-neutral-600">Reportes</a
 									>
-									{#if user.roles.includes('BLOCKED')}
 									<button
 										type="button"
 										onclick={() => toggleBlock(user)}
-										class="bg-green-600 hover:bg-green-700">Desbloquear</button
+										class={user.roles.includes('BLOCKED')
+											? 'bg-green-600 hover:bg-green-700'
+											: 'bg-red-700 hover:bg-red-800'}
 									>
-								{:else}
-									<button
-										type="button"
-										onclick={() => toggleBlock(user)}
-										class="bg-red-700 hover:bg-red-800">Bloquear</button
-									>
-								{/if}
-								{#if user.roles.includes('ADMIN')}
+										{user.roles.includes('BLOCKED') ? 'Desbloquear' : 'Bloquear'}
+									</button>
 									<button
 										type="button"
 										onclick={() => toggleAdmin(user)}
-										class="bg-amber-600 hover:bg-amber-700">Remover Admin</button
+										class={user.roles.includes('ADMIN')
+											? 'bg-blue-600 hover:bg-blue-700'
+											: 'bg-amber-600 hover:bg-amber-700'}
 									>
-								{:else}
-									<button
-										type="button"
-										onclick={() => toggleAdmin(user)}
-										class="bg-blue-600 hover:bg-blue-700">Hacer Admin</button
-									>
-								{/if}
+										{user.roles.includes('ADMIN') ? 'Hacer Admin' : 'Quitar Admin'}
+									</button>
 								</div>
 							</div>
 							<hr class="h-0.5 w-full border-0 bg-gray-300" />
