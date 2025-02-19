@@ -22,6 +22,7 @@ public class JsonUserAnswerDto {
     private String created_at;
     private URI meta;
     private URI user;
+    private URI parent;
     private List<URI> images;
 
     public JsonUserAnswerDto(final UserAnswer answer, final UriInfo uri) {
@@ -31,6 +32,7 @@ public class JsonUserAnswerDto {
                 answer.getCreatedAt().toString(),
                 uri.getAbsolutePathBuilder().path("metadata").build(),
                 uri.getBaseUriBuilder().path("users").path(answer.getUser().getUsername()).build(),
+                uri.getBaseUriBuilder().path("threads").path(answer.getParent().getId().toString()).build(),
                 answer.getAttachments().stream()
                         .map(image -> uri.getBaseUriBuilder().path("images").path(image.toString()).build())
                         .toList());
