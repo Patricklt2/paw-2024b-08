@@ -55,9 +55,7 @@
 				page.url.pathname.endsWith('/articles')
 			)}
 		</div>
-		<div class="flex w-3/5 flex-col gap-4 *:h-auto">
-			{@render children()}
-		</div>
+		{@render children()}
 	</div>
 </div>
 
