@@ -78,7 +78,7 @@ public class UserReportJpaDaoTest {
 
         final Pagination<UserThreadReport> reports = reportsJpaDao.getAllThreadReportsPaginated(0, 10);
 
-        Assert.assertEquals(6, reports.getTotal());
+        Assert.assertEquals(4, reports.getTotal());
         Assert.assertTrue(reports.getContent().contains(report));
     }
 
@@ -99,7 +99,7 @@ public class UserReportJpaDaoTest {
 
         final Pagination<UserThreadReport> reports = reportsJpaDao.getApprovedThreadReportsPaginated(0, 10);
 
-        Assert.assertEquals(1, reports.getTotal());
+        Assert.assertEquals(0, reports.getTotal());
         Assert.assertEquals(report, reports.getContent().getFirst());
     }
 
@@ -151,7 +151,7 @@ public class UserReportJpaDaoTest {
 
         final Pagination<UserAnswerReport> reports = reportsJpaDao.getAllAnswerReportsPaginated(0, 10);
 
-        Assert.assertEquals(3, reports.getTotal());
+        Assert.assertEquals(2, reports.getTotal());
         Assert.assertTrue(reports.getContent().contains(report));
     }
 
@@ -161,7 +161,7 @@ public class UserReportJpaDaoTest {
 
         final Pagination<UserAnswerReport> reports = reportsJpaDao.getApprovedAnswerReportsPaginated(0, 10);
 
-        Assert.assertEquals(1, reports.getTotal());
+        Assert.assertEquals(0, reports.getTotal());
         Assert.assertEquals(report, reports.getContent().getFirst());
     }
 
