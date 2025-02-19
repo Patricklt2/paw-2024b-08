@@ -2,8 +2,9 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
-import ar.edu.itba.paw.models.exceptions.NotFoundException;
+import ar.edu.itba.paw.models.exceptions.CommunityExistsException;
 import ar.edu.itba.paw.persistence.CommunityJpaDao;
+
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -58,8 +59,8 @@ public class CommunityServiceImplTest {
         Assert.assertEquals(COMMUNITY, community);
     }
 
-    @Test(expected = NotFoundException.class)
-    public void testCreateInvalidUser() {
+    @Test(expected = CommunityExistsException.class)
+    public void testCreateDuplicatedName() {
         final List<String> tags = List.of(TAG.getTag());
         Mockito.when(tagServiceMock.getTags(tags)).thenReturn(List.of(TAG));
         Mockito.when(imageServiceMock.create(Mockito.eq(BYTES))).thenReturn(IMG);
