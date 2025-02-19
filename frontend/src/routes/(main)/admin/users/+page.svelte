@@ -111,23 +111,54 @@
 							<UserBox position="right" />
 							<hr class="h-0.5 w-full border-0 bg-gray-300" />
 						{:then user}
-							<div class="flex">
-								<UserBox {user} position="right" subtitle="Rank: {user.rank.toString()}" />
-								<div class="flex items-center justify-center">
-									{#if user.roles.includes('ADMIN')}
-										<h1>ADMIN</h1>
-									{/if}
+						<div class="panel-items grid">
+							<UserBox {user} position="right" subtitle="Rank: {user.rank.toString()}" />
+							<div class="relative flex w-full items-center justify-center *:font-bold">
+								{#if user.roles.includes('BLOCKED')}
+									<h1 class="text-md absolute left-0 text-red-700">Bloqueado</h1>
+								{/if}
 
-									{#if user.roles.includes('BLOCKED')}
-										<h1>BLOQUEADO</h1>
-									{/if}
-								</div>
-								<div class="flex w-2/5 items-center justify-center gap-x-6">
-									<a>reportes</a>
-									<a>bloquear</a>
-									<a>hacer admin</a>
-								</div>
+								{#if user.roles.includes('ADMIN')}
+									<div
+										class="absolute left-1/2 flex -translate-x-1/2 transform items-center justify-center gap-x-2 text-lg text-slate-900"
+									>
+										<h1>Admin</h1>
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											fill="none"
+											viewBox="0 0 24 24"
+											stroke-width="1.5"
+											stroke="currentColor"
+											class="size-6"
+										>
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"
+											/>
+										</svg>
+									</div>
+								{/if}
 							</div>
+							<div
+								class="*:text-md flex w-full items-center justify-center gap-x-4 text-center *:h-fit *:w-2/7 *:cursor-pointer *:rounded-lg *:py-0.5 *:text-white *:transition-colors"
+							>
+								<a
+									href="{base}/admin/{user.email.split('@')[0]}/reports/threads"
+									class="bg-neutral-500 hover:bg-neutral-600">Reportes</a
+								>
+								{#if user.roles.includes('BLOCKED')}
+									<button class="bg-green-600 hover:bg-green-700">Desbloquear</button>
+								{:else}
+									<button class="bg-red-700 hover:bg-red-800">Bloquear</button>
+								{/if}
+								{#if user.roles.includes('ADMIN')}
+									<button class="bg-amber-600 hover:bg-amber-700">Remover Admin</button>
+								{:else}
+									<button class="bg-blue-600 hover:bg-blue-700">Hacer Admin</button>
+								{/if}
+							</div>
+						</div>
 							<hr class="h-0.5 w-full border-0 bg-gray-300" />
 						{:catch error}
 							<Toast message={error.message} --bg-color="red" --color="black" />
