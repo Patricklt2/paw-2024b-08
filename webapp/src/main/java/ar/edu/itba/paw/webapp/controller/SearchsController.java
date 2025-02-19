@@ -74,7 +74,7 @@ public class SearchsController {
                 results = ts.searchByTextAndTags(search, tags, true);
             }
 
-            threads = new Pagination<>(results, 0, results.size(), results.size());
+            threads = new Pagination<>(results, 0, results.size() + 1, results.size());
         }
 
         return Response.ok(new JsonPaginationDto<>(threads, mapper, uriInfo)).build();

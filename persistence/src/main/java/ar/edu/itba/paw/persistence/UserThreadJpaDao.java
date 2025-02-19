@@ -458,6 +458,7 @@ public class UserThreadJpaDao implements UserThreadDao {
                 LIMIT :limit
                 """, UserThread.class)
                 .setParameter("query", processedQueryStr)
+                .setParameter("tags", tags)
                 .setParameter("limit", 10)
                 .getResultList();
     }
