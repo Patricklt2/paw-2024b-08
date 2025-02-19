@@ -62,7 +62,11 @@
 
 					{@render button(m.navbar_home(), base, current === 'home')}
 					{@render button(m.navbar_community(), `${base}/community`, current === 'community')}
-					{@render button(m.navbar_admin(), `${base}/admin`, current === 'admin')}
+					{#await current_user() then user}
+						{#if user?.roles.includes('ADMIN')}
+							{@render button(m.navbar_admin(), `${base}/admin`, current === 'admin')}
+						{/if}
+					{/await}
 				</div>
 			</div>
 			<form
