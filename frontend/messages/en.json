@@ -122,6 +122,8 @@
 	"reports_reject_button": "Reject",
 	"reports_accept_block_button": "Accept and Block",
 
+	"reports_from": "Reports from",
+
 	"blocked_title": "Blocked Content",
 	"blocked_no_content": "No blocked content found",
 	"blocked_unblock_button": "Unblock",
