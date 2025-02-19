@@ -9,9 +9,11 @@
 		subtitle?: string;
 		/** The position for the username and subtitle (defaults to left) */
 		position?: 'left' | 'right' | 'hidden';
+		/** The community to display the user in (optional). */
+		community?: API.Community;
 	}
 
-	let { user, subtitle, position = 'left' }: Params = $props();
+	let { user, subtitle, position = 'left', community }: Params = $props();
 </script>
 
 <div
@@ -107,9 +109,16 @@
 {#snippet title(username?: string, href_or_css?: string, subtitle?: string)}
 	{#if username}
 		<div class="flex flex-col {position === 'left' ? 'items-end' : 'items-start'} justify-center">
-			<a href={href_or_css} class="font-bold">
-				{username}
-			</a>
+			<div class="flex items-center">
+				<a href={href_or_css} class="font-bold">
+					{username}
+				</a>
+				{#if community}
+					<a href="{base}/community/{community.name}" class="text-sm text-blue-400 underline">
+						@{community.name}
+					</a>
+				{/if}
+			</div>
 			{#if subtitle}
 				<span>
 					{subtitle}
