@@ -44,10 +44,10 @@
 		</div>
 		<div class=":*text-md flex gap-x-1">
 			<a
-				href="{base}/user/{(userData as unknown as API.User)?.email.split('@')[0]}"
+				href="{base}/user/{(userData as unknown as API.User)?.email?.split('@')[0]}"
 				class="cursor-pointer font-bold text-blue-700">Usuario:</a
 			>
-			<h1>{(userData as unknown as API.User)?.email.split('@')[0]}</h1>
+			<h1>{(userData as unknown as API.User)?.email?.split('@')[0]}</h1>
 		</div>
 
 		<div class=":*text-md flex gap-x-1">
