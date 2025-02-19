@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { base } from '$app/paths';
-	import { ApiError, patch, request } from '$lib/modules/api.svelte';
+	import { ApiError, del, patch, request } from '$lib/modules/api.svelte';
 	import * as API from '$lib/types/api';
 	import { fail } from '@sveltejs/kit';
 	import Toast from './Toast.svelte';
@@ -24,6 +24,7 @@
 		formData.append('status', 'approved');
 		try {
 			const response = await patch(`/api/v1/reports/${report.type}/${report.id}`, formData);
+            const hide = await del(`/api/v1/${report.type}/${(await resourceData).id}`);
 
 			return {};
 		} catch (e) {
@@ -38,6 +39,7 @@
 		formData.append('status', 'approved');
 		try {
 			const acceptReport = await patch(`/api/v1/reports/${report.type}/${report.id}`, formData);
+            const hide = await del(`/api/v1/${report.type}/${(await resourceData).id}`);
 
 			const blockUser = await patch(
 				`/api/v1/admins/users/${(await userData).email.split('@')[0]}/block` as API.ResourceLink
