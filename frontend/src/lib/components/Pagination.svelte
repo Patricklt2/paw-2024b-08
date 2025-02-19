@@ -29,7 +29,7 @@
 		/**
 		 * The filter param.
 		 */
-		filter?: string;
+		filter?: string[];
 		/**
 		 * Wether the user must be authenticated to fetch the resources.
 		 */
@@ -53,7 +53,7 @@
 		start = 0,
 		limit = 25,
 		order,
-		filter,
+		filter = [],
 		auth = false,
 		empty = true,
 		children,
@@ -66,7 +66,7 @@
 
 	let next: string | undefined = `${PUBLIC_API_ORIGIN}${base}${href}?start=${start}&limit=${limit}`;
 	if (order) next += `&order=${order}`;
-	if (filter) next += `&filter=${filter}`;
+	if (filter.length) next += `&filter=${filter.join('&filter=')}`;
 
 	async function load() {
 		if (!next) return;
