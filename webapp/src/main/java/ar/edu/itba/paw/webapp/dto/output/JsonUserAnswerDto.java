@@ -32,7 +32,7 @@ public class JsonUserAnswerDto {
                 answer.getCreatedAt().toString(),
                 uri.getAbsolutePathBuilder().path("metadata").build(),
                 uri.getBaseUriBuilder().path("users").path(answer.getUser().getUsername()).build(),
-                uri.getBaseUriBuilder().path("threads").path(answer.getParent().getId().toString()).build(),
+                uri.getBaseUriBuilder().path("threads").path(answer.getThread().getId().toString()).build(),
                 answer.getAttachments().stream()
                         .map(image -> uri.getBaseUriBuilder().path("images").path(image.toString()).build())
                         .toList());
