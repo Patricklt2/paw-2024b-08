@@ -20,34 +20,34 @@
 	{#if !report}
 		<h1>pain</h1>
 	{:else}
-		{#if !userData || !resourceData}
+		{#await Promise.all([userData, resourceData])}
 			<h1>Loading...</h1>
-		{:else}
+		{:then [userData, resourceData]}
 		<hr class="h-0.5 w-[90%] border-0 bg-gray-300" />
 		<div class=":*text-md flex gap-x-1">
 			{#if report.type === 'threads'}
-				<a href="{base}/thread/{(resourceData as unknown as API.Thread)?.id}" class="cursor-pointer font-bold text-blue-700"
+				<a href="{base}/thread/{(resourceData as API.Thread)?.id}" class="cursor-pointer font-bold text-blue-700"
 					>Titulo:</a
 				>
-				<h1>{(resourceData as unknown as API.Thread)?.title}</h1>
+				<h1>{(resourceData as API.Thread)?.title}</h1>
 			{:else if report.type === 'answers'}
-				<a href="{base}/answer/{(resourceData as unknown as API.Thread)?.id}" class="cursor-pointer font-bold text-blue-700"
+				<a href="{base}/answer/{(resourceData as API.Answer)?.id}" class="cursor-pointer font-bold text-blue-700"
 					>Respuesta:</a
 				>
-				<h1>{(resourceData as unknown as API.Answer)?.body}</h1>
+				<h1>{(resourceData as API.Answer)?.body}</h1>
 			{:else if report.type === 'articles'}
-				<a href="{base}/article/{(resourceData as unknown as API.Thread)?.id}" class="cursor-pointer font-bold text-blue-700"
+				<a href="{base}/article/{(resourceData as API.Article)?.id}" class="cursor-pointer font-bold text-blue-700"
 					>Titulo:</a
 				>
-				<h1>{(resourceData as unknown as API.Article)?.title}</h1>
+				<h1>{(resourceData as API.Article)?.title}</h1>
 			{/if}
 		</div>
 		<div class=":*text-md flex gap-x-1">
 			<a
-				href="{base}/user/{(userData as unknown as API.User)?.email?.split('@')[0]}"
+				href="{base}/user/{(userData as API.User)?.email?.split('@')[0]}"
 				class="cursor-pointer font-bold text-blue-700">Usuario:</a
 			>
-			<h1>{(userData as unknown as API.User)?.email?.split('@')[0]}</h1>
+			<h1>{(userData as API.User)?.email?.split('@')[0]}</h1>
 		</div>
 
 		<div class=":*text-md flex gap-x-1">
@@ -61,7 +61,9 @@
 			<button class="bg-red-700 hover:bg-red-800">Rechazar</button>
 			<button class="bg-yellow-600 hover:bg-yellow-700">Ignorar</button>
 		</div>
-		{/if}
+		{:catch error}
+			<h1>{error}</h1>
+		{/await}
 	{/if}
 </div>
 
