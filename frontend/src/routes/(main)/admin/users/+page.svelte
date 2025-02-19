@@ -54,7 +54,7 @@
 <div
 	class="flex h-full w-[95%] flex-col items-center justify-center rounded-4xl bg-white shadow-lg"
 >
-	<div class="flex size-full flex-col gap-y-1 p-4">
+	<div class="flex size-full flex-col gap-y-3 p-4">
 		<form {onsubmit} class="flex items-center gap-x-2">
 			<input
 				type="text"
@@ -157,7 +157,7 @@
 					<h1>{m.admin_no_users()}</h1>
 				{/each}
 			{:else}
-				<Pagination href={'/api/v1/admins/users/' as API.ResourceLink} limit={5}>
+				<Pagination href={'/api/v1/admins/users/' as API.ResourceLink} limit={5} filter={['blocked']}>
 					{#snippet loading()}
 						{#each { length: 5 }}
 							<UserBox position="right" />
