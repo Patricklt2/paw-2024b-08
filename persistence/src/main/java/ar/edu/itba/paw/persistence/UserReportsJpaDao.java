@@ -419,6 +419,7 @@ public class UserReportsJpaDao implements UserReportsDao {
                     JOIN articles_view ON r.article_id = articles_view.id
                 WHERE articles_view.user_id = :user
                 ORDER BY r.created_at
+                OFFSET :start
                 LIMIT :limit
                 """)
                 .setParameter("user", user.getId())
