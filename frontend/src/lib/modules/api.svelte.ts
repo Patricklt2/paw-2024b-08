@@ -291,3 +291,12 @@ export async function current_user(fetch = window.fetch) {
 	if (!username) return null;
 	return request<User>(`/api/v1/users/${username}`, fetch);
 }
+
+/**
+ * Get the currently logged in username
+ *
+ * @returns The current username
+ */
+export function current_username() {
+	return username;
+}
