@@ -2,20 +2,20 @@
 	import type { PageData } from './$types';
 
 	import UserBox from '$lib/components/UserBox.svelte';
+	import Toast from '$lib/components/Toast.svelte';
 
-	import { create, current_username, logout, patch, send } from '$lib/modules/api.svelte';
+	import { create, current_username, logout, patch } from '$lib/modules/api.svelte';
+	import { changeLanguage } from '$lib/modules/i18n.svelte';
 	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
 
 	import * as m from '$lib/paraglide/messages.js';
-	import Toast from '$lib/components/Toast.svelte';
-	import { changeLanguage } from '$lib/modules/i18n.svelte';
 
 	let { data }: { data: PageData } = $props();
 	const user = $derived(data.user);
 
-	const username = data.user.email.split('@')[0];
-	const owner = current_username() === username;
+	const username = $derived(data.user.email.split('@')[0]);
+	const owner = $derived(current_username() === username);
 
 	let success = $state(null as boolean | null);
 
@@ -79,7 +79,7 @@
 			<div class="row-span-2 flex flex-col items-center">
 				<div class="size-56 rounded-full">
 					{#if owner}
-						<form onchange={(e) => change_pfp(e.currentTarget)} class="group relative">
+						<form onchange={(e) => change_pfp(e.currentTarget)} class="group relative h-full">
 							<div class="size-full transition-discrete duration-500 group-hover:blur-xs">
 								<UserBox position="hidden" {user} />
 							</div>
@@ -126,7 +126,7 @@
 					<h1 class="text-2xl font-bold">{m.profile_lang()}:</h1>
 					{#if owner}
 						<form onchange={(e) => change_language(e.currentTarget)} class="flex gap-2">
-							<select name="language" class="border px-4 text-lg font-bold">
+							<select name="language" class="border px-4 text-lg font-bold" value={user.language}>
 								<option value="en">English</option>
 								<option value="es">Español</option>
 							</select>
