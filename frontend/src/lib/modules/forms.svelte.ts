@@ -33,6 +33,8 @@ export default function forms<T extends Action>(handler: T) {
 			}
 		} satisfies EventHandler<SubmitEvent, HTMLFormElement>,
 
-		form: () => form_state
+		form: () => form_state,
+
+		reset: () => (form_state = undefined)
 	};
 }
