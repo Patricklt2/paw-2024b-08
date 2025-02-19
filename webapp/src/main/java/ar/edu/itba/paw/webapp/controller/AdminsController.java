@@ -3,11 +3,13 @@ package ar.edu.itba.paw.webapp.controller;
 import javax.validation.Valid;
 import javax.ws.rs.BeanParam;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.PATCH;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
@@ -35,8 +37,13 @@ public class AdminsController {
     @GET
     @Path("/users")
     @Produces(MediaType.APPLICATION_JSON_VALUE)
-    public Response list(@BeanParam @Valid PaginationDto page) {
-        final Pagination<User> users = us.getAllUsersPaginated(page.getStart(), page.getLimit());
+    public Response list(
+            @BeanParam @Valid PaginationDto page,
+            @DefaultValue("_") @QueryParam("filter") final String role) {
+        final Pagination<User> users = switch (role) {
+            case "blocked" -> us.getAllBlockedUsersPaginated(page.getStart(), page.getLimit());
+            default -> us.getAllUsersPaginated(page.getStart(), page.getLimit());
+        };
 
         final JsonPaginationDto.URIGenerator<User> generator = u -> uriInfo.getBaseUriBuilder()
                 .path("users").path(u.getUsername()).build();
