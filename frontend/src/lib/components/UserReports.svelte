@@ -2,8 +2,8 @@
 	import { base } from '$app/paths';
 	import { ApiError, request } from '$lib/modules/api.svelte';
 	import * as API from '$lib/types/api';
-	import { fail } from '@sveltejs/kit';
-	import { onMount } from 'svelte';
+
+
 
 	interface Params {
 		/** The user to display (undefined or null if loading) */
@@ -12,31 +12,8 @@
 
 	let { report }: Params = $props();
 
-	let userData: API.User | null = $state(null);
-	let resourceData: API.Answer | API.Thread | API.Article | null = $state(null);
-
-	onMount(async () => {
-		if (report?.user) {
-			try {
-				userData = await request(report.user as API.ResourceLink);
-			} catch (e) {
-				if (e instanceof ApiError) {
-					return fail(e.status, { status: e.status });
-				}
-				return fail(500, { status: 500 });
-			}
-		}
-		if (report?.resource) {
-			try {
-				resourceData = await request(report.resource as API.ResourceLink);
-			} catch (e) {
-				if (e instanceof ApiError) {
-					return fail(e.status, { status: e.status });
-				}
-				return fail(500, { status: 500 });
-			}
-		}
-	});
+	let userData = $derived(request<API.User>(report?.user ?? null));
+	let resourceData = $derived(request<API.Thread | API.Answer | API.Article>(report?.user ?? null));
 </script>
 
 <div class="flex size-full flex-col justify-center gap-y-2 pl-4">
@@ -49,28 +26,28 @@
 		<hr class="h-0.5 w-[90%] border-0 bg-gray-300" />
 		<div class=":*text-md flex gap-x-1">
 			{#if report.type === 'threads'}
-				<a href="{base}/thread/{resourceData?.id}" class="cursor-pointer font-bold text-blue-700"
+				<a href="{base}/thread/{(resourceData as unknown as API.Thread)?.id}" class="cursor-pointer font-bold text-blue-700"
 					>Titulo:</a
 				>
-				<h1>{(resourceData as API.Thread)?.title}</h1>
+				<h1>{(resourceData as unknown as API.Thread)?.title}</h1>
 			{:else if report.type === 'answers'}
-				<a href="{base}/answer/{resourceData?.id}" class="cursor-pointer font-bold text-blue-700"
+				<a href="{base}/answer/{(resourceData as unknown as API.Thread)?.id}" class="cursor-pointer font-bold text-blue-700"
 					>Respuesta:</a
 				>
-				<h1>{(resourceData as API.Answer)?.body}</h1>
+				<h1>{(resourceData as unknown as API.Answer)?.body}</h1>
 			{:else if report.type === 'articles'}
-				<a href="{base}/article/{resourceData?.id}" class="cursor-pointer font-bold text-blue-700"
+				<a href="{base}/article/{(resourceData as unknown as API.Thread)?.id}" class="cursor-pointer font-bold text-blue-700"
 					>Titulo:</a
 				>
-				<h1>{(resourceData as API.Article)?.title}</h1>
+				<h1>{(resourceData as unknown as API.Article)?.title}</h1>
 			{/if}
 		</div>
 		<div class=":*text-md flex gap-x-1">
 			<a
-				href="{base}/user/{userData?.email.split('@')[0]}"
+				href="{base}/user/{(userData as unknown as API.User)?.email.split('@')[0]}"
 				class="cursor-pointer font-bold text-blue-700">Usuario:</a
 			>
-			<h1>{userData?.email.split('@')[0]}</h1>
+			<h1>{(userData as unknown as API.User)?.email.split('@')[0]}</h1>
 		</div>
 
 		<div class=":*text-md flex gap-x-1">
