@@ -44,23 +44,25 @@
 		</fieldset>
 	</div>
 	<div class="flex w-3/5 flex-col gap-4 *:h-auto">
-		<Pagination href="/api/v1/threads/" {filter} {order}>
-			{#snippet loading()}
-				{#each { length: 5 }}
-					<Thread preview />
-				{/each}
-			{/snippet}
+		{#key order}
+			<Pagination href="/api/v1/threads/" {filter} {order}>
+				{#snippet loading()}
+					{#each { length: 5 }}
+						<Thread preview />
+					{/each}
+				{/snippet}
 
-			{#snippet children(resource)}
-				{#await request<API.Thread>(resource)}
-					<Thread preview />
-				{:then thread}
-					<Thread {thread} preview />
-				{:catch error}
-					<Toast message={error.message} --bg-color="red" --color="black" />
-				{/await}
-			{/snippet}
-		</Pagination>
+				{#snippet children(resource)}
+					{#await request<API.Thread>(resource)}
+						<Thread preview />
+					{:then thread}
+						<Thread {thread} preview />
+					{:catch error}
+						<Toast message={error.message} --bg-color="red" --color="black" />
+					{/await}
+				{/snippet}
+			</Pagination>
+		{/key}
 	</div>
 	<div class="w-1/5"></div>
 </div>
