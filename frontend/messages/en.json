@@ -82,8 +82,8 @@
 	"admin_reports": "Reports",
 	"admin_blocked_TAA": "Blocked Content",
 
-	"admin_block_button": "Block",
-	"admin_unblock_button": "Unblock",
+	"admin_block_button": "Block User",
+	"admin_unblock_button": "Unblock User",
 	"admin_admin_button": "Make Admin",
 	"admin_unadmin_button": "Remove Admin",
 	"admin_reports_button": "Reports",

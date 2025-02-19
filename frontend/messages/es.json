@@ -82,8 +82,8 @@
 	"admin_reports": "Reportes",
 	"admin_blocked_TAA": "Contenido Bloqueado",
 
-	"admin_block_button": "Bloquear",
-	"admin_unblock_button": "Desbloquear",
+	"admin_block_button": "Bloquear Usuario",
+	"admin_unblock_button": "Desbloquear Usuario",
 	"admin_admin_button": "Hacer Admin",
 	"admin_unadmin_button": "Quitar Admin",
 	"admin_reports_button": "Reportes",
