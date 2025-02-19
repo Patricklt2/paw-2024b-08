@@ -13,7 +13,7 @@
 		<Pagination href="/api/v1/communities/">
 			{#snippet loading()}
 				{#each { length: 10 }}
-					<div class="h-2/5 w-full">
+					<div class="h-[20vh] w-full">
 						<Community />
 					</div>
 				{/each}
@@ -21,11 +21,11 @@
 
 			{#snippet children(resource)}
 				{#await request<API.Community>(resource)}
-					<div class="h-2/5 w-full">
+					<div class="h-[20vh] w-full">
 						<Community />
 					</div>
 				{:then community}
-					<div class="h-2/5 w-full">
+					<div class="h-[20vh] w-full">
 						<Community {community} linked />
 					</div>
 				{:catch error}
