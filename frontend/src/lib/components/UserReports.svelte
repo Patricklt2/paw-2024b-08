@@ -2,6 +2,7 @@
 	import { base } from '$app/paths';
 	import { ApiError, request } from '$lib/modules/api.svelte';
 	import * as API from '$lib/types/api';
+	import Toast from './Toast.svelte';
 
 
 
@@ -13,7 +14,7 @@
 	let { report }: Params = $props();
 
 	let userData = $derived(request<API.User>(report?.user ?? null));
-	let resourceData = $derived(request<API.Thread | API.Answer | API.Article>(report?.user ?? null));
+	let resourceData = $derived(request<API.Thread | API.Answer | API.Article>(report?.resource ?? null));
 </script>
 
 <div class="flex size-full flex-col justify-center gap-y-2 pl-4">
@@ -62,7 +63,7 @@
 			<button class="bg-yellow-600 hover:bg-yellow-700">Ignorar</button>
 		</div>
 		{:catch error}
-			<h1>{error}</h1>
+			<Toast message={error.message} --bg-color="red" --color="black" />
 		{/await}
 	{/if}
 </div>
