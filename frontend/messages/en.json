@@ -21,6 +21,7 @@
 	"landing_order_most_answers": "Most answers",
 	"landing_order_least_answers": "Least answers",
 
+	"landing_ask": "Start thread",
 	"landing_tags_trending": "Trending tags",
 	"landing_users_top": "Top users",
 	"landing_toast_signup": "We sent you an email to verify your account",
@@ -42,6 +43,8 @@
 	"signup_incentive": "Already have an account?",
 	"signup_error_duplicate": "Email already in use, try logging in",
 	"signup_error_password": "Passwords do not match",
+
+	"thread_reply": "Reply",
 
 	"follow": "Follow",
 	"following": "Following",

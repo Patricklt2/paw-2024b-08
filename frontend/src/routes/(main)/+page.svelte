@@ -64,6 +64,12 @@
 		{/key}
 	</div>
 	<div class="flex h-fit w-1/5 flex-col items-center gap-4 px-8">
+		<a
+			href="{base}/create/thread"
+			class="w-full cursor-pointer rounded-full bg-sky-800 px-4 py-2 text-xl font-extrabold text-white transition-colors hover:bg-sky-700"
+		>
+			{m.landing_ask()}
+		</a>
 		<div
 			class="flex h-1/3 w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg *:w-full"
 		>

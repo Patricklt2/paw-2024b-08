@@ -1,14 +1,14 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 	import type * as API from '$lib/types/api';
-	import type { HTMLButtonAttributes } from 'svelte/elements';
 
 	import Thread from '$lib/components/Thread.svelte';
 	import Answer from '$lib/components/Answer.svelte';
 	import Pagination from '$lib/components/Pagination.svelte';
+	import Toast from '$lib/components/Toast.svelte';
 
 	import { request } from '$lib/modules/api.svelte';
-	import Toast from '$lib/components/Toast.svelte';
+	import { base } from '$app/paths';
 
 	let { data }: PageProps = $props();
 	let thread = $derived(data.thread);
@@ -17,19 +17,21 @@
 </script>
 
 <div class="thread-view mx-auto my-8 grid w-3/5 gap-6">
-	{#snippet reply_button(onclick: HTMLButtonAttributes['onclick'])}
-		<button
+	{#snippet reply_button(answer?: number)}
+		<a
+			href="{base}/create/answer?{answer === undefined
+				? `thread=${thread.id}`
+				: `answer=${answer}`}"
 			class="w-fit cursor-pointer rounded-full bg-sky-800 px-4 py-2 font-bold text-white"
-			{onclick}
 		>
-			Reply (TBD)
-		</button>
+			Reply
+		</a>
 	{/snippet}
 
 	<div class="flex h-full flex-col items-end gap-4">
 		<Thread {thread} />
 		<div class="flex w-full justify-end">
-			{@render reply_button(() => {})}
+			{@render reply_button()}
 		</div>
 	</div>
 
@@ -83,7 +85,7 @@
 									{/if}
 								{/await}
 
-								{@render reply_button(() => {})}
+								{@render reply_button(answer.id)}
 							</div>
 
 							{#if show_more[answer.id]}

@@ -21,6 +21,7 @@
 	"landing_order_most_answers": "Más respuestas",
 	"landing_order_least_answers": "Menos respuestas",
 
+	"landing_ask": "Haz una pregunta",
 	"landing_tags_trending": "Tags populares",
 	"landing_users_top": "Mejores usuarios",
 	"landing_toast_signup": "Te enviamos un mail para verificar tu cuenta",
@@ -42,6 +43,8 @@
 	"signup_incentive": "¿Ya tenés cuenta?",
 	"signup_error_duplicate": "Email ya en uso, probá iniciar sesión",
 	"signup_error_password": "Las contraseñas no coinciden",
+
+	"thread_reply": "Responder",
 
 	"follow": "Seguir",
 	"following": "Siguiendo",
