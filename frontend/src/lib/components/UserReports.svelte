@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { base } from '$app/paths';
-	import { ApiError, request } from '$lib/modules/api.svelte';
+	import { ApiError, patch, request } from '$lib/modules/api.svelte';
 	import * as API from '$lib/types/api';
+	import { fail } from '@sveltejs/kit';
 	import Toast from './Toast.svelte';
 
 	interface Params {
@@ -15,6 +16,54 @@
 	let resourceData = $derived(
 		request<API.Thread | API.Answer | API.Article>(report?.resource ?? null)
 	);
+
+	const formData = new FormData();
+
+	async function handleAccept(report: API.Report) {
+		formData.append('status', 'approved');
+		try {
+			const response = await patch(`/api/v1/reports/${report.type}/${report.id}`, formData);
+
+			return {};
+		} catch (e) {
+			if (e instanceof ApiError) {
+				return fail(e.status, { status: e.status });
+			}
+			return fail(500, { status: 500 });
+		}
+	}
+
+	async function handleAcceptAndBlock(report: API.Report) {
+		formData.append('status', 'approved');
+		try {
+			const acceptReport = await patch(`/api/v1/reports/${report.type}/${report.id}`, formData);
+
+			const blockUser = await patch(
+				`/api/v1/admins/users/${(await userData).email.split('@')[0]}/block` as API.ResourceLink
+			);
+
+			return {};
+		} catch (e) {
+			if (e instanceof ApiError) {
+				return fail(e.status, { status: e.status });
+			}
+			return fail(500, { status: 500 });
+		}
+	}
+
+	async function handleReject(report: API.Report) {
+		formData.append('status', 'rejected');
+		try {
+			const response = await patch(`/api/v1/reports/${report.type}/${report.id}`, formData);
+
+			return {};
+		} catch (e) {
+			if (e instanceof ApiError) {
+				return fail(e.status, { status: e.status });
+			}
+			return fail(500, { status: 500 });
+		}
+	}
 </script>
 
 <div class="flex size-full flex-col justify-center gap-y-2 pl-4">
@@ -59,11 +108,18 @@
 				<h1>{report.body}</h1>
 			</div>
 			<div
-				class="button-grid *:text-md grid h-fit w-fit gap-x-3 *:h-fit *:cursor-pointer *:rounded-md *:px-12 *:py-0.5 *:text-white *:transition-colors"
+				class="button-grid grid h-fit w-fit gap-x-3 *:h-fit *:w-fit *:cursor-pointer *:rounded-md *:px-12 *:py-0.5 *:text-sm *:text-white *:transition-colors"
 			>
-				<button class="bg-green-600 hover:bg-green-700">Aceptar</button>
-				<button class="bg-red-700 hover:bg-red-800">Rechazar</button>
-				<button class="bg-yellow-600 hover:bg-yellow-700">Ignorar</button>
+				<button onclick={() => handleAccept(report)} class="bg-green-600 hover:bg-green-700"
+					>Aceptar</button
+				>
+				<button
+					onclick={() => handleAcceptAndBlock(report)}
+					class="bg-yellow-600 hover:bg-yellow-700">Aceptar y Bloquear usuario</button
+				>
+				<button onclick={() => handleReject(report)} class="bg-red-700 hover:bg-red-800"
+					>Rechazar</button
+				>
 			</div>
 		{:catch error}
 			<Toast message={error.message} --bg-color="red" --color="black" />
@@ -74,6 +130,6 @@
 <style>
 	.button-grid {
 		grid-template-rows: auto;
-		grid-template-columns: 33% 33% 33%;
+		grid-template-columns: auto auto auto;
 	}
 </style>
