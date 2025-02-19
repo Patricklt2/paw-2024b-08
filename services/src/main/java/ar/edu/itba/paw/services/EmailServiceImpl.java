@@ -192,7 +192,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     private String getVerificationUrl(final EmailValidation v) {
-        return String.format("%s/verify/%s", baseurl, v.getToken());
+        return String.format("%s/verify?token=%s&user=%s", baseurl, v.getToken(), v.getUser().getUsername());
     }
 
     private String getThreadUrl(final UserThread t) {
