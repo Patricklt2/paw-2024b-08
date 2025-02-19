@@ -142,12 +142,12 @@
 									type="button"
 									onclick={() => toggleAdmin(user)}
 									class={user.roles.includes('ADMIN')
-										? 'bg-blue-600 hover:bg-blue-700'
-										: 'bg-amber-600 hover:bg-amber-700'}
+										? 'bg-amber-600 hover:bg-amber-700'
+										: 'bg-blue-600 hover:bg-blue-700'}
 								>
 									{user.roles.includes('ADMIN')
-										? `${m.admin_admin_button()}`
-										: `${m.admin_unadmin_button()}`}
+										? `${m.admin_unadmin_button()}`
+										: `${m.admin_admin_button()}`}
 								</button>
 							</div>
 						</div>
@@ -225,12 +225,12 @@
 										type="button"
 										onclick={() => toggleAdmin(user)}
 										class={user.roles.includes('ADMIN')
-											? 'bg-blue-600 hover:bg-blue-700'
-											: 'bg-amber-600 hover:bg-amber-700'}
+											? 'bg-amber-600 hover:bg-amber-700'
+											: 'bg-blue-600 hover:bg-blue-700'}
 									>
 										{user.roles.includes('ADMIN')
-											? `${m.admin_admin_button()}`
-											: `${m.admin_unadmin_button()}`}
+											? `${m.admin_unadmin_button()}`
+											: `${m.admin_admin_button()}`}
 									</button>
 								</div>
 							</div>
