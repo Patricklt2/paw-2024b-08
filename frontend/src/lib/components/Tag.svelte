@@ -15,7 +15,7 @@
 </script>
 
 <a
-	href={props.tag ? `${base}/search?tag=${props.tag}` : '#'}
+	href={props.tag ? `${base}/search?filter=${props.tag}` : '#'}
 	{...props}
 	class="rounded-xl border bg-sky-200 px-2.5 py-1 text-sm font-semibold text-blue-800 transition-colors duration-300 ease-in-out hover:border-sky-900 hover:bg-cyan-600 hover:text-white"
 >
