@@ -5,10 +5,12 @@
 	import UserBox from './UserBox.svelte';
 	import Markdown from './Markdown.svelte';
 
-	import { request } from '$lib/modules/api.svelte';
+	import { del, request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 
 	import * as m from '$lib/paraglide/messages.js';
+	import Options from './Options.svelte';
+	import { goto } from '$app/navigation';
 
 	interface Params {
 		/** Whether to show a preview of the article (shorter body and linked) */
@@ -21,7 +23,22 @@
 
 	let user = $derived(request<API.User>(article?.user ?? null));
 	let comm = $derived(request<API.Community>(article?.community ?? null));
+
+	let options: boolean = $state(false);
+
+	async function remove() {
+		try {
+			await del(`/api/v1/articles/${article?.id}`);
+			await goto(`${base}?deleted`);
+		} catch (e) {
+			console.error(e);
+		}
+	}
 </script>
+
+{#if options}
+	<Options resource="articles/{article?.id}" onclick={remove} />
+{/if}
 
 {#if preview}
 	<a
@@ -61,13 +78,16 @@
 			{/if}
 		</div>
 		<div class="col-start-3 flex justify-end">
+			<!-- svelte-ignore a11y_no_static_element_interactions -->
+			<!-- svelte-ignore a11y_click_events_have_key_events -->
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
 				fill="none"
 				viewBox="0 0 24 24"
 				stroke-width="1.5"
 				stroke="currentColor"
-				class="size-8 rounded-full p-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
+				class="size-8 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
+				onclick={() => (options = true)}
 			>
 				<path
 					stroke-linecap="round"

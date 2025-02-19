@@ -8,6 +8,8 @@
 	import * as m from '$lib/paraglide/messages.js';
 	import { del, exists, put, request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
+	import { goto } from '$app/navigation';
+	import Options from './Options.svelte';
 
 	interface Params {
 		/** Whether the answer is correct (defaults to false) */
@@ -56,7 +58,22 @@
 			vote = Promise.resolve(true);
 		}
 	}
+
+	let options: boolean = $state(false);
+
+	async function remove() {
+		try {
+			await del(`/api/v1/answers/${answer?.id}`);
+			await goto(`${base}?deleted`);
+		} catch (e) {
+			console.error(e);
+		}
+	}
 </script>
+
+{#if options}
+	<Options resource="answers/{answer?.id}" onclick={remove} />
+{/if}
 
 <div class="answer grid size-full gap-4 rounded-2xl bg-slate-200 p-4">
 	<div class="ml-4 flex w-fit gap-4">
@@ -91,6 +108,8 @@
 		{/if}
 	</div>
 	<div>
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<svg
 			xmlns="http://www.w3.org/2000/svg"
 			fill="none"
@@ -98,6 +117,7 @@
 			stroke-width="1.5"
 			stroke="currentColor"
 			class="size-8 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
+			onclick={() => (options = true)}
 		>
 			<path
 				stroke-linecap="round"
