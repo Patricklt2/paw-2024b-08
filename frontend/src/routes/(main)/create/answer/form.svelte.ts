@@ -42,7 +42,7 @@ async function handler(form: FormData) {
 	}
 
 	const id = resource.split('/').pop();
-	redirect(303, `${base}/thread/${id}`);
+	redirect(303, `${base}/answer/${id}`);
 }
 
 export const { onsubmit, form } = forms<typeof handler>(handler);

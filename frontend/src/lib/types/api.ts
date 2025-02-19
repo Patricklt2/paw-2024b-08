@@ -58,6 +58,7 @@ export type Answer = {
 	created_at: string;
 	meta: ResourceLink<'answers', `${Answer['id']}/metadata`>;
 	user: ResourceLink<'users'>;
+	parent: ResourceLink<'threads'>;
 	images: ResourceLink<'images'>[];
 };
 
