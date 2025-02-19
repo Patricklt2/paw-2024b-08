@@ -1,28 +1,40 @@
 <script lang="ts">
 	import { base } from '$app/paths';
-	import type { PageData } from './$types';
 	import { form, onsubmit } from './form.svelte';
-	import { page } from '$app/state';
 	import UserBox from '$lib/components/UserBox.svelte';
-	import { request } from '$lib/modules/api.svelte';
+	import { ApiError, patch, request } from '$lib/modules/api.svelte';
 	import * as API from '$lib/types/api';
 	import Pagination from '$lib/components/Pagination.svelte';
 	import Toast from '$lib/components/Toast.svelte';
+	import { fail } from '@sveltejs/kit';
+	import type { ResourceLink } from '$lib/types/api';
 
-	function block(username: API.User){
-		
+	async function toggleBlock(user: API.User) {
+		try {
+			const response = await patch(`/api/v1/admins/users/${user.email.split('@')[0]}/block` as ResourceLink);
+			
+			user.roles = user.roles.includes('BLOCKED') ? user.roles.filter(role => role !== 'BLOCKED') : [...user.roles, 'BLOCKED'];
+			return response;
+		} catch (e) {
+			if (e instanceof ApiError) {
+				return fail(e.status, { status: e.status });
+			}
+			return fail(500, { status: 500 });
+		}
 	}
 
-	function unBlock(username: API.User){
-		
-	}
+	async function toggleAdmin(user: API.User) {
+		try {
+			const response = await patch(`/api/v1/admins/users/${user.email.split('@')[0]}/admin` as ResourceLink);
 
-	function admin(username: API.User){
-		
-	}
-
-	function removeAdmin(username: API.User){
-		
+			user.roles = user.roles.includes('ADMIN') ? user.roles.filter(role => role !== 'ADMIN') : [...user.roles, 'ADMIN'];
+			return response;
+		} catch (e) {
+			if (e instanceof ApiError) {
+				return fail(e.status, { status: e.status });
+			}
+			return fail(500, { status: 500 });
+		}
 	}
 </script>
 
@@ -97,14 +109,30 @@
 									class="bg-neutral-500 hover:bg-neutral-600">Reportes</a
 								>
 								{#if user.roles.includes('BLOCKED')}
-									<button type="button" onclick={() => block(user)} class="bg-green-600 hover:bg-green-700">Desbloquear</button>
+									<button
+										type="button"
+										onclick={() => toggleBlock(user)}
+										class="bg-green-600 hover:bg-green-700">Desbloquear</button
+									>
 								{:else}
-									<button type="button" onclick={() => unBlock(user)} class="bg-red-700 hover:bg-red-800">Bloquear</button>
+									<button
+										type="button"
+										onclick={() => toggleBlock(user)}
+										class="bg-red-700 hover:bg-red-800">Bloquear</button
+									>
 								{/if}
 								{#if user.roles.includes('ADMIN')}
-									<button type="button" onclick={() => admin(user)} class="bg-amber-600 hover:bg-amber-700">Remover Admin</button>
+									<button
+										type="button"
+										onclick={() => toggleAdmin(user)}
+										class="bg-amber-600 hover:bg-amber-700">Remover Admin</button
+									>
 								{:else}
-									<button type="button" onclick={() => removeAdmin(user)} class="bg-blue-600 hover:bg-blue-700">Hacer Admin</button>
+									<button
+										type="button"
+										onclick={() => toggleAdmin(user)}
+										class="bg-blue-600 hover:bg-blue-700">Hacer Admin</button
+									>
 								{/if}
 							</div>
 						</div>
@@ -127,54 +155,70 @@
 							<UserBox position="right" />
 							<hr class="h-0.5 w-full border-0 bg-gray-300" />
 						{:then user}
-						<div class="panel-items grid">
-							<UserBox {user} position="right" subtitle="Rank: {user.rank.toString()}" />
-							<div class="relative flex w-full items-center justify-center *:font-bold">
-								{#if user.roles.includes('BLOCKED')}
-									<h1 class="text-md absolute left-0 text-red-700">Bloqueado</h1>
-								{/if}
+							<div class="panel-items grid">
+								<UserBox {user} position="right" subtitle="Rank: {user.rank.toString()}" />
+								<div class="relative flex w-full items-center justify-center *:font-bold">
+									{#if user.roles.includes('BLOCKED')}
+										<h1 class="text-md absolute left-0 text-red-700">Bloqueado</h1>
+									{/if}
 
-								{#if user.roles.includes('ADMIN')}
-									<div
-										class="absolute left-1/2 flex -translate-x-1/2 transform items-center justify-center gap-x-2 text-lg text-slate-900"
-									>
-										<h1>Admin</h1>
-										<svg
-											xmlns="http://www.w3.org/2000/svg"
-											fill="none"
-											viewBox="0 0 24 24"
-											stroke-width="1.5"
-											stroke="currentColor"
-											class="size-6"
+									{#if user.roles.includes('ADMIN')}
+										<div
+											class="absolute left-1/2 flex -translate-x-1/2 transform items-center justify-center gap-x-2 text-lg text-slate-900"
 										>
-											<path
-												stroke-linecap="round"
-												stroke-linejoin="round"
-												d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"
-											/>
-										</svg>
-									</div>
-								{/if}
-							</div>
-							<div
-								class="*:text-md flex w-full items-center justify-center gap-x-4 text-center *:h-fit *:w-2/7 *:cursor-pointer *:rounded-lg *:py-0.5 *:text-white *:transition-colors"
-							>
-								<a
-									href="{base}/admin/{user.email.split('@')[0]}/reports/threads"
-									class="bg-neutral-500 hover:bg-neutral-600">Reportes</a
+											<h1>Admin</h1>
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												fill="none"
+												viewBox="0 0 24 24"
+												stroke-width="1.5"
+												stroke="currentColor"
+												class="size-6"
+											>
+												<path
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"
+												/>
+											</svg>
+										</div>
+									{/if}
+								</div>
+								<div
+									class="*:text-md flex w-full items-center justify-center gap-x-4 text-center *:h-fit *:w-2/7 *:cursor-pointer *:rounded-lg *:py-0.5 *:text-white *:transition-colors"
 								>
-								{#if user.roles.includes('BLOCKED')}
-									<button type="button" onclick={() => block(user)} class="bg-green-600 hover:bg-green-700">Desbloquear</button>
+									<a
+										href="{base}/admin/{user.email.split('@')[0]}/reports/threads"
+										class="bg-neutral-500 hover:bg-neutral-600">Reportes</a
+									>
+									{#if user.roles.includes('BLOCKED')}
+									<button
+										type="button"
+										onclick={() => toggleBlock(user)}
+										class="bg-green-600 hover:bg-green-700">Desbloquear</button
+									>
 								{:else}
-									<button type="button" onclick={() => unBlock(user)} class="bg-red-700 hover:bg-red-800">Bloquear</button>
+									<button
+										type="button"
+										onclick={() => toggleBlock(user)}
+										class="bg-red-700 hover:bg-red-800">Bloquear</button
+									>
 								{/if}
 								{#if user.roles.includes('ADMIN')}
-									<button type="button" onclick={() => admin(user)} class="bg-amber-600 hover:bg-amber-700">Remover Admin</button>
+									<button
+										type="button"
+										onclick={() => toggleAdmin(user)}
+										class="bg-amber-600 hover:bg-amber-700">Remover Admin</button
+									>
 								{:else}
-									<button type="button" onclick={() => removeAdmin(user)} class="bg-blue-600 hover:bg-blue-700">Hacer Admin</button>
+									<button
+										type="button"
+										onclick={() => toggleAdmin(user)}
+										class="bg-blue-600 hover:bg-blue-700">Hacer Admin</button
+									>
 								{/if}
+								</div>
 							</div>
-						</div>
 							<hr class="h-0.5 w-full border-0 bg-gray-300" />
 						{:catch error}
 							<Toast message={error.message} --bg-color="red" --color="black" />
