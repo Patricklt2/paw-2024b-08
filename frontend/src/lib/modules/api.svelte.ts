@@ -239,7 +239,7 @@ export async function put(resource: ResourceLink, fetch = window.fetch) {
  * @param payload The data to send to the API
  * @param fetch The fetch function to use
  */
-export async function patch(resource: ResourceLink, payload: FormData, fetch = window.fetch) {
+export async function patch(resource: ResourceLink, payload?: FormData, fetch = window.fetch) {
 	await send.auth(
 		resource,
 		{
