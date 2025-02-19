@@ -28,28 +28,32 @@
 
 	let user = $derived(request<API.User>(answer?.user ?? null));
 	let meta = $derived(request<API.AnswerMetadata>(answer?.meta ?? null));
-	let vote = $derived(answer ? exists(`/api/v1/answers/${answer.id}/upvote`) : null);
+	let vote = $state(answer ? exists(`/api/v1/answers/${answer.id}/upvote`) : null);
 
 	let error: string | null = $state(null);
 	async function upvote() {
 		if (!answer) return;
+		vote = Promise.resolve(true);
 
 		try {
 			await put(`/api/v1/answers/${answer.id}/upvote`);
 		} catch (e) {
 			console.error(e);
 			error = 'Failed to upvote answer';
+			vote = Promise.resolve(false);
 		}
 	}
 
 	async function delvote() {
 		if (!answer) return;
+		vote = Promise.resolve(false);
 
 		try {
 			await del(`/api/v1/answers/${answer.id}/upvote`);
 		} catch (e) {
 			console.error(e);
 			error = 'Failed to remove upvote';
+			vote = Promise.resolve(true);
 		}
 	}
 </script>
