@@ -4,7 +4,10 @@ import { redirect } from '@sveltejs/kit';
 import { base } from '$app/paths';
 
 export const load = (async () => {
-	if (!(await current_user())) {
+	const user = await current_user();
+	if (!user) {
 		redirect(303, `${base}/login`);
 	}
+
+	return { user };
 }) satisfies LayoutLoad;
