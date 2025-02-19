@@ -66,7 +66,7 @@
 	}
 </script>
 
-<div class="flex size-full flex-col justify-center gap-y-2 pl-4">
+<div class="flex size-full flex-col justify-top gap-y-2 pl-4">
 	{#if !report}
 		<h1>pain</h1>
 	{:else}
