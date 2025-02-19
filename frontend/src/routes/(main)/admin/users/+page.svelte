@@ -8,6 +8,22 @@
 	import * as API from '$lib/types/api';
 	import Pagination from '$lib/components/Pagination.svelte';
 	import Toast from '$lib/components/Toast.svelte';
+
+	function block(username: API.User){
+		
+	}
+
+	function unBlock(username: API.User){
+		
+	}
+
+	function admin(username: API.User){
+		
+	}
+
+	function removeAdmin(username: API.User){
+		
+	}
 </script>
 
 <div
@@ -81,14 +97,14 @@
 									class="bg-neutral-500 hover:bg-neutral-600">Reportes</a
 								>
 								{#if user.roles.includes('BLOCKED')}
-									<button class="bg-green-600 hover:bg-green-700">Desbloquear</button>
+									<button type="button" onclick={() => block(user)} class="bg-green-600 hover:bg-green-700">Desbloquear</button>
 								{:else}
-									<button class="bg-red-700 hover:bg-red-800">Bloquear</button>
+									<button type="button" onclick={() => unBlock(user)} class="bg-red-700 hover:bg-red-800">Bloquear</button>
 								{/if}
 								{#if user.roles.includes('ADMIN')}
-									<button class="bg-amber-600 hover:bg-amber-700">Remover Admin</button>
+									<button type="button" onclick={() => admin(user)} class="bg-amber-600 hover:bg-amber-700">Remover Admin</button>
 								{:else}
-									<button class="bg-blue-600 hover:bg-blue-700">Hacer Admin</button>
+									<button type="button" onclick={() => removeAdmin(user)} class="bg-blue-600 hover:bg-blue-700">Hacer Admin</button>
 								{/if}
 							</div>
 						</div>
@@ -148,14 +164,14 @@
 									class="bg-neutral-500 hover:bg-neutral-600">Reportes</a
 								>
 								{#if user.roles.includes('BLOCKED')}
-									<button class="bg-green-600 hover:bg-green-700">Desbloquear</button>
+									<button type="button" onclick={() => block(user)} class="bg-green-600 hover:bg-green-700">Desbloquear</button>
 								{:else}
-									<button class="bg-red-700 hover:bg-red-800">Bloquear</button>
+									<button type="button" onclick={() => unBlock(user)} class="bg-red-700 hover:bg-red-800">Bloquear</button>
 								{/if}
 								{#if user.roles.includes('ADMIN')}
-									<button class="bg-amber-600 hover:bg-amber-700">Remover Admin</button>
+									<button type="button" onclick={() => admin(user)} class="bg-amber-600 hover:bg-amber-700">Remover Admin</button>
 								{:else}
-									<button class="bg-blue-600 hover:bg-blue-700">Hacer Admin</button>
+									<button type="button" onclick={() => removeAdmin(user)} class="bg-blue-600 hover:bg-blue-700">Hacer Admin</button>
 								{/if}
 							</div>
 						</div>
