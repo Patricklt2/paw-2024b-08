@@ -104,9 +104,15 @@
 		</div>
 		<div class="row-start-3">
 			<div class="flex size-full flex-wrap items-center gap-2 pl-4">
-				{#each thread?.tags ?? [] as tag}
-					<Tag {tag} />
-				{/each}
+				{#if !thread}
+					{#each { length: 3 }}
+						<Tag />
+					{/each}
+				{:else}
+					{#each thread.tags as tag}
+						<Tag {tag} />
+					{/each}
+				{/if}
 			</div>
 		</div>
 		<div class="col-span-2 col-start-2 row-start-3">
