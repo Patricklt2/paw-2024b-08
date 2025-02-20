@@ -34,7 +34,7 @@
 				</a>
 				<a
 					href="{base}/admin/blocked/threads"
-					class="{currentPath.split('/')[0] === 'blocked' ? 'selected' : 'not-selected'} hidden"
+					class="{currentPath.split('/')[0] === 'blocked' ? 'selected' : 'not-selected'}"
 				>
 					{m.admin_blocked_TAA()}
 				</a>
