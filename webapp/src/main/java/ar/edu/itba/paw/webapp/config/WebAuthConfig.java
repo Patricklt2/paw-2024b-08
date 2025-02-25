@@ -123,8 +123,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
                         .requestMatchers(HttpMethod.POST, "/api/v1/communities")
                         .hasAuthority(Roles.Type.ADMIN.toString())
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/communities/{id}")
-                        .hasAuthority(Roles.Type.ADMIN.toString())
 
                         .requestMatchers("/api/v1/communities/{name}/subscriptions")
                         .authenticated()
