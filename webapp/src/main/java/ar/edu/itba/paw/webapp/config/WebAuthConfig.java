@@ -148,10 +148,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                                 "/api/v1/answers/{id}",
                                 "/api/v1/articles/{id}",
                                 "/api/v1/communities/{id}")
-                        .hasAuthority(Roles.Type.ADMIN.toString())
-
-                // .requestMatchers(HttpMethod.POST, "/api/v1/threads/*/answers")
-                )
+                        .hasAuthority(Roles.Type.ADMIN.toString()))
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(new UnauthorizedRequestHandler())
                         .accessDeniedHandler(new ForbiddenRequestHandler()))
