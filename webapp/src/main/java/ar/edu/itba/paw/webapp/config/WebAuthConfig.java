@@ -135,7 +135,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                                 "/api/v1/reports/answers",
                                 "/api/v1/reports/articles")
                         .authenticated()
-                        .requestMatchers("/api/v1/reports/**")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/reports/**")
+                        .hasAuthority(Roles.Type.ADMIN.toString())
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/reports/**")
                         .hasAuthority(Roles.Type.ADMIN.toString())
 
                         .requestMatchers("/api/v1/admins/**")
