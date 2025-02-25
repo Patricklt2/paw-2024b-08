@@ -130,7 +130,10 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers(HttpMethod.GET, "/api/v1/search/users")
                         .hasAuthority(Roles.Type.ADMIN.toString())
 
-                        .requestMatchers(HttpMethod.POST, "/api/v1/reports/{type}")
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/reports/threads",
+                                "/api/v1/reports/answers",
+                                "/api/v1/reports/articles")
                         .authenticated()
                         .requestMatchers("/api/v1/reports/**")
                         .hasAuthority(Roles.Type.ADMIN.toString())
