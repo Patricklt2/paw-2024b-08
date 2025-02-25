@@ -90,7 +90,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     protected void configure(HttpSecurity http) throws Exception {
         http
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .headers(headers -> headers.cacheControl().disable())
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/users")
                         .authenticated()
