@@ -6,11 +6,11 @@
 	import UserReports from '$lib/components/UserReports.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 
-    interface Props {
-        contentType?: string;
-    }
+	interface Props {
+		contentType?: string;
+	}
 
-    let {contentType }: Props = $props();
+	let { contentType }: Props = $props();
 </script>
 
 <div class="mb-3 flex h-full w-full flex-col gap-y-2 pl-6">
