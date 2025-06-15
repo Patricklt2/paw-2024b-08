@@ -51,6 +51,7 @@
 		"@cartamd/plugin-emoji": "^4.2.1",
 		"@cartamd/plugin-slash": "^4.1.2",
 		"@tailwindcss/forms": "^0.5.9",
+		"@types/k6": "^1.0.2",
 		"carta-md": "^4.6.7",
 		"isomorphic-dompurify": "^2.21.0"
 	}
