@@ -11,7 +11,7 @@ import type {
 } from '../src/lib/types/api';
 
 export async function mockImages(page: Page) {
-	await page.route('*/**/api/v1/images/*', async (route) => {
+	await page.route('*/**/api/images/*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -23,7 +23,7 @@ export async function mockImages(page: Page) {
 }
 
 export async function mockTopUserList(page: Page) {
-	await page.route('*/**/api/v1/users\\?*', async (route) => {
+	await page.route('*/**/api/users\\?*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -37,7 +37,7 @@ export async function mockTopUserList(page: Page) {
 
 		const results = new Array(limit)
 			.fill(null)
-			.map((_, i) => `/api/v1/users/user${i + 1}`) as ResourceLink<'users'>[];
+			.map((_, i) => `/api/users/user${i + 1}`) as ResourceLink<'users'>[];
 
 		const json: ResourceLink<'users'>[] = results;
 
@@ -46,7 +46,7 @@ export async function mockTopUserList(page: Page) {
 }
 
 export async function mockUsers(page: Page) {
-	await page.route('*/**/api/v1/users/*', async (route) => {
+	await page.route('*/**/api/users/*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -58,7 +58,7 @@ export async function mockUsers(page: Page) {
 			language: 'es',
 			rank: 1,
 			roles: ['USER'],
-			image: '/api/v1/images/1'
+			image: '/api/images/1'
 		};
 
 		await route.fulfill({ json });
@@ -66,7 +66,7 @@ export async function mockUsers(page: Page) {
 }
 
 export async function mockThreadList(page: Page) {
-	await page.route('*/**/api/v1/threads\\?*', async (route) => {
+	await page.route('*/**/api/threads\\?*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -85,15 +85,15 @@ export async function mockThreadList(page: Page) {
 
 		const results = new Array(limit)
 			.fill(null)
-			.map((_, i) => `/api/v1/threads/${start + i + 1}`) as ResourceLink<'threads'>[];
+			.map((_, i) => `/api/threads/${start + i + 1}`) as ResourceLink<'threads'>[];
 
 		const json: Paginated<'threads'> = {
 			_links: {
 				prev:
 					start > 0
-						? `/api/v1/threads?start=${Math.max(start - limit, 0)}&limit=${limit}`
+						? `/api/threads?start=${Math.max(start - limit, 0)}&limit=${limit}`
 						: undefined,
-				next: `/api/v1/threads?start=${start}&limit=${limit}`
+				next: `/api/threads?start=${start}&limit=${limit}`
 			},
 			start,
 			limit,
@@ -106,7 +106,7 @@ export async function mockThreadList(page: Page) {
 }
 
 export async function mockThreads(page: Page) {
-	await page.route('*/**/api/v1/threads/[^/]+', async (route) => {
+	await page.route('*/**/api/threads/[^/]+', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -118,9 +118,9 @@ export async function mockThreads(page: Page) {
 			title: `Thread ${id}`,
 			body: `Body ${id}`,
 			created_at: new Date().toISOString(),
-			meta: `/api/v1/threads/${id}/metadata`,
-			user: '/api/v1/users/user',
-			correct: '/api/v1/answers/1',
+			meta: `/api/threads/${id}/metadata`,
+			user: '/api/users/user',
+			correct: '/api/answers/1',
 			images: [],
 			tags: []
 		};
@@ -130,7 +130,7 @@ export async function mockThreads(page: Page) {
 }
 
 export async function mockThreadMetadata(page: Page) {
-	await page.route('*/**/api/v1/threads/*/metadata', async (route) => {
+	await page.route('*/**/api/threads/*/metadata', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -145,7 +145,7 @@ export async function mockThreadMetadata(page: Page) {
 }
 
 export async function mockThreadAnswers(page: Page) {
-	await page.route('*/**/api/v1/threads/*/answers?*', async (route) => {
+	await page.route('*/**/api/threads/*/answers?*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -164,15 +164,15 @@ export async function mockThreadAnswers(page: Page) {
 
 		const results = new Array(limit)
 			.fill(null)
-			.map((_, i) => `/api/v1/answers/${start + i + 1}`) as ResourceLink<'answers'>[];
+			.map((_, i) => `/api/answers/${start + i + 1}`) as ResourceLink<'answers'>[];
 
 		const json: Paginated<'answers'> = {
 			_links: {
 				prev:
 					start > 0
-						? `/api/v1/answers?start=${Math.max(start - limit, 0)}&limit=${limit}`
+						? `/api/answers?start=${Math.max(start - limit, 0)}&limit=${limit}`
 						: undefined,
-				next: `/api/v1/answers?start=${start}&limit=${limit}`
+				next: `/api/answers?start=${start}&limit=${limit}`
 			},
 			start,
 			limit,
@@ -185,7 +185,7 @@ export async function mockThreadAnswers(page: Page) {
 }
 
 export async function mockAnswers(page: Page) {
-	await page.route('*/**/api/v1/answers/[^/]+', async (route) => {
+	await page.route('*/**/api/answers/[^/]+', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -196,8 +196,8 @@ export async function mockAnswers(page: Page) {
 			id,
 			body: `Answer ${id}`,
 			created_at: new Date().toISOString(),
-			meta: `/api/v1/answers/${id}/metadata`,
-			user: '/api/v1/users/user',
+			meta: `/api/answers/${id}/metadata`,
+			user: '/api/users/user',
 			images: []
 		};
 
@@ -206,7 +206,7 @@ export async function mockAnswers(page: Page) {
 }
 
 export async function mockAnswerMetadata(page: Page) {
-	await page.route('*/**/api/v1/answers/*/metadata', async (route) => {
+	await page.route('*/**/api/answers/*/metadata', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -220,7 +220,7 @@ export async function mockAnswerMetadata(page: Page) {
 }
 
 export async function mockAnswerAnswers(page: Page) {
-	await page.route('*/**/api/v1/answers/*/answers?*', async (route) => {
+	await page.route('*/**/api/answers/*/answers?*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -239,15 +239,15 @@ export async function mockAnswerAnswers(page: Page) {
 
 		const results = new Array(limit)
 			.fill(null)
-			.map((_, i) => `/api/v1/answers/${start + i + 1}`) as ResourceLink<'answers'>[];
+			.map((_, i) => `/api/answers/${start + i + 1}`) as ResourceLink<'answers'>[];
 
 		const json: Paginated<'answers'> = {
 			_links: {
 				prev:
 					start > 0
-						? `/api/v1/answers?start=${Math.max(start - limit, 0)}&limit=${limit}`
+						? `/api/answers?start=${Math.max(start - limit, 0)}&limit=${limit}`
 						: undefined,
-				next: `/api/v1/answers?start=${start}&limit=${limit}`
+				next: `/api/answers?start=${start}&limit=${limit}`
 			},
 			start,
 			limit,
@@ -260,7 +260,7 @@ export async function mockAnswerAnswers(page: Page) {
 }
 
 export async function mockArticles(page: Page) {
-	await page.route('*/**/api/v1/articles/[^/]+', async (route) => {
+	await page.route('*/**/api/articles/[^/]+', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -272,8 +272,8 @@ export async function mockArticles(page: Page) {
 			title: `Article ${id}`,
 			body: `Body ${id}`,
 			created_at: new Date().toISOString(),
-			meta: `/api/v1/articles/${id}/metadata`,
-			user: '/api/v1/users/user',
+			meta: `/api/articles/${id}/metadata`,
+			user: '/api/users/user',
 			images: []
 		};
 
@@ -282,7 +282,7 @@ export async function mockArticles(page: Page) {
 }
 
 export async function mockCommunityList(page: Page) {
-	await page.route('*/**/api/v1/communities\\?*', async (route) => {
+	await page.route('*/**/api/communities\\?*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -301,15 +301,15 @@ export async function mockCommunityList(page: Page) {
 
 		const results = new Array(limit)
 			.fill(null)
-			.map((_, i) => `/api/v1/communities/${start + i + 1}`) as ResourceLink<'communities'>[];
+			.map((_, i) => `/api/communities/${start + i + 1}`) as ResourceLink<'communities'>[];
 
 		const json = {
 			_links: {
 				prev:
 					start > 0
-						? `/api/v1/communities?start=${Math.max(start - limit, 0)}&limit=${limit}`
+						? `/api/communities?start=${Math.max(start - limit, 0)}&limit=${limit}`
 						: undefined,
-				next: `/api/v1/communities?start=${start}&limit=${limit}`
+				next: `/api/communities?start=${start}&limit=${limit}`
 			},
 			start,
 			limit,
@@ -322,7 +322,7 @@ export async function mockCommunityList(page: Page) {
 }
 
 export async function mockCommunities(page: Page) {
-	await page.route('*/**/api/v1/communities/[^/]+', async (route) => {
+	await page.route('*/**/api/communities/[^/]+', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -334,7 +334,7 @@ export async function mockCommunities(page: Page) {
 			name: `itba-${id}`,
 			description: `Description ${id}`,
 			created_at: new Date().toISOString(),
-			meta: `/api/v1/communities/${id}/metadata`,
+			meta: `/api/communities/${id}/metadata`,
 			images: []
 		};
 
@@ -343,7 +343,7 @@ export async function mockCommunities(page: Page) {
 }
 
 export async function mockCommunityMetadata(page: Page) {
-	await page.route('*/**/api/v1/communities/*/metadata', async (route) => {
+	await page.route('*/**/api/communities/*/metadata', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -359,7 +359,7 @@ export async function mockCommunityMetadata(page: Page) {
 }
 
 export async function mockCommunityThreadList(page: Page) {
-	await page.route('*/**/api/v1/communities/*/threads\\?*', async (route) => {
+	await page.route('*/**/api/communities/*/threads\\?*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -383,15 +383,15 @@ export async function mockCommunityThreadList(page: Page) {
 
 		const results = new Array(limit)
 			.fill(null)
-			.map((_, i) => `/api/v1/threads/${start + i + 1}`) as ResourceLink<'threads'>[];
+			.map((_, i) => `/api/threads/${start + i + 1}`) as ResourceLink<'threads'>[];
 
 		const json: Paginated<'threads'> = {
 			_links: {
 				prev:
 					start > 0
-						? `/api/v1/communities/${name}/threads?start=${Math.max(start - limit, 0)}&limit=${limit}`
+						? `/api/communities/${name}/threads?start=${Math.max(start - limit, 0)}&limit=${limit}`
 						: undefined,
-				next: `/api/v1/communities/${name}/threads?start=${start}&limit=${limit}`
+				next: `/api/communities/${name}/threads?start=${start}&limit=${limit}`
 			},
 			start,
 			limit,
@@ -404,7 +404,7 @@ export async function mockCommunityThreadList(page: Page) {
 }
 
 export async function mockCommunityArticleList(page: Page) {
-	await page.route('*/**/api/v1/communities/*/articles\\?*', async (route) => {
+	await page.route('*/**/api/communities/*/articles\\?*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -428,15 +428,15 @@ export async function mockCommunityArticleList(page: Page) {
 
 		const results = new Array(limit)
 			.fill(null)
-			.map((_, i) => `/api/v1/articles/${start + i + 1}`) as ResourceLink<'articles'>[];
+			.map((_, i) => `/api/articles/${start + i + 1}`) as ResourceLink<'articles'>[];
 
 		const json = {
 			_links: {
 				prev:
 					start > 0
-						? `/api/v1/communities/${name}/articles?start=${Math.max(start - limit, 0)}&limit=${limit}`
+						? `/api/communities/${name}/articles?start=${Math.max(start - limit, 0)}&limit=${limit}`
 						: undefined,
-				next: `/api/v1/communities/${name}/articles?start=${start}&limit=${limit}`
+				next: `/api/communities/${name}/articles?start=${start}&limit=${limit}`
 			},
 			start,
 			limit,
@@ -449,7 +449,7 @@ export async function mockCommunityArticleList(page: Page) {
 }
 
 export async function mockSubscriptionCheck(page: Page) {
-	await page.route('*/**/api/v1/communities/*/subscriptions', async (route) => {
+	await page.route('*/**/api/communities/*/subscriptions', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -459,15 +459,15 @@ export async function mockSubscriptionCheck(page: Page) {
 }
 
 export async function mockSearchThreads(page: Page) {
-	await page.route('*/**/api/v1/search/threads\\?*', async (route) => {
+	await page.route('*/**/api/search/threads\\?*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
 
 		const json: ResourceLink<'threads'>[] = [
-			'/api/v1/threads/1',
-			'/api/v1/threads/2',
-			'/api/v1/threads/3'
+			'/api/threads/1',
+			'/api/threads/2',
+			'/api/threads/3'
 		];
 
 		await route.fulfill({ json });
@@ -475,15 +475,15 @@ export async function mockSearchThreads(page: Page) {
 }
 
 export async function mockSearchUsers(page: Page) {
-	await page.route('*/**/api/v1/search/users\\?*', async (route) => {
+	await page.route('*/**/api/search/users\\?*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
 
 		const json: ResourceLink<'users'>[] = [
-			'/api/v1/users/user1',
-			'/api/v1/users/user2',
-			'/api/v1/users/user3'
+			'/api/users/user1',
+			'/api/users/user2',
+			'/api/users/user3'
 		];
 
 		await route.fulfill({ json });
@@ -491,7 +491,7 @@ export async function mockSearchUsers(page: Page) {
 }
 
 export async function mockReportList(page: Page) {
-	await page.route('*/**/api/v1/reports/*\\?*', async (route) => {
+	await page.route('*/**/api/reports/*\\?*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -516,15 +516,15 @@ export async function mockReportList(page: Page) {
 
 		const results = new Array(limit)
 			.fill(null)
-			.map((_, i) => `/api/v1/reports/${type}/${start + i + 1}`) as ResourceLink<'reports'>[];
+			.map((_, i) => `/api/reports/${type}/${start + i + 1}`) as ResourceLink<'reports'>[];
 
 		const json: Paginated<'reports'> = {
 			_links: {
 				prev:
 					start > 0
-						? `/api/v1/reports/${type}?start=${Math.max(start - limit, 0)}&limit=${limit}`
+						? `/api/reports/${type}?start=${Math.max(start - limit, 0)}&limit=${limit}`
 						: undefined,
-				next: `/api/v1/reports/${type}?start=${start}&limit=${limit}`
+				next: `/api/reports/${type}?start=${start}&limit=${limit}`
 			},
 			start,
 			limit,
@@ -537,7 +537,7 @@ export async function mockReportList(page: Page) {
 }
 
 export async function mockReports(page: Page) {
-	await page.route('*/**/api/v1/reports/*/*', async (route) => {
+	await page.route('*/**/api/reports/*/*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -552,8 +552,8 @@ export async function mockReports(page: Page) {
 			body: `Reason ${id}`,
 			status: 'open',
 			created_at: new Date().toISOString(),
-			user: '/api/v1/users/user',
-			resource: `/api/v1/${type}/1`
+			user: '/api/users/user',
+			resource: `/api/${type}/1`
 		};
 
 		await route.fulfill({ json });
@@ -561,7 +561,7 @@ export async function mockReports(page: Page) {
 }
 
 export async function mockAdminUserList(page: Page) {
-	await page.route('*/**/api/v1/admins/users\\?*', async (route) => {
+	await page.route('*/**/api/admins/users\\?*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -580,15 +580,15 @@ export async function mockAdminUserList(page: Page) {
 
 		const results = new Array(limit)
 			.fill(null)
-			.map((_, i) => `/api/v1/users/user${start + i + 1}`) as ResourceLink<'users'>[];
+			.map((_, i) => `/api/users/user${start + i + 1}`) as ResourceLink<'users'>[];
 
 		const json: Paginated<'users'> = {
 			_links: {
 				prev:
 					start > 0
-						? `/api/v1/admin/users?start=${Math.max(start - limit, 0)}&limit=${limit}`
+						? `/api/admin/users?start=${Math.max(start - limit, 0)}&limit=${limit}`
 						: undefined,
-				next: `/api/v1/admin/users?start=${start}&limit=${limit}`
+				next: `/api/admin/users?start=${start}&limit=${limit}`
 			},
 			start,
 			limit,

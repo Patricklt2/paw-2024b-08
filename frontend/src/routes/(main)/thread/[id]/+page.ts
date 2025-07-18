@@ -6,7 +6,7 @@ import { error } from '@sveltejs/kit';
 
 export const load = (async ({ params, fetch }) => {
 	try {
-		const thread = await request<Thread>(`/api/v1/threads/${params.id}`, fetch);
+		const thread = await request<Thread>(`/api/threads/${params.id}`, fetch);
 		return { thread };
 	} catch (e) {
 		if (e instanceof ApiError) {

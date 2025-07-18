@@ -23,8 +23,8 @@
 	async function handleAccept(report: API.Report) {
 		formData.append('status', 'approved');
 		try {
-			const response = await patch(`/api/v1/reports/${report.type}/${report.id}`, formData);
-            const hide = await del(`/api/v1/${report.type}/${(await resourceData).id}`);
+			const response = await patch(`/api/reports/${report.type}/${report.id}`, formData);
+            const hide = await del(`/api/${report.type}/${(await resourceData).id}`);
 
 			return {};
 		} catch (e) {
@@ -38,11 +38,11 @@
 	async function handleAcceptAndBlock(report: API.Report) {
 		formData.append('status', 'approved');
 		try {
-			const acceptReport = await patch(`/api/v1/reports/${report.type}/${report.id}`, formData);
-            const hide = await del(`/api/v1/${report.type}/${(await resourceData).id}`);
+			const acceptReport = await patch(`/api/reports/${report.type}/${report.id}`, formData);
+            const hide = await del(`/api/${report.type}/${(await resourceData).id}`);
 
 			const blockUser = await patch(
-				`/api/v1/admins/users/${(await userData).email.split('@')[0]}/block` as API.ResourceLink
+				`/api/admins/users/${(await userData).email.split('@')[0]}/block` as API.ResourceLink
 			);
 
 			return {};
@@ -57,7 +57,7 @@
 	async function handleReject(report: API.Report) {
 		formData.append('status', 'rejected');
 		try {
-			const response = await patch(`/api/v1/reports/${report.type}/${report.id}`, formData);
+			const response = await patch(`/api/reports/${report.type}/${report.id}`, formData);
 
 			return {};
 		} catch (e) {

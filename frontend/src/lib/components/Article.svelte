@@ -28,7 +28,7 @@
 
 	async function remove() {
 		try {
-			await del(`/api/v1/articles/${article?.id}`);
+			await del(`/api/articles/${article?.id}`);
 			await goto(`${base}?deleted`);
 		} catch (e) {
 			console.error(e);

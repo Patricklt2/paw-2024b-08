@@ -8,7 +8,7 @@ export const load = (async ({ params, fetch }) => {
 	const { name } = params;
 
 	try {
-		const community = await request<Community>(`/api/v1/communities/${name}`, fetch);
+		const community = await request<Community>(`/api/communities/${name}`, fetch);
 		return { community };
 	} catch (e) {
 		if (e instanceof ApiError) {

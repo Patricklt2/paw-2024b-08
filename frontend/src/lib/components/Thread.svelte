@@ -35,7 +35,7 @@
 
 	async function remove() {
 		try {
-			await del(`/api/v1/threads/${thread?.id}`);
+			await del(`/api/threads/${thread?.id}`);
 			await goto(`${base}?deleted`);
 		} catch (e) {
 			console.error(e);

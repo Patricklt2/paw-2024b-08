@@ -30,7 +30,7 @@
 
 	let user = $derived(request<API.User>(answer?.user ?? null));
 	let meta = $derived(request<API.AnswerMetadata>(answer?.meta ?? null));
-	let vote = $state(answer ? exists(`/api/v1/answers/${answer.id}/upvote`) : null);
+	let vote = $state(answer ? exists(`/api/answers/${answer.id}/upvote`) : null);
 
 	let error: string | null = $state(null);
 	async function upvote() {
@@ -38,7 +38,7 @@
 		vote = Promise.resolve(true);
 
 		try {
-			await put(`/api/v1/answers/${answer.id}/upvote`);
+			await put(`/api/answers/${answer.id}/upvote`);
 		} catch (e) {
 			console.error(e);
 			error = 'Failed to upvote answer';
@@ -51,7 +51,7 @@
 		vote = Promise.resolve(false);
 
 		try {
-			await del(`/api/v1/answers/${answer.id}/upvote`);
+			await del(`/api/answers/${answer.id}/upvote`);
 		} catch (e) {
 			console.error(e);
 			error = 'Failed to remove upvote';
@@ -63,7 +63,7 @@
 
 	async function remove() {
 		try {
-			await del(`/api/v1/answers/${answer?.id}`);
+			await del(`/api/answers/${answer?.id}`);
 			await goto(`${base}?deleted`);
 		} catch (e) {
 			console.error(e);

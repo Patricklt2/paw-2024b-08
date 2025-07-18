@@ -45,7 +45,7 @@
 	</div>
 	<div class="flex w-3/5 flex-col gap-4 *:h-auto">
 		{#key order}
-			<Pagination href="/api/v1/threads/" {filter} {order}>
+			<Pagination href="/api/threads/" {filter} {order}>
 				{#snippet loading()}
 					{#each { length: 5 }}
 						<Thread preview />

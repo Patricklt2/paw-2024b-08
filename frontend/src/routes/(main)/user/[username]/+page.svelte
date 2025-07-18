@@ -40,7 +40,7 @@
 		body.append('image', id);
 
 		try {
-			await patch(`/api/v1/users/${username}`, body);
+			await patch(`/api/users/${username}`, body);
 			success = true;
 		} catch (e) {
 			console.error(e);
@@ -55,7 +55,7 @@
 		const form = new FormData(html);
 
 		try {
-			await patch(`/api/v1/users/${username}`, form);
+			await patch(`/api/users/${username}`, form);
 			success = true;
 			changeLanguage(form.get('language') as 'es' | 'en');
 		} catch (e) {

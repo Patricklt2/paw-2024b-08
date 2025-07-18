@@ -31,7 +31,7 @@ export async function send(path: string, options?: RequestInit, fetch = window.f
 		url = new URL(path);
 	} catch (e) {
 		if (!(e instanceof TypeError)) throw e;
-		// Assume it's a relative path (/api/v1/...)
+		// Assume it's a relative path (/api/...)
 		url = new URL(base + path, PUBLIC_API_ORIGIN);
 	}
 
@@ -108,7 +108,7 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 	try {
 		// IMPORTANT! Never use send.auth here, as it will cause an infinite loop on revalidation
 		response = await send(
-			'/api/v1/users/login',
+			'/api/users/login',
 			{
 				method: 'POST',
 				headers: {
@@ -207,7 +207,7 @@ request.auth = async function <Resource = unknown>(
  */
 export async function create(type: Resources, payload: FormData, fetch = window.fetch) {
 	const response = await send.auth(
-		`/api/v1/${type}`,
+		`/api/${type}`,
 		{
 			method: 'POST',
 			body: payload
@@ -289,7 +289,7 @@ export async function exists(resource: ResourceLink, fetch = window.fetch) {
  */
 export async function current_user(fetch = window.fetch) {
 	if (!username) return null;
-	return request<User>(`/api/v1/users/${username}`, fetch);
+	return request<User>(`/api/users/${username}`, fetch);
 }
 
 /**

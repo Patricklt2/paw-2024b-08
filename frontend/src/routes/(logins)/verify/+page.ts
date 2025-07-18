@@ -17,7 +17,7 @@ export const load = (async ({ fetch, url }) => {
 
 	try {
 		await send(
-			'/api/v1/users/validate',
+			'/api/users/validate',
 			{
 				method: 'POST',
 				body
