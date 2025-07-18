@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.config;
+package ar.edu.itba.paw.webapp.config.filters;
 
 import org.springframework.lang.NonNull;
 import org.springframework.web.filter.OncePerRequestFilter;
