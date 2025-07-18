@@ -9,6 +9,7 @@
 	import { del, exists, put, request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
+	import { version } from '$app/environment';
 	import Options from './Options.svelte';
 
 	interface Params {
@@ -85,14 +86,22 @@
 			{#if correct || owner}
 				<div class="w-full">
 					{#if correct}
-						<img src="{base}/cached/ticks/solved.png" alt="Solved" class="mt-2 size-8" />
+						<img
+							src="{base}/cached/ticks/solved.png?v={version}"
+							alt="Solved"
+							class="mt-2 size-8"
+						/>
 					{:else if owner}
 						<button
 							onclick={() => oncorrect?.(answer.id)}
 							class="cursor-pointer"
 							title="Mark as correct"
 						>
-							<img src="{base}/cached/ticks/pending.png" alt="Pending" class="mt-2 size-8" />
+							<img
+								src="{base}/cached/ticks/pending.png?v={version}"
+								alt="Pending"
+								class="mt-2 size-8"
+							/>
 						</button>
 					{/if}
 				</div>

@@ -10,6 +10,8 @@ import type {
 	User
 } from '../src/lib/types/api';
 
+import { version } from '$app/environment';
+
 export async function mockImages(page: Page) {
 	await page.route('*/**/api/images/*', async (route) => {
 		if (route.request().method() !== 'GET') {
@@ -17,7 +19,7 @@ export async function mockImages(page: Page) {
 		}
 
 		await route.fulfill({
-			path: '../static/cached/favicon.png'
+			path: `../static/cached/favicon.png?v=${version}`
 		});
 	});
 }
