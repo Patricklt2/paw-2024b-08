@@ -2,6 +2,7 @@
 	import * as m from '$lib/paraglide/messages.js';
 	import { base } from '$app/paths';
 	import { form, onsubmit } from './form.svelte';
+	import { version } from '$app/environment';
 </script>
 
 <form
@@ -11,7 +12,7 @@
 >
 	<div class="flex w-1/4 flex-col items-center gap-2.5">
 		<a href={base}>
-			<img src="{base}/cached/logos/blue.png" alt="ITBA Exchange" />
+			<img src="{base}/cached/logos/blue.png?v={version}" alt="ITBA Exchange" />
 		</a>
 		<h2 class="text-3xl font-bold">
 			{m.login_title()}

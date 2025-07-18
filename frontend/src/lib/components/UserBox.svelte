@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { base } from '$app/paths';
+	import { version } from '$app/environment';
+
 	import type * as API from '$lib/types/api';
 
 	interface Params {
@@ -87,7 +89,7 @@
 
 			{#snippet laurel(rank: 'gold' | 'silver' | 'bronze')}
 				<img
-					src="{base}/cached/laurels/{rank}.png"
+					src="{base}/cached/laurels/{rank}.png?v={version}"
 					alt="{rank} user"
 					class="z-10 col-start-1 row-start-1 size-[110%] overflow-visible object-cover"
 				/>

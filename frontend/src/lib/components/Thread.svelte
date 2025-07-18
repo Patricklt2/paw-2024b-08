@@ -73,7 +73,7 @@
 			{:else}
 				<div class="flex gap-4">
 					<img
-						src="{base}/cached/ticks/{thread.correct ? 'solved' : 'pending'}.png"
+						src="{base}/cached/ticks/{thread.correct ? 'solved' : 'pending'}.png?v={version}"
 						alt={thread.correct ? 'Solved' : 'Pending'}
 						class="mt-2 size-8"
 					/>

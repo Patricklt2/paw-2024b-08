@@ -4,6 +4,7 @@
 	import * as m from '$lib/paraglide/messages.js';
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
+	import { version } from '$app/environment';
 	// @ts-ignore - SvelteKit fails to find the module, but it exists
 	import SearchIcon from '~icons/mdi/search';
 	import { current_user } from '$lib/modules/api.svelte';
@@ -38,7 +39,7 @@
 	<div class="flex h-full flex-col">
 		<div class="h-3/5">
 			<a href={base}>
-				<img src="{base}/cached/logos/white.png" alt="ITBA Exchange" class="h-full" />
+				<img src="{base}/cached/logos/white.png?v={version}" alt="ITBA Exchange" class="h-full" />
 			</a>
 		</div>
 		<div class="navbar-bottom mx-16 grid h-2/5 grid-flow-col">

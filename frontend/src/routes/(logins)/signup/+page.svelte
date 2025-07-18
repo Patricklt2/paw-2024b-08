@@ -3,6 +3,7 @@
 	import { base } from '$app/paths';
 	import { currentLanguage } from '$lib/modules/i18n.svelte';
 	import { form, onsubmit } from './form.svelte';
+	import { version } from '$app/environment';
 
 	let pswd = $state('');
 	let pswd2 = $state('');
@@ -20,7 +21,7 @@
 >
 	<div class="flex w-1/4 flex-col items-center gap-2.5">
 		<a href={base}>
-			<img src="{base}/cached/logos/blue.png" alt="ITBA Exchange" />
+			<img src="{base}/cached/logos/blue.png?v={version}" alt="ITBA Exchange" />
 		</a>
 		<h2 class="text-3xl font-bold">
 			{m.login_title()}
