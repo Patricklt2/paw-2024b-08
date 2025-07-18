@@ -30,7 +30,6 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.EmailValidationService;
 import ar.edu.itba.paw.services.UserService;
-import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.dto.input.UserDto;
 import ar.edu.itba.paw.webapp.dto.input.UserSettingsDto;
@@ -46,9 +45,6 @@ public class UsersController {
 
     @Autowired
     private EmailValidationService evs;
-
-    @Autowired
-    private JwtTokenUtil jwt;
 
     @Context
     private UriInfo uriInfo;
@@ -88,6 +84,27 @@ public class UsersController {
                 .entity(user.getUsername()).build();
     }
 
+    @POST
+    @Path("/{username}")
+    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Response validateUser(@PathParam("username") String username, @BeanParam @Valid ValidationDto form) {
+        final EmailValidation ev = evs.findByToken(form.getToken());
+
+        if (ev == null) {
+            throw new NotFoundException("Token");
+        }
+
+        final User user = ev.getUser();
+
+        if (!username.equals(user.getUsername())) {
+            throw new NotFoundException("Token");
+        }
+
+        us.verifyUser(user);
+
+        return Response.noContent().build();
+    }
+
     @PATCH
     @Path("/{username}")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -107,39 +124,5 @@ public class UsersController {
         }
 
         return Response.noContent().build();
-    }
-
-    @POST
-    @Path("/validate")
-    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Response validateUser(@BeanParam @Valid ValidationDto form) {
-        final EmailValidation ev = evs.findByToken(form.getToken());
-
-        if (ev == null) {
-            throw new NotFoundException("Token");
-        }
-
-        final User user = ev.getUser();
-
-        if (!form.getUser().equals(user.getUsername())) {
-            throw new NotFoundException("Token");
-        }
-
-        us.verifyUser(user);
-
-        return Response.noContent().build();
-    }
-
-    @POST
-    @Path("/login")
-    @Produces(MediaType.TEXT_PLAIN_VALUE)
-    public Response loginUser() {
-        final User user = us.getCurrentUser();
-
-        if (user == null) {
-            throw new NotFoundException("User");
-        }
-
-        return Response.ok(jwt.create(user)).build();
     }
 }

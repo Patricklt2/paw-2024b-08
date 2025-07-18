@@ -2,9 +2,11 @@ package ar.edu.itba.paw.webapp.controller;
 
 import java.util.List;
 
+import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Response;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,16 +27,9 @@ public class TagsController {
     @GET
     @Path("/")
     @Produces(MediaType.APPLICATION_JSON_VALUE)
-    public Response all() {
-        final List<String> tags = ts.getAll().stream().map(Tag::getTag).toList();
-        return Response.ok(new JsonStringArrayDto(tags)).cacheControl(new Cache().week()).build();
-    }
-
-    @GET
-    @Path("/trending")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
-    public Response trending() {
-        final List<String> tags = ts.getTrending().stream().map(Tag::getTag).toList();
+    public Response tags(@DefaultValue("") @QueryParam("trending") String trending) {
+        final List<String> tags = (trending.isEmpty() ? ts.getAll() : ts.getTrending())
+                .stream().map(Tag::getTag).toList();
         return Response.ok(new JsonStringArrayDto(tags)).cacheControl(new Cache().week()).build();
     }
 }

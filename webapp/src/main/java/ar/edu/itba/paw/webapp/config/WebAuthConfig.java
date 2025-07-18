@@ -90,67 +90,66 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     protected void configure(HttpSecurity http) throws Exception {
         http
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .headers(headers -> headers.cacheControl().disable())
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/users")
-                        .authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/users/login")
+                        .requestMatchers(HttpMethod.PATCH, "/api/users")
                         .authenticated()
 
-                        .requestMatchers(HttpMethod.POST, "/api/v1/images")
+                        .requestMatchers(HttpMethod.POST, "/api/sessions")
                         .authenticated()
 
-                        .requestMatchers(HttpMethod.POST, "/api/v1/threads")
+                        .requestMatchers(HttpMethod.POST, "/api/images")
                         .authenticated()
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/threads/{id}")
+
+                        .requestMatchers(HttpMethod.POST, "/api/threads")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/api/threads/{id}")
                         .access(ad::ownsThread)
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/threads/{id}")
+                        .requestMatchers(HttpMethod.DELETE, "/api/threads/{id}")
                         .access(ad::ownsThread)
 
-                        .requestMatchers(HttpMethod.POST, "/api/v1/answers")
+                        .requestMatchers(HttpMethod.POST, "/api/answers")
                         .authenticated()
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/answers/{id}")
+                        .requestMatchers(HttpMethod.DELETE, "/api/answers/{id}")
                         .access(ad::ownsAnswer)
-                        .requestMatchers(HttpMethod.POST, "/api/v1/answers/{id}/answers")
+                        .requestMatchers(HttpMethod.POST, "/api/answers/{id}/answers")
                         .access(ad::ownsAnswer)
 
-                        .requestMatchers("/api/v1/answers/{id}/upvote")
+                        .requestMatchers("/api/answers/{id}/upvote")
                         .authenticated()
 
-                        .requestMatchers(HttpMethod.POST, "/api/v1/articles")
+                        .requestMatchers(HttpMethod.POST, "/api/articles")
                         .authenticated()
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/articles/{id}")
+                        .requestMatchers(HttpMethod.DELETE, "/api/articles/{id}")
                         .access(ad::ownsArticle)
 
-                        .requestMatchers(HttpMethod.POST, "/api/v1/communities")
-                        .hasAuthority(Roles.Type.ADMIN.toString())
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/communities/{id}")
+                        .requestMatchers(HttpMethod.POST, "/api/communities")
                         .hasAuthority(Roles.Type.ADMIN.toString())
 
-                        .requestMatchers("/api/v1/communities/{name}/subscriptions")
+                        .requestMatchers("/api/communities/{name}/subscriptions")
                         .authenticated()
 
-                        .requestMatchers(HttpMethod.GET, "/api/v1/search/users")
+                        .requestMatchers(HttpMethod.GET, "/api/search/users")
                         .hasAuthority(Roles.Type.ADMIN.toString())
 
-                        .requestMatchers(HttpMethod.POST, "/api/v1/reports/{type}")
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/reports/threads",
+                                "/api/reports/answers",
+                                "/api/reports/articles")
                         .authenticated()
-
-                        .requestMatchers("/api/v1/reports/*")
+                        .requestMatchers(HttpMethod.GET, "/api/reports/**")
+                        .hasAuthority(Roles.Type.ADMIN.toString())
+                        .requestMatchers(HttpMethod.PATCH, "/api/reports/**")
                         .hasAuthority(Roles.Type.ADMIN.toString())
 
-                        .requestMatchers("/api/v1/admins/*")
+                        .requestMatchers("/api/admins/**")
                         .hasAuthority(Roles.Type.ADMIN.toString())
 
                         .requestMatchers(HttpMethod.DELETE,
-                                "/api/v1/threads/{id}",
-                                "/api/v1/answers/{id}",
-                                "/api/v1/articles/{id}",
-                                "/api/v1/communities/{id}")
-                        .hasAuthority(Roles.Type.ADMIN.toString())
-
-                // .requestMatchers(HttpMethod.POST, "/api/v1/threads/*/answers")
-                )
+                                "/api/threads/{id}",
+                                "/api/answers/{id}",
+                                "/api/articles/{id}",
+                                "/api/communities/{id}")
+                        .hasAuthority(Roles.Type.ADMIN.toString()))
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(new UnauthorizedRequestHandler())
                         .accessDeniedHandler(new ForbiddenRequestHandler()))

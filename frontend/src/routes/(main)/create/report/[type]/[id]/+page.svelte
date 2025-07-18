@@ -22,7 +22,7 @@
 
 <form {onsubmit} class="flex w-full flex-col items-center gap-4 px-32 py-8">
 	<div class="h-96 w-full">
-		<input type="text" placeholder="Report" />
+		<input type="text" name="body" placeholder="Report" />
 	</div>
 	<input
 		type="submit"

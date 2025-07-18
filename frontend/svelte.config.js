@@ -30,6 +30,9 @@ const config = {
 		}),
 		paths: {
 			base: '/paw-2024b-08'
+		},
+		version: {
+			name: (+Date.now()).toString(36)
 		}
 	}
 };

@@ -97,12 +97,12 @@
   </servlet>
   <servlet-mapping>
     <servlet-name>jersey-servlet</servlet-name>
-    <url-pattern>/api/v1/*</url-pattern>
+    <url-pattern>/api/*</url-pattern>
   </servlet-mapping>
 
   <filter>
     <filter-name>StaticCacheFilter</filter-name>
-    <filter-class>ar.edu.itba.paw.webapp.config.StaticCacheFilter</filter-class>
+    <filter-class>ar.edu.itba.paw.webapp.config.filters.StaticCacheFilter</filter-class>
   </filter>
   <filter-mapping>
     <filter-name>StaticCacheFilter</filter-name>
@@ -133,7 +133,7 @@
 
   <servlet>
     <servlet-name>spa</servlet-name>
-    <jsp-file>/index.html</jsp-file>
+    <servlet-class>ar.edu.itba.paw.webapp.config.servlets.SpaServlet</servlet-class>
   </servlet>
   <servlet-mapping>
     <servlet-name>spa</servlet-name>

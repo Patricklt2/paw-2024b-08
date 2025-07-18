@@ -54,27 +54,27 @@
 	"community_articles": "Artículos",
 	"community_create_article": "Escribe un artículo",
 
-	"community_chip_followers": {
+	"community_chip_followers": [{
 		"match": {
 			"count=0": "Sin seguidores",
 			"count=1": "1 seguidor",
 			"count=*": "{count} seguidores"
 		}
-	},
-	"community_chip_threads": {
+	}],
+	"community_chip_threads": [{
 		"match": {
 			"count=0": "Sin preguntas",
 			"count=1": "1 pregunta",
 			"count=*": "{count} preguntas"
 		}
-	},
-	"community_chip_articles": {
+	}],
+	"community_chip_articles": [{
 		"match": {
 			"count=0": "Sin artículos",
 			"count=1": "1 artículo",
 			"count=*": "{count} artículos"
 		}
-	},
+	}],
 
 	"profile_title": "Mi perfil",
 	"profile_content": "Contenido",
@@ -137,12 +137,12 @@
 	"create_image": "Foto",
 	"create_button": "Crear",
 
-	"languages": {
+	"languages": [{
 		"match": {
 			"lang=en": "Inglés",
 			"lang=es": "Español"
 		}
-	},
+	}],
 
 	"pagination_empty": "Esto está vacío, no hay nada para ver",
 
@@ -152,7 +152,7 @@
 	"errors_404": "No pudimos encontrar lo que buscabas",
 	"errors_500": "Algo salió mal, probá de nuevo más tarde",
 
-	"tags": {
+	"tags": [{
 		"match": {
 			"tag=12.09": "Química",
 			"tag=12.83": "Seguridad Ocupacional",
@@ -207,5 +207,5 @@
 			"tag=Y4": "4to Año",
 			"tag=Y5": "5to Año"
 		}
-	}
+	}]
 }

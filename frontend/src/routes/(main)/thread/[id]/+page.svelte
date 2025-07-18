@@ -46,7 +46,7 @@
 	<div class="flex w-full flex-col gap-4 *:h-fit">
 		{@render inception('threads', thread.id)}
 		{#snippet inception(parent: 'threads' | 'answers', id: number, depth: number = 1)}
-			<Pagination href="/api/v1/{parent}/{id}/answers">
+			<Pagination href="/api/{parent}/{id}/answers">
 				{#snippet loading()}
 					{#each { length: 5 }}
 						<Answer />

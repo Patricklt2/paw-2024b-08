@@ -1,5 +1,6 @@
 export type Resources =
 	| 'users'
+	| 'sessions'
 	| 'threads'
 	| 'answers'
 	| 'articles'
@@ -13,7 +14,7 @@ export type Languages = 'es' | 'en';
 export type ResourceLink<
 	Type extends Resources = Resources,
 	ID extends string = string
-> = `${string}/api/v1/${Type}/${ID}`;
+> = `${string}/api/${Type}/${ID}`;
 
 export type Paginated<Type extends Resources> = {
 	_links: {

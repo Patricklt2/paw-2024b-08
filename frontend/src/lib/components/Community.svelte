@@ -31,7 +31,7 @@
 		if (!community) return null;
 
 		try {
-			await send.auth(`/api/v1/communities/${community.name}/subscriptions`);
+			await send.auth(`/api/communities/${community.name}/subscriptions`);
 		} catch (error) {
 			if (!(error instanceof ApiError)) throw error;
 			if (error.status === 404 || error.status === 401) return false;

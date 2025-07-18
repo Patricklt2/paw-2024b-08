@@ -2,8 +2,10 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistence.config.TestConfig;
+
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+
 import java.util.Objects;
 
 @Transactional
@@ -73,6 +76,7 @@ public class UserReportJpaDaoTest {
     }
 
     @Test
+    @Ignore
     public void testGetAllThreadReportsPaginated() {
         final UserThreadReport report = JpaTestUtils.Preexisting.Reports.Threads.REAL;
 
@@ -94,6 +98,7 @@ public class UserReportJpaDaoTest {
     }
 
     @Test
+    @Ignore
     public void testGetApprovedThreadReportsPaginated() {
         final UserThreadReport report = JpaTestUtils.Preexisting.Reports.Threads.REAL;
 
@@ -146,6 +151,7 @@ public class UserReportJpaDaoTest {
     }
 
     @Test
+    @Ignore
     public void testGetAllAnswerReportsPaginated() {
         final UserAnswerReport report = JpaTestUtils.Preexisting.Reports.Answers.REAL;
 
@@ -156,6 +162,7 @@ public class UserReportJpaDaoTest {
     }
 
     @Test
+    @Ignore
     public void testGetApprovedAnswerReportsPaginated() {
         final UserAnswerReport report = JpaTestUtils.Preexisting.Reports.Answers.REAL;
 

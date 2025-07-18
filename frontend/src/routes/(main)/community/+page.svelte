@@ -14,7 +14,7 @@
 <div class="flex w-full justify-center py-8">
 	<div class="w-1/6"></div>
 	<div class="flex w-2/3 flex-col items-center gap-4">
-		<Pagination href="/api/v1/communities/">
+		<Pagination href="/api/communities/">
 			{#snippet loading()}
 				{#each { length: 10 }}
 					<div class="h-[20vh] w-full">

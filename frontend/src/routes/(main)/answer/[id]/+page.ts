@@ -8,7 +8,7 @@ import { base } from '$app/paths';
 export const load = (async ({ fetch, params }) => {
 	let id: number;
 	try {
-		const answer = await request<Answer>(`/api/v1/answers/${params.id}`, fetch);
+		const answer = await request<Answer>(`/api/answers/${params.id}`, fetch);
 		const thread = await request<Thread>(answer.parent, fetch);
 		id = thread.id;
 	} catch (e) {

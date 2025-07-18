@@ -13,7 +13,7 @@
 	async function toggleBlock(user: API.User) {
 		try {
 			const response = await patch(
-				`/api/v1/admins/users/${user.email.split('@')[0]}/block` as ResourceLink
+				`/api/admins/users/${user.email.split('@')[0]}/block` as ResourceLink
 			);
 
 			return {
@@ -33,7 +33,7 @@
 	async function toggleAdmin(user: API.User) {
 		try {
 			const response = await patch(
-				`/api/v1/admins/users/${user.email.split('@')[0]}/admin` as ResourceLink
+				`/api/admins/users/${user.email.split('@')[0]}/admin` as ResourceLink
 			);
 
 			return {
@@ -157,7 +157,7 @@
 					<h1>{m.admin_no_users()}</h1>
 				{/each}
 			{:else}
-				<Pagination href={'/api/v1/admins/users/' as API.ResourceLink} limit={15}>
+				<Pagination href={'/api/admins/users/' as API.ResourceLink} limit={15} auth>
 					{#snippet loading()}
 						{#each { length: 5 }}
 							<UserBox position="right" />

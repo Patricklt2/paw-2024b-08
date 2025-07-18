@@ -54,27 +54,27 @@
 	"community_articles": "Articles",
 	"community_create_article": "Create an article",
 
-	"community_chip_followers": {
+	"community_chip_followers": [{
 		"match": {
 			"count=0": "No followers",
 			"count=1": "1 follower",
 			"count=*": "{count} followers"
 		}
-	},
-	"community_chip_threads": {
+	}],
+	"community_chip_threads": [{
 		"match": {
 			"count=0": "No threads",
 			"count=1": "1 thread",
 			"count=*": "{count} threads"
 		}
-	},
-	"community_chip_articles": {
+	}],
+	"community_chip_articles": [{
 		"match": {
 			"count=0": "No articles",
 			"count=1": "1 article",
 			"count=*": "{count} articles"
 		}
-	},
+	}],
 
 	"profile_title": "My profile",
 	"profile_content": "Content",
@@ -137,12 +137,12 @@
 	"create_image": "Image",
 	"create_button": "Create",
 
-	"languages": {
+	"languages": [{
 		"match": {
 			"lang=en": "English",
 			"lang=es": "Spanish"
 		}
-	},
+	}],
 
 	"pagination_empty": "This is empty, there's nothing to see here",
 
@@ -152,7 +152,7 @@
 	"errors_404": "We couldn't find what you were looking for",
 	"errors_500": "Something went wrong, try again later",
 
-	"tags": {
+	"tags": [{
 		"match": {
 			"tag=12.09": "Chemistry",
 			"tag=12.83": "Occupational Safety",
@@ -207,5 +207,5 @@
 			"tag=Y4": "4th Year",
 			"tag=Y5": "5th Year"
 		}
-	}
+	}]
 }

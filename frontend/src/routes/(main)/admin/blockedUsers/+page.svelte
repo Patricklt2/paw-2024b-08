@@ -10,7 +10,7 @@
 	async function toggleBlock(user: API.User) {
 		try {
 			const response = await patch(
-				`/api/v1/admins/users/${user.email.split('@')[0]}/block` as API.ResourceLink
+				`/api/admins/users/${user.email.split('@')[0]}/block` as API.ResourceLink
 			);
 
 			return {
@@ -35,7 +35,12 @@
 		<h1 class="text-2xl font-bold text-black">{m.admin_blocked_U()}</h1>
 	</div>
 	<div class="flex size-full flex-col gap-y-1 p-4">
-		<Pagination href={'/api/v1/admins/users/' as API.ResourceLink} limit={15} filter={['blocked']}>
+		<Pagination
+			href={'/api/admins/users/' as API.ResourceLink}
+			limit={15}
+			filter={['blocked']}
+			auth
+		>
 			{#snippet loading()}
 				{#each { length: 5 }}
 					<UserBox position="right" />

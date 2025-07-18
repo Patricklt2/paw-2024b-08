@@ -23,7 +23,7 @@
 	async function handleUnblock(report: API.Report) {
 		formData.append('status', 'rejected');
 		try {
-			const response = await patch(`/api/v1/reports/${report.type}/${report.id}`, formData);
+			const response = await patch(`/api/reports/${report.type}/${report.id}`, formData);
 			return {};
 		} catch (e) {
 			if (e instanceof ApiError) {

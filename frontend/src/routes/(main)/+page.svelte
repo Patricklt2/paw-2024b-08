@@ -44,7 +44,7 @@
 	</div>
 	<div class="flex w-3/5 flex-col gap-4">
 		{#key order}
-			<Pagination href="/api/v1/threads/" {order}>
+			<Pagination href="/api/threads/" {order}>
 				{#snippet loading()}
 					{#each { length: 5 }}
 						<Thread preview />
@@ -77,7 +77,7 @@
 				{m.landing_tags_trending()}
 			</h3>
 			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4">
-				{#await request<{ results: string[] }>('/api/v1/tags/trending' as API.ResourceLink)}
+				{#await request<{ results: string[] }>('/api/tags/?trending=1' as API.ResourceLink)}
 					{#each { length: 10 }}
 						<Tag />
 					{/each}
@@ -106,7 +106,7 @@
 					</a>
 				{/snippet}
 
-				{#await request<{ results: API.ResourceLink<'users'>[] }>('/api/v1/users/')}
+				{#await request<{ results: API.ResourceLink<'users'>[] }>('/api/users/')}
 					{#each { length: 3 }}
 						{@render user()}
 					{/each}
