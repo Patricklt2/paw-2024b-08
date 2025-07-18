@@ -11,7 +11,7 @@ import java.io.*;
 public class SpaServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        InputStream in = getServletContext().getResourceAsStream("/index.html");
+        final InputStream in = getServletContext().getResourceAsStream("/index.html");
 
         if (in == null) {
             response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "index.html not found");
@@ -20,7 +20,7 @@ public class SpaServlet extends HttpServlet {
 
         response.setContentType("text/html");
 
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(in));
+        try (final BufferedReader reader = new BufferedReader(new InputStreamReader(in));
                 PrintWriter out = response.getWriter()) {
             String line;
             while ((line = reader.readLine()) != null) {
