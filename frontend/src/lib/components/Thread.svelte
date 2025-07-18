@@ -4,13 +4,13 @@
 	import Tag from './Tag.svelte';
 	import UserBox from './UserBox.svelte';
 	import Markdown from './Markdown.svelte';
-
-	import { del, request } from '$lib/modules/api.svelte';
-	import { base } from '$app/paths';
+	import Options from './Options.svelte';
 
 	import * as m from '$lib/paraglide/messages.js';
+	import { del, request } from '$lib/modules/api.svelte';
+	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import Options from './Options.svelte';
+	import { version } from '$app/environment';
 
 	interface Params {
 		/** Whether to show a preview of the thread (shorter body and linked) */

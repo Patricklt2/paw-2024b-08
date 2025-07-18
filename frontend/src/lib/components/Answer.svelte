@@ -4,13 +4,13 @@
 	import Toast from './Toast.svelte';
 	import UserBox from './UserBox.svelte';
 	import Markdown from './Markdown.svelte';
+	import Options from './Options.svelte';
 
 	import * as m from '$lib/paraglide/messages.js';
 	import { del, exists, put, request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { version } from '$app/environment';
-	import Options from './Options.svelte';
 
 	interface Params {
 		/** Whether the answer is correct (defaults to false) */
