@@ -90,9 +90,7 @@ export async function mockThreadList(page: Page) {
 		const json: Paginated<'threads'> = {
 			_links: {
 				prev:
-					start > 0
-						? `/api/threads?start=${Math.max(start - limit, 0)}&limit=${limit}`
-						: undefined,
+					start > 0 ? `/api/threads?start=${Math.max(start - limit, 0)}&limit=${limit}` : undefined,
 				next: `/api/threads?start=${start}&limit=${limit}`
 			},
 			start,
@@ -169,9 +167,7 @@ export async function mockThreadAnswers(page: Page) {
 		const json: Paginated<'answers'> = {
 			_links: {
 				prev:
-					start > 0
-						? `/api/answers?start=${Math.max(start - limit, 0)}&limit=${limit}`
-						: undefined,
+					start > 0 ? `/api/answers?start=${Math.max(start - limit, 0)}&limit=${limit}` : undefined,
 				next: `/api/answers?start=${start}&limit=${limit}`
 			},
 			start,
@@ -245,9 +241,7 @@ export async function mockAnswerAnswers(page: Page) {
 		const json: Paginated<'answers'> = {
 			_links: {
 				prev:
-					start > 0
-						? `/api/answers?start=${Math.max(start - limit, 0)}&limit=${limit}`
-						: undefined,
+					start > 0 ? `/api/answers?start=${Math.max(start - limit, 0)}&limit=${limit}` : undefined,
 				next: `/api/answers?start=${start}&limit=${limit}`
 			},
 			start,
@@ -465,11 +459,7 @@ export async function mockSearchThreads(page: Page) {
 			throw new Error('Unexpected request method');
 		}
 
-		const json: ResourceLink<'threads'>[] = [
-			'/api/threads/1',
-			'/api/threads/2',
-			'/api/threads/3'
-		];
+		const json: ResourceLink<'threads'>[] = ['/api/threads/1', '/api/threads/2', '/api/threads/3'];
 
 		await route.fulfill({ json });
 	});
