@@ -133,7 +133,7 @@
 
   <servlet>
     <servlet-name>spa</servlet-name>
-    <jsp-file>/index.html</jsp-file>
+    <servlet-class>ar.edu.itba.paw.webapp.config.servlets.SpaServlet</servlet-class>
   </servlet>
   <servlet-mapping>
     <servlet-name>spa</servlet-name>
