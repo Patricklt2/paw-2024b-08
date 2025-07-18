@@ -24,6 +24,7 @@ import org.springframework.stereotype.Component;
 import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.ImageService;
+import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.dto.input.ImageDto;
 
 @Component
@@ -51,7 +52,10 @@ public class ImagesController {
         }
 
         // Any value in lastModified will do, as long as it's not null
-        return Response.ok(new ByteArrayInputStream(image.getContent())).lastModified(new Date()).build();
+        return Response.ok(new ByteArrayInputStream(image.getContent()))
+                .lastModified(new Date())
+                .cacheControl(new Cache().day())
+                .build();
     }
 
     @POST
