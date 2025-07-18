@@ -1,5 +1,6 @@
 export type Resources =
 	| 'users'
+	| 'sessions'
 	| 'threads'
 	| 'answers'
 	| 'articles'

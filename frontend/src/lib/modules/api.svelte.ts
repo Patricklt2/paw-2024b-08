@@ -108,7 +108,7 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 	try {
 		// IMPORTANT! Never use send.auth here, as it will cause an infinite loop on revalidation
 		response = await send(
-			'/api/users/login',
+			'/api/sessions',
 			{
 				method: 'POST',
 				headers: {

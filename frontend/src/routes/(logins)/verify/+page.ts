@@ -12,12 +12,11 @@ export const load = (async ({ fetch, url }) => {
 	}
 
 	const body = new FormData();
-	body.append('user', user);
 	body.append('token', token);
 
 	try {
 		await send(
-			'/api/users/validate',
+			`/api/users/${user}`,
 			{
 				method: 'POST',
 				body

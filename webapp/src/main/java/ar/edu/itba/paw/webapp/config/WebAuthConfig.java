@@ -93,7 +93,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.PATCH, "/api/users")
                         .authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/users/login")
+
+                        .requestMatchers(HttpMethod.POST, "/api/sessions")
                         .authenticated()
 
                         .requestMatchers(HttpMethod.POST, "/api/images")

@@ -11,8 +11,4 @@ public class ValidationDto {
     @NotBlank
     @FormDataParam("token")
     private String token;
-
-    @NotBlank
-    @FormDataParam("user")
-    private String user;
 }
