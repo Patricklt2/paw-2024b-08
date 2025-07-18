@@ -198,6 +198,7 @@ export async function mockAnswers(page: Page) {
 			created_at: new Date().toISOString(),
 			meta: `/api/answers/${id}/metadata`,
 			user: '/api/users/user',
+			parent: '/api/threads/1',
 			images: []
 		};
 
