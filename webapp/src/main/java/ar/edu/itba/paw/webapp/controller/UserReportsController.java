@@ -38,6 +38,7 @@ import ar.edu.itba.paw.services.UserReportsService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
+import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.input.ReportDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonPaginationDto;
@@ -84,7 +85,7 @@ public class UserReportsController {
             default -> rs.getAllThreadReportsPaginated(page.getStart(), page.getLimit());
         };
 
-        return Response.ok(new JsonPaginationDto<>(reports, generator(uriInfo), uriInfo)).build();
+        return PaginatedResponse.ok(reports, generator(uriInfo), uriInfo).build();
     }
 
     @GET
@@ -154,7 +155,7 @@ public class UserReportsController {
             default -> rs.getAllAnswerReportsPaginated(page.getStart(), page.getLimit());
         };
 
-        return Response.ok(new JsonPaginationDto<>(reports, generator(uriInfo), uriInfo)).build();
+        return PaginatedResponse.ok(reports, generator(uriInfo), uriInfo).build();
     }
 
     @GET
@@ -224,7 +225,7 @@ public class UserReportsController {
             default -> rs.getAllArticleReportsPaginated(page.getStart(), page.getLimit());
         };
 
-        return Response.ok(new JsonPaginationDto<>(reports, generator(uriInfo), uriInfo)).build();
+        return PaginatedResponse.ok(reports, generator(uriInfo), uriInfo).build();
     }
 
     @GET

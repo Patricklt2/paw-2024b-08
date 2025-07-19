@@ -33,6 +33,7 @@ import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
+import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.input.UserAnswerDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonPaginationDto;
@@ -115,7 +116,7 @@ public class UserAnswersController {
                 .path("answers")
                 .path(a.getId().toString()).build();
 
-        return Response.ok(new JsonPaginationDto<>(answers, generator, uriInfo)).build();
+        return PaginatedResponse.ok(answers, generator, uriInfo).build();
     }
 
     @POST

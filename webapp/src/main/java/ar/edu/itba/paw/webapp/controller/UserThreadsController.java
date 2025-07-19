@@ -34,6 +34,7 @@ import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
+import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.input.UserThreadDto;
 import ar.edu.itba.paw.webapp.dto.input.UserThreadSettingsDto;
@@ -113,7 +114,7 @@ public class UserThreadsController {
                 .path(t.getId().toString())
                 .build();
 
-        return Response.ok(new JsonPaginationDto<>(threads, generator, uriInfo)).build();
+        return PaginatedResponse.ok(threads, generator, uriInfo).build();
     }
 
     @GET
@@ -232,6 +233,6 @@ public class UserThreadsController {
                 .path(a.getId().toString())
                 .build();
 
-        return Response.ok(new JsonPaginationDto<>(answers, generator, uriInfo)).build();
+        return PaginatedResponse.ok(answers, generator, uriInfo).build();
     }
 }

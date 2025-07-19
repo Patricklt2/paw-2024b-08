@@ -32,6 +32,7 @@ import ar.edu.itba.paw.services.UserArticleService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
+import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.CommunityDto;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonCommunityDto;
@@ -66,7 +67,7 @@ public class CommunitiesController {
                 .path(c.getCommunity())
                 .build();
 
-        return Response.ok(new JsonPaginationDto<>(community, generator, uriInfo)).cacheControl(new Cache().day())
+        return PaginatedResponse.ok(community, generator, uriInfo).cacheControl(new Cache().day())
                 .build();
     }
 
@@ -158,7 +159,7 @@ public class CommunitiesController {
                 .path(t.getId().toString())
                 .build();
 
-        return Response.ok(new JsonPaginationDto<>(threads, generator, uriInfo)).build();
+        return PaginatedResponse.ok(threads, generator, uriInfo).build();
     }
 
     @GET
@@ -184,7 +185,7 @@ public class CommunitiesController {
                 .path(t.getId().toString())
                 .build();
 
-        return Response.ok(new JsonPaginationDto<>(articles, generator, uriInfo)).build();
+        return PaginatedResponse.ok(articles, generator, uriInfo).build();
     }
 
     @GET
