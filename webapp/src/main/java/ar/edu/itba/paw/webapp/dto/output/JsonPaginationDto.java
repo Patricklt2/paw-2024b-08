@@ -14,8 +14,6 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class JsonPaginationDto<T> {
-    private int start;
-    private int limit;
     private long size;
     private List<URI> results;
 
@@ -25,8 +23,6 @@ public class JsonPaginationDto<T> {
     }
 
     public JsonPaginationDto(final Pagination<T> pagination, final URIGenerator<T> generator) {
-        this.start = pagination.getStart();
-        this.limit = pagination.getLimit();
         this.size = pagination.getContent().size();
         this.results = pagination.getContent().stream().map(generator::identify).toList();
     }

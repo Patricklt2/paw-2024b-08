@@ -21,8 +21,6 @@ export type Paginated<Type extends Resources> = {
 		prev?: string;
 		next?: string;
 	};
-	start: number;
-	limit: number;
 	size: number;
 	results: ResourceLink<Type>[];
 };
