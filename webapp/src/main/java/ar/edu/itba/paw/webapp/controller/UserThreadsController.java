@@ -24,10 +24,12 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Pagination;
+import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
+import ar.edu.itba.paw.services.TagService;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
@@ -51,6 +53,9 @@ public class UserThreadsController {
     @Autowired
     private UserService us;
 
+    @Autowired
+    private TagService tas;
+
     @Context
     private UriInfo uriInfo;
 
@@ -58,35 +63,50 @@ public class UserThreadsController {
     @Path("/")
     public Response list(
             @BeanParam @Valid final PaginationDto page,
-            @QueryParam("filter") final String username,
+            @DefaultValue("") @QueryParam("search") String search,
+            @QueryParam("filter") List<String> tl,
+            @QueryParam("user") final String username,
             @DefaultValue("_") @QueryParam("order") final String order) {
         final Pagination<UserThread> threads;
-        if (username != null) {
-            final User user = us.findByUsername(username);
 
-            if (user == null) {
-                throw new NotFoundException("User");
+        final List<Tag> tags = tas.getTags(tl);
+
+        if (search.isEmpty() && tags.isEmpty()) {
+            if (username != null) {
+                final User user = us.findByUsername(username);
+
+                if (user == null) {
+                    throw new NotFoundException("User");
+                }
+
+                threads = switch (order) {
+                    case "newer" -> ts.findByUserPaginatedCreatedAtDesc(user, page.getStart(), page.getLimit());
+                    case "older" -> ts.findByUserPaginatedCreatedAtAsc(user, page.getStart(), page.getLimit());
+                    case "most_answers" ->
+                        ts.findByUserPaginatedAnswerCountDesc(user, page.getStart(), page.getLimit());
+                    case "least_answers" ->
+                        ts.findByUserPaginatedAnswerCountAsc(user, page.getStart(), page.getLimit());
+                    default -> ts.findByUserPaginatedTrending(user, page.getStart(), page.getLimit());
+                };
+            } else {
+                threads = switch (order) {
+                    case "newer" -> ts.getPaginatedCreatedAtDesc(page.getStart(), page.getLimit());
+                    case "older" -> ts.getPaginatedCreatedAtAsc(page.getStart(), page.getLimit());
+                    case "most_answers" ->
+                        ts.getPaginatedAnswerCountDesc(page.getStart(), page.getLimit());
+                    case "least_answers" ->
+                        ts.getPaginatedAnswerCountAsc(page.getStart(), page.getLimit());
+                    default -> ts.getPaginatedTrending(page.getStart(), page.getLimit());
+                };
             }
-
-            threads = switch (order) {
-                case "newer" -> ts.findByUserPaginatedCreatedAtDesc(user, page.getStart(), page.getLimit());
-                case "older" -> ts.findByUserPaginatedCreatedAtAsc(user, page.getStart(), page.getLimit());
-                case "most_answers" ->
-                    ts.findByUserPaginatedAnswerCountDesc(user, page.getStart(), page.getLimit());
-                case "least_answers" ->
-                    ts.findByUserPaginatedAnswerCountAsc(user, page.getStart(), page.getLimit());
-                default -> ts.findByUserPaginatedTrending(user, page.getStart(), page.getLimit());
-            };
+        } else if (search.isEmpty()) {
+            threads = ts.findByTagsPaginatedCreatedAtDesc(tags, page.getStart(), page.getLimit());
         } else {
-            threads = switch (order) {
-                case "newer" -> ts.getPaginatedCreatedAtDesc(page.getStart(), page.getLimit());
-                case "older" -> ts.getPaginatedCreatedAtAsc(page.getStart(), page.getLimit());
-                case "most_answers" ->
-                    ts.getPaginatedAnswerCountDesc(page.getStart(), page.getLimit());
-                case "least_answers" ->
-                    ts.getPaginatedAnswerCountAsc(page.getStart(), page.getLimit());
-                default -> ts.getPaginatedTrending(page.getStart(), page.getLimit());
-            };
+            final List<UserThread> results = tags.isEmpty()
+                    ? ts.searchByText(search, false)
+                    : ts.searchByTextAndTags(search, tags, false);
+
+            threads = new Pagination<>(results, 0, results.size() + 1, results.size());
         }
 
         final JsonPaginationDto.URIGenerator<UserThread> generator = t -> uriInfo.getAbsolutePathBuilder()

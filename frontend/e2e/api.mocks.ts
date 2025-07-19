@@ -455,8 +455,11 @@ export async function mockSubscriptionCheck(page: Page) {
 	});
 }
 
+/**
+ * @deprecated The search feature was merged into the /threads endpoint.
+ */
 export async function mockSearchThreads(page: Page) {
-	await page.route('*/**/api/search/threads\\?*', async (route) => {
+	await page.route('*/**/api/threads\\?*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -467,6 +470,9 @@ export async function mockSearchThreads(page: Page) {
 	});
 }
 
+/**
+ * @deprecated The search feature was merged into the /admins/users endpoint.
+ */
 export async function mockSearchUsers(page: Page) {
 	await page.route('*/**/api/search/users\\?*', async (route) => {
 		if (route.request().method() !== 'GET') {

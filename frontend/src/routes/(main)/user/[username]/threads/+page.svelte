@@ -12,7 +12,7 @@
 
 	let { data }: PageProps = $props();
 
-	const filter = $derived([data.user.email.split('@')[0]!]);
+	const user = $derived(data.user.email.split('@')[0]!);
 
 	const orders = [
 		['trending', m.landing_order_trending()],
@@ -45,7 +45,7 @@
 	</div>
 	<div class="flex w-3/5 flex-col gap-4 *:h-auto">
 		{#key order}
-			<Pagination href="/api/threads/" {filter} {order}>
+			<Pagination href="/api/threads/" params={{ user }} {order}>
 				{#snippet loading()}
 					{#each { length: 5 }}
 						<Thread preview />

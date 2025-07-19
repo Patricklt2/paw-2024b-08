@@ -1,5 +1,8 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import java.net.URI;
+import java.util.List;
+
 import javax.validation.Valid;
 import javax.ws.rs.BeanParam;
 import javax.ws.rs.Consumes;
@@ -24,6 +27,7 @@ import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonPaginationDto;
+import ar.edu.itba.paw.webapp.dto.output.JsonUriArrayDto;
 
 @Component
 @Path("admins")
@@ -39,16 +43,26 @@ public class AdminsController {
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response list(
             @BeanParam @Valid PaginationDto page,
-            @DefaultValue("_") @QueryParam("filter") final String role) {
-        final Pagination<User> users = switch (role) {
-            case "blocked" -> us.getAllBlockedUsersPaginated(page.getStart(), page.getLimit());
-            default -> us.getAllUsersPaginated(page.getStart(), page.getLimit());
-        };
+            @DefaultValue("_") @QueryParam("filter") final String role,
+            @DefaultValue("") @QueryParam("search") String search) {
+        if (search.isBlank()) {
+            final Pagination<User> users = switch (role) {
+                case "blocked" -> us.getAllBlockedUsersPaginated(page.getStart(), page.getLimit());
+                default -> us.getAllUsersPaginated(page.getStart(), page.getLimit());
+            };
 
-        final JsonPaginationDto.URIGenerator<User> generator = u -> uriInfo.getBaseUriBuilder()
-                .path("users").path(u.getUsername()).build();
+            final JsonPaginationDto.URIGenerator<User> generator = u -> uriInfo.getBaseUriBuilder()
+                    .path("users").path(u.getUsername()).build();
 
-        return Response.ok(new JsonPaginationDto<>(users, generator, uriInfo)).build();
+            return Response.ok(new JsonPaginationDto<>(users, generator, uriInfo)).build();
+        }
+
+        final List<User> users = us.searchUsersByText(search);
+        final List<URI> uris = users.stream()
+                .map(u -> uriInfo.getBaseUriBuilder().path("users").path(u.getUsername()).build())
+                .toList();
+
+        return Response.ok(new JsonUriArrayDto(uris)).build();
     }
 
     @PATCH
