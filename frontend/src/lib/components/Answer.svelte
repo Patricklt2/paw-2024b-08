@@ -34,7 +34,7 @@
 	let vote = $state(answer ? exists(`/api/answers/${answer.id}/upvote`) : null);
 
 	let error: string | null = $state(null);
-	async function upvote() {
+	export async function upvote() {
 		if (!answer) return;
 		vote = Promise.resolve(true);
 
@@ -47,7 +47,7 @@
 		}
 	}
 
-	async function delvote() {
+	export async function delvote() {
 		if (!answer) return;
 		vote = Promise.resolve(false);
 
@@ -62,7 +62,7 @@
 
 	let options: boolean = $state(false);
 
-	async function remove() {
+	export async function remove() {
 		try {
 			await del(`/api/answers/${answer?.id}`);
 			await goto(`${base}?deleted`);
