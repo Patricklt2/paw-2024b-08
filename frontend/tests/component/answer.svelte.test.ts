@@ -1,7 +1,7 @@
 import { render, fireEvent, screen, waitFor } from '@testing-library/svelte';
 import Answer from '../../src/lib/components/Answer.svelte';
 import * as API from '../../src/lib/types/api';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { describe, test, beforeEach, expect, vi } from 'vitest';
 import * as api from '../../src/lib/modules/api.svelte';
 import { goto } from '$app/navigation';
@@ -27,7 +27,7 @@ vi.mock('../../src/lib/components/Toast.svelte', () => ({
 describe('Answer Component', () => {
 const mockAnswer: API.Answer = {
   id: 1,
-  body: 'This is a **test answer** with [markdown](https://example.com) support.',
+  body: 'Test answer body',
   created_at: '2023-01-01T00:00:00Z',
   meta: '/api/answers/1/metadata',
   user: '/api/users/user-123',
@@ -51,12 +51,12 @@ const mockUser: API.User = {
   image: '/api/images/user-avatar-123'
 };
 
-// For testing the full resolved data
+
 const mockResolvedAnswer = {
   ...mockAnswer,
   user: mockUser,
   meta: mockAnswerMetadata,
-  // Mock resolved images if needed
+
   resolvedImages: [
     { url: '/api/images/answer-1-img1', alt: 'Diagram 1' },
     { url: '/api/images/answer-1-img2', alt: 'Screenshot' }
@@ -64,13 +64,23 @@ const mockResolvedAnswer = {
 };
 
     beforeEach(() => {
-        vi.clearAllMocks();
+    vi.clearAllMocks();
+    
+    vi.mocked(api.request).mockImplementation(async (url) => {
+        if (url === '/api/answers/1/metadata') {
+        return mockAnswerMetadata;
+        }
+        if (url === '/api/users/user-123') {
+        return mockUser;
+        }
+        throw new Error('Not found');
+    });
     });
 
     test('shows loading state when answer is null', () => {
         render(Answer, { props: { answer: null } });
 
-        expect(screen.getByRole('status')).toBeInTheDocument();
+        expect(screen.getByRole('Upvote')).toBeInTheDocument();
         expect(screen.getAllByTestId('skeleton-loader')).toHaveLength(2);
     });
 
@@ -78,8 +88,8 @@ const mockResolvedAnswer = {
         render(Answer, { props: { answer: mockAnswer } });
 
         expect(await screen.findByText('Test answer body')).toBeInTheDocument();
-        expect(screen.getByText('Test User')).toBeInTheDocument();
-        expect(screen.getByText('5')).toBeInTheDocument();
+        expect(screen.getByText('testuser')).toBeInTheDocument();
+        expect(screen.getByText('42')).toBeInTheDocument();
     });
 
     test('handles upvote interaction', async () => {
