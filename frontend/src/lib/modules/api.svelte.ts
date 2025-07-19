@@ -157,6 +157,27 @@ export async function logout() {
 }
 
 /**
+ * Add `_links.prev` and `_links.next` to the response data if the Link header is present
+ *
+ * @param response The fetch response to parse
+ * @returns The response data with `_links.prev` and `_links.next` added if available
+ */
+async function parsed(response: Awaited<ReturnType<typeof send>>) {
+	if (!response.headers.has('Link')) return response.json();
+
+	const data = await response.json();
+	const links = LinkHeader.parse(response.headers.get('Link')!);
+	console.log('API links:', links.rel('next'));
+
+	data._links = {
+		prev: links.rel('prev')[0]?.uri,
+		next: links.rel('next')[0]?.uri
+	};
+
+	return data;
+}
+
+/**
  * Request a resource from the API, or becomes a hanging promise if `null`
  *
  * The hanging promise is intended for cascade loading, so the UI can
@@ -175,18 +196,7 @@ export async function request<Resource = unknown>(path: ResourceLink | null, fet
 	if (path === null) return new Promise<Resource>(() => {});
 
 	const response = await send(path, undefined, fetch);
-
-	if (!response.headers.has('Link')) return response.json() as Promise<Resource>;
-
-	const data = await response.json();
-	const links = LinkHeader.parse(response.headers.get('Link')!);
-
-	data._links = {
-		prev: links.rel('prev')[0],
-		next: links.rel('next')[0]
-	};
-
-	return data as Resource;
+	return parsed(response) as Promise<Resource>;
 }
 
 /**
@@ -211,18 +221,7 @@ request.auth = async function <Resource = unknown>(
 	if (path === null) return new Promise<Resource>(() => {});
 
 	const response = await send.auth(path, undefined, fetch);
-
-	if (!response.headers.has('Link')) return response.json() as Promise<Resource>;
-
-	const data = await response.json();
-	const links = LinkHeader.parse(response.headers.get('Link')!);
-
-	data._links = {
-		prev: links.rel('prev')[0]?.uri,
-		next: links.rel('next')[0]?.uri
-	};
-
-	return data as Resource;
+	return parsed(response) as Promise<Resource>;
 };
 
 /**
