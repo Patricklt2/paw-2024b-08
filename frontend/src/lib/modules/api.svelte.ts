@@ -4,6 +4,8 @@ import { base } from '$app/paths';
 import { browser } from '$app/environment';
 import { PUBLIC_API_ORIGIN } from '$env/static/public';
 
+import LinkHeader from 'http-link-header';
+
 let token = $state(browser ? (localStorage.token as string) : null);
 let revalidation = $state(browser ? parseInt(localStorage.revalidation as string) : null);
 let username = $state(browser ? (localStorage.username as string) : null);
@@ -160,6 +162,9 @@ export async function logout() {
  * The hanging promise is intended for cascade loading, so the UI can
  * display a loading skeleton until the resource is available.
  *
+ * If the resource has a `Link` header, it will be parsed and added to the
+ * response as `_links.prev` and `_links.next`.
+ *
  * @param path The path to the resource, null for a hanging promise
  * @param fetch The fetch function to use
  * @returns The resource from the API
@@ -170,7 +175,18 @@ export async function request<Resource = unknown>(path: ResourceLink | null, fet
 	if (path === null) return new Promise<Resource>(() => {});
 
 	const response = await send(path, undefined, fetch);
-	return response.json() as Promise<Resource>;
+
+	if (!response.headers.has('Link')) return response.json() as Promise<Resource>;
+
+	const data = await response.json();
+	const links = LinkHeader.parse(response.headers.get('Link')!);
+
+	data._links = {
+		prev: links.rel('prev')[0],
+		next: links.rel('next')[0]
+	};
+
+	return data as Resource;
 }
 
 /**
@@ -178,6 +194,9 @@ export async function request<Resource = unknown>(path: ResourceLink | null, fet
  *
  * The hanging promise is intended for cascade loading, so the UI can
  * display a loading skeleton until the resource is available.
+ *
+ * If the resource has a `Link` header, it will be parsed and added to the
+ * response as `_links.prev` and `_links.next`.
  *
  * @param path The path to the resource, null for a hanging promise
  * @param fetch The fetch function to use
@@ -192,7 +211,18 @@ request.auth = async function <Resource = unknown>(
 	if (path === null) return new Promise<Resource>(() => {});
 
 	const response = await send.auth(path, undefined, fetch);
-	return response.json() as Promise<Resource>;
+
+	if (!response.headers.has('Link')) return response.json() as Promise<Resource>;
+
+	const data = await response.json();
+	const links = LinkHeader.parse(response.headers.get('Link')!);
+
+	data._links = {
+		prev: links.rel('prev')[0]?.uri,
+		next: links.rel('next')[0]?.uri
+	};
+
+	return data as Resource;
 };
 
 /**
