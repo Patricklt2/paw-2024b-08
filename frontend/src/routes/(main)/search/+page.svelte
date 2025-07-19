@@ -18,7 +18,7 @@
 	let params = $state(new URLSearchParams(page.url.search));
 
 	let options = $derived(tags.map((tag) => ({ label: m.tags({ tag }), value: tag })));
-	let selected = $state(
+	let selected = $derived(
 		tags
 			.filter((o) => params.getAll('filter').includes(o))
 			.map((tag) => ({ label: m.tags({ tag }), value: tag }))
