@@ -17,7 +17,7 @@ export type ResourceLink<
 > = `${string}/api/${Type}/${ID}`;
 
 export type Paginated<Type extends Resources> = {
-	_links: {
+	_links?: {
 		prev?: string;
 		next?: string;
 	};

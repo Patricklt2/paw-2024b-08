@@ -100,7 +100,7 @@
 			const req = !auth ? request : request.auth;
 			const response = await req<Paginated<Resources>>(url as ResourceLink);
 			urls.push(...response.results);
-			next = response._links.next;
+			next = response._links?.next;
 		} catch (e) {
 			console.error(e);
 			throw e;
