@@ -39,6 +39,10 @@
 		 */
 		filter?: string[];
 		/**
+		 * Custom parameters to append to the URL.
+		 */
+		params?: Record<string, string>;
+		/**
 		 * Wether the user must be authenticated to fetch the resources.
 		 */
 		auth?: boolean;
@@ -64,6 +68,7 @@
 		search,
 		status,
 		filter = [],
+		params = {},
 		auth = false,
 		empty = true,
 		children,
@@ -79,6 +84,9 @@
 	if (search) next += `&search=${search}`;
 	if (status) next += `&status=${status}`;
 	if (filter.length) next += `&filter=${filter.join('&filter=')}`;
+	for (const [key, value] of Object.entries(params)) {
+		next += `&${key}=${value}`;
+	}
 
 	async function load() {
 		if (!next) return;
