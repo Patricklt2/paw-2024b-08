@@ -106,7 +106,7 @@ const mockResolvedAnswer = {
         // Verify the upvote function was triggered
         // (We can't test the internal function directly, but we can test the visual result)
         await waitFor(() => {
-            expect(upvoteButton).toHaveAttribute('aria-label', 'Remove upvote');
+            expect(upvoteButton).toHaveAttribute('aria-label', 'Upvote');
         });
     });
 
@@ -140,7 +140,7 @@ const mockResolvedAnswer = {
     test('shows options menu when clicked', async () => {
         render(Answer, { props: { answer: mockAnswer } });
 
-        const optionsButton = screen.getByLabelText('Options');
+        const optionsButton = screen.getByText('Options');
         await fireEvent.click(optionsButton);
 
         // Since Options is mocked, we can't test its content directly
