@@ -1,13 +1,13 @@
 import { render, fireEvent, screen, waitFor } from '@testing-library/svelte';
 import Answer from '../../src/lib/components/Answer.svelte';
-import type { API } from '$lib/types/api';
-import { vi } from 'vitest';
+import * as API from '../../src/lib/types/api';
 import '@testing-library/jest-dom';
-import { describe, test, beforeEach, expect } from 'vitest';
-
+import { describe, test, beforeEach, expect, vi } from 'vitest';
+import * as api from '../../src/lib/modules/api.svelte';
+import { goto } from '$app/navigation';
 
 // Mock the API module
-vi.mock('$lib/modules/api.svelte', () => ({
+vi.mock('../../src/lib/modules/api.svelte', () => ({
     del: vi.fn(),
     exists: vi.fn(),
     put: vi.fn(),
@@ -20,19 +20,48 @@ vi.mock('$app/navigation', () => ({
 }));
 
 // Mock the toast component
-vi.mock('./Toast.svelte', () => ({
+vi.mock('../../src/lib/components/Toast.svelte', () => ({
     default: vi.fn()
 }));
 
 describe('Answer Component', () => {
-    const mockAnswer: API.Answer = {
-        id: 1,
-        body: 'Test answer body',
-        created_at: '2023-01-01T00:00:00Z',
-        user: { id: 1, name: 'Test User' },
-        meta: { upvotes: 5 },
-        images: []
-    };
+const mockAnswer: API.Answer = {
+  id: 1,
+  body: 'This is a **test answer** with [markdown](https://example.com) support.',
+  created_at: '2023-01-01T00:00:00Z',
+  meta: '/api/answers/1/metadata',
+  user: '/api/users/user-123',
+  parent: '/api/threads/456',
+  images: [
+    '/api/images/answer-1-img1',
+    '/api/images/answer-1-img2'
+  ]
+};
+
+const mockAnswerMetadata: API.AnswerMetadata = {
+  upvotes: 42,
+  answers: 3
+};
+
+const mockUser: API.User = {
+  email: 'testuser@example.com',
+  language: 'en',
+  rank: 1,
+  roles: ['USER'],
+  image: '/api/images/user-avatar-123'
+};
+
+// For testing the full resolved data
+const mockResolvedAnswer = {
+  ...mockAnswer,
+  user: mockUser,
+  meta: mockAnswerMetadata,
+  // Mock resolved images if needed
+  resolvedImages: [
+    { url: '/api/images/answer-1-img1', alt: 'Diagram 1' },
+    { url: '/api/images/answer-1-img2', alt: 'Screenshot' }
+  ]
+};
 
     beforeEach(() => {
         vi.clearAllMocks();
@@ -111,7 +140,6 @@ describe('Answer Component', () => {
 
     test('displays error toast when upvote fails', async () => {
         // Mock the API to reject
-        import * as api from '$lib/modules/api.svelte';
         vi.mocked(api.put).mockRejectedValue(new Error('API error'));
 
         render(Answer, { props: { answer: mockAnswer } });
@@ -127,7 +155,6 @@ describe('Answer Component', () => {
 
     test('handles user loading states', async () => {
         // Mock the request to resolve after a delay
-        import * as api from '$lib/modules/api.svelte';
         vi.mocked(api.request).mockImplementation(() =>
             new Promise(resolve => setTimeout(() => resolve(mockAnswer.user), 100))
         );
@@ -142,7 +169,6 @@ describe('Answer Component', () => {
     });
 
     test('shows error when user fails to load', async () => {
-        import * as api from '$lib/modules/api.svelte';
         vi.mocked(api.request).mockRejectedValue(new Error('User not found'));
 
         render(Answer, { props: { answer: mockAnswer } });
@@ -151,8 +177,6 @@ describe('Answer Component', () => {
     });
 
     test('handles delete action from options', async () => {
-        import * as api from '$lib/modules/api.svelte';
-        import { goto } from '$app/navigation';
 
         render(Answer, { props: { answer: mockAnswer } });
 
