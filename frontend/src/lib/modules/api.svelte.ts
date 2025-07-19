@@ -158,7 +158,7 @@ export async function logout() {
  * Request a resource from the API, or becomes a hanging promise if `null`
  *
  * The hanging promise is intended for cascade loading, so the UI can
- * display a loading indicator until the resource is available.
+ * display a loading skeleton until the resource is available.
  *
  * @param path The path to the resource, null for a hanging promise
  * @param fetch The fetch function to use
@@ -177,7 +177,7 @@ export async function request<Resource = unknown>(path: ResourceLink | null, fet
  * Request an authorized resource from the API, or becomes a hanging promise if `null`
  *
  * The hanging promise is intended for cascade loading, so the UI can
- * display a loading indicator until the resource is available.
+ * display a loading skeleton until the resource is available.
  *
  * @param path The path to the resource, null for a hanging promise
  * @param fetch The fetch function to use
