@@ -156,6 +156,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .authenticationEntryPoint(new UnauthorizedRequestHandler())
                         .accessDeniedHandler(new ForbiddenRequestHandler()))
                 .csrf(csrf -> csrf.disable())
+                .cors(cors -> cors.disable())
                 .headers(h -> h.cacheControl().disable())
                 .addFilterBefore(basic, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(bearer, UsernamePasswordAuthenticationFilter.class);
