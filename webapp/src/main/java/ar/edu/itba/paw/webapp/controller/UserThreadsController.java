@@ -119,7 +119,7 @@ public class UserThreadsController {
     public Response get(@PathParam("id") final long id) {
         final UserThread thread = ts.findById(id);
 
-        if (thread == null) {
+        if (thread == null || thread.isHidden()) {
             throw new NotFoundException("Thread");
         }
 
