@@ -12,20 +12,20 @@
 	import * as m from '$lib/paraglide/messages';
 	import { beforeNavigate } from '$app/navigation';
 
-	let { data }: PageProps = $props();
+	const { data }: PageProps = $props();
 	const { tags } = data;
 
-	let params = $state(new URLSearchParams(page.url.search));
+	const params = $derived(new URLSearchParams(page.url.search));
 
-	let options = $derived(tags.map((tag) => ({ label: m.tags({ tag }), value: tag })));
+	const options = $derived(tags.map((tag) => ({ label: m.tags({ tag }), value: tag })));
 	let selected = $derived(
 		tags
 			.filter((o) => params.getAll('filter').includes(o))
 			.map((tag) => ({ label: m.tags({ tag }), value: tag }))
 	);
 
-	let filter = $derived(selected.map((o) => o.value));
-	let search = $derived(data.searchbar.form()?.search ?? undefined);
+	const filter = $derived(selected.map((o) => o.value));
+	const search = $derived(data.searchbar.form()?.search ?? undefined);
 
 	beforeNavigate(({ to }) => {
 		console.log(to);
