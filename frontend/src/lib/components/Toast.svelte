@@ -24,6 +24,7 @@
 		bind:this={toast}
 		class="fixed bottom-[2%] left-[99%] z-50 flex w-[30vw] -translate-x-full justify-between gap-4 rounded-2xl
             border-0 bg-(--bg-color) p-4 text-(--color) shadow-2xl"
+		data-testid="toast-test"
 	>
 		<p>{message}</p>
 		<form method="dialog">

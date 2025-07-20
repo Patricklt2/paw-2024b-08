@@ -20,6 +20,7 @@
 
 <div
 	class="flex size-full items-center {position === 'left' ? 'justify-end' : 'justify-start'} gap-4"
+	data-testid="user-skeleton"
 >
 	{#if !user}
 		{@const loading_css = 'rounded-full bg-gray-200 motion-safe:animate-pulse dark:bg-gray-700'}

@@ -14,6 +14,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
 	class="opacity-fix fixed top-0 left-0 z-50 flex h-screen w-screen items-center justify-center bg-gray-400"
+	data-testid="options-menu"
 	onclick={(e) => (open = e.target !== e.currentTarget)}
 	aria-label="overlay"
 >
@@ -23,12 +24,14 @@
 		<a
 			href="{base}/create/report/{resource}"
 			class="h-fit w-3/4 cursor-pointer rounded-2xl bg-blue-700 text-white transition-colors hover:bg-blue-800 text-center "
+			data-testid="options-report"
 			>Crear Reporte</a
 		>
 		{#if onclick}
 			<button
 				{onclick}
 				class="h-fit w-3/4 cursor-pointer rounded-2xl bg-red-700 text-white transition-colors hover:bg-red-800 text-center"
+				data-testid="options-delete"
 				>Borrar</button
 			>
 		{/if}

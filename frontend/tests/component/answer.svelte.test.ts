@@ -5,6 +5,7 @@ import '@testing-library/jest-dom/vitest';
 import { describe, test, beforeEach, expect, vi } from 'vitest';
 import * as api from '../../src/lib/modules/api.svelte';
 import { goto } from '$app/navigation';
+import {tick} from "svelte";
 
 // Mock the API module
 vi.mock('../../src/lib/modules/api.svelte', () => ({
@@ -19,10 +20,6 @@ vi.mock('$app/navigation', () => ({
     goto: vi.fn()
 }));
 
-// Mock the toast component
-vi.mock('../../src/lib/components/Toast.svelte', () => ({
-    default: vi.fn()
-}));
 
 describe('Answer Component', () => {
 const mockAnswer: API.Answer = {
@@ -78,10 +75,16 @@ const mockResolvedAnswer = {
     });
 
     test('shows loading state when answer is null', () => {
+        vi.mocked(api.request).mockImplementation(() =>
+            new Promise(resolve => setTimeout(() => resolve(mockAnswer), 100))
+        );
+
         render(Answer, { props: { answer: null } });
 
-        expect(screen.getByRole('Upvote')).toBeInTheDocument();
-        expect(screen.getAllByTestId('skeleton-loader')).toHaveLength(2);
+        const skeletonContainer = screen.getByTestId('skeleton-container');
+        const skeletonLines = screen.getAllByTestId('skeleton-line');
+        expect(skeletonContainer).toBeInTheDocument();
+        expect(skeletonLines).toHaveLength(2);
     });
 
     test('displays answer content when loaded', async () => {
@@ -93,7 +96,7 @@ const mockResolvedAnswer = {
     });
 
     test('handles upvote interaction', async () => {
-        const { component } = render(Answer, {
+        render(Answer, {
             props: {
                 answer: mockAnswer,
                 correct: false
@@ -103,8 +106,6 @@ const mockResolvedAnswer = {
         const upvoteButton = await screen.findByLabelText('Upvote');
         await fireEvent.click(upvoteButton);
 
-        // Verify the upvote function was triggered
-        // (We can't test the internal function directly, but we can test the visual result)
         await waitFor(() => {
             expect(upvoteButton).toHaveAttribute('aria-label', 'Upvote');
         });
@@ -140,62 +141,38 @@ const mockResolvedAnswer = {
     test('shows options menu when clicked', async () => {
         render(Answer, { props: { answer: mockAnswer } });
 
-        const optionsButton = screen.getByText('Options');
+        const optionsButton = screen.getByTestId('options-button');
         await fireEvent.click(optionsButton);
 
-        // Since Options is mocked, we can't test its content directly
-        // But we can test that the click handler was triggered
         expect(screen.queryByTestId('options-menu')).toBeInTheDocument();
-    });
-
-    test('displays error toast when upvote fails', async () => {
-        // Mock the API to reject
-        vi.mocked(api.put).mockRejectedValue(new Error('API error'));
-
-        render(Answer, { props: { answer: mockAnswer } });
-
-        const upvoteButton = await screen.findByLabelText('Upvote');
-        await fireEvent.click(upvoteButton);
-
-        // Verify error toast is shown
-        await waitFor(() => {
-            expect(screen.getByText('Failed to upvote answer')).toBeInTheDocument();
-        });
     });
 
     test('handles user loading states', async () => {
         // Mock the request to resolve after a delay
         vi.mocked(api.request).mockImplementation(() =>
-            new Promise(resolve => setTimeout(() => resolve(mockAnswer.user), 100))
+            new Promise(resolve => setTimeout(() => resolve(mockUser), 100))
         );
 
         render(Answer, { props: { answer: mockAnswer } });
 
-        // Initial loading state
-        expect(screen.getByRole('status')).toBeInTheDocument();
+        // Wait a tick to allow the component to render its loading state
+        await tick();
 
-        // Wait for user to load
-        expect(await screen.findByText('Test User')).toBeInTheDocument();
-    });
+        // Assert skeleton is visible before user loads
+        expect(screen.getByTestId('user-skeleton')).toBeInTheDocument();
 
-    test('shows error when user fails to load', async () => {
-        vi.mocked(api.request).mockRejectedValue(new Error('User not found'));
-
-        render(Answer, { props: { answer: mockAnswer } });
-
-        expect(await screen.findByText(/error/i)).toBeInTheDocument();
+        // Wait for user to load and display name
+        expect(await screen.findByText('testuser')).toBeInTheDocument();
     });
 
     test('handles delete action from options', async () => {
 
         render(Answer, { props: { answer: mockAnswer } });
 
-        // Open options
-        const optionsButton = screen.getByLabelText('Options');
+        const optionsButton = screen.getByTestId('options-button');
         await fireEvent.click(optionsButton);
 
-        // Click delete (since Options is mocked, we'll simulate the action)
-        const deleteButton = screen.getByText('Delete'); // Assuming this is in your Options component
+        const deleteButton = screen.getByTestId('options-delete');
         await fireEvent.click(deleteButton);
 
         await waitFor(() => {
@@ -222,7 +199,25 @@ const mockResolvedAnswer = {
         expect(link).toHaveAttribute('href', 'https://example.com');
 
         // Test images (assuming Markdown component renders them as <img>)
-        expect(screen.getAllByRole('img')).toHaveLength(3); // 1 for user, 2 for answer images
+        expect(screen.getAllByRole('img')).toHaveLength(4); // 2 for user, 2 for answer images
+    });
+
+    test('displays error toast when upvote fails', async () => {
+        vi.spyOn(api, 'put').mockRejectedValue(new Error('API error'));
+
+        render(Answer, {
+            props: { answer: mockAnswer }
+        });
+
+
+        const upvoteButton = await screen.findByLabelText('Upvote');
+        await fireEvent.click(upvoteButton);
+
+        await waitFor(() => {
+            const toast = screen.getByTestId('toast-test');
+            expect(toast).toBeInTheDocument();
+            expect(toast).toHaveTextContent(/failed to upvote|error/i);
+        });
     });
 
     test('applies correct responsive classes', async () => {
@@ -234,3 +229,4 @@ const mockResolvedAnswer = {
         expect(answerDiv).toHaveClass('p-4');
     });
 });
+

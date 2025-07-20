@@ -34,7 +34,7 @@
 	let vote = $state(answer ? exists(`/api/answers/${answer.id}/upvote`) : null);
 
 	let error: string | null = $state(null);
-	export async function upvote() {
+	async function upvote() {
 		if (!answer) return;
 		vote = Promise.resolve(true);
 
@@ -47,7 +47,7 @@
 		}
 	}
 
-	export async function delvote() {
+	async function delvote() {
 		if (!answer) return;
 		vote = Promise.resolve(false);
 
@@ -62,7 +62,7 @@
 
 	let options: boolean = $state(false);
 
-	export async function remove() {
+	async function remove() {
 		try {
 			await del(`/api/answers/${answer?.id}`);
 			await goto(`${base}?deleted`);
@@ -138,9 +138,9 @@
 	</div>
 	<div class="row-start-2 pl-4">
 		{#if !answer}
-			<div class="flex h-full flex-col justify-center gap-4 py-2 motion-safe:animate-pulse">
-				<div class="h-2 w-full rounded-full bg-gray-200 dark:bg-gray-700"></div>
-				<div class="h-2 w-3/5 rounded-full bg-gray-200 dark:bg-gray-700"></div>
+			<div class="flex h-full flex-col justify-center gap-4 py-2 motion-safe:animate-pulse" data-testid="skeleton-container">
+				<div class="h-2 w-full rounded-full bg-gray-200 dark:bg-gray-700" data-testid="skeleton-line"></div>
+				<div class="h-2 w-3/5 rounded-full bg-gray-200 dark:bg-gray-700" data-testid="skeleton-line"></div>
 			</div>
 		{:else}
 			{@const value = `${answer.body}\n\n${answer.images.map((url, i) => `![${i}](${url})`).join('\n')}`}
