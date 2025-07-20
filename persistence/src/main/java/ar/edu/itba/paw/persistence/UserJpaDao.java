@@ -176,6 +176,7 @@ public class UserJpaDao implements UserDao {
                 .createQuery("""
                         FROM User
                         WHERE id IN :ids
+                        ORDER BY score DESC
                         """, User.class)
                 .setParameter("ids", userIds)
                 .getResultList();
