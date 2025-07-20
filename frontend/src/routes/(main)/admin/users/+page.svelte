@@ -145,7 +145,7 @@
 					<h1>{m.admin_no_users()}</h1>
 				{/each}
 			{:else}
-				<Pagination href={'/api/admins/users/' as API.ResourceLink} limit={15} auth>
+				<Pagination href="/api/users/" limit={15} auth>
 					{#snippet loading()}
 						{#each { length: 5 }}
 							<UserBox position="right" />

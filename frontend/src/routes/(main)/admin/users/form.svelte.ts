@@ -8,7 +8,7 @@ async function handler(form: FormData) {
 
 	try {
 		const response = await request.auth<{ results: FullUser[] }>(
-			`/api/admins/users?search=${name}` as ResourceLink<'users'>
+			`/api/users?search=${name}` as ResourceLink<'users'>
 		);
 		return { users: response.results, name };
 	} catch (e) {

@@ -103,7 +103,7 @@
 					</a>
 				{/snippet}
 
-				{#await request<{ results: API.User[] }>('/api/users/')}
+				{#await request<{ results: API.User[] }>('/api/users/?top=3')}
 					{#each { length: 3 }}
 						{@render user()}
 					{/each}

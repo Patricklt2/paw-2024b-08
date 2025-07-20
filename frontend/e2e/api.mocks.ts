@@ -471,7 +471,7 @@ export async function mockSearchThreads(page: Page) {
 }
 
 /**
- * @deprecated The search feature was merged into the /admins/users endpoint.
+ * @deprecated The search feature was merged into the /users endpoint.
  */
 export async function mockSearchUsers(page: Page) {
 	await page.route('*/**/api/search/users\\?*', async (route) => {
@@ -560,7 +560,7 @@ export async function mockReports(page: Page) {
 }
 
 export async function mockAdminUserList(page: Page) {
-	await page.route('*/**/api/admins/users\\?*', async (route) => {
+	await page.route('*/**/api/users\\?*', async (route) => {
 		if (route.request().method() !== 'GET') {
 			throw new Error('Unexpected request method');
 		}
@@ -584,10 +584,8 @@ export async function mockAdminUserList(page: Page) {
 		const json: Paginated<'users'> = {
 			_links: {
 				prev:
-					start > 0
-						? `/api/admin/users?start=${Math.max(start - limit, 0)}&limit=${limit}`
-						: undefined,
-				next: `/api/admin/users?start=${start}&limit=${limit}`
+					start > 0 ? `/api/users?start=${Math.max(start - limit, 0)}&limit=${limit}` : undefined,
+				next: `/api/users?start=${start}&limit=${limit}`
 			},
 			start,
 			limit,

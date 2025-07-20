@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import java.util.List;
+
 import javax.validation.Valid;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -19,6 +21,7 @@ import javax.ws.rs.core.UriInfo;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.EmailValidation;
@@ -29,9 +32,12 @@ import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.EmailValidationService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
+import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
+import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.input.UserDto;
 import ar.edu.itba.paw.webapp.dto.input.UserSettingsDto;
 import ar.edu.itba.paw.webapp.dto.input.ValidationDto;
+import ar.edu.itba.paw.webapp.dto.output.JsonFullUserDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUserDto;
 
 @Component
@@ -49,15 +55,35 @@ public class UsersController {
     @GET
     @Path("/")
     @Produces(MediaType.APPLICATION_JSON_VALUE)
-    public Response topUsers(@Min(1) @Max(100) @DefaultValue("3") @QueryParam("limit") int limit) {
-        final Pagination<User> users = us.getAllUsersPaginatedScore(0, limit);
-        return Response.ok(new JsonUserDto.Paged(users.getContent(), uriInfo)).cacheControl(new Cache().week()).build();
+    @PreAuthorize("#top > 0 or hasAuthority('ADMIN')")
+    public Response list(
+            @BeanParam @Valid PaginationDto page,
+            @Min(0) @Max(100) @DefaultValue("0") @QueryParam("top") int top,
+            @DefaultValue("_") @QueryParam("filter") final String role,
+            @DefaultValue("") @QueryParam("search") String search) {
+        if (top > 0) {
+            final Pagination<User> users = us.getAllUsersPaginatedScore(0, top);
+            return Response.ok(new JsonUserDto.Paged(users.getContent(), uriInfo)).cacheControl(new Cache().week())
+                    .build();
+        }
+
+        if (search.isBlank()) {
+            final Pagination<User> users = switch (role) {
+                case "blocked" -> us.getAllBlockedUsersPaginated(page.getStart(), page.getLimit());
+                default -> us.getAllUsersPaginated(page.getStart(), page.getLimit());
+            };
+
+            return PaginatedResponse.ok(users, JsonFullUserDto.Paged::new, uriInfo).build();
+        }
+
+        final List<User> users = us.searchUsersByText(search);
+        return Response.ok(new JsonFullUserDto.Paged(users, uriInfo)).build();
     }
 
     @GET
     @Path("/{username}")
     @Produces(MediaType.APPLICATION_JSON_VALUE)
-    public Response getUser(@PathParam("username") String username) {
+    public Response get(@PathParam("username") String username) {
         final User user = us.findByUsername(username);
 
         if (user == null) {
@@ -71,7 +97,7 @@ public class UsersController {
     @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     @Produces(MediaType.TEXT_PLAIN_VALUE)
-    public Response createUser(@BeanParam @Valid UserDto form) {
+    public Response create(@BeanParam @Valid UserDto form) {
         final User user = us.create(form.getEmail(), form.getPassword(),
                 Languages.Type.fromLanguageCode(form.getLanguage()).get());
 
@@ -82,7 +108,7 @@ public class UsersController {
     @POST
     @Path("/{username}")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Response validateUser(@PathParam("username") String username, @BeanParam @Valid ValidationDto form) {
+    public Response validate(@PathParam("username") String username, @BeanParam @Valid ValidationDto form) {
         final EmailValidation ev = evs.findByToken(form.getToken());
 
         if (ev == null) {
@@ -103,7 +129,7 @@ public class UsersController {
     @PATCH
     @Path("/{username}")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Response updateUser(@BeanParam @Valid UserSettingsDto form) {
+    public Response update(@BeanParam @Valid UserSettingsDto form) {
         final User user = us.getCurrentUser();
 
         if (user == null) {
