@@ -4,10 +4,7 @@ import java.net.URI;
 import java.util.List;
 
 import javax.validation.Valid;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
 import javax.ws.rs.BeanParam;
-import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
@@ -23,7 +20,6 @@ import javax.ws.rs.core.Request;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
-import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -125,17 +121,28 @@ public class UserAnswersController {
     @Path("/")
     @Produces(MediaType.TEXT_PLAIN_VALUE)
     public Response create(@BeanParam @Valid UserAnswerDto form) {
-        final UserThread thread = ts.findById(form.getThread());
+        final UserAnswer reply;
 
-        if (thread == null || thread.isHidden()) {
-            throw new NotFoundException("Thread");
+        if (form.getType() == "thread") {
+            final UserThread thread = ts.findById(form.getId());
+
+            if (thread == null || thread.isHidden()) {
+                throw new NotFoundException("Thread");
+            }
+
+            reply = as.create(us.getCurrentUser(), thread, form.getBody(), List.of());
+        } else {
+            final UserAnswer answer = as.findById(form.getId());
+
+            if (answer == null || answer.isHidden()) {
+                throw new NotFoundException("Answer");
+            }
+
+            reply = as.create(us.getCurrentUser(), answer, form.getBody(), List.of());
         }
 
-        final UserAnswer answer = as.create(us.getCurrentUser(), thread, form.getBody(), List.of());
-
-        final URI uri = uriInfo.getAbsolutePathBuilder().path(answer.getId().toString()).build();
-
-        return Response.created(uri).entity(answer.getId()).build();
+        final URI uri = uriInfo.getAbsolutePathBuilder().path(reply.getId().toString()).build();
+        return Response.created(uri).entity(reply.getId()).build();
     }
 
     @DELETE
@@ -150,26 +157,6 @@ public class UserAnswersController {
         as.hideAnswer(answer);
 
         return Response.noContent().build();
-    }
-
-    @POST
-    @Path("/{id}")
-    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.TEXT_PLAIN_VALUE)
-    public Response reply(
-            @PathParam("id") long id,
-            @NotBlank @Size(max = 256, message = "{javax.validation.constraints.Size.max}") @FormDataParam("body") String body) {
-        final UserAnswer answer = as.findById(id);
-
-        if (answer == null || answer.isHidden()) {
-            throw new NotFoundException("Answer");
-        }
-
-        final UserAnswer reply = as.create(us.getCurrentUser(), answer, body, List.of());
-
-        final URI uri = uriInfo.getBaseUriBuilder().path("answers").path(reply.getId().toString()).build();
-
-        return Response.created(uri).entity(reply.getId()).build();
     }
 
     @GET

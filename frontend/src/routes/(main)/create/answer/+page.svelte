@@ -30,11 +30,7 @@
 		class="w-64 cursor-pointer rounded-full bg-sky-800 px-4 py-2 text-white transition-colors hover:bg-sky-700"
 	/>
 
+	<input type="hidden" name="type" id="type" value={thread ? 'thread' : 'answer'} />
+	<input type="hidden" name="id" id="id" value={thread ?? answer} />
 	<input type="hidden" name="body" id="body" value={body} />
-	{#if thread}
-		<input type="hidden" name="thread" id="thread" value={thread} />
-	{/if}
-	{#if answer}
-		<input type="hidden" name="answer" id="answer" value={answer} />
-	{/if}
 </form>
