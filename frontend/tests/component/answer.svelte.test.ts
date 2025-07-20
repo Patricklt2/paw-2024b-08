@@ -1,5 +1,6 @@
 import { render, fireEvent, screen, waitFor } from '@testing-library/svelte';
 import Answer from '../../src/lib/components/Answer.svelte';
+import Article from "$lib/components/Article.svelte";
 import * as API from '../../src/lib/types/api';
 import '@testing-library/jest-dom/vitest';
 import { describe, test, beforeEach, expect, vi } from 'vitest';
@@ -44,22 +45,8 @@ const mockUser: API.User = {
   email: 'testuser@example.com',
   language: 'en',
   rank: 1,
-  roles: ['USER'],
   image: '/api/images/user-avatar-123'
 };
-
-
-const mockResolvedAnswer = {
-  ...mockAnswer,
-  user: mockUser,
-  meta: mockAnswerMetadata,
-
-  resolvedImages: [
-    { url: '/api/images/answer-1-img1', alt: 'Diagram 1' },
-    { url: '/api/images/answer-1-img2', alt: 'Screenshot' }
-  ]
-};
-
     beforeEach(() => {
     vi.clearAllMocks();
     
@@ -188,6 +175,8 @@ const mockResolvedAnswer = {
             images: ['image1.jpg', 'image2.png']
         };
 
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-expect-error
         render(Answer, { props: { answer: answerWithMarkdown } });
 
         // Test bold text rendering
@@ -230,3 +219,53 @@ const mockResolvedAnswer = {
     });
 });
 
+describe('Article Component', () => {
+    const mockArticle: API.Article = {
+        id: 1,
+        title: "test article",
+        body: "test body for article",
+        created_at: "2024-04-02",
+        user: '/api/users/user-123',
+        community: '/api/communities/com-123',
+        images: [
+            '/api/images/aritcle-1-img1',
+            '/api/images/aritcle-1-img2'
+        ],
+        tags: ['test1', 'test2']
+    };
+
+    const mockCommunity: API.Community = {
+        name: "test community",
+        description: "testers Haven",
+        tags: ['testing', 'vibetesting'],
+        meta: '/api/communities/1/metadata',
+        image: '/api/images/community-1-img1',
+        admin: '/api/users/user-123',
+    }
+
+    const communityMetadata: API.CommunityMetadata = {
+        followers: 420,
+        threads: 1,
+        articles: 1
+    }
+
+    const mockUser: API.User = {
+        email: 'testuser@example.com',
+        language: 'en',
+        rank: 1,
+        image: '/api/images/user-avatar-123'
+    };
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+
+        vi.mocked(api.request).mockImplementation(async (url) => {
+            if (url === '/api/users/user-123') {
+                return mockUser;
+            } else if (url === '/api/communities/1/metadata'){
+                return communityMetadata;
+            }
+            throw new Error('Not found');
+        });
+    });
+});
