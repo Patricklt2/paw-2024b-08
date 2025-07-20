@@ -32,7 +32,8 @@ export default defineConfig(({ mode }) => ({
 	test: {
 		    environment: 'jsdom',
 			globals: true,        
-			include: ['src/**/*.{test,spec}.{js,ts}', 'tests/**/*.{test,spec}.{js,ts}']
+			include: ['src/**/*.{test,spec}.{js,ts}', 'tests/**/*.{test,spec}.{js,ts}'],
+			setupFiles: ['./vitest.setup.ts']
 	},
 	resolve: process.env.VITEST
 	? {
