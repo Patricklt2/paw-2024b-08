@@ -15,6 +15,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
@@ -36,6 +37,7 @@ import ar.edu.itba.paw.webapp.config.auth.WebUserAuthDecision;
 @EnableWebSecurity
 @ComponentScan({ "ar.edu.itba.paw.webapp.config.auth" })
 @PropertySource({ "classpath:application.properties" })
+@EnableGlobalMethodSecurity(prePostEnabled = true)
 @Configuration
 @SuppressWarnings("deprecation")
 public class WebAuthConfig extends WebSecurityConfigurerAdapter {

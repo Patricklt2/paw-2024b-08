@@ -6,6 +6,9 @@ import javax.ws.rs.core.Response.Status;
 import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
 
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+
 import ar.edu.itba.paw.models.exceptions.*;
 import lombok.extern.slf4j.Slf4j;
 
@@ -27,6 +30,10 @@ public class ExceptionsMapper implements ExceptionMapper<Exception> {
             // Jersey exceptions
             case WebApplicationException o -> fail(o.getResponse().getStatusInfo().toEnum(), e);
 
+            // Spring Security exceptions
+            case AccessDeniedException o -> toResponse(o);
+            case AuthenticationException o -> toResponse(o);
+
             // Any unexpected exception goes here
             default -> fail(Status.INTERNAL_SERVER_ERROR, e);
         };
@@ -38,6 +45,14 @@ public class ExceptionsMapper implements ExceptionMapper<Exception> {
 
     public Response toResponse(InvalidAttachmentTypeException e) {
         return fail(Status.BAD_REQUEST, e);
+    }
+
+    public Response toResponse(AuthenticationException e) {
+        return fail(Status.UNAUTHORIZED, e);
+    }
+
+    public Response toResponse(AccessDeniedException e) {
+        return fail(Status.FORBIDDEN, e);
     }
 
     public Response toResponse(NotFoundException e) {
