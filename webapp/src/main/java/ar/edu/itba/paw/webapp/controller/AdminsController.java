@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import java.net.URI;
 import java.util.List;
 
 import javax.validation.Valid;
@@ -27,8 +26,7 @@ import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
-import ar.edu.itba.paw.webapp.dto.output.JsonUriArrayDto;
-import ar.edu.itba.paw.webapp.dto.output.JsonUserDto;
+import ar.edu.itba.paw.webapp.dto.output.JsonFullUserDto;
 
 @Component
 @Path("admins")
@@ -52,15 +50,11 @@ public class AdminsController {
                 default -> us.getAllUsersPaginated(page.getStart(), page.getLimit());
             };
 
-            return PaginatedResponse.ok(users, JsonUserDto.Paged::new, uriInfo).build();
+            return PaginatedResponse.ok(users, JsonFullUserDto.Paged::new, uriInfo).build();
         }
 
         final List<User> users = us.searchUsersByText(search);
-        final List<URI> uris = users.stream()
-                .map(u -> uriInfo.getBaseUriBuilder().path("users").path(u.getUsername()).build())
-                .toList();
-
-        return Response.ok(new JsonUriArrayDto(uris)).build();
+        return Response.ok(new JsonFullUserDto.Paged(users, uriInfo)).build();
     }
 
     @PATCH

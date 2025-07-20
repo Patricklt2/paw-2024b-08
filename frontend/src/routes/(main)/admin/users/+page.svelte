@@ -11,11 +11,9 @@
 
 	import * as m from '$lib/paraglide/messages.js';
 
-	async function toggleBlock(user: API.User) {
+	async function toggleBlock(user: API.FullUser) {
 		try {
-			const response = await patch(
-				`/api/admins/users/${user.email.split('@')[0]}/block` as API.ResourceLink
-			);
+			await patch(`/api/admins/users/${user.email.split('@')[0]}/block` as API.ResourceLink);
 
 			return {
 				...user,
@@ -31,11 +29,9 @@
 		}
 	}
 
-	async function toggleAdmin(user: API.User) {
+	async function toggleAdmin(user: API.FullUser) {
 		try {
-			const response = await patch(
-				`/api/admins/users/${user.email.split('@')[0]}/admin` as API.ResourceLink
-			);
+			await patch(`/api/admins/users/${user.email.split('@')[0]}/admin` as API.ResourceLink);
 
 			return {
 				...user,
@@ -83,77 +79,68 @@
 		</form>
 		<div class="flex flex-col gap-y-2">
 			{#if form()}
-				{#each form()?.users ?? [] as resource}
-					{#await request<API.User>(resource)}
-						<UserBox position="right" />
-						<hr class="h-0.5 w-full border-0 bg-gray-300" />
-					{:then user}
-						<div class="panel-items grid">
-							<UserBox
-								{user}
-								position="right"
-								subtitle="{m.admin_rank()}: {user.rank.toString()}"
-							/>
-							<div class="relative flex w-full items-center justify-center *:font-bold">
-								{#if user.roles.includes('BLOCKED')}
-									<h1 class="text-md absolute left-0 text-red-700">{m.admin_status_blocked()}</h1>
-								{/if}
+				{#each form()?.users ?? [] as user}
+					<div class="panel-items grid">
+						<UserBox {user} position="right" subtitle="{m.admin_rank()}: {user.rank.toString()}" />
+						<div class="relative flex w-full items-center justify-center *:font-bold">
+							{#if user.roles.includes('BLOCKED')}
+								<h1 class="text-md absolute left-0 text-red-700">{m.admin_status_blocked()}</h1>
+							{/if}
 
-								{#if user.roles.includes('ADMIN')}
-									<div
-										class="absolute left-1/2 flex -translate-x-1/2 transform items-center justify-center gap-x-2 text-lg text-slate-900"
+							{#if user.roles.includes('ADMIN')}
+								<div
+									class="absolute left-1/2 flex -translate-x-1/2 transform items-center justify-center gap-x-2 text-lg text-slate-900"
+								>
+									<h1>{m.admin_status_admin()}</h1>
+									<svg
+										xmlns="http://www.w3.org/2000/svg"
+										fill="none"
+										viewBox="0 0 24 24"
+										stroke-width="1.5"
+										stroke="currentColor"
+										class="size-6"
 									>
-										<h1>{m.admin_status_admin()}</h1>
-										<svg
-											xmlns="http://www.w3.org/2000/svg"
-											fill="none"
-											viewBox="0 0 24 24"
-											stroke-width="1.5"
-											stroke="currentColor"
-											class="size-6"
-										>
-											<path
-												stroke-linecap="round"
-												stroke-linejoin="round"
-												d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"
-											/>
-										</svg>
-									</div>
-								{/if}
-							</div>
-							<div
-								class="*:text-md flex w-full items-center justify-center gap-x-4 text-center *:h-fit *:w-2/7 *:cursor-pointer *:rounded-lg *:py-0.5 *:text-white *:transition-colors"
-							>
-								<a
-									href="{base}/admin/{user.email.split('@')[0]}/reports/threads"
-									class="bg-neutral-500 hover:bg-neutral-600">{m.admin_reports_button()}</a
-								>
-								<button
-									type="button"
-									onclick={() => toggleBlock(user)}
-									class={user.roles.includes('BLOCKED')
-										? 'bg-green-600 hover:bg-green-700'
-										: 'bg-red-700 hover:bg-red-800'}
-								>
-									{user.roles.includes('BLOCKED')
-										? `${m.admin_unblock_button()}`
-										: `${m.admin_block_button()}`}
-								</button>
-								<button
-									type="button"
-									onclick={() => toggleAdmin(user)}
-									class={user.roles.includes('ADMIN')
-										? 'bg-amber-600 hover:bg-amber-700'
-										: 'bg-blue-600 hover:bg-blue-700'}
-								>
-									{user.roles.includes('ADMIN')
-										? `${m.admin_unadmin_button()}`
-										: `${m.admin_admin_button()}`}
-								</button>
-							</div>
+										<path
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"
+										/>
+									</svg>
+								</div>
+							{/if}
 						</div>
-						<hr class="h-0.5 w-full border-0 bg-gray-300" />
-					{/await}
+						<div
+							class="*:text-md flex w-full items-center justify-center gap-x-4 text-center *:h-fit *:w-2/7 *:cursor-pointer *:rounded-lg *:py-0.5 *:text-white *:transition-colors"
+						>
+							<a
+								href="{base}/admin/{user.email.split('@')[0]}/reports/threads"
+								class="bg-neutral-500 hover:bg-neutral-600">{m.admin_reports_button()}</a
+							>
+							<button
+								type="button"
+								onclick={() => toggleBlock(user)}
+								class={user.roles.includes('BLOCKED')
+									? 'bg-green-600 hover:bg-green-700'
+									: 'bg-red-700 hover:bg-red-800'}
+							>
+								{user.roles.includes('BLOCKED')
+									? `${m.admin_unblock_button()}`
+									: `${m.admin_block_button()}`}
+							</button>
+							<button
+								type="button"
+								onclick={() => toggleAdmin(user)}
+								class={user.roles.includes('ADMIN')
+									? 'bg-amber-600 hover:bg-amber-700'
+									: 'bg-blue-600 hover:bg-blue-700'}
+							>
+								{user.roles.includes('ADMIN')
+									? `${m.admin_unadmin_button()}`
+									: `${m.admin_admin_button()}`}
+							</button>
+						</div>
+					</div>
+					<hr class="h-0.5 w-full border-0 bg-gray-300" />
 				{:else}
 					<h1>{m.admin_no_users()}</h1>
 				{/each}
@@ -166,7 +153,7 @@
 						{/each}
 					{/snippet}
 
-					{#snippet children(user: API.User)}
+					{#snippet children(user: API.FullUser)}
 						<div class="panel-items grid">
 							<UserBox
 								{user}

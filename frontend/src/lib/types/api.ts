@@ -28,8 +28,11 @@ export type User = {
 	email: string;
 	language: Languages;
 	rank: number;
-	roles: Roles[];
 	image: ResourceLink<'images'>;
+};
+
+export type FullUser = User & {
+	roles: Roles[];
 };
 
 export type Thread = {

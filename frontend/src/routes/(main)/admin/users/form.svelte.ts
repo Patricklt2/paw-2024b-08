@@ -1,14 +1,14 @@
 import { ApiError, request } from '$lib/modules/api.svelte';
 import forms from '$lib/modules/forms.svelte';
-import type { ResourceLink } from '$lib/types/api';
+import type { FullUser, ResourceLink } from '$lib/types/api';
 import { fail } from '@sveltejs/kit';
 
 async function handler(form: FormData) {
 	const name = form.get('name');
 
 	try {
-		const response = await request.auth<{ results: ResourceLink<'users'>[] }>(
-			`/api/admins/users?search=${name}` as ResourceLink
+		const response = await request.auth<{ results: FullUser[] }>(
+			`/api/admins/users?search=${name}` as ResourceLink<'users'>
 		);
 		return { users: response.results, name };
 	} catch (e) {

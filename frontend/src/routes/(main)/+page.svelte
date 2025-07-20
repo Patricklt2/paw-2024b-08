@@ -103,19 +103,13 @@
 					</a>
 				{/snippet}
 
-				{#await request<{ results: API.ResourceLink<'users'>[] }>('/api/users/')}
+				{#await request<{ results: API.User[] }>('/api/users/')}
 					{#each { length: 3 }}
 						{@render user()}
 					{/each}
 				{:then { results }}
-					{#each results as resource}
-						{#await request<API.User>(resource)}
-							{@render user()}
-						{:then u}
-							{@render user(u)}
-						{:catch}
-							{@render user()}
-						{/await}
+					{#each results as u}
+						{@render user(u)}
 					{/each}
 				{:catch e}
 					{#each { length: 3 }}

@@ -1,8 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import java.net.URI;
-import java.util.List;
-
 import javax.validation.Valid;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -26,6 +23,7 @@ import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.EmailValidation;
 import ar.edu.itba.paw.models.Languages;
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.EmailValidationService;
@@ -34,7 +32,6 @@ import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.dto.input.UserDto;
 import ar.edu.itba.paw.webapp.dto.input.UserSettingsDto;
 import ar.edu.itba.paw.webapp.dto.input.ValidationDto;
-import ar.edu.itba.paw.webapp.dto.output.JsonUriArrayDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUserDto;
 
 @Component
@@ -53,10 +50,8 @@ public class UsersController {
     @Path("/")
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response topUsers(@Min(1) @Max(100) @DefaultValue("3") @QueryParam("limit") int limit) {
-        final List<URI> users = us.getAllUsersPaginatedScore(0, limit).getContent().stream()
-                .map(u -> uriInfo.getAbsolutePathBuilder().path(u.getUsername()).build()).toList();
-
-        return Response.ok(new JsonUriArrayDto(users)).cacheControl(new Cache().week()).build();
+        final Pagination<User> users = us.getAllUsersPaginatedScore(0, limit);
+        return Response.ok(new JsonUserDto.Paged(users.getContent(), uriInfo)).cacheControl(new Cache().week()).build();
     }
 
     @GET

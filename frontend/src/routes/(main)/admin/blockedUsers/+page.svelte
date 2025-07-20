@@ -9,11 +9,9 @@
 
 	import * as m from '$lib/paraglide/messages.js';
 
-	async function toggleBlock(user: API.User) {
+	async function toggleBlock(user: API.FullUser) {
 		try {
-			const response = await patch(
-				`/api/admins/users/${user.email.split('@')[0]}/block` as API.ResourceLink
-			);
+			await patch(`/api/admins/users/${user.email.split('@')[0]}/block` as API.ResourceLink);
 
 			return {
 				...user,
@@ -50,7 +48,7 @@
 				{/each}
 			{/snippet}
 
-			{#snippet children(user: API.User)}
+			{#snippet children(user: API.FullUser)}
 				<div class="panel-items grid">
 					<UserBox {user} position="right" subtitle="{m.admin_rank()}: {user.rank.toString()}" />
 					<div
