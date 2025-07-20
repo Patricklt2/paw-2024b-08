@@ -1,12 +1,14 @@
 import { render, fireEvent, screen, waitFor } from '@testing-library/svelte';
 import Answer from '../../src/lib/components/Answer.svelte';
 import Article from "$lib/components/Article.svelte";
-import * as API from '../../src/lib/types/api';
 import '@testing-library/jest-dom/vitest';
 import { describe, test, beforeEach, expect, vi } from 'vitest';
 import * as api from '../../src/lib/modules/api.svelte';
 import { goto } from '$app/navigation';
 import {tick} from "svelte";
+import BlockedContent from "$lib/components/BlockedContent.svelte";
+import Toast from "$lib/components/Toast.svelte";
+import * as PREEXISTING from './utils';
 
 // Mock the API module
 vi.mock('../../src/lib/modules/api.svelte', () => ({
@@ -23,39 +25,14 @@ vi.mock('$app/navigation', () => ({
 
 
 describe('Answer Component', () => {
-const mockAnswer: API.Answer = {
-  id: 1,
-  body: 'Test answer body',
-  created_at: '2023-01-01T00:00:00Z',
-  meta: '/api/answers/1/metadata',
-  user: '/api/users/user-123',
-  parent: '/api/threads/456',
-  images: [
-    '/api/images/answer-1-img1',
-    '/api/images/answer-1-img2'
-  ]
-};
-
-const mockAnswerMetadata: API.AnswerMetadata = {
-  upvotes: 42,
-  answers: 3
-};
-
-const mockUser: API.User = {
-  email: 'testuser@example.com',
-  language: 'en',
-  rank: 1,
-  image: '/api/images/user-avatar-123'
-};
     beforeEach(() => {
     vi.clearAllMocks();
     
     vi.mocked(api.request).mockImplementation(async (url) => {
-        if (url === '/api/answers/1/metadata') {
-        return mockAnswerMetadata;
-        }
-        if (url === '/api/users/user-123') {
-        return mockUser;
+        if (url === PREEXISTING.mockAnswer.meta) {
+        return PREEXISTING.mockAnswerMetadata;
+        } else if (url === PREEXISTING.mockAnswer.user) {
+        return PREEXISTING.mockUser;
         }
         throw new Error('Not found');
     });
@@ -63,7 +40,7 @@ const mockUser: API.User = {
 
     test('shows loading state when answer is null', () => {
         vi.mocked(api.request).mockImplementation(() =>
-            new Promise(resolve => setTimeout(() => resolve(mockAnswer), 100))
+            new Promise(resolve => setTimeout(() => resolve(PREEXISTING.mockAnswer), 100))
         );
 
         render(Answer, { props: { answer: null } });
@@ -75,7 +52,7 @@ const mockUser: API.User = {
     });
 
     test('displays answer content when loaded', async () => {
-        render(Answer, { props: { answer: mockAnswer } });
+        render(Answer, { props: { answer: PREEXISTING.mockAnswer } });
 
         expect(await screen.findByText('Test answer body')).toBeInTheDocument();
         expect(screen.getByText('testuser')).toBeInTheDocument();
@@ -85,7 +62,7 @@ const mockUser: API.User = {
     test('handles upvote interaction', async () => {
         render(Answer, {
             props: {
-                answer: mockAnswer,
+                answer: PREEXISTING.mockAnswer,
                 correct: false
             }
         });
@@ -101,7 +78,7 @@ const mockUser: API.User = {
     test('shows correct answer indicator when correct=true', async () => {
         render(Answer, {
             props: {
-                answer: mockAnswer,
+                answer: PREEXISTING.mockAnswer,
                 correct: true
             }
         });
@@ -113,7 +90,7 @@ const mockUser: API.User = {
         const mockOnCorrect = vi.fn();
         render(Answer, {
             props: {
-                answer: mockAnswer,
+                answer: PREEXISTING.mockAnswer,
                 owner: true,
                 oncorrect: mockOnCorrect
             }
@@ -122,11 +99,11 @@ const mockUser: API.User = {
         const markCorrectButton = await screen.findByTitle('Mark as correct');
         await fireEvent.click(markCorrectButton);
 
-        expect(mockOnCorrect).toHaveBeenCalledWith(mockAnswer.id);
+        expect(mockOnCorrect).toHaveBeenCalledWith(PREEXISTING.mockAnswer.id);
     });
 
     test('shows options menu when clicked', async () => {
-        render(Answer, { props: { answer: mockAnswer } });
+        render(Answer, { props: { answer: PREEXISTING.mockAnswer } });
 
         const optionsButton = screen.getByTestId('options-button');
         await fireEvent.click(optionsButton);
@@ -137,10 +114,10 @@ const mockUser: API.User = {
     test('handles user loading states', async () => {
         // Mock the request to resolve after a delay
         vi.mocked(api.request).mockImplementation(() =>
-            new Promise(resolve => setTimeout(() => resolve(mockUser), 100))
+            new Promise(resolve => setTimeout(() => resolve(PREEXISTING.mockUser), 100))
         );
 
-        render(Answer, { props: { answer: mockAnswer } });
+        render(Answer, { props: { answer: PREEXISTING.mockAnswer } });
 
         // Wait a tick to allow the component to render its loading state
         await tick();
@@ -154,7 +131,7 @@ const mockUser: API.User = {
 
     test('handles delete action from options', async () => {
 
-        render(Answer, { props: { answer: mockAnswer } });
+        render(Answer, { props: { answer: PREEXISTING.mockAnswer } });
 
         const optionsButton = screen.getByTestId('options-button');
         await fireEvent.click(optionsButton);
@@ -163,14 +140,14 @@ const mockUser: API.User = {
         await fireEvent.click(deleteButton);
 
         await waitFor(() => {
-            expect(api.del).toHaveBeenCalledWith(`/api/answers/${mockAnswer.id}`);
+            expect(api.del).toHaveBeenCalledWith(`/api/answers/${PREEXISTING.mockAnswer.id}`);
             expect(goto).toHaveBeenCalled();
         });
     });
 
     test('renders markdown content correctly', async () => {
         const answerWithMarkdown = {
-            ...mockAnswer,
+            ...PREEXISTING.mockAnswer,
             body: '**Bold text** and [link](https://example.com)',
             images: ['image1.jpg', 'image2.png']
         };
@@ -195,7 +172,7 @@ const mockUser: API.User = {
         vi.spyOn(api, 'put').mockRejectedValue(new Error('API error'));
 
         render(Answer, {
-            props: { answer: mockAnswer }
+            props: { answer: PREEXISTING.mockAnswer }
         });
 
 
@@ -210,7 +187,7 @@ const mockUser: API.User = {
     });
 
     test('applies correct responsive classes', async () => {
-        const { container } = render(Answer, { props: { answer: mockAnswer } });
+        const { container } = render(Answer, { props: { answer: PREEXISTING.mockAnswer } });
 
         const answerDiv = container.querySelector('.answer');
         expect(answerDiv).toHaveClass('grid');
@@ -220,89 +197,53 @@ const mockUser: API.User = {
 });
 
 describe('Article Component', () => {
-    const mockArticle: API.Article = {
-        id: 1,
-        title: "test article",
-        body: "test body for article",
-        created_at: "2024-04-02",
-        user: '/api/users/user-123',
-        community: '/api/communities/com-123',
-        images: [
-            '/api/images/aritcle-1-img1',
-            '/api/images/aritcle-1-img2'
-        ],
-        tags: ['test1', 'test2']
-    };
-
-    const mockCommunity: API.Community = {
-        name: "test community",
-        description: "testers Haven",
-        tags: ['testing', 'vibetesting'],
-        meta: '/api/communities/1/metadata',
-        image: '/api/images/community-1-img1',
-        admin: '/api/users/user-123',
-    }
-
-    const communityMetadata: API.CommunityMetadata = {
-        followers: 420,
-        threads: 1,
-        articles: 1
-    }
-
-    const mockUser: API.User = {
-        email: 'testuser@example.com',
-        language: 'en',
-        rank: 1,
-        image: '/api/images/user-avatar-123'
-    };
-
     beforeEach(() => {
         vi.clearAllMocks();
 
         vi.mocked(api.request).mockImplementation(async (url) => {
-            if (url === '/api/users/user-123') {
-                return mockUser;
-            } else if (url === '/api/communities/com-123'){
-                return mockCommunity;
-            } else if (url === '/api/communities/1/metadata'){
-                return communityMetadata;
+            if (url === PREEXISTING.mockArticle.user) {
+                return PREEXISTING.mockUser;
+            } else if (url === PREEXISTING.mockArticle.community){
+                return PREEXISTING.mockCommunity;
+            } else if (url === PREEXISTING.mockCommunity.meta){
+                return PREEXISTING.communityMetadata;
             }
             throw new Error('Not found');
         });
     });
 
     test('renders article title and basic info', async () => {
-        render(Article, { props: { article: mockArticle } });
+        render(Article, { props: { article: PREEXISTING.mockArticle } });
 
-        expect(await screen.findByText(mockArticle.title)).toBeInTheDocument();
-        expect(screen.getByText(mockArticle.body)).toBeInTheDocument();
+        expect(await screen.findByText(PREEXISTING.mockArticle.title)).toBeInTheDocument();
+        expect(screen.getByText(PREEXISTING.mockArticle.body)).toBeInTheDocument();
     });
 
     test('renders all tags', async () => {
-        render(Article, { props: { article: mockArticle } });
+        render(Article, { props: { article: PREEXISTING.mockArticle } });
 
-        mockArticle.tags.forEach(tag => {
+        PREEXISTING.mockArticle.tags.forEach(tag => {
             const tagLink = screen.getByRole('link', { name: '#' + tag });
             expect(tagLink).toBeInTheDocument();
         });
     });
 
     test('displays user information when loaded', async () => {
-        render(Article, { props: { article: mockArticle } });
+        render(Article, { props: { article: PREEXISTING.mockArticle } });
 
-        expect(await screen.findByText(mockUser.email.split("@")[0])).toBeInTheDocument();
+        expect(await screen.findByText(PREEXISTING.mockUser.email.split("@")[0])).toBeInTheDocument();
     });
 
     test('displays community information when loaded', async () => {
-        render(Article, { props: { article: mockArticle } });
+        render(Article, { props: { article: PREEXISTING.mockArticle } });
 
-        expect(await screen.findByRole('link', {name: '@' + mockCommunity.name})).toBeInTheDocument();
+        expect(await screen.findByRole('link', {name: '@' + PREEXISTING.mockCommunity.name})).toBeInTheDocument();
     });
 
     test('in preview mode, renders as a link to full article', async () => {
         render(Article, {
             props: {
-                article: mockArticle,
+                article: PREEXISTING.mockArticle,
                 preview: true
             }
         });
@@ -312,7 +253,7 @@ describe('Article Component', () => {
 
     test('in preview mode, truncates content', async () => {
         const longArticle = {
-            ...mockArticle,
+            ...PREEXISTING.mockArticle,
             body: 'This is a very long article body that should be truncated in preview mode.' +
                 'This is a very long article body that should be truncated in preview mode.' +
                 'This is a very long article body that should be truncated in preview mode.' +
@@ -340,7 +281,7 @@ describe('Article Component', () => {
     });
 
     test('options menu appears when clicked', async () => {
-        render(Article, { props: { article: mockArticle } });
+        render(Article, { props: { article: PREEXISTING.mockArticle } });
 
         const optionsButton = screen.getByTestId('options-test');
         await fireEvent.click(optionsButton);
@@ -351,7 +292,7 @@ describe('Article Component', () => {
     test('delete option triggers API call', async () => {
         vi.mocked(api.del).mockResolvedValue(undefined);
 
-        render(Article, { props: { article: mockArticle } });
+        render(Article, { props: { article: PREEXISTING.mockArticle } });
 
         const optionsButton = screen.getByTestId('options-test');
         await fireEvent.click(optionsButton);
@@ -360,7 +301,7 @@ describe('Article Component', () => {
         await fireEvent.click(deleteButton);
 
         await waitFor(() => {
-            expect(api.del).toHaveBeenCalledWith(`/api/articles/${mockArticle.id}`);
+            expect(api.del).toHaveBeenCalledWith(`/api/articles/${PREEXISTING.mockArticle.id}`);
         });
     });
 
@@ -375,16 +316,16 @@ describe('Article Component', () => {
     test('shows error when user fetch fails', async () => {
         vi.mocked(api.request).mockRejectedValueOnce(new Error('Failed to fetch user'));
 
-        render(Article, { props: { article: mockArticle } });
+        render(Article, { props: { article: PREEXISTING.mockArticle } });
 
         expect(await screen.findByText(/error/i)).toBeInTheDocument();
     });
 
     test('renders article images', async () => {
-        render(Article, { props: { article: mockArticle } });
+        render(Article, { props: { article: PREEXISTING.mockArticle } });
 
         await waitFor(() => {
-            mockArticle.images.forEach((_, index) => {
+            PREEXISTING.mockArticle.images.forEach((_, index) => {
                 expect(screen.getByAltText(index.toString())).toBeInTheDocument();
             });
         });
