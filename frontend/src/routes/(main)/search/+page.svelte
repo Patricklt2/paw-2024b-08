@@ -6,26 +6,23 @@
 	import Thread from '$lib/components/Thread.svelte';
 	import MultiSelect from 'svelte-multiselect';
 
-	import { request } from '$lib/modules/api.svelte';
 	import { page } from '$app/state';
 
 	import * as m from '$lib/paraglide/messages';
 	import { beforeNavigate } from '$app/navigation';
 
-	let { data }: PageProps = $props();
+	const { data }: PageProps = $props();
 	const { tags } = data;
 
-	let params = $state(new URLSearchParams(page.url.search));
-
-	let options = $derived(tags.map((tag) => ({ label: m.tags({ tag }), value: tag })));
-	let selected = $state(
+	const options = $derived(tags.map((tag) => ({ label: m.tags({ tag }), value: tag })));
+	let selected = $derived(
 		tags
-			.filter((o) => params.getAll('filter').includes(o))
+			.filter((o) => page.url.searchParams.getAll('filter').includes(o))
 			.map((tag) => ({ label: m.tags({ tag }), value: tag }))
 	);
 
-	let filter = $derived(selected.map((o) => o.value));
-	let search = $derived(data.searchbar.form()?.search ?? undefined);
+	const filter = $derived(selected.map((o) => o.value));
+	const search = $derived(data.searchbar.form()?.search ?? undefined);
 
 	beforeNavigate(({ to }) => {
 		console.log(to);
@@ -44,19 +41,15 @@
 		{#if search?.length || filter.length}
 			{#key filter}
 				{#key search}
-					<Pagination href={'/api/search/threads' as API.ResourceLink} {filter} {search}>
+					<Pagination href="/api/threads/" {filter} {search}>
 						{#snippet loading()}
 							{#each { length: 5 }}
 								<Thread preview />
 							{/each}
 						{/snippet}
 
-						{#snippet children(resource: API.ResourceLink)}
-							{#await request<API.Thread>(resource)}
-								<Thread preview />
-							{:then thread}
-								<Thread {thread} preview />
-							{/await}
+						{#snippet children(thread: API.Thread)}
+							<Thread {thread} preview />
 						{/snippet}
 					</Pagination>
 				{/key}

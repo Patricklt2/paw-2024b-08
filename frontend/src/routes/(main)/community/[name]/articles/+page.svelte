@@ -4,9 +4,7 @@
 
 	import Pagination from '$lib/components/Pagination.svelte';
 	import Article from '$lib/components/Article.svelte';
-	import Toast from '$lib/components/Toast.svelte';
 
-	import { request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 
 	import * as m from '$lib/paraglide/messages';
@@ -24,14 +22,9 @@
 				{/each}
 			{/snippet}
 
-			{#snippet children(resource)}
-				{#await request<API.Article>(resource)}
-					<Article preview />
-				{:then article}
-					<Article {article} preview />
-				{:catch error}
-					<Toast message={error.message} --bg-color="red" --color="black" />
-				{/await}
+			{#snippet children(article: API.Article)}
+				<Article {article} preview />
+				<!-- <Toast message={error.message} --bg-color="red" --color="black" /> -->
 			{/snippet}
 		</Pagination>
 	</div>

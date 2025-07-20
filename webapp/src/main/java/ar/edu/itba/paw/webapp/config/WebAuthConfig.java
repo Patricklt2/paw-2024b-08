@@ -15,6 +15,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
@@ -36,6 +37,7 @@ import ar.edu.itba.paw.webapp.config.auth.WebUserAuthDecision;
 @EnableWebSecurity
 @ComponentScan({ "ar.edu.itba.paw.webapp.config.auth" })
 @PropertySource({ "classpath:application.properties" })
+@EnableGlobalMethodSecurity(prePostEnabled = true)
 @Configuration
 @SuppressWarnings("deprecation")
 public class WebAuthConfig extends WebSecurityConfigurerAdapter {
@@ -111,8 +113,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/answers/{id}")
                         .access(ad::ownsAnswer)
-                        .requestMatchers(HttpMethod.POST, "/api/answers/{id}/answers")
-                        .access(ad::ownsAnswer)
 
                         .requestMatchers("/api/answers/{id}/upvote")
                         .authenticated()
@@ -127,9 +127,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
                         .requestMatchers("/api/communities/{name}/subscriptions")
                         .authenticated()
-
-                        .requestMatchers(HttpMethod.GET, "/api/search/users")
-                        .hasAuthority(Roles.Type.ADMIN.toString())
 
                         .requestMatchers(HttpMethod.POST,
                                 "/api/reports/threads",
@@ -154,6 +151,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .authenticationEntryPoint(new UnauthorizedRequestHandler())
                         .accessDeniedHandler(new ForbiddenRequestHandler()))
                 .csrf(csrf -> csrf.disable())
+                .cors(cors -> cors.disable())
                 .headers(h -> h.cacheControl().disable())
                 .addFilterBefore(basic, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(bearer, UsernamePasswordAuthenticationFilter.class);

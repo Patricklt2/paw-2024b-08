@@ -9,12 +9,7 @@ async function handler(form: FormData) {
 
 	let resource;
 	try {
-		if (form.has('thread')) {
-			resource = await create('answers', form);
-		} else {
-			// @ts-expect-error SUDO
-			resource = await create(`answers/${form.get('answer')}`, form);
-		}
+		resource = await create('answers', form);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			return fail(error.status, {

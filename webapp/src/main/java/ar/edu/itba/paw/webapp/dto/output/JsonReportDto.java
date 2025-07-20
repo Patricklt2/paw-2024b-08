@@ -1,9 +1,11 @@
 package ar.edu.itba.paw.webapp.dto.output;
 
 import java.net.URI;
+import java.util.List;
 
 import javax.ws.rs.core.UriInfo;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Report;
 import ar.edu.itba.paw.models.UserAnswerReport;
 import ar.edu.itba.paw.models.UserArticleReport;
@@ -58,5 +60,33 @@ public class JsonReportDto {
      */
     public JsonReportDto(final UserArticleReport report, final UriInfo uri) {
         this(report, "articles", report.getReportedArticle(), uri);
+    }
+
+    /**
+     * Create an UserReport entity if you are using generics.
+     * 
+     * @apiNote Nasty
+     */
+    private static JsonReportDto constructor(final Report report, final UriInfo uri) {
+        // Jokes on you Java, if you can't determine the type for me, I'll do it myself
+        if (report instanceof UserThreadReport r)
+            return new JsonReportDto(r, uri);
+        if (report instanceof UserAnswerReport r)
+            return new JsonReportDto(r, uri);
+        if (report instanceof UserArticleReport r)
+            return new JsonReportDto(r, uri);
+
+        throw new IllegalArgumentException("Unknown report type: " + report.getClass().getName());
+    }
+
+    @Getter
+    @Setter
+    @NoArgsConstructor(access = AccessLevel.PACKAGE)
+    public static class Paged<T extends Report> {
+        private List<JsonReportDto> results;
+
+        public Paged(final Pagination<T> pagination, final UriInfo uri) {
+            this.results = pagination.getContent().stream().map(e -> JsonReportDto.constructor(e, uri)).toList();
+        }
     }
 }

@@ -44,65 +44,60 @@
 	</div>
 
 	<div class="flex w-full flex-col gap-4 *:h-fit">
-		{@render inception('threads', thread.id)}
-		{#snippet inception(parent: 'threads' | 'answers', id: number, depth: number = 1)}
-			<Pagination href="/api/{parent}/{id}/answers">
+		{@render inception('thread', thread.id)}
+		{#snippet inception(parent: 'thread' | 'answer', id: number, depth: number = 1)}
+			<Pagination href="/api/answers/" params={{ [parent]: id }}>
 				{#snippet loading()}
 					{#each { length: 5 }}
 						<Answer />
 					{/each}
 				{/snippet}
 
-				{#snippet children(resource)}
-					{#await request<API.Answer>(resource)}
-						<Answer />
-					{:then answer}
-						<div
-							style="margin-left: {depth < 5 ? 3 : 1}rem;"
-							class="flex h-fit flex-col items-stretch gap-5"
-						>
-							<div class="w-full">
-								<Answer {answer} />
-							</div>
-
-							<div class="flex w-full justify-between">
-								{#await request<API.AnswerMetadata>(answer.meta)}
-									<div></div>
-								{:then data}
-									{#if data.answers && !show_more[answer.id]}
-										<button
-											onclick={() => (show_more[answer.id] = true)}
-											class="mx-4 flex h-full cursor-pointer items-center gap-2 hover:underline"
-										>
-											Show more
-											<svg
-												xmlns="http://www.w3.org/2000/svg"
-												viewBox="0 0 16 16"
-												fill="currentColor"
-												class="size-4"
-											>
-												<path
-													fill-rule="evenodd"
-													d="M8 2a.75.75 0 0 1 .75.75v8.69l3.22-3.22a.75.75 0 1 1 1.06 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.22 3.22V2.75A.75.75 0 0 1 8 2Z"
-													clip-rule="evenodd"
-												/>
-											</svg>
-										</button>
-									{:else}
-										<div></div>
-									{/if}
-								{/await}
-
-								{@render reply_button(answer.id)}
-							</div>
-
-							{#if show_more[answer.id]}
-								{@render inception('answers', answer.id, depth + 1)}
-							{/if}
+				{#snippet children(answer: API.Answer)}
+					<div
+						style="margin-left: {depth < 5 ? 3 : 1}rem;"
+						class="flex h-fit flex-col items-stretch gap-5"
+					>
+						<div class="w-full">
+							<Answer {answer} />
 						</div>
-					{:catch error}
-						<Toast message={error.message} --bg-color="red" --color="black" />
-					{/await}
+
+						<div class="flex w-full justify-between">
+							{#await request<API.AnswerMetadata>(answer.meta)}
+								<div></div>
+							{:then data}
+								{#if data.answers && !show_more[answer.id]}
+									<button
+										onclick={() => (show_more[answer.id] = true)}
+										class="mx-4 flex h-full cursor-pointer items-center gap-2 hover:underline"
+									>
+										Show more
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											viewBox="0 0 16 16"
+											fill="currentColor"
+											class="size-4"
+										>
+											<path
+												fill-rule="evenodd"
+												d="M8 2a.75.75 0 0 1 .75.75v8.69l3.22-3.22a.75.75 0 1 1 1.06 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.22 3.22V2.75A.75.75 0 0 1 8 2Z"
+												clip-rule="evenodd"
+											/>
+										</svg>
+									</button>
+								{:else}
+									<div></div>
+								{/if}
+							{/await}
+
+							{@render reply_button(answer.id)}
+						</div>
+
+						{#if show_more[answer.id]}
+							{@render inception('answer', answer.id, depth + 1)}
+						{/if}
+					</div>
+					<!-- <Toast message={error.message} --bg-color="red" --color="black" /> -->
 				{/snippet}
 			</Pagination>
 		{/snippet}

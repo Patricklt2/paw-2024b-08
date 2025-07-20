@@ -1,5 +1,5 @@
-<script lang="ts">
-	import type { ResourceLink, Paginated, Resources } from '$lib/types/api';
+<script lang="ts" generics="T">
+	import type { ResourceLink, Paginated } from '$lib/types/api';
 	import { onMount, type Snippet } from 'svelte';
 
 	import { request } from '$lib/modules/api.svelte';
@@ -39,6 +39,10 @@
 		 */
 		filter?: string[];
 		/**
+		 * Custom parameters to append to the URL.
+		 */
+		params?: Record<string, string | number>;
+		/**
 		 * Wether the user must be authenticated to fetch the resources.
 		 */
 		auth?: boolean;
@@ -49,7 +53,7 @@
 		/**
 		 * The component to render per element.
 		 */
-		children: Snippet<[ResourceLink]>;
+		children: Snippet<[T]>;
 		/**
 		 * The loading component to render while fetching the next page.
 		 */
@@ -64,59 +68,66 @@
 		search,
 		status,
 		filter = [],
+		params = {},
 		auth = false,
 		empty = true,
 		children,
 		loading
 	}: Props = $props();
 
-	let urls = $state([] as ResourceLink[]);
+	let entries = $state([] as T[]);
 
+	let load = $state(true);
 	let done = $state(false);
+	let erro = $state(false);
+
+	const req = $derived(!auth ? request : request.auth);
 
 	let next: string | undefined = `${PUBLIC_API_ORIGIN}${base}${href}?start=${start}&limit=${limit}`;
 	if (order) next += `&order=${order}`;
 	if (search) next += `&search=${search}`;
 	if (status) next += `&status=${status}`;
 	if (filter.length) next += `&filter=${filter.join('&filter=')}`;
+	for (const [key, value] of Object.entries(params)) {
+		next += `&${key}=${value}`;
+	}
 
-	async function load() {
+	async function get() {
 		if (!next) return;
 
 		console.log('Loading next page');
+
 		// Prevent multiple requests
 		const url = next;
 		next = undefined;
 
+		load = true;
+
 		try {
-			const req = !auth ? request : request.auth;
-			const response = await req<Paginated<Resources>>(url as ResourceLink);
-			urls.push(...response.results);
-			next = response._links.next;
+			const response = await req<Paginated<T>>(url as ResourceLink);
+
+			entries.push(...response.results);
+			next = response._links?.next;
 		} catch (e) {
 			console.error(e);
+			erro = true;
 			throw e;
 		} finally {
+			load = false;
+
 			if (!next) {
 				observer.disconnect();
 				done = true;
 			}
-
-			promise = undefined;
 		}
 	}
-
-	// Initial load
-	let promise: Promise<void> | undefined = $state(load());
 
 	let sentinel: HTMLElement | null = $state(null);
 	let observer: IntersectionObserver;
 	onMount(() => {
 		observer = new IntersectionObserver(
 			(entries) => {
-				if (entries[0].isIntersecting) {
-					promise = load();
-				}
+				if (entries[0].isIntersecting) get();
 			},
 			{
 				root: null,
@@ -129,7 +140,7 @@
 	});
 </script>
 
-{#each urls as url}
+{#each entries as url}
 	{@render children(url)}
 {:else}
 	{#if empty && done}
@@ -147,11 +158,14 @@
 	<div bind:this={sentinel} class="h-0.5"></div>
 {/if}
 
-{#await promise}
+{#if load}
 	{@render loading()}
-{:catch}
-	<p>Failed to fetch next page</p>
-{/await}
+{/if}
+
+{#if erro}
+	<!-- TODO: Error handling -->
+	<!-- {@render error()} -->
+{/if}
 
 <style>
 	img {

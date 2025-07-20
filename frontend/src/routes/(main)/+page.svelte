@@ -21,7 +21,7 @@
 		['least_answers', m.landing_order_least_answers()]
 	] as const;
 
-	let order: (typeof orders)[number][0] = $state('trending');
+	let order = $derived(page.url.searchParams.get('order') ?? orders[0][0]);
 </script>
 
 <div class="flex size-full justify-center py-8">
@@ -34,10 +34,12 @@
 			</h3>
 			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4">
 				{#each orders as [value, text], id}
-					<label for="r{id}">
-						<input type="radio" {value} id="r{id}" name="order" bind:group={order} />
-						{text}
-					</label>
+					<a href="{page.url.pathname}?order={value}" class="*:cursor-pointer">
+						<label for="r{id}">
+							<input type="radio" {value} id="r{id}" name="order" bind:group={order} />
+							{text}
+						</label>
+					</a>
 				{/each}
 			</div>
 		</fieldset>
@@ -51,14 +53,9 @@
 					{/each}
 				{/snippet}
 
-				{#snippet children(resource)}
-					{#await request<API.Thread>(resource)}
-						<Thread preview />
-					{:then thread}
-						<Thread {thread} preview />
-					{:catch error}
-						<Toast message={error.message} --bg-color="red" --color="black" />
-					{/await}
+				{#snippet children(thread: API.Thread)}
+					<Thread {thread} preview />
+					<!-- <Toast message={error.message} --bg-color="red" --color="black" /> -->
 				{/snippet}
 			</Pagination>
 		{/key}
@@ -106,19 +103,13 @@
 					</a>
 				{/snippet}
 
-				{#await request<{ results: API.ResourceLink<'users'>[] }>('/api/users/')}
+				{#await request<{ results: API.User[] }>('/api/users/?top=3')}
 					{#each { length: 3 }}
 						{@render user()}
 					{/each}
 				{:then { results }}
-					{#each results as resource}
-						{#await request<API.User>(resource)}
-							{@render user()}
-						{:then u}
-							{@render user(u)}
-						{:catch}
-							{@render user()}
-						{/await}
+					{#each results as u}
+						{@render user(u)}
 					{/each}
 				{:catch e}
 					{#each { length: 3 }}

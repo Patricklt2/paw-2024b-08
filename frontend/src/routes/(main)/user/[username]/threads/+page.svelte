@@ -4,15 +4,14 @@
 
 	import Pagination from '$lib/components/Pagination.svelte';
 	import Thread from '$lib/components/Thread.svelte';
-	import Toast from '$lib/components/Toast.svelte';
 
-	import { request } from '$lib/modules/api.svelte';
+	import { page } from '$app/state';
 
 	import * as m from '$lib/paraglide/messages';
 
 	let { data }: PageProps = $props();
 
-	const filter = $derived([data.user.email.split('@')[0]!]);
+	const user = $derived(data.user.email.split('@')[0]!);
 
 	const orders = [
 		['trending', m.landing_order_trending()],
@@ -22,7 +21,7 @@
 		['least_answers', m.landing_order_least_answers()]
 	] as const;
 
-	let order: (typeof orders)[number][0] = $state('trending');
+	let order = $derived(page.url.searchParams.get('order') ?? orders[0][0]);
 </script>
 
 <div class="flex size-full justify-center py-8">
@@ -35,31 +34,28 @@
 			</h3>
 			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4">
 				{#each orders as [value, text], id}
-					<label for="r{id}">
-						<input type="radio" {value} id="r{id}" name="order" bind:group={order} />
-						{text}
-					</label>
+					<a href="{page.url.pathname}?order={value}" class="*:cursor-pointer">
+						<label for="r{id}">
+							<input type="radio" {value} id="r{id}" name="order" bind:group={order} />
+							{text}
+						</label>
+					</a>
 				{/each}
 			</div>
 		</fieldset>
 	</div>
 	<div class="flex w-3/5 flex-col gap-4 *:h-auto">
 		{#key order}
-			<Pagination href="/api/threads/" {filter} {order}>
+			<Pagination href="/api/threads/" params={{ user }} {order}>
 				{#snippet loading()}
 					{#each { length: 5 }}
 						<Thread preview />
 					{/each}
 				{/snippet}
 
-				{#snippet children(resource)}
-					{#await request<API.Thread>(resource)}
-						<Thread preview />
-					{:then thread}
-						<Thread {thread} preview />
-					{:catch error}
-						<Toast message={error.message} --bg-color="red" --color="black" />
-					{/await}
+				{#snippet children(thread: API.Thread)}
+					<Thread {thread} preview />
+					<!-- <Toast message={error.message} --bg-color="red" --color="black" /> -->
 				{/snippet}
 			</Pagination>
 		{/key}

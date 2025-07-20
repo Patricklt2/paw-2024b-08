@@ -31,6 +31,9 @@ public abstract class UserContent implements Identified<Long>, WithAttachments {
     @Column(name = "is_hidden", nullable = false, insertable = false, updatable = false)
     private boolean isHidden;
 
+    // @Column(nullable = false, insertable = false)
+    // private long version;
+
     /**
      * @param user The user that created the content.
      * @param body The body of the content.
@@ -94,6 +97,14 @@ public abstract class UserContent implements Identified<Long>, WithAttachments {
         return getIsHidden();
     }
 
+    /**
+     * @return The version of the content.
+     */
+    public long getVersion() {
+        // return version;
+        return 1; // :]
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj)
@@ -107,7 +118,9 @@ public abstract class UserContent implements Identified<Long>, WithAttachments {
                 Objects.equals(user, other.getUser()) &&
                 Objects.equals(body, other.getBody()) &&
                 Objects.equals(createdAt, other.getCreatedAt()) &&
-                Objects.equals(isHidden, other.getIsHidden());
+                Objects.equals(isHidden, other.getIsHidden())
+        // && Objects.equals(version, other.getVersion())
+        ;
     }
 
     @Override

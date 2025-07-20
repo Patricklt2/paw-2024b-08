@@ -38,9 +38,9 @@ import ar.edu.itba.paw.services.UserReportsService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
+import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.input.ReportDto;
-import ar.edu.itba.paw.webapp.dto.output.JsonPaginationDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonReportDto;
 
 @Component
@@ -64,13 +64,6 @@ public class UserReportsController {
     @Context
     private UriInfo uriInfo;
 
-    /**
-     * Generates a URI generator for the given URI info
-     */
-    static private <T extends Report> JsonPaginationDto.URIGenerator<T> generator(final UriInfo uriInfo) {
-        return o -> uriInfo.getAbsolutePathBuilder().path(o.getId().toString()).build();
-    }
-
     @GET
     @Path("/threads")
     @Produces(MediaType.APPLICATION_JSON_VALUE)
@@ -84,7 +77,7 @@ public class UserReportsController {
             default -> rs.getAllThreadReportsPaginated(page.getStart(), page.getLimit());
         };
 
-        return Response.ok(new JsonPaginationDto<>(reports, generator(uriInfo), uriInfo)).build();
+        return PaginatedResponse.ok(reports, JsonReportDto.Paged::new, uriInfo).build();
     }
 
     @GET
@@ -154,7 +147,7 @@ public class UserReportsController {
             default -> rs.getAllAnswerReportsPaginated(page.getStart(), page.getLimit());
         };
 
-        return Response.ok(new JsonPaginationDto<>(reports, generator(uriInfo), uriInfo)).build();
+        return PaginatedResponse.ok(reports, JsonReportDto.Paged::new, uriInfo).build();
     }
 
     @GET
@@ -224,7 +217,7 @@ public class UserReportsController {
             default -> rs.getAllArticleReportsPaginated(page.getStart(), page.getLimit());
         };
 
-        return Response.ok(new JsonPaginationDto<>(reports, generator(uriInfo), uriInfo)).build();
+        return PaginatedResponse.ok(reports, JsonReportDto.Paged::new, uriInfo).build();
     }
 
     @GET

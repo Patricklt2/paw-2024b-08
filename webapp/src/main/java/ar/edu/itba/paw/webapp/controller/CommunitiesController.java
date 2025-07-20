@@ -32,11 +32,13 @@ import ar.edu.itba.paw.services.UserArticleService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
+import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.CommunityDto;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonCommunityDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonCommunityMetaDto;
-import ar.edu.itba.paw.webapp.dto.output.JsonPaginationDto;
+import ar.edu.itba.paw.webapp.dto.output.JsonUserArticleDto;
+import ar.edu.itba.paw.webapp.dto.output.JsonUserThreadDto;
 
 @Component
 @Path("communities")
@@ -61,12 +63,7 @@ public class CommunitiesController {
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response list(@BeanParam @Valid PaginationDto page) {
         final Pagination<Community> community = cs.getAllCommunitiesPaginated(page.getStart(), page.getLimit());
-
-        final JsonPaginationDto.URIGenerator<Community> generator = c -> uriInfo.getAbsolutePathBuilder()
-                .path(c.getCommunity())
-                .build();
-
-        return Response.ok(new JsonPaginationDto<>(community, generator, uriInfo)).cacheControl(new Cache().day())
+        return PaginatedResponse.ok(community, JsonCommunityDto.Paged::new, uriInfo).cacheControl(new Cache().day())
                 .build();
     }
 
@@ -153,12 +150,7 @@ public class CommunitiesController {
             default -> ts.getByCommunityPaginatedTrending(page.getStart(), page.getLimit(), community);
         };
 
-        final JsonPaginationDto.URIGenerator<UserThread> generator = t -> uriInfo.getBaseUriBuilder()
-                .path("threads")
-                .path(t.getId().toString())
-                .build();
-
-        return Response.ok(new JsonPaginationDto<>(threads, generator, uriInfo)).build();
+        return PaginatedResponse.ok(threads, JsonUserThreadDto.Paged::new, uriInfo).build();
     }
 
     @GET
@@ -179,12 +171,7 @@ public class CommunitiesController {
             default -> as.getByCommunityPaginatedCreatedAtDesc(community, page.getStart(), page.getLimit());
         };
 
-        final JsonPaginationDto.URIGenerator<UserArticle> generator = t -> uriInfo.getBaseUriBuilder()
-                .path("articles")
-                .path(t.getId().toString())
-                .build();
-
-        return Response.ok(new JsonPaginationDto<>(articles, generator, uriInfo)).build();
+        return PaginatedResponse.ok(articles, JsonUserArticleDto.Paged::new, uriInfo).build();
     }
 
     @GET

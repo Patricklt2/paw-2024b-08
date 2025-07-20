@@ -16,23 +16,23 @@ export type ResourceLink<
 	ID extends string = string
 > = `${string}/api/${Type}/${ID}`;
 
-export type Paginated<Type extends Resources> = {
-	_links: {
+export type Paginated<T> = {
+	_links?: {
 		prev?: string;
 		next?: string;
 	};
-	start: number;
-	limit: number;
-	size: number;
-	results: ResourceLink<Type>[];
+	results: T[];
 };
 
 export type User = {
 	email: string;
 	language: Languages;
 	rank: number;
-	roles: Roles[];
 	image: ResourceLink<'images'>;
+};
+
+export type FullUser = User & {
+	roles: Roles[];
 };
 
 export type Thread = {

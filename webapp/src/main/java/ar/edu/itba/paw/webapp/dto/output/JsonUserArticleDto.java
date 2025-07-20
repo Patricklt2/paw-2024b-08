@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.ws.rs.core.UriInfo;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.UserArticle;
 import lombok.AccessLevel;
@@ -41,5 +42,16 @@ public class JsonUserArticleDto {
                 article.getAttachments().stream()
                         .map(i -> uri.getBaseUriBuilder().path("images").path(i.toString()).build()).toList(),
                 article.getTags().stream().map(Tag::getTag).toList());
+    }
+
+    @Getter
+    @Setter
+    @NoArgsConstructor(access = AccessLevel.PACKAGE)
+    public static class Paged {
+        private List<JsonUserArticleDto> results;
+
+        public Paged(final Pagination<UserArticle> pagination, final UriInfo uri) {
+            this.results = pagination.getContent().stream().map(e -> new JsonUserArticleDto(e, uri)).toList();
+        }
     }
 }

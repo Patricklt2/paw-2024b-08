@@ -1,8 +1,11 @@
-import type { User, ResourceLink, Resources } from '$lib/types/api';
+import type { FullUser, ResourceLink, Resources, Roles, User } from '$lib/types/api';
 
 import { base } from '$app/paths';
 import { browser } from '$app/environment';
 import { PUBLIC_API_ORIGIN } from '$env/static/public';
+
+import LinkHeader from 'http-link-header';
+import { jwtDecode } from 'jwt-decode';
 
 let token = $state(browser ? (localStorage.token as string) : null);
 let revalidation = $state(browser ? parseInt(localStorage.revalidation as string) : null);
@@ -155,10 +158,34 @@ export async function logout() {
 }
 
 /**
+ * Add `_links.prev` and `_links.next` to the response data if the Link header is present
+ *
+ * @param response The fetch response to parse
+ * @returns The response data with `_links.prev` and `_links.next` added if available
+ */
+async function parsed(response: Awaited<ReturnType<typeof send>>) {
+	if (!response.headers.has('Link')) return response.json();
+
+	const data = await response.json();
+	const links = LinkHeader.parse(response.headers.get('Link')!);
+	console.log('API links:', links.rel('next'));
+
+	data._links = {
+		prev: links.rel('prev')[0]?.uri,
+		next: links.rel('next')[0]?.uri
+	};
+
+	return data;
+}
+
+/**
  * Request a resource from the API, or becomes a hanging promise if `null`
  *
  * The hanging promise is intended for cascade loading, so the UI can
- * display a loading indicator until the resource is available.
+ * display a loading skeleton until the resource is available.
+ *
+ * If the resource has a `Link` header, it will be parsed and added to the
+ * response as `_links.prev` and `_links.next`.
  *
  * @param path The path to the resource, null for a hanging promise
  * @param fetch The fetch function to use
@@ -170,14 +197,17 @@ export async function request<Resource = unknown>(path: ResourceLink | null, fet
 	if (path === null) return new Promise<Resource>(() => {});
 
 	const response = await send(path, undefined, fetch);
-	return response.json() as Promise<Resource>;
+	return parsed(response) as Promise<Resource>;
 }
 
 /**
  * Request an authorized resource from the API, or becomes a hanging promise if `null`
  *
  * The hanging promise is intended for cascade loading, so the UI can
- * display a loading indicator until the resource is available.
+ * display a loading skeleton until the resource is available.
+ *
+ * If the resource has a `Link` header, it will be parsed and added to the
+ * response as `_links.prev` and `_links.next`.
  *
  * @param path The path to the resource, null for a hanging promise
  * @param fetch The fetch function to use
@@ -192,7 +222,7 @@ request.auth = async function <Resource = unknown>(
 	if (path === null) return new Promise<Resource>(() => {});
 
 	const response = await send.auth(path, undefined, fetch);
-	return response.json() as Promise<Resource>;
+	return parsed(response) as Promise<Resource>;
 };
 
 /**
@@ -285,11 +315,23 @@ export async function exists(resource: ResourceLink, fetch = window.fetch) {
  * @param fetch The fetch function to use
  * @returns The current user data
  * @throws TypeError if the path is not a valid URL
+ * @throws TypeError if the token is not a valid JWT
  * @throws An {@link ApiError} if the request fails
  */
 export async function current_user(fetch = window.fetch) {
-	if (!username) return null;
-	return request<User>(`/api/users/${username}`, fetch);
+	if (!username || !token) return null;
+
+	const user = await request<User>(`/api/users/${username}`, fetch);
+	const { roles } = jwtDecode<{ roles?: Roles[] }>(token);
+
+	if (!roles) {
+		throw new TypeError('Token does not contain roles');
+	}
+
+	return {
+		...user,
+		roles
+	} satisfies FullUser;
 }
 
 /**

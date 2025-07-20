@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.ws.rs.core.UriInfo;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.UserAnswer;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -30,11 +31,22 @@ public class JsonUserAnswerDto {
                 answer.getId(),
                 answer.getBody(),
                 answer.getCreatedAt().toString(),
-                uri.getAbsolutePathBuilder().path("metadata").build(),
+                uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).path("metadata").build(),
                 uri.getBaseUriBuilder().path("users").path(answer.getUser().getUsername()).build(),
                 uri.getBaseUriBuilder().path("threads").path(answer.getThread().getId().toString()).build(),
                 answer.getAttachments().stream()
                         .map(image -> uri.getBaseUriBuilder().path("images").path(image.toString()).build())
                         .toList());
+    }
+
+    @Getter
+    @Setter
+    @NoArgsConstructor(access = AccessLevel.PACKAGE)
+    public static class Paged {
+        private List<JsonUserAnswerDto> results;
+
+        public Paged(final Pagination<UserAnswer> pagination, final UriInfo uri) {
+            this.results = pagination.getContent().stream().map(e -> new JsonUserAnswerDto(e, uri)).toList();
+        }
     }
 }
