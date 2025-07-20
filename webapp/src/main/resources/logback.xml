@@ -12,7 +12,16 @@
         </encoder>
     </appender>
 
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${defaultPattern:-}</pattern>
+        </encoder>
+    </appender>
+
     <root level="INFO">
         <appender-ref ref="PROD" />
     </root>
+    <!-- <root level="ALL">
+        <appender-ref ref="STDOUT" />
+    </root> -->
 </configuration>
