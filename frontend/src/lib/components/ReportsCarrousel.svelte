@@ -1,9 +1,9 @@
 <script lang="ts">
+	import type * as API from '$lib/types/api';
+
 	import Pagination from '$lib/components/Pagination.svelte';
-	import * as API from '$lib/types/api';
-	import { request } from '$lib/modules/api.svelte';
-	import Toast from '$lib/components/Toast.svelte';
 	import UserReports from '$lib/components/UserReports.svelte';
+
 	import * as m from '$lib/paraglide/messages.js';
 
 	interface Props {
@@ -21,14 +21,9 @@
 			{/each}
 		{/snippet}
 
-		{#snippet children(resource)}
-			{#await request<API.Report>(resource)}
-				<h1>{m.loading()}</h1>
-			{:then report}
-				<UserReports {report} />
-			{:catch error}
-				<Toast message={error.message} --bg-color="red" --color="black" />
-			{/await}
+		{#snippet children(report: API.Report)}
+			<UserReports {report} />
+			<!-- <Toast message={error.message} --bg-color="red" --color="black" /> -->
 		{/snippet}
 	</Pagination>
 </div>

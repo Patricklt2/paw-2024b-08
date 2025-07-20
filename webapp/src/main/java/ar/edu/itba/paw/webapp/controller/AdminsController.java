@@ -27,8 +27,8 @@ import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
-import ar.edu.itba.paw.webapp.dto.output.JsonPaginationDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUriArrayDto;
+import ar.edu.itba.paw.webapp.dto.output.JsonUserDto;
 
 @Component
 @Path("admins")
@@ -52,10 +52,7 @@ public class AdminsController {
                 default -> us.getAllUsersPaginated(page.getStart(), page.getLimit());
             };
 
-            final JsonPaginationDto.URIGenerator<User> generator = u -> uriInfo.getBaseUriBuilder()
-                    .path("users").path(u.getUsername()).build();
-
-            return PaginatedResponse.ok(users, generator, uriInfo).build();
+            return PaginatedResponse.ok(users, JsonUserDto.Paged::new, uriInfo).build();
         }
 
         final List<User> users = us.searchUsersByText(search);

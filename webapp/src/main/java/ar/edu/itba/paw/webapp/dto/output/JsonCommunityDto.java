@@ -6,6 +6,7 @@ import java.util.List;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Community;
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -27,7 +28,7 @@ public class JsonCommunityDto {
         this.name = community.getCommunity();
         this.description = community.getDescription();
         this.tags = community.getTags().stream().map(Tag::getTag).toList();
-        this.meta = uri.getAbsolutePathBuilder().path("metadata").build();
+        this.meta = uri.getBaseUriBuilder().path("communities").path(community.getCommunity()).path("metadata").build();
         this.admin = uri.getBaseUriBuilder().path("users").path(community.getCreator().getUsername()).build();
 
         if (community.getCommunityPicture() != null) {
@@ -35,6 +36,17 @@ public class JsonCommunityDto {
                     .path("images")
                     .path(community.getCommunityPicture().toString())
                     .build();
+        }
+    }
+
+    @Getter
+    @Setter
+    @NoArgsConstructor(access = AccessLevel.PACKAGE)
+    public static class Paged {
+        private List<JsonCommunityDto> results;
+
+        public Paged(final Pagination<Community> pagination, final UriInfo uri) {
+            this.results = pagination.getContent().stream().map(e -> new JsonCommunityDto(e, uri)).toList();
         }
     }
 }

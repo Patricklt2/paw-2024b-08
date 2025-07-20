@@ -4,9 +4,7 @@
 
 	import Pagination from '$lib/components/Pagination.svelte';
 	import Thread from '$lib/components/Thread.svelte';
-	import Toast from '$lib/components/Toast.svelte';
 
-	import { request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
 
@@ -54,14 +52,9 @@
 					{/each}
 				{/snippet}
 
-				{#snippet children(resource)}
-					{#await request<API.Thread>(resource)}
-						<Thread preview />
-					{:then thread}
-						<Thread {thread} preview />
-					{:catch error}
-						<Toast message={error.message} --bg-color="red" --color="black" />
-					{/await}
+				{#snippet children(thread: API.Thread)}
+					<Thread {thread} preview />
+					<!-- <Toast message={error.message} --bg-color="red" --color="black" /> -->
 				{/snippet}
 			</Pagination>
 		{/key}

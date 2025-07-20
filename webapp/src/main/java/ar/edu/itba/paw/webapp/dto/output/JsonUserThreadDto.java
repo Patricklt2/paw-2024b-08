@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.ws.rs.core.UriInfo;
 
+import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.UserThread;
 import lombok.AccessLevel;
@@ -32,7 +33,7 @@ public class JsonUserThreadDto {
         this.title = thread.getTitle();
         this.body = thread.getBody();
         this.created_at = thread.getCreatedAt().toString();
-        this.meta = uri.getAbsolutePathBuilder().path("metadata").build();
+        this.meta = uri.getBaseUriBuilder().path("threads").path(thread.getId().toString()).path("metadata").build();
         this.tags = thread.getTags().stream().map(Tag::getTag).toList();
 
         this.user = uri.getBaseUriBuilder().path("users").path(thread.getUser().getUsername()).build();
@@ -48,5 +49,16 @@ public class JsonUserThreadDto {
 
         this.images = thread.getAttachments().stream()
                 .map(i -> uri.getBaseUriBuilder().path("images").path(i.toString()).build()).toList();
+    }
+
+    @Getter
+    @Setter
+    @NoArgsConstructor(access = AccessLevel.PACKAGE)
+    public static class Paged {
+        private List<JsonUserThreadDto> results;
+
+        public Paged(final Pagination<UserThread> pagination, final UriInfo uri) {
+            this.results = pagination.getContent().stream().map(e -> new JsonUserThreadDto(e, uri)).toList();
+        }
     }
 }

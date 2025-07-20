@@ -53,14 +53,9 @@
 					{/each}
 				{/snippet}
 
-				{#snippet children(resource)}
-					{#await request<API.Thread>(resource)}
-						<Thread preview />
-					{:then thread}
-						<Thread {thread} preview />
-					{:catch error}
-						<Toast message={error.message} --bg-color="red" --color="black" />
-					{/await}
+				{#snippet children(thread: API.Thread)}
+					<Thread {thread} preview />
+					<!-- <Toast message={error.message} --bg-color="red" --color="black" /> -->
 				{/snippet}
 			</Pagination>
 		{/key}

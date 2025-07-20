@@ -38,7 +38,7 @@ import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.input.UserThreadDto;
 import ar.edu.itba.paw.webapp.dto.input.UserThreadSettingsDto;
-import ar.edu.itba.paw.webapp.dto.output.JsonPaginationDto;
+import ar.edu.itba.paw.webapp.dto.output.JsonUserAnswerDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUserThreadDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUserThreadMetaDto;
 
@@ -110,11 +110,7 @@ public class UserThreadsController {
             threads = new Pagination<>(results, 0, results.size() + 1, results.size());
         }
 
-        final JsonPaginationDto.URIGenerator<UserThread> generator = t -> uriInfo.getAbsolutePathBuilder()
-                .path(t.getId().toString())
-                .build();
-
-        return PaginatedResponse.ok(threads, generator, uriInfo).build();
+        return PaginatedResponse.ok(threads, JsonUserThreadDto.Paged::new, uriInfo).build();
     }
 
     @GET
@@ -228,11 +224,6 @@ public class UserThreadsController {
             default -> as.findByThreadPaginatedVotesDesc(thread, page.getStart(), page.getLimit());
         };
 
-        final JsonPaginationDto.URIGenerator<UserAnswer> generator = a -> uriInfo.getBaseUriBuilder()
-                .path("answers")
-                .path(a.getId().toString())
-                .build();
-
-        return PaginatedResponse.ok(answers, generator, uriInfo).build();
+        return PaginatedResponse.ok(answers, JsonUserAnswerDto.Paged::new, uriInfo).build();
     }
 }

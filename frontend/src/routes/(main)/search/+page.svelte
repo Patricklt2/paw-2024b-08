@@ -6,7 +6,6 @@
 	import Thread from '$lib/components/Thread.svelte';
 	import MultiSelect from 'svelte-multiselect';
 
-	import { request } from '$lib/modules/api.svelte';
 	import { page } from '$app/state';
 
 	import * as m from '$lib/paraglide/messages';
@@ -49,12 +48,8 @@
 							{/each}
 						{/snippet}
 
-						{#snippet children(resource: API.ResourceLink)}
-							{#await request<API.Thread>(resource)}
-								<Thread preview />
-							{:then thread}
-								<Thread {thread} preview />
-							{/await}
+						{#snippet children(thread: API.Thread)}
+							<Thread {thread} preview />
 						{/snippet}
 					</Pagination>
 				{/key}

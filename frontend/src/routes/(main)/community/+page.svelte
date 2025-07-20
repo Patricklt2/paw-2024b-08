@@ -1,11 +1,10 @@
 <script lang="ts">
 	import type * as API from '$lib/types/api';
 
-	import Toast from '$lib/components/Toast.svelte';
 	import Community from '$lib/components/Community.svelte';
 	import Pagination from '$lib/components/Pagination.svelte';
 
-	import { current_user, request } from '$lib/modules/api.svelte';
+	import { current_user } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 
 	import * as m from '$lib/paraglide/messages';
@@ -23,18 +22,11 @@
 				{/each}
 			{/snippet}
 
-			{#snippet children(resource)}
-				{#await request<API.Community>(resource)}
-					<div class="h-[20vh] w-full">
-						<Community />
-					</div>
-				{:then community}
-					<div class="h-[20vh] w-full">
-						<Community {community} linked />
-					</div>
-				{:catch error}
-					<Toast message={error.message} --bg-color="red" --color="black" />
-				{/await}
+			{#snippet children(community: API.Community)}
+				<div class="h-[20vh] w-full">
+					<Community {community} linked />
+				</div>
+				<!-- <Toast message={error.message} --bg-color="red" --color="black" /> -->
 			{/snippet}
 		</Pagination>
 	</div>

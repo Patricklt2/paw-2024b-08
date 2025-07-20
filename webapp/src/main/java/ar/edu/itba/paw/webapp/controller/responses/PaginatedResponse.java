@@ -7,8 +7,7 @@ import javax.ws.rs.core.Response.ResponseBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.webapp.dto.output.JsonPaginationDto;
-import ar.edu.itba.paw.webapp.dto.output.JsonPaginationDto.URIGenerator;
+import ar.edu.itba.paw.webapp.dto.output.PageDtoConstructor;
 
 /**
  * This saves at least 5 hours of our lives.
@@ -22,12 +21,13 @@ public abstract class PaginatedResponse {
      * {@link GenericEntity} if preservation of its generic type is required.
      *
      * @param page      the paginated representation entity data.
-     * @param generator a function that generates URIs for each entity in the page.
+     * @param generator a function that generates DTOs for each entity in the page.
      * @param uri       the UriInfo to build rels.
      * @return a new response builder.
      */
-    public static <T> ResponseBuilder ok(final Pagination<T> page, final URIGenerator<T> generator, final UriInfo uri) {
-        return paginate(Response.ok(new JsonPaginationDto<>(page, generator)), page, uri);
+    public static <T> ResponseBuilder ok(final Pagination<T> page, final PageDtoConstructor<T> generator,
+            final UriInfo uri) {
+        return paginate(Response.ok(generator.construct(page, uri)), page, uri);
     }
 
     private static ResponseBuilder paginate(final ResponseBuilder response, final Pagination<?> page,

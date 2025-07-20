@@ -36,7 +36,6 @@ import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.input.UserAnswerDto;
-import ar.edu.itba.paw.webapp.dto.output.JsonPaginationDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUserAnswerDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUserAnswerMetaDto;
 
@@ -111,12 +110,7 @@ public class UserAnswersController {
         }
 
         final Pagination<UserAnswer> answers = as.findByAnswerPaginated(answer, page.getStart(), page.getLimit());
-
-        JsonPaginationDto.URIGenerator<UserAnswer> generator = a -> uriInfo.getBaseUriBuilder()
-                .path("answers")
-                .path(a.getId().toString()).build();
-
-        return PaginatedResponse.ok(answers, generator, uriInfo).build();
+        return PaginatedResponse.ok(answers, JsonUserAnswerDto.Paged::new, uriInfo).build();
     }
 
     @POST
