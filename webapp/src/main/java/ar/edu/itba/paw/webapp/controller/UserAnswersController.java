@@ -9,12 +9,14 @@ import javax.validation.constraints.Size;
 import javax.ws.rs.BeanParam;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
+import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.EntityTag;
 import javax.ws.rs.core.Request;
@@ -55,6 +57,47 @@ public class UserAnswersController {
 
     @Context
     private UriInfo uriInfo;
+
+    @GET
+    @Path("/")
+    public Response list(
+            @BeanParam @Valid final PaginationDto page,
+            @DefaultValue("0") @QueryParam("thread") final long threadId,
+            @DefaultValue("0") @QueryParam("answer") final long answerId,
+            @DefaultValue("_") @QueryParam("order") final String order) {
+        if ((threadId <= 0 && answerId <= 0) || threadId == answerId /* 0 == 0 */) {
+            throw new IllegalArgumentException("Thread and answer IDs cannot be both set or both missing.");
+        }
+
+        // Sometimes math is cool
+        final long id = threadId + answerId;
+
+        if (answerId != 0) {
+            final UserAnswer answer = as.findById(id);
+
+            if (answer == null || answer.isHidden()) {
+                throw new NotFoundException("Answer");
+            }
+
+            final Pagination<UserAnswer> answers = as.findByAnswerPaginated(answer, page.getStart(), page.getLimit());
+            return PaginatedResponse.ok(answers, JsonUserAnswerDto.Paged::new, uriInfo).build();
+        }
+
+        final UserThread thread = ts.findById(id);
+
+        if (thread == null || thread.isHidden()) {
+            throw new NotFoundException("Thread");
+        }
+
+        final Pagination<UserAnswer> answers = switch (order) {
+            case "newer" -> as.findByThreadPaginatedCreatedAtDesc(thread, page.getStart(), page.getLimit());
+            case "older" -> as.findByThreadPaginatedCreatedAtAsc(thread, page.getStart(), page.getLimit());
+            case "least_votes" -> as.findByThreadPaginatedVotesAsc(thread, page.getStart(), page.getLimit());
+            default -> as.findByThreadPaginatedVotesDesc(thread, page.getStart(), page.getLimit());
+        };
+
+        return PaginatedResponse.ok(answers, JsonUserAnswerDto.Paged::new, uriInfo).build();
+    }
 
     @GET
     @Path("/{id}")
@@ -107,22 +150,6 @@ public class UserAnswersController {
         as.hideAnswer(answer);
 
         return Response.noContent().build();
-    }
-
-    @GET
-    @Path("/{id}/answers")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
-    public Response answers(
-            @PathParam("id") long id,
-            @BeanParam @Valid PaginationDto page) {
-        final UserAnswer answer = as.findById(id);
-
-        if (answer == null || answer.isHidden()) {
-            throw new NotFoundException("Answer");
-        }
-
-        final Pagination<UserAnswer> answers = as.findByAnswerPaginated(answer, page.getStart(), page.getLimit());
-        return PaginatedResponse.ok(answers, JsonUserAnswerDto.Paged::new, uriInfo).build();
     }
 
     @POST

@@ -40,7 +40,6 @@ import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.input.UserThreadDto;
 import ar.edu.itba.paw.webapp.dto.input.UserThreadSettingsDto;
-import ar.edu.itba.paw.webapp.dto.output.JsonUserAnswerDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUserThreadDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUserThreadMetaDto;
 
@@ -214,28 +213,5 @@ public class UserThreadsController {
         }
 
         return Response.ok(new JsonUserThreadMetaDto(thread)).cacheControl(new Cache().minute()).build();
-    }
-
-    @GET
-    @Path("/{id}/answers")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
-    public Response answers(
-            @PathParam("id") final long id,
-            @BeanParam @Valid final PaginationDto page,
-            @DefaultValue("_") @QueryParam("order") final String order) {
-        final UserThread thread = ts.findById(id);
-
-        if (thread == null) {
-            throw new NotFoundException("Thread");
-        }
-
-        final Pagination<UserAnswer> answers = switch (order) {
-            case "newer" -> as.findByThreadPaginatedCreatedAtDesc(thread, page.getStart(), page.getLimit());
-            case "older" -> as.findByThreadPaginatedCreatedAtAsc(thread, page.getStart(), page.getLimit());
-            case "least_votes" -> as.findByThreadPaginatedVotesAsc(thread, page.getStart(), page.getLimit());
-            default -> as.findByThreadPaginatedVotesDesc(thread, page.getStart(), page.getLimit());
-        };
-
-        return PaginatedResponse.ok(answers, JsonUserAnswerDto.Paged::new, uriInfo).build();
     }
 }
