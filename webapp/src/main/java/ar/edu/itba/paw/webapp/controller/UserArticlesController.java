@@ -47,7 +47,7 @@ public class UserArticlesController {
         final UserArticle article = as.find(id);
 
         if (article == null || article.isHidden()) {
-            throw new NotFoundException("Article not found");
+            throw new NotFoundException("Article");
         }
 
         return Response.ok(new JsonUserArticleDto(article, uriInfo)).cacheControl(new Cache().day()).build();
