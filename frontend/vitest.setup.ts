@@ -8,12 +8,21 @@ vi.mock('$lib/modules/api.svelte', () => ({
     del: vi.fn(),
     exists: vi.fn(),
     put: vi.fn(),
-    request: vi.fn() // No implementation here
+    patch: vi.fn(),
+    request: vi.fn(), // No implementation here
+    ApiError: class MockApiError extends Error {
+        constructor(public status: number, message?: string) {
+            super(message);
+            this.name = 'ApiError';
+        }
+    }
 }));
 
 vi.mock('$app/navigation', () => ({
     goto: vi.fn()
 }));
+
+const pattern =  /\/api\/(threads|answers|articles)\/\d+/;
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -36,8 +45,14 @@ beforeEach(() => {
         // Report mock cases
         else if (url === PREEXISTING.mockReport.user) {
             return PREEXISTING.mockUser;
-        } else if (url === PREEXISTING.mockReport.resource) {
-            return PREEXISTING.mockThread;
+        } else if (pattern.test(url)) {
+            if(url.includes('threads')) {
+                return PREEXISTING.mockThread;
+            } else if( url.includes('answers')){
+                return PREEXISTING.mockAnswer;
+            } else if( url.includes('articles')){
+                return PREEXISTING.mockArticle;
+            }
         }
         // Default case
         else {

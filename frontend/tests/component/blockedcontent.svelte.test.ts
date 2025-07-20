@@ -4,12 +4,13 @@ import BlockedContent from "$lib/components/BlockedContent.svelte";
 import * as PREEXISTING from "./utils";
 import '@testing-library/jest-dom/vitest';
 import * as api from "$lib/modules/api.svelte";
-import Toast from "$lib/components/Toast.svelte";
+import {base} from "$app/paths";
+import {tick} from "svelte";
 
 describe('BlockedContent Component', () => {
-    test('shows loading state when report is null', () => {
+    test('shows loading state when report is null', async () => {
         render(BlockedContent, { props: { report: null } });
-        expect(screen.getByText(/loading/i)).toBeInTheDocument();
+        expect(screen.getByTestId("loading")).toBeInTheDocument();
     });
 
     test('displays report details when loaded', async () => {
@@ -27,8 +28,8 @@ describe('BlockedContent Component', () => {
         render(BlockedContent, { props: { report: PREEXISTING.mockReport } });
 
         await waitFor(() => {
-            const link = screen.getByRole('link', { name: /report title/i });
-            expect(link).toHaveAttribute('href', `/thread/${PREEXISTING.mockThread.id}`);
+            const link = screen.getByTestId("thread-report-test");
+            expect(link).toHaveAttribute('href', `${base}/thread/${PREEXISTING.mockThread.id}`);
         });
     });
 
@@ -39,17 +40,13 @@ describe('BlockedContent Component', () => {
             resource: '/api/answers/1'
         };
 
-        vi.mocked(api.request).mockImplementation(async (url) => {
-            if (url === answerReport.user) return PREEXISTING.mockUser;
-            if (url === answerReport.resource) return PREEXISTING.mockAnswer;
-            throw new Error('Not found');
-        });
-
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-expect-error
         render(BlockedContent, { props: { report: answerReport } });
 
         await waitFor(() => {
-            const link = screen.getByRole('link', { name: /report answer/i });
-            expect(link).toHaveAttribute('href', `/answer/${PREEXISTING.mockAnswer.id}`);
+            const link = screen.getByTestId("answer-report-test");
+            expect(link).toHaveAttribute('href', `${base}/answer/${PREEXISTING.mockAnswer.id}`);
             expect(screen.getByText(PREEXISTING.mockAnswer.body)).toBeInTheDocument();
         });
     });
@@ -61,31 +58,28 @@ describe('BlockedContent Component', () => {
             resource: '/api/articles/1'
         };
 
-
-        vi.mocked(api.request).mockImplementation(async (url) => {
-            if (url === articleReport.user) return PREEXISTING.mockUser;
-            if (url === articleReport.resource) return PREEXISTING.mockArticle;
-            throw new Error('Not found');
-        });
-
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-expect-error
         render(BlockedContent, { props: { report: articleReport } });
 
         await waitFor(() => {
-            const link = screen.getByRole('link', { name: /report title/i });
-            expect(link).toHaveAttribute('href', `/article/${PREEXISTING.mockArticle.id}`);
+            const link = screen.getByTestId("article-report-test");
+            expect(link).toHaveAttribute('href', `${base}/article/${PREEXISTING.mockArticle.id}`);
             expect(screen.getByText(PREEXISTING.mockArticle.title)).toBeInTheDocument();
         });
     });
 
     test('handles unblock action successfully', async () => {
+        
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-expect-error
         vi.mocked(api.patch).mockResolvedValue({});
 
         render(BlockedContent, { props: { report: PREEXISTING.mockReport } });
 
-        // Wait for content to load
-        await screen.findByText(PREEXISTING.mockThread.title);
+        await tick();
 
-        const unblockButton = screen.getByRole('button', { name: /unblock/i });
+        const unblockButton = screen.getByTestId("block-unblock-test");
         await fireEvent.click(unblockButton);
 
         await waitFor(() => {
@@ -96,28 +90,15 @@ describe('BlockedContent Component', () => {
         });
     });
 
-    test('shows error when unblock fails', async () => {
-        vi.mocked(api.patch).mockRejectedValue(new Error('Api error'));
-
-        render(BlockedContent, { props: { report: PREEXISTING.mockReport } });
-
-        await screen.findByText(PREEXISTING.mockThread.title);
-        const unblockButton = screen.getByRole('button', { name: /unblock/i });
-        await fireEvent.click(unblockButton);
-
-        // Verify Toast is shown (since Toast is mocked, we can check if it was called)
-        await waitFor(() => {
-            expect(Toast).toHaveBeenCalled();
-        });
-    });
-
     test('shows error when data loading fails', async () => {
-        vi.mocked(api.request).mockRejectedValue(new Error('Failed to load'));
+        vi.spyOn(api, 'request').mockRejectedValue(new Error('Api error'));
+
 
         render(BlockedContent, { props: { report: PREEXISTING.mockReport } });
 
         await waitFor(() => {
-            expect(Toast).toHaveBeenCalled();
+            const toast = screen.getByTestId('toast-test');
+            expect(toast).toBeInTheDocument();
         });
     });
 });

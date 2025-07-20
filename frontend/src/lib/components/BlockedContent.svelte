@@ -36,7 +36,7 @@
 
 <div class="justify-top flex size-full flex-col gap-y-2 pl-4">
 	{#if !report}
-		<h1>{m.loading()}</h1>
+		<h1 data-testid="loading">{m.loading()}</h1>
 	{:else}
 		{#await Promise.all([userData, resourceData])}
 			<h1>{m.loading()}</h1>
@@ -46,19 +46,22 @@
 				{#if report.type === 'threads'}
 					<a
 						href="{base}/thread/{(resourceData as API.Thread)?.id}"
-						class="cursor-pointer font-bold text-blue-700">{m.reports_report_title()}:</a
+						class="cursor-pointer font-bold text-blue-700"
+						data-testid="thread-report-test">{m.reports_report_title()}:</a
 					>
 					<h1>{(resourceData as API.Thread)?.title}</h1>
 				{:else if report.type === 'answers'}
 					<a
 						href="{base}/answer/{(resourceData as API.Answer)?.id}"
-						class="cursor-pointer font-bold text-blue-700">{m.reports_report_answer()}:</a
+						class="cursor-pointer font-bold text-blue-700"
+						data-testid="answer-report-test">{m.reports_report_answer()}:</a
 					>
 					<h1>{(resourceData as API.Answer)?.body}</h1>
 				{:else if report.type === 'articles'}
 					<a
 						href="{base}/article/{(resourceData as API.Article)?.id}"
-						class="cursor-pointer font-bold text-blue-700">{m.reports_report_title()}:</a
+						class="cursor-pointer font-bold text-blue-700"
+						data-testid="article-report-test">{m.reports_report_title()}:</a
 					>
 					<h1>{(resourceData as API.Article)?.title}</h1>
 				{/if}
@@ -79,6 +82,7 @@
 				class="button-grid grid h-fit w-fit gap-x-3 *:h-fit *:w-fit *:cursor-pointer *:rounded-md *:px-12 *:py-0.5 *:text-sm *:text-white *:transition-colors"
 			>
 				<button onclick={() => handleUnblock(report)} class="bg-yellow-600 hover:bg-yellow-700"
+						data-testid="block-unblock-test"
 					>{m.blocked_unblock_button()}</button
 				>
 			</div>
