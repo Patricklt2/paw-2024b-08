@@ -16,6 +16,8 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.EntityTag;
+import javax.ws.rs.core.Request;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
@@ -56,14 +58,24 @@ public class UserAnswersController {
 
     @GET
     @Path("/{id}")
-    public Response get(@PathParam("id") long id) {
+    public Response get(@Context Request req, @PathParam("id") long id) {
         final UserAnswer answer = as.findById(id);
 
         if (answer == null || answer.isHidden()) {
             throw new NotFoundException("Answer");
         }
 
-        return Response.ok(new JsonUserAnswerDto(answer, uriInfo)).cacheControl(new Cache().day()).build();
+        final EntityTag tag = new EntityTag(String.valueOf(answer.getVersion()));
+        final Response.ResponseBuilder res = req.evaluatePreconditions(tag);
+
+        if (res != null) {
+            return res.cacheControl(new Cache().hour()).build();
+        }
+
+        return Response.ok(new JsonUserAnswerDto(answer, uriInfo))
+                .cacheControl(new Cache().hour())
+                .tag(tag)
+                .build();
     }
 
     @POST

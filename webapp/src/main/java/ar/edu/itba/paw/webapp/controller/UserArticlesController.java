@@ -13,6 +13,8 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.EntityTag;
+import javax.ws.rs.core.Request;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
@@ -43,14 +45,24 @@ public class UserArticlesController {
     @GET
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON_VALUE)
-    public Response get(@PathParam("id") long id) {
+    public Response get(@Context Request req, @PathParam("id") long id) {
         final UserArticle article = as.find(id);
 
         if (article == null || article.isHidden()) {
             throw new NotFoundException("Article");
         }
 
-        return Response.ok(new JsonUserArticleDto(article, uriInfo)).cacheControl(new Cache().day()).build();
+        final EntityTag tag = new EntityTag(String.valueOf(article.getVersion()));
+        final Response.ResponseBuilder res = req.evaluatePreconditions(tag);
+
+        if (res != null) {
+            return res.cacheControl(new Cache().hour()).build();
+        }
+
+        return Response.ok(new JsonUserArticleDto(article, uriInfo))
+                .cacheControl(new Cache().hour())
+                .tag(tag)
+                .build();
     }
 
     @POST
