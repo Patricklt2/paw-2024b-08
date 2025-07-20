@@ -15,12 +15,10 @@
 	const { data }: PageProps = $props();
 	const { tags } = data;
 
-	const params = $derived(new URLSearchParams(page.url.search));
-
 	const options = $derived(tags.map((tag) => ({ label: m.tags({ tag }), value: tag })));
 	let selected = $derived(
 		tags
-			.filter((o) => params.getAll('filter').includes(o))
+			.filter((o) => page.url.searchParams.getAll('filter').includes(o))
 			.map((tag) => ({ label: m.tags({ tag }), value: tag }))
 	);
 
