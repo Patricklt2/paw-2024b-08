@@ -5,7 +5,7 @@ import { browser } from '$app/environment';
 import { PUBLIC_API_ORIGIN } from '$env/static/public';
 
 import LinkHeader from 'http-link-header';
-import jwt from 'jsonwebtoken';
+import { jwtDecode } from 'jwt-decode';
 
 let token = $state(browser ? (localStorage.token as string) : null);
 let revalidation = $state(browser ? parseInt(localStorage.revalidation as string) : null);
@@ -322,7 +322,7 @@ export async function current_user(fetch = window.fetch) {
 	if (!username || !token) return null;
 
 	const user = await request<User>(`/api/users/${username}`, fetch);
-	const { roles } = jwt.decode(token) as { roles?: Roles[] };
+	const { roles } = jwtDecode<{ roles?: Roles[] }>(token);
 
 	if (!roles) {
 		throw new TypeError('Token does not contain roles');
