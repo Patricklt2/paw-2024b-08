@@ -113,8 +113,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/answers/{id}")
                         .access(ad::ownsAnswer)
-                        .requestMatchers(HttpMethod.POST, "/api/answers/{id}/answers")
-                        .access(ad::ownsAnswer)
 
                         .requestMatchers("/api/answers/{id}/upvote")
                         .authenticated()
@@ -129,9 +127,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
                         .requestMatchers("/api/communities/{name}/subscriptions")
                         .authenticated()
-
-                        .requestMatchers(HttpMethod.GET, "/api/search/users")
-                        .hasAuthority(Roles.Type.ADMIN.toString())
 
                         .requestMatchers(HttpMethod.POST,
                                 "/api/reports/threads",
