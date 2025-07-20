@@ -41,7 +41,7 @@
 		/**
 		 * Custom parameters to append to the URL.
 		 */
-		params?: Record<string, string>;
+		params?: Record<string, string | number>;
 		/**
 		 * Wether the user must be authenticated to fetch the resources.
 		 */
