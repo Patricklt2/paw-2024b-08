@@ -26,6 +26,7 @@ import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.ImageService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.dto.input.ImageDto;
+import ar.edu.itba.paw.webapp.dto.output.JsonIdDto;
 
 @Component
 @Path("images")
@@ -61,10 +62,12 @@ public class ImagesController {
     @POST
     @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response createImage(@BeanParam @Valid ImageDto file) {
         final Image image = imageService.create(file.getImage());
         file.close();
+
         final URI uri = uriInfo.getAbsolutePathBuilder().path(image.getId().toString()).build();
-        return Response.created(uri).build();
+        return Response.created(uri).entity(new JsonIdDto(image)).build();
     }
 }
