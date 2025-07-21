@@ -13,9 +13,11 @@
 		position?: 'left' | 'right' | 'hidden';
 		/** The community to display the user in (optional). */
 		community?: API.Community;
+		/** The profile picture resolution scale */
+		full?: boolean;
 	}
 
-	let { user, subtitle, position = 'left', community }: Params = $props();
+	let { user, subtitle, position = 'left', community, full = false }: Params = $props();
 </script>
 
 <div
@@ -46,7 +48,11 @@
 		>
 			<div class="col-start-1 row-start-1 flex size-full justify-center">
 				{#if user.image}
-					<img src={user.image} alt={username} class="size-5/6 rounded-full object-cover" />
+					<img
+						src="{user.image}?s={full ? 'full' : 'smol'}"
+						alt={username}
+						class="size-5/6 rounded-full object-cover"
+					/>
 				{:else}
 					{@const colors = {
 						A: '#AA47BD',
