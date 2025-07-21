@@ -70,7 +70,7 @@ public class WebUserAuthDecision {
             return new AuthorizationDecision(true);
         }
 
-        return new AuthorizationDecision(Objects.equals(thread.getUser(), user));
+        return new AuthorizationDecision(Objects.equals(thread.getUser(), user) || user.isAdmin());
     }
 
     /**
@@ -78,7 +78,7 @@ public class WebUserAuthDecision {
      * 
      * @implNote
      *           1. The user must be logged in<br>
-     *           2. The user must be the answer creator<br>
+     *           2. The user must be the answer creator or an admin<br>
      *           3. The user must be a validated and non-blocked user<br>
      *
      * @param auth     The authentication object
@@ -106,7 +106,7 @@ public class WebUserAuthDecision {
             return new AuthorizationDecision(true);
         }
 
-        return new AuthorizationDecision(Objects.equals(answer.getUser(), user));
+        return new AuthorizationDecision(Objects.equals(answer.getUser(), user) || user.isAdmin());
     }
 
     /**
@@ -114,7 +114,7 @@ public class WebUserAuthDecision {
      * 
      * @implNote
      *           1. The user must be logged in<br>
-     *           2. The user must be the article creator<br>
+     *           2. The user must be the article creator or an admin<br>
      *           3. The user must be a validated and non-blocked user<br>
      *
      * @param auth     The authentication object
@@ -142,7 +142,7 @@ public class WebUserAuthDecision {
             return new AuthorizationDecision(true);
         }
 
-        return new AuthorizationDecision(Objects.equals(article.getUser(), user));
+        return new AuthorizationDecision(Objects.equals(article.getUser(), user) || user.isAdmin());
     }
 
     /**
