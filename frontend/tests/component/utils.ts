@@ -19,7 +19,7 @@ export const mockUser: API.User = {
 
 export const threadMetadata: API.ThreadMetadata = {
   answers: 43,
-  closed: false
+  closed: true
 };
 
 export const mockThread: API.Thread = {
@@ -43,7 +43,7 @@ export const mockArticle: API.Article = {
     body: "test body for article",
     created_at: "2024-04-02",
     user: '/api/users/user-123',
-    community: '/api/communities/com-123',
+    community: '/api/communities/1',
     images: [
         '/api/images/aritcle-1-img1',
         '/api/images/aritcle-1-img2'

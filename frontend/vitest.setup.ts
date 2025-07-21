@@ -45,6 +45,8 @@ beforeEach(() => {
             return PREEXISTING.mockCommunity;
         } else if (url === PREEXISTING.mockCommunity.meta) {
             return PREEXISTING.communityMetadata;
+        } else if (url === PREEXISTING.mockThread.meta){
+            return PREEXISTING.threadMetadata;
         }
         // Report mock cases
         else if (url === PREEXISTING.mockReport.user) {
