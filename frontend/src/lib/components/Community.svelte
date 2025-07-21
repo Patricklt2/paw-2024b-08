@@ -68,6 +68,7 @@
 			{:else}
 				<div
 					class="aspect-square h-full max-h-56 rounded-lg bg-gray-200 motion-safe:animate-pulse dark:bg-gray-700"
+					data-testid="skeleton-loading"
 				></div>
 			{/if}
 		</div>
@@ -90,11 +91,12 @@
 					<button
 						{onclick}
 						class="{css} cursor-pointer transition-colors duration-300 hover:bg-slate-900 hover:text-white"
+						data-testid="test-button"
 					>
 						{data}
 					</button>
 				{:else}
-					<span class={css}>
+					<span class={css} data-testid="test-meta">
 						{data}
 					</span>
 				{/if}

@@ -9,6 +9,10 @@ vi.mock('$lib/modules/api.svelte', () => ({
     exists: vi.fn(),
     put: vi.fn(),
     patch: vi.fn(),
+    send: {
+        auth: vi.fn()
+    },
+    auth: vi.fn(),
     request: vi.fn(), // No implementation here
     ApiError: class MockApiError extends Error {
         constructor(public status: number, message?: string) {
