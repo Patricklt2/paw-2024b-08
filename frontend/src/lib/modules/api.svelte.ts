@@ -231,11 +231,11 @@ request.auth = async function <Resource = unknown>(
  * @param type The type of resource to create
  * @param payload The data to send to the API
  * @param fetch The fetch function to use
- * @returns The location of the created resource
+ * @returns The response and location of the created resource
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails
  */
-export async function create(type: Resources, payload: FormData, fetch = window.fetch) {
+export async function create<R>(type: Resources, payload: FormData, fetch = window.fetch) {
 	const response = await send.auth(
 		`/api/${type}`,
 		{
@@ -245,7 +245,7 @@ export async function create(type: Resources, payload: FormData, fetch = window.
 		fetch
 	);
 
-	return response.headers.get('Location');
+	return [await response.json(), response.headers.get('Location')!] as [R, ResourceLink];
 }
 
 /**

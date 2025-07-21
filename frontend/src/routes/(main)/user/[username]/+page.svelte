@@ -25,11 +25,10 @@
 
 		const form = new FormData(html);
 
-		let id: string;
+		let id: number;
 		try {
-			const resource = await create('images', form);
-			console.log(resource);
-			id = resource!.split('/').at(-1)!;
+			// Wow, I wasn't expecting this thing to work...
+			[{ id }] = await create<{ id: number }>('images', form);
 		} catch (e) {
 			console.error(e);
 			success = false;
@@ -37,7 +36,7 @@
 		}
 
 		const body = new FormData();
-		body.append('image', id);
+		body.append('image', id.toString());
 
 		try {
 			await patch(`/api/users/`, body);
