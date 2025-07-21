@@ -13,6 +13,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
+import ar.edu.itba.paw.webapp.dto.output.JsonAuthDto;
 
 @Component
 @Path("sessions")
@@ -25,14 +26,15 @@ public class SessionController {
 
     @POST
     @Path("/")
-    @Produces(MediaType.TEXT_PLAIN_VALUE)
-    public Response loginUser() {
+    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    public Response login() {
         final User user = us.getCurrentUser();
 
         if (user == null) {
             throw new NotFoundException("User");
         }
 
-        return Response.ok(jwt.create(user)).build();
+        final JwtTokenUtil.Create tokens = jwt.create(user);
+        return Response.ok(new JsonAuthDto(tokens.session(), tokens.refresh())).build();
     }
 }

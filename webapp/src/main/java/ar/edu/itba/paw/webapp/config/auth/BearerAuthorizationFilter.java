@@ -12,7 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -48,25 +47,62 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             return;
         }
 
-        UserDetails userDetails = jwt.parse(token);
-        log.debug("Got user details: {}", userDetails);
+        final JwtTokenUtil.Parse parsed = jwt.parse(token);
+        log.debug("Got user details: {}", parsed);
 
-        if (userDetails == null || !userDetails.isAccountNonLocked()
+        if (parsed == null || !parsed.user().isAccountNonLocked()
                 || SecurityContextHolder.getContext().getAuthentication() != null) {
             log.debug("Invalid user details");
             chain.doFilter(request, response);
             return;
         }
 
+        if (parsed.expired()) {
+            log.debug("Session expired");
+
+            final String refreshHeader = request.getHeader("X-Refresh-Token");
+            log.debug("Got refresh header: {}", header);
+
+            if (refreshHeader == null || refreshHeader.isEmpty()) {
+                log.debug("No refresh token found");
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
+
+            final String refreshToken = refreshHeader.split(" ")[1].trim();
+            log.debug("Got refresh token: {}", refreshHeader);
+
+            if (refreshToken.isEmpty()) {
+                log.debug("Empty refresh token");
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
+
+            final JwtTokenUtil.Parse refreshParsed = jwt.parse(refreshToken);
+            if (refreshParsed == null || refreshParsed.expired()) {
+                log.debug("Invalid or expired refresh token");
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
+
+            if (!refreshParsed.user().equals(parsed.user())) {
+                log.debug("Refresh token user does not match session user");
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
+
+            log.debug("Accepted refresh token");
+        }
+
         log.debug("Setting authentication");
         final UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                userDetails.getUsername(),
-                userDetails.getPassword(),
-                userDetails.getAuthorities());
+                parsed.user().getUsername(),
+                parsed.user().getPassword(),
+                parsed.user().getAuthorities());
         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
-        response.setHeader(HttpHeaders.AUTHORIZATION, header);
+        // response.setHeader(HttpHeaders.AUTHORIZATION, header);
         chain.doFilter(request, response);
     }
 }

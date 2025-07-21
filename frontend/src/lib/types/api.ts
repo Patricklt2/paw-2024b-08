@@ -24,6 +24,11 @@ export type Paginated<T> = {
 	results: T[];
 };
 
+export type Session = {
+	session: string;
+	refresh: string;
+};
+
 export type User = {
 	email: string;
 	language: Languages;
