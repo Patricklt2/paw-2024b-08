@@ -95,6 +95,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.PATCH, "/api/users")
                         .authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/api/users/{id}")
+                        .hasAuthority(Roles.Type.ADMIN.toString())
 
                         .requestMatchers(HttpMethod.POST, "/api/sessions")
                         .authenticated()
@@ -136,9 +138,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers(HttpMethod.GET, "/api/reports/**")
                         .hasAuthority(Roles.Type.ADMIN.toString())
                         .requestMatchers(HttpMethod.PATCH, "/api/reports/**")
-                        .hasAuthority(Roles.Type.ADMIN.toString())
-
-                        .requestMatchers("/api/admins/**")
                         .hasAuthority(Roles.Type.ADMIN.toString())
 
                         .requestMatchers(HttpMethod.DELETE,

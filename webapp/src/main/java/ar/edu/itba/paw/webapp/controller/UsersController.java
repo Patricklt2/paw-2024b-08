@@ -34,6 +34,7 @@ import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
+import ar.edu.itba.paw.webapp.dto.input.RoleDto;
 import ar.edu.itba.paw.webapp.dto.input.UserDto;
 import ar.edu.itba.paw.webapp.dto.input.UserSettingsDto;
 import ar.edu.itba.paw.webapp.dto.input.ValidationDto;
@@ -127,7 +128,7 @@ public class UsersController {
     }
 
     @PATCH
-    @Path("/{username}")
+    @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     public Response update(@BeanParam @Valid UserSettingsDto form) {
         final User user = us.getCurrentUser();
@@ -145,5 +146,28 @@ public class UsersController {
         }
 
         return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{username}")
+    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Produces(MediaType.TEXT_PLAIN_VALUE)
+    public Response roles(
+            @PathParam("username") String username,
+            @BeanParam @Valid final RoleDto form) {
+        final User user = us.findByUsername(username);
+
+        if (user == null) {
+            throw new NotFoundException("User");
+        }
+
+        switch (form.getRole()) {
+            case "admin" -> us.makeAdmin(user);
+            case "unadmin" -> us.removeAdmin(user);
+            case "block" -> us.blockUser(user);
+            case "unblock" -> us.unblockUser(user);
+        }
+
+        return Response.ok(form.getRole().startsWith("un") ? "removed" : "added").build();
     }
 }

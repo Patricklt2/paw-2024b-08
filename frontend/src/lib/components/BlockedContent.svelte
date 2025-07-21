@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { base } from '$app/paths';
-	import { ApiError, del, patch, request } from '$lib/modules/api.svelte';
+	import { ApiError, patch, request } from '$lib/modules/api.svelte';
 	import * as API from '$lib/types/api';
 	import { fail } from '@sveltejs/kit';
 	import Toast from './Toast.svelte';
@@ -18,12 +18,12 @@
 		request<API.Thread | API.Answer | API.Article>(report?.resource ?? null)
 	);
 
-	const formData = new FormData();
-
 	async function handleUnblock(report: API.Report) {
-		formData.append('status', 'rejected');
+		const status = new FormData();
+		status.append('status', 'rejected');
+
 		try {
-			const response = await patch(`/api/reports/${report.type}/${report.id}`, formData);
+			await patch(`/api/reports/${report.type}/${report.id}`, status);
 			return {};
 		} catch (e) {
 			if (e instanceof ApiError) {

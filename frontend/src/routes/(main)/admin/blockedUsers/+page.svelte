@@ -10,14 +10,19 @@
 	import * as m from '$lib/paraglide/messages.js';
 
 	async function toggleBlock(user: API.FullUser) {
+		const blocked = user.roles.includes('BLOCKED');
+
+		const role = new FormData();
+		role.append('role', blocked ? 'unblock' : 'block');
+
 		try {
-			await patch(`/api/admins/users/${user.email.split('@')[0]}/block` as API.ResourceLink);
+			await patch(`/api/users/${user.email.split('@')[0]}`);
 
 			return {
 				...user,
-				roles: user.roles.includes('BLOCKED')
+				roles: (blocked
 					? user.roles.filter((role) => role !== 'BLOCKED')
-					: [...user.roles, 'BLOCKED']
+					: [...user.roles, 'BLOCKED']) satisfies API.Roles[]
 			};
 		} catch (e) {
 			if (e instanceof ApiError) {
