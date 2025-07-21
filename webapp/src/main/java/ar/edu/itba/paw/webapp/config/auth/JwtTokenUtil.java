@@ -37,7 +37,7 @@ public class JwtTokenUtil {
     private final SecretKey key;
 
     private static final MacAlgorithm alg = Jwts.SIG.HS512;
-    private static final int EXPIRY_TIME = (int) TimeUnit.DAYS.toSeconds(28);
+    private static final long EXPIRY_TIME = TimeUnit.DAYS.toSeconds(28);
 
     public JwtTokenUtil(final String token) throws IOException {
         this.key = Keys.hmacShaKeyFor(Base64.getDecoder().decode(token));
