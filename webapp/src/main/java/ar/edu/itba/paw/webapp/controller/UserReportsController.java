@@ -24,7 +24,6 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.Report;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserAnswerReport;
 import ar.edu.itba.paw.models.UserArticle;
@@ -96,7 +95,7 @@ public class UserReportsController {
     @POST
     @Path("/threads")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.TEXT_PLAIN_VALUE)
+    @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response createThreadReport(@BeanParam @Valid ReportDto form) {
         final UserThread resource = threads.findById(form.getId());
 
@@ -104,14 +103,13 @@ public class UserReportsController {
             throw new NotFoundException("Thread not found");
         }
 
-        final Report report = rs.reportUserThread(
+        final UserThreadReport report = rs.reportUserThread(
                 us.getCurrentUser(),
                 resource,
                 form.getBody());
 
         final URI uri = uriInfo.getAbsolutePathBuilder().path(report.getId().toString()).build();
-
-        return Response.created(uri).entity(report.getId()).build();
+        return Response.created(uri).entity(new JsonReportDto(report, uriInfo)).build();
     }
 
     @PATCH
@@ -166,7 +164,7 @@ public class UserReportsController {
     @POST
     @Path("/answers")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.TEXT_PLAIN_VALUE)
+    @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response createAnswerReport(@BeanParam @Valid ReportDto form) {
         final UserAnswer resource = answers.findById(form.getId());
 
@@ -174,14 +172,13 @@ public class UserReportsController {
             throw new NotFoundException("Answer not found");
         }
 
-        final Report report = rs.reportUserAnswer(
+        final UserAnswerReport report = rs.reportUserAnswer(
                 us.getCurrentUser(),
                 resource,
                 form.getBody());
 
         final URI uri = uriInfo.getAbsolutePathBuilder().path(report.getId().toString()).build();
-
-        return Response.created(uri).entity(report.getId()).build();
+        return Response.created(uri).entity(new JsonReportDto(report, uriInfo)).build();
     }
 
     @PATCH
@@ -236,7 +233,7 @@ public class UserReportsController {
     @POST
     @Path("/articles")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.TEXT_PLAIN_VALUE)
+    @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response createArticleReport(@BeanParam @Valid ReportDto form) {
         final UserArticle resource = articles.find(form.getId());
 
@@ -244,14 +241,13 @@ public class UserReportsController {
             throw new NotFoundException("Article not found");
         }
 
-        final Report report = rs.report(
+        final UserArticleReport report = rs.report(
                 us.getCurrentUser(),
                 resource,
                 form.getBody());
 
         final URI uri = uriInfo.getAbsolutePathBuilder().path(report.getId().toString()).build();
-
-        return Response.created(uri).entity(report.getId()).build();
+        return Response.created(uri).entity(new JsonReportDto(report, uriInfo)).build();
     }
 
     @PATCH

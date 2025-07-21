@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import java.net.URI;
 import java.util.List;
 
 import javax.validation.Valid;
@@ -97,13 +98,13 @@ public class UsersController {
     @POST
     @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.TEXT_PLAIN_VALUE)
+    @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response create(@BeanParam @Valid UserDto form) {
         final User user = us.create(form.getEmail(), form.getPassword(),
                 Languages.Type.fromLanguageCode(form.getLanguage()).get());
 
-        return Response.created(uriInfo.getAbsolutePathBuilder().path(user.getId().toString()).build())
-                .entity(user.getUsername()).build();
+        final URI uri = uriInfo.getAbsolutePathBuilder().path(user.getId().toString()).build();
+        return Response.created(uri).entity(new JsonUserDto(user, uriInfo)).build();
     }
 
     @POST

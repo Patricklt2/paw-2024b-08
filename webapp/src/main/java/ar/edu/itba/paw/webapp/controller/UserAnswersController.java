@@ -119,7 +119,7 @@ public class UserAnswersController {
 
     @POST
     @Path("/")
-    @Produces(MediaType.TEXT_PLAIN_VALUE)
+    @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response create(@BeanParam @Valid UserAnswerDto form) {
         final UserAnswer reply;
 
@@ -142,7 +142,7 @@ public class UserAnswersController {
         }
 
         final URI uri = uriInfo.getAbsolutePathBuilder().path(reply.getId().toString()).build();
-        return Response.created(uri).entity(reply.getId()).build();
+        return Response.created(uri).entity(new JsonUserAnswerDto(reply, uriInfo)).build();
     }
 
     @DELETE
