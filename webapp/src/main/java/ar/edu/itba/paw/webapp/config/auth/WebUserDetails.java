@@ -17,4 +17,15 @@ public class WebUserDetails extends org.springframework.security.core.userdetail
     public User getUser() {
         return user;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+
+        if (!(o instanceof WebUserDetails other))
+            return false;
+
+        return user.equals(other.user);
+    }
 }
