@@ -140,8 +140,8 @@
 	});
 </script>
 
-{#each entries as url}
-	{@render children(url)}
+{#each entries as e}
+	{@render children(e)}
 {:else}
 	{#if empty && done}
 		<div class="flex flex-col items-center">
