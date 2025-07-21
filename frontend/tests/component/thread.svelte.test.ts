@@ -6,7 +6,7 @@ import * as PREEXISTING from './utils';
 import {base} from "$app/paths";
 
 describe('Thread Component', () => {
-    test('shows loading skeleton when thread is null', () => {
+    test('shows loading skeleton when thread is null', async () => {
         render(Thread, { props: { thread: null } });
 
         expect(screen.getAllByTestId("loading-thread-test").length).toBeGreaterThan(0);
@@ -18,7 +18,7 @@ describe('Thread Component', () => {
         expect(screen.getByTestId('user-skeleton')).toBeInTheDocument();
     });
 
-    test('renders as link when preview=true', () => {
+    test('renders as link when preview=true', async () => {
         render(Thread, {
             props: {
                 thread: PREEXISTING.mockThread,
@@ -70,7 +70,7 @@ describe('Thread Component', () => {
         });
     });
 
-    test('shows solved icon for correct threads', () => {
+    test('shows solved icon for correct threads', async () => {
         render(Thread, {
             props: {
                 thread: { ...PREEXISTING.mockThread, correct: '/api/answers/1' }
