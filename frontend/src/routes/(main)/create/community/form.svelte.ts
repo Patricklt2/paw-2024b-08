@@ -1,3 +1,5 @@
+import type { Community } from '$lib/types/api';
+
 import { ApiError, create } from '$lib/modules/api.svelte';
 import { fail, redirect } from '@sveltejs/kit';
 import { base } from '$app/paths';
@@ -5,9 +7,9 @@ import { base } from '$app/paths';
 import forms from '$lib/modules/forms.svelte';
 
 async function handler(form: FormData) {
-	let resource;
+	let community;
 	try {
-		resource = await create('communities', form);
+		[community] = await create<Community>('communities', form);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			return fail(error.status, {
@@ -25,7 +27,7 @@ async function handler(form: FormData) {
 		});
 	}
 
-	if (!resource) {
+	if (!community) {
 		return fail(500, {
 			error: {
 				message: 'An unexpected error occurred',
@@ -34,8 +36,7 @@ async function handler(form: FormData) {
 		});
 	}
 
-	const id = resource.split('/').pop();
-	redirect(303, `${base}/thread/${id}`);
+	redirect(303, `${base}/community/${community.name}`);
 }
 
 export const { onsubmit, form, reset } = forms<typeof handler>(handler);

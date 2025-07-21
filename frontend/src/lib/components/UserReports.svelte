@@ -18,13 +18,15 @@
 		request<API.Thread | API.Answer | API.Article>(report?.resource ?? null)
 	);
 
-	const formData = new FormData();
-
 	async function handleAccept(report: API.Report) {
-		formData.append('status', 'approved');
+		const status = new FormData();
+		status.append('status', 'approved');
+
 		try {
-			const response = await patch(`/api/reports/${report.type}/${report.id}`, formData);
-            const hide = await del(`/api/${report.type}/${(await resourceData).id}`);
+			await Promise.all([
+				patch(`/api/reports/${report.type}/${report.id}`, status),
+				del(`/api/${report.type}/${(await resourceData).id}`)
+			]);
 
 			return {};
 		} catch (e) {
@@ -36,14 +38,18 @@
 	}
 
 	async function handleAcceptAndBlock(report: API.Report) {
-		formData.append('status', 'approved');
-		try {
-			const acceptReport = await patch(`/api/reports/${report.type}/${report.id}`, formData);
-            const hide = await del(`/api/${report.type}/${(await resourceData).id}`);
+		const status = new FormData();
+		status.append('status', 'approved');
 
-			const blockUser = await patch(
-				`/api/admins/users/${(await userData).email.split('@')[0]}/block` as API.ResourceLink
-			);
+		const role = new FormData();
+		role.append('role', 'block');
+
+		try {
+			await Promise.all([
+				patch(`/api/reports/${report.type}/${report.id}`, status),
+				del(`/api/${report.type}/${(await resourceData).id}`),
+				patch((await resourceData).user, role)
+			]);
 
 			return {};
 		} catch (e) {
@@ -55,10 +61,11 @@
 	}
 
 	async function handleReject(report: API.Report) {
-		formData.append('status', 'rejected');
-		try {
-			const response = await patch(`/api/reports/${report.type}/${report.id}`, formData);
+		const status = new FormData();
+		status.append('status', 'rejected');
 
+		try {
+			await patch(`/api/reports/${report.type}/${report.id}`, status);
 			return {};
 		} catch (e) {
 			if (e instanceof ApiError) {
@@ -69,7 +76,7 @@
 	}
 </script>
 
-<div class="flex size-full flex-col justify-top gap-y-2 pl-4">
+<div class="justify-top flex size-full flex-col gap-y-2 pl-4">
 	{#if !report}
 		<h1>{m.loading()}</h1>
 	{:else}

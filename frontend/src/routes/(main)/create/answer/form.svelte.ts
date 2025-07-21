@@ -1,3 +1,5 @@
+import type { Answer } from '$lib/types/api';
+
 import { ApiError, create } from '$lib/modules/api.svelte';
 import { fail, redirect } from '@sveltejs/kit';
 import { base } from '$app/paths';
@@ -7,9 +9,9 @@ import forms from '$lib/modules/forms.svelte';
 async function handler(form: FormData) {
 	console.log('Answer form', form);
 
-	let resource;
+	let answer;
 	try {
-		resource = await create('answers', form);
+		[answer] = await create<Answer>('answers', form);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			return fail(error.status, {
@@ -27,7 +29,7 @@ async function handler(form: FormData) {
 		});
 	}
 
-	if (!resource) {
+	if (!answer) {
 		return fail(500, {
 			error: {
 				message: 'An unexpected error occurred',
@@ -36,8 +38,7 @@ async function handler(form: FormData) {
 		});
 	}
 
-	const id = resource.split('/').pop();
-	redirect(303, `${base}/answer/${id}`);
+	redirect(303, `${base}/answer/${answer.id}`);
 }
 
 export const { onsubmit, form } = forms<typeof handler>(handler);

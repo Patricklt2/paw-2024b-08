@@ -2,72 +2,61 @@ package ar.edu.itba.paw.webapp.config.filters;
 
 import java.io.IOException;
 
-import javax.ws.rs.container.ContainerRequestContext;
-import javax.ws.rs.container.ContainerRequestFilter;
-import javax.ws.rs.container.ContainerResponseContext;
-import javax.ws.rs.container.ContainerResponseFilter;
-import javax.ws.rs.container.PreMatching;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.ext.Provider;
+import javax.servlet.FilterChain;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import org.springframework.lang.NonNull;
+import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * @see https://stackoverflow.com/questions/28065963/how-to-handle-cors-using-jax-rs-with-jersey
  */
-@Provider
-@PreMatching
-public class CorsFilter implements ContainerRequestFilter, ContainerResponseFilter {
-    /**
-     * Method for ContainerRequestFilter.
-     */
+public class CorsFilter extends OncePerRequestFilter {
     @Override
-    public void filter(ContainerRequestContext request) throws IOException {
-
+    protected void doFilterInternal(
+            @NonNull HttpServletRequest request,
+            @NonNull HttpServletResponse response,
+            @NonNull FilterChain chain) throws ServletException, IOException {
         // If it's a preflight request, we abort the request with
         // a 200 status, and the CORS headers are added in the
         // response filter method below.
         if (isPreflightRequest(request)) {
-            request.abortWith(Response.ok().build());
+            response.setStatus(HttpServletResponse.SC_OK);
+            return;
         }
+
+        final String origin = request.getHeader("Origin");
+
+        // if there is no Origin header, then it is not a
+        // cross origin request. We don't do anything.
+        if (origin == null) {
+            chain.doFilter(request, response);
+            return;
+        }
+
+        if (!origin.equalsIgnoreCase("http://localhost:5173")) {
+            chain.doFilter(request, response);
+            return;
+        }
+
+        final String headers = "X-Requested-With, X-Refresh-Token, Link, Authorization, Accept-Version, Content-MD5, CSRF-Token, Content-Type, Content-Length, ETag";
+
+        response.addHeader("Access-Control-Allow-Credentials", "true");
+        response.addHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD");
+        response.addHeader("Access-Control-Allow-Headers", headers);
+        response.addHeader("Access-Control-Expose-Headers", headers);
+        response.addHeader("Access-Control-Allow-Origin", "http://localhost:5173");
+
+        chain.doFilter(request, response);
     }
 
     /**
      * A preflight request is an OPTIONS request
      * with an Origin header.
      */
-    private static boolean isPreflightRequest(ContainerRequestContext request) {
-        return request.getHeaderString("Origin") != null
-                && request.getMethod().equalsIgnoreCase("OPTIONS");
-    }
-
-    /**
-     * Method for ContainerResponseFilter.
-     */
-    @Override
-    public void filter(ContainerRequestContext request, ContainerResponseContext response)
-            throws IOException {
-
-        // if there is no Origin header, then it is not a
-        // cross origin request. We don't do anything.
-        if (request.getHeaderString("Origin") == null) {
-            return;
-        }
-
-        // If it is a preflight request, then we add all
-        // the CORS headers here.
-        if (isPreflightRequest(request)) {
-            final String headers = "X-Requested-With, Authorization, authorization, Link, link, Accept-Version, Content-MD5, CSRF-Token, Content-Type";
-
-            response.getHeaders().add("Access-Control-Allow-Credentials", "true");
-            response.getHeaders().add("Access-Control-Allow-Methods",
-                    "GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD");
-            response.getHeaders().add("Access-Control-Allow-Headers", headers);
-            response.getHeaders().add("Access-Control-Expose-Headers", headers);
-        }
-
-        // Cross origin requests can be either simple requests
-        // or preflight request. We need to add this header
-        // to both type of requests. Only preflight requests
-        // need the previously added headers.
-        response.getHeaders().add("Access-Control-Allow-Origin", "*");
+    private static boolean isPreflightRequest(final HttpServletRequest request) {
+        return request.getHeader("Origin") != null && request.getMethod().equalsIgnoreCase("OPTIONS");
     }
 }

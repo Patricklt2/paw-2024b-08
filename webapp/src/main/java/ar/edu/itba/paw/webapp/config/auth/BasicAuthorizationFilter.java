@@ -26,9 +26,6 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 @Component
 public class BasicAuthorizationFilter extends OncePerRequestFilter {
     @Autowired
-    private JwtTokenUtil jwt;
-
-    @Autowired
     private AuthenticationEntryPoint aep;
 
     @Autowired
@@ -59,8 +56,6 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
                     user.getUsername(), user.getPassword(), user.getAuthorities());
             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authentication);
-
-            response.setHeader(HttpHeaders.AUTHORIZATION, jwt.create(user.getUser()));
         } catch (AuthenticationException failed) {
             SecurityContextHolder.clearContext();
             aep.commence(request, response, failed);

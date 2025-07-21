@@ -6,20 +6,25 @@
 
 	import { base } from '$app/paths';
 	import { fail } from '@sveltejs/kit';
-	import { ApiError, patch, request } from '$lib/modules/api.svelte';
+	import { ApiError, patch } from '$lib/modules/api.svelte';
 	import { form, onsubmit } from './form.svelte';
 
 	import * as m from '$lib/paraglide/messages.js';
 
 	async function toggleBlock(user: API.FullUser) {
+		const blocked = user.roles.includes('BLOCKED');
+
+		const role = new FormData();
+		role.append('role', blocked ? 'unblock' : 'block');
+
 		try {
-			await patch(`/api/admins/users/${user.email.split('@')[0]}/block` as API.ResourceLink);
+			await patch(`/api/users/${user.email.split('@')[0]}`);
 
 			return {
 				...user,
-				roles: user.roles.includes('BLOCKED')
+				roles: (blocked
 					? user.roles.filter((role) => role !== 'BLOCKED')
-					: [...user.roles, 'BLOCKED']
+					: [...user.roles, 'BLOCKED']) satisfies API.Roles[]
 			};
 		} catch (e) {
 			if (e instanceof ApiError) {
@@ -30,14 +35,19 @@
 	}
 
 	async function toggleAdmin(user: API.FullUser) {
+		const admin = user.roles.includes('ADMIN');
+
+		const role = new FormData();
+		role.append('role', admin ? 'unadmin' : 'admin');
+
 		try {
-			await patch(`/api/admins/users/${user.email.split('@')[0]}/admin` as API.ResourceLink);
+			await patch(`/api/users/${user.email.split('@')[0]}`);
 
 			return {
 				...user,
-				roles: user.roles.includes('ADMIN')
+				roles: (admin
 					? user.roles.filter((role) => role !== 'ADMIN')
-					: [...user.roles, 'ADMIN']
+					: [...user.roles, 'ADMIN']) satisfies API.Roles[]
 			};
 		} catch (e) {
 			if (e instanceof ApiError) {

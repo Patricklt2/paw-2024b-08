@@ -93,23 +93,25 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         http
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.PATCH, "/api/users")
+                        .requestMatchers(HttpMethod.PATCH, "/api/users/")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/api/users/{id}")
+                        .hasAuthority(Roles.Type.ADMIN.toString())
+
+                        .requestMatchers(HttpMethod.POST, "/api/sessions/")
                         .authenticated()
 
-                        .requestMatchers(HttpMethod.POST, "/api/sessions")
+                        .requestMatchers(HttpMethod.POST, "/api/images/")
                         .authenticated()
 
-                        .requestMatchers(HttpMethod.POST, "/api/images")
-                        .authenticated()
-
-                        .requestMatchers(HttpMethod.POST, "/api/threads")
+                        .requestMatchers(HttpMethod.POST, "/api/threads/")
                         .authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/api/threads/{id}")
                         .access(ad::ownsThread)
                         .requestMatchers(HttpMethod.DELETE, "/api/threads/{id}")
                         .access(ad::ownsThread)
 
-                        .requestMatchers(HttpMethod.POST, "/api/answers")
+                        .requestMatchers(HttpMethod.POST, "/api/answers/")
                         .authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/answers/{id}")
                         .access(ad::ownsAnswer)
@@ -117,12 +119,12 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers("/api/answers/{id}/upvote")
                         .authenticated()
 
-                        .requestMatchers(HttpMethod.POST, "/api/articles")
+                        .requestMatchers(HttpMethod.POST, "/api/articles/")
                         .authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/articles/{id}")
                         .access(ad::ownsArticle)
 
-                        .requestMatchers(HttpMethod.POST, "/api/communities")
+                        .requestMatchers(HttpMethod.POST, "/api/communities/")
                         .hasAuthority(Roles.Type.ADMIN.toString())
 
                         .requestMatchers("/api/communities/{name}/subscriptions")
@@ -136,16 +138,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers(HttpMethod.GET, "/api/reports/**")
                         .hasAuthority(Roles.Type.ADMIN.toString())
                         .requestMatchers(HttpMethod.PATCH, "/api/reports/**")
-                        .hasAuthority(Roles.Type.ADMIN.toString())
-
-                        .requestMatchers("/api/admins/**")
-                        .hasAuthority(Roles.Type.ADMIN.toString())
-
-                        .requestMatchers(HttpMethod.DELETE,
-                                "/api/threads/{id}",
-                                "/api/answers/{id}",
-                                "/api/articles/{id}",
-                                "/api/communities/{id}")
                         .hasAuthority(Roles.Type.ADMIN.toString()))
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(new UnauthorizedRequestHandler())

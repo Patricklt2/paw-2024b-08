@@ -1,4 +1,4 @@
-import type { FullUser, ResourceLink, Resources, Roles, User } from '$lib/types/api';
+import type { FullUser, ResourceLink, Resources, Roles, Session, User } from '$lib/types/api';
 
 import { base } from '$app/paths';
 import { browser } from '$app/environment';
@@ -7,9 +7,14 @@ import { PUBLIC_API_ORIGIN } from '$env/static/public';
 import LinkHeader from 'http-link-header';
 import { jwtDecode } from 'jwt-decode';
 
-let token = $state(browser ? (localStorage.token as string) : null);
-let revalidation = $state(browser ? parseInt(localStorage.revalidation as string) : null);
+let tokens = $state({
+	session: browser ? (localStorage.session as string) : null,
+	refresh: browser ? (localStorage.refresh as string) : null
+});
+
 let username = $state(browser ? (localStorage.username as string) : null);
+
+let expiration = $state(null) as Date | null;
 
 export class ApiError extends Error {
 	constructor(readonly status: number) {
@@ -62,7 +67,7 @@ export async function send(path: string, options?: RequestInit, fetch = window.f
  * @throws An {@link ApiError} if the request fails
  */
 send.auth = async function (path: string, options?: RequestInit, fetch = window.fetch) {
-	if (revalidation && new Date(revalidation) < new Date()) {
+	if (expiration && expiration < new Date()) {
 		await login(undefined, fetch);
 	}
 
@@ -72,7 +77,7 @@ send.auth = async function (path: string, options?: RequestInit, fetch = window.
 			...options,
 			headers: {
 				...options?.headers,
-				Authorization: `Bearer ${token}`
+				Authorization: `Bearer ${tokens.session}`
 			}
 		},
 		fetch
@@ -89,7 +94,7 @@ send.auth = async function (path: string, options?: RequestInit, fetch = window.
  * @param fetch The fetch function to use
  * @throws TypeError if the form data is invalid
  * @throws TypeError if the path is not a valid URL
- * @throws An {@link ApiError} if the request fails
+ * @throws An {@link ApiError} if the request fails, logging out the user if the status is 401
  */
 export async function login(form?: FormData, fetch = window.fetch): Promise<void> {
 	let user: string = '';
@@ -105,23 +110,26 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 
 		user = e.split('@')[0];
 		pass = p;
-	}
+	} else console.warn('Refreshing');
 
-	let response;
+	let data: Session;
 	try {
 		// IMPORTANT! Never use send.auth here, as it will cause an infinite loop on revalidation
-		response = await send(
+		const res = await send(
 			'/api/sessions',
 			{
 				method: 'POST',
 				headers: {
 					Authorization: form
 						? 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(`${user}:${pass}`)))
-						: `Bearer ${token}`
+						: `Bearer ${tokens.session}`,
+					'X-Refresh-Token': form ? '' : `Bearer ${tokens.refresh}`
 				}
 			},
 			fetch
 		);
+
+		data = await res.json();
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 401) {
 			await logout();
@@ -135,25 +143,26 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 		localStorage.username = username;
 	}
 
-	token = await response.text();
-	localStorage.token = token;
+	tokens = data;
+	localStorage.session = tokens.session;
+	localStorage.refresh = tokens.session;
 
-	revalidation = new Date().getTime() + 2 * 60 * 60 * 1000;
-	localStorage.revalidation = revalidation;
+	expiration = new Date(new Date().getTime() + 2 * 60 * 1000);
 }
 
 /**
  * Disable authorized requests to the API
  */
 export async function logout() {
-	token = null;
+	tokens.session = null;
+	tokens.refresh = null;
 	username = null;
-	revalidation = null;
+	expiration = null;
 
 	if (browser) {
-		localStorage.removeItem('token');
+		localStorage.removeItem('session');
+		localStorage.removeItem('refresh');
 		localStorage.removeItem('username');
-		localStorage.removeItem('revalidation');
 	}
 }
 
@@ -231,11 +240,11 @@ request.auth = async function <Resource = unknown>(
  * @param type The type of resource to create
  * @param payload The data to send to the API
  * @param fetch The fetch function to use
- * @returns The location of the created resource
+ * @returns The response and location of the created resource
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails
  */
-export async function create(type: Resources, payload: FormData, fetch = window.fetch) {
+export async function create<R>(type: Resources, payload: FormData, fetch = window.fetch) {
 	const response = await send.auth(
 		`/api/${type}`,
 		{
@@ -245,7 +254,7 @@ export async function create(type: Resources, payload: FormData, fetch = window.
 		fetch
 	);
 
-	return response.headers.get('Location');
+	return [await response.json(), response.headers.get('Location')!] as [R, ResourceLink];
 }
 
 /**
@@ -319,10 +328,10 @@ export async function exists(resource: ResourceLink, fetch = window.fetch) {
  * @throws An {@link ApiError} if the request fails
  */
 export async function current_user(fetch = window.fetch) {
-	if (!username || !token) return null;
+	if (!username || !tokens.session) return null;
 
 	const user = await request<User>(`/api/users/${username}`, fetch);
-	const { roles } = jwtDecode<{ roles?: Roles[] }>(token);
+	const { roles } = jwtDecode<{ roles?: Roles[] }>(tokens.session);
 
 	if (!roles) {
 		throw new TypeError('Token does not contain roles');

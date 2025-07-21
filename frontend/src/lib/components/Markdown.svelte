@@ -34,7 +34,8 @@
 					payload.append('image', file);
 
 					try {
-						return await create('images', payload);
+						const [_, url] = await create('images', payload);
+						return url;
 					} catch (e) {
 						console.error('Ups', e);
 						return null;

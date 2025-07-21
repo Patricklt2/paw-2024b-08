@@ -1,3 +1,5 @@
+import type { Thread } from '$lib/types/api';
+
 import { ApiError, create } from '$lib/modules/api.svelte';
 import { fail, redirect } from '@sveltejs/kit';
 import { base } from '$app/paths';
@@ -8,9 +10,9 @@ async function handler(form: FormData) {
 	console.log('Thread form');
 	form.entries().forEach(console.log);
 
-	let resource;
+	let thread;
 	try {
-		resource = await create('threads', form);
+		[thread] = await create<Thread>('threads', form);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			return fail(error.status, {
@@ -28,7 +30,7 @@ async function handler(form: FormData) {
 		});
 	}
 
-	if (!resource) {
+	if (!thread) {
 		return fail(500, {
 			error: {
 				message: 'An unexpected error occurred',
@@ -37,8 +39,7 @@ async function handler(form: FormData) {
 		});
 	}
 
-	const id = resource.split('/').pop();
-	redirect(303, `${base}/thread/${id}`);
+	redirect(303, `${base}/thread/${thread.id}`);
 }
 
 export const { onsubmit, form } = forms<typeof handler>(handler);

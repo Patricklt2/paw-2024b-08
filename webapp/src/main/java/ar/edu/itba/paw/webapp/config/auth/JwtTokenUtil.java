@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -37,41 +38,66 @@ public class JwtTokenUtil {
     private final SecretKey key;
 
     private static final MacAlgorithm alg = Jwts.SIG.HS512;
-    private static final int EXPIRY_TIME = (int) TimeUnit.DAYS.toSeconds(28);
+
+    private static final long SESSION_EXPIRY_TIME = TimeUnit.MINUTES.toMillis(5);
+    private static final long REFRESH_EXPIRY_TIME = TimeUnit.DAYS.toMillis(28);
 
     public JwtTokenUtil(final String token) throws IOException {
         this.key = Keys.hmacShaKeyFor(Base64.getDecoder().decode(token));
     }
 
-    public UserDetails parse(final String jws) {
+    public Parse parse(final String jws) {
+        Claims content;
+        boolean expired = false;
         try {
-            final Claims content = Jwts
+            content = Jwts
                     .parser()
                     .verifyWith(key)
                     .build()
                     .parseSignedClaims(jws)
                     .getPayload();
 
-            if (new Date(System.currentTimeMillis()).after(content.getExpiration())) {
-                log.debug("Wow, that's an old token!");
-                return null;
-            }
-
             log.debug("Got user: {}", content.getSubject());
-            return userDetailsService.loadUserByUsername(content.getSubject());
-        } catch (JwtException | IllegalArgumentException | UsernameNotFoundException e) {
+        } catch (ExpiredJwtException e) {
+            log.debug("Wow, that's an old token!");
+            expired = true;
+
+            content = e.getClaims();
+            log.debug("Got user: {}", content.getSubject());
+        } catch (JwtException | IllegalArgumentException e) {
             log.debug("Invalid token", e);
+            return null;
+        }
+
+        try {
+            return new Parse(userDetailsService.loadUserByUsername(content.getSubject()), expired);
+        } catch (UsernameNotFoundException e) {
             return null;
         }
     }
 
-    public String create(final User user) {
+    public Create create(final User user) {
         log.debug("Creating token for user: {}", user.getUsername());
-        return Jwts.builder()
+        final String session = Jwts.builder()
                 .subject(user.getUsername())
                 .claim("roles", user.getRoles().stream().map(Roles::toString).toArray(String[]::new))
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + EXPIRY_TIME))
+                .expiration(new Date(System.currentTimeMillis() + SESSION_EXPIRY_TIME))
                 .signWith(key, alg).compact();
+
+        final String refresh = Jwts.builder()
+                .subject(user.getUsername())
+                .issuedAt(new Date(System.currentTimeMillis()))
+                .expiration(new Date(System.currentTimeMillis() + REFRESH_EXPIRY_TIME))
+                .signWith(key, alg).compact();
+
+        log.debug("Created token: {} {}", session, refresh);
+        return new Create(session, refresh);
     }
+
+    public record Parse(UserDetails user, boolean expired) {
+    };
+
+    public record Create(String session, String refresh) {
+    };
 }

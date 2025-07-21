@@ -68,7 +68,7 @@ public class UserArticlesController {
     @POST
     @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.TEXT_PLAIN_VALUE)
+    @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response create(@BeanParam @Valid UserArticleDto form) {
         final UserArticle article = as.create(
                 us.getCurrentUser(),
@@ -79,8 +79,7 @@ public class UserArticlesController {
                 form.getCommunity());
 
         final URI uri = uriInfo.getAbsolutePathBuilder().path(article.getId().toString()).build();
-
-        return Response.created(uri).entity(article.getId().toString()).build();
+        return Response.created(uri).entity(new JsonUserArticleDto(article, uriInfo)).build();
     }
 
     @DELETE

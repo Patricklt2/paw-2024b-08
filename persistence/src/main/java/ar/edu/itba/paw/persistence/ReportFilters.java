@@ -5,7 +5,7 @@ import ar.edu.itba.paw.models.ReportStatus;
 public enum ReportFilters {
     All(),
     Open(ReportStatus.Type.OPEN.get(), false),
-    Approved(ReportStatus.Type.APPROVED.get(), false),
+    Approved(ReportStatus.Type.APPROVED.get(), true),
     Rejected(ReportStatus.Type.REJECTED.get(), false);
 
     final String query;

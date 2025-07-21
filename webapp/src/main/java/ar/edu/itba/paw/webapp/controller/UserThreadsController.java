@@ -140,7 +140,7 @@ public class UserThreadsController {
     @POST
     @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.TEXT_PLAIN_VALUE)
+    @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response create(@BeanParam @Valid final UserThreadDto form) {
         final UserThread thread = ts.create(
                 us.getCurrentUser(),
@@ -151,8 +151,7 @@ public class UserThreadsController {
                 form.getCommunity());
 
         final URI uri = uriInfo.getAbsolutePathBuilder().path(thread.getId().toString()).build();
-
-        return Response.created(uri).entity(thread.getId().toString()).build();
+        return Response.created(uri).entity(new JsonUserThreadDto(thread, uriInfo)).build();
     }
 
     @PATCH
