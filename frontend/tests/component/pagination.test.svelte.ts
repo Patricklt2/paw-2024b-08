@@ -3,7 +3,7 @@ import Pagination from '../../src/lib/components/Pagination.svelte';
 import '@testing-library/jest-dom/vitest';
 import { describe, test, expect, vi, beforeAll } from 'vitest';
 import * as api from '../../src/lib/modules/api.svelte';
-import { createRawSnippet } from 'svelte';
+import {createRawSnippet, tick} from 'svelte';
 
 describe('Pagination Component', () => {
 	beforeAll(() => {
@@ -67,7 +67,7 @@ describe('Pagination Component', () => {
 				href: '/api/threads/',
 				children: createRawSnippet(() => ({
 					render() {
-						return '<div>Test Thread</div>';
+						return '<div data-testid="test-thread">Test Thread</div>';
 					}
 				})),
 				loading: createRawSnippet(() => ({
@@ -95,6 +95,60 @@ describe('Pagination Component', () => {
 
 		// Assert rendered DOM contains titles
 		expect(screen.getByText('Loading...')).toBeInTheDocument();
+
+		await tick();
+
+		expect(screen.getAllByTestId("test-thread").length).toBeGreaterThanOrEqual(2);
+		// expect(screen.getByText('Second Thread')).toBeInTheDocument();
+	});
+
+	test('Pagination stops observer on last page', async () => {
+		// mock api request
+		vi.mocked(api.request).mockResolvedValueOnce({
+			results: [
+				{ id: 1, title: 'Test Thread' },
+				{ id: 2, title: 'Second Thread' }
+			],
+			_links: {
+				self: '/api/threads?start=0&limit=2'
+			}
+		});
+
+		render(Pagination, {
+			props: {
+				href: '/api/threads/',
+				children: createRawSnippet(() => ({
+					render() {
+						return '<div>Test Thread</div>';
+					}
+				})),
+				loading: createRawSnippet(() => ({
+					render() {
+						return '<div>Loading...</div>';
+					}
+				}))
+			}
+		});
+
+		// Wait for the childrenMock calls to happen
+		// await waitFor(() => {
+		// 	expect(childrenMock).toHaveBeenCalledTimes(2);
+		// });
+
+		// Assert calls contain expected objects
+		// expect(childrenMock.mock.calls[0][0]).toMatchObject({
+		// 	id: 1,
+		// 	title: 'Test Thread'
+		// });
+		// expect(childrenMock.mock.calls[1][0]).toMatchObject({
+		// 	id: 2,
+		// 	title: 'Second Thread'
+		// });
+
+		// Assert rendered DOM contains titles
+		const aux = screen.getByTestId("done-test")
+		await tick()
+		expect(aux).not.toBeInTheDocument();
 		// expect(screen.getByText('Second Thread')).toBeInTheDocument();
 	});
 });

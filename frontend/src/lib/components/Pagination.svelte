@@ -155,7 +155,7 @@
 {/each}
 
 {#if !done}
-	<div bind:this={sentinel} class="h-0.5"></div>
+	<div bind:this={sentinel} class="h-0.5" data-testid="done-test"></div>
 {/if}
 
 {#if load}
