@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { create } from '$lib/modules/api.svelte';
+	import { upload } from '$lib/modules/api.svelte';
 
 	import { Carta, MarkdownEditor, Markdown, type Theme } from 'carta-md';
 	import { code } from '@cartamd/plugin-code';
@@ -29,18 +29,7 @@
 			slash(),
 			attachment({
 				supportedMimeTypes: ['image/png', 'image/jpeg', 'image/gif'],
-				async upload(file) {
-					const payload = new FormData();
-					payload.append('image', file);
-
-					try {
-						const [_, url] = await create('images', payload);
-						return url;
-					} catch (e) {
-						console.error('Ups', e);
-						return null;
-					}
-				}
+				upload
 			})
 		]
 	});

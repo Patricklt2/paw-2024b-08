@@ -279,6 +279,25 @@ export async function create<R>(type: Resources, payload: FormData, fetch = wind
 }
 
 /**
+ * Upload an image to the API (POST with Authorization)
+ *
+ * @param file The image to upload
+ * @returns The location of the uploaded resource, null on error
+ */
+export async function upload(file: File) {
+	const payload = new FormData();
+	payload.append('image', file);
+
+	try {
+		const [_, url] = await create('images', payload);
+		return url;
+	} catch (e) {
+		console.error('Ups', e);
+		return null;
+	}
+}
+
+/**
  * Create a resource on the API (PUT with Authorization)
  *
  * @param resource The path to the resource to PUT
