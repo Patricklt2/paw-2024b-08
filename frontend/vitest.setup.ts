@@ -61,7 +61,28 @@ beforeEach(() => {
             }
         }
         // Default case
-        else {
+        else if (url === '/api/threads?start=0&limit=2') {
+                return {
+                    results: [
+                        {id: 1, title: 'Test Thread'},
+                        {id: 2, title: 'Second Thread'}
+                    ],
+                    _links: {
+                        self: '/api/threads?start=0&limit=2',
+                        next: '/api/threads?start=2&limit=2'
+                    }
+                };
+        } else if (url === '/api/threads?start=2&limit=2') {
+            return {
+                results: [
+                    {id: 3, title: 'Third Thread'}
+                ],
+                _links: {
+                    self: '/api/threads?start=2&limit=2',
+                    next: null
+                }
+            };
+        } else {
             throw new Error(`No mock implementation for URL: ${url}`);
         }
     });
