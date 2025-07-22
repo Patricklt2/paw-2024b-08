@@ -32,7 +32,11 @@ export default defineConfig(({ mode }) => ({
 	test: {
 		environment: 'jsdom',
 		globals: true,
-		include: ['src/**/*.{test,spec}.{js,ts}', 'tests/**/*.{test,spec}.{js,ts}'],
+		include: [
+			'src/**/*.{test,spec}.{js,ts}',
+			'tests/**/*.{test,spec}.{js,ts}',
+			'tests/**/*.{test,spec}.svelte.{js,ts}'
+		],
 		setupFiles: ['./vitest.setup.ts'],
 		coverage: {
 			exclude: [...defaultExclude, 'src/lib/paraglide/**', 'e2e/**', 'build/**', '.svelte-kit/**']
