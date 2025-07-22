@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 import { base } from '$app/paths';
-import { ApiError, send } from '$lib/modules/api.svelte';
+import { ApiError, verify } from '$lib/modules/api.svelte';
 
 export const load = (async ({ fetch, url }) => {
 	const user = url.searchParams.get('user');
@@ -11,18 +11,8 @@ export const load = (async ({ fetch, url }) => {
 		error(400);
 	}
 
-	const body = new FormData();
-	body.append('token', token);
-
 	try {
-		await send(
-			`/api/users/${user}`,
-			{
-				method: 'POST',
-				body
-			},
-			fetch
-		);
+		await verify(user, token, fetch);
 	} catch (e) {
 		if (e instanceof ApiError) {
 			error(e.status);
