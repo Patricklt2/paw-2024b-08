@@ -1,9 +1,9 @@
-import { render, screen, waitFor } from '@testing-library/svelte';
+import { render, screen } from '@testing-library/svelte';
 import Pagination from '../../src/lib/components/Pagination.svelte';
 import '@testing-library/jest-dom/vitest';
 import { describe, test, expect, vi, beforeAll } from 'vitest';
 import * as api from '../../src/lib/modules/api.svelte';
-import {createRawSnippet, tick} from 'svelte';
+import { createRawSnippet, tick } from 'svelte';
 
 describe('Pagination Component', () => {
 	beforeAll(() => {
@@ -65,9 +65,9 @@ describe('Pagination Component', () => {
 		render(Pagination, {
 			props: {
 				href: '/api/threads/',
-				children: createRawSnippet(() => ({
+				children: createRawSnippet<[unknown]>((data) => ({
 					render() {
-						return '<div data-testid="test-thread">Test Thread</div>';
+						return `<div>${(data() as { title: string }).title}</div>`;
 					}
 				})),
 				loading: createRawSnippet(() => ({
@@ -78,28 +78,12 @@ describe('Pagination Component', () => {
 			}
 		});
 
-		// Wait for the childrenMock calls to happen
-		// await waitFor(() => {
-		// 	expect(childrenMock).toHaveBeenCalledTimes(2);
-		// });
-
-		// Assert calls contain expected objects
-		// expect(childrenMock.mock.calls[0][0]).toMatchObject({
-		// 	id: 1,
-		// 	title: 'Test Thread'
-		// });
-		// expect(childrenMock.mock.calls[1][0]).toMatchObject({
-		// 	id: 2,
-		// 	title: 'Second Thread'
-		// });
-
-		// Assert rendered DOM contains titles
 		expect(screen.getByText('Loading...')).toBeInTheDocument();
 
 		await tick();
 
-		expect(screen.getAllByTestId("test-thread").length).toBeGreaterThanOrEqual(2);
-		// expect(screen.getByText('Second Thread')).toBeInTheDocument();
+		expect(screen.getByText('Test Thread')).toBeInTheDocument();
+		expect(screen.getByText('Second Thread')).toBeInTheDocument();
 	});
 
 	test('Pagination stops observer on last page', async () => {
@@ -130,25 +114,8 @@ describe('Pagination Component', () => {
 			}
 		});
 
-		// Wait for the childrenMock calls to happen
-		// await waitFor(() => {
-		// 	expect(childrenMock).toHaveBeenCalledTimes(2);
-		// });
-
-		// Assert calls contain expected objects
-		// expect(childrenMock.mock.calls[0][0]).toMatchObject({
-		// 	id: 1,
-		// 	title: 'Test Thread'
-		// });
-		// expect(childrenMock.mock.calls[1][0]).toMatchObject({
-		// 	id: 2,
-		// 	title: 'Second Thread'
-		// });
-
-		// Assert rendered DOM contains titles
-		const aux = screen.getByTestId("done-test")
-		await tick()
+		const aux = screen.getByTestId('done-test');
+		await tick();
 		expect(aux).not.toBeInTheDocument();
-		// expect(screen.getByText('Second Thread')).toBeInTheDocument();
 	});
 });
