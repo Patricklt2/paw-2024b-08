@@ -19,35 +19,25 @@ public class CorsFilter extends OncePerRequestFilter {
             @NonNull HttpServletRequest request,
             @NonNull HttpServletResponse response,
             @NonNull FilterChain chain) throws ServletException, IOException {
-        // If it's a preflight request, we abort the request with
-        // a 200 status, and the CORS headers are added in the
-        // response filter method below.
-        if (isPreflightRequest(request)) {
-            response.setStatus(HttpServletResponse.SC_OK);
-            return;
-        }
-
         final String origin = request.getHeader("Origin");
 
-        // if there is no Origin header, then it is not a
-        // cross origin request. We don't do anything.
-        if (origin == null) {
+        if (origin == null || !origin.equalsIgnoreCase("http://localhost:5173")) {
             chain.doFilter(request, response);
             return;
         }
 
-        if (!origin.equalsIgnoreCase("http://localhost:5173")) {
-            chain.doFilter(request, response);
-            return;
-        }
-
-        final String headers = "X-Requested-With, X-Refresh-Token, Link, Authorization, Accept-Version, Content-MD5, CSRF-Token, Content-Type, Content-Length, ETag";
+        final String headers = "X-Requested-With, X-Refresh-Token, Link, Location, Authorization, Accept-Version, Content-MD5, CSRF-Token, Content-Type, Content-Length, ETag";
 
         response.addHeader("Access-Control-Allow-Credentials", "true");
         response.addHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD");
         response.addHeader("Access-Control-Allow-Headers", headers);
         response.addHeader("Access-Control-Expose-Headers", headers);
         response.addHeader("Access-Control-Allow-Origin", "http://localhost:5173");
+
+        if (isPreflightRequest(request)) {
+            response.setStatus(HttpServletResponse.SC_OK);
+            return;
+        }
 
         chain.doFilter(request, response);
     }

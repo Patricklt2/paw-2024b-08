@@ -24,20 +24,20 @@
   </listener>
 
   <filter>
-    <filter-name>springSecurityFilterChain</filter-name>
-    <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
-  </filter>
-  <filter-mapping>
-    <filter-name>springSecurityFilterChain</filter-name>
-    <url-pattern>/api/*</url-pattern>
-  </filter-mapping>
-
-  <filter>
     <filter-name>cors</filter-name>
     <filter-class>ar.edu.itba.paw.webapp.config.filters.CorsFilter</filter-class>
   </filter>
   <filter-mapping>
     <filter-name>cors</filter-name>
+    <url-pattern>/api/*</url-pattern>
+  </filter-mapping>
+
+  <filter>
+    <filter-name>springSecurityFilterChain</filter-name>
+    <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>springSecurityFilterChain</filter-name>
     <url-pattern>/api/*</url-pattern>
   </filter-mapping>
 
