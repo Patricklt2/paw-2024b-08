@@ -1,9 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/svelte';
+import { render, screen, waitFor, fireEvent } from '@testing-library/svelte';
 import Thread from '../../src/lib/components/Thread.svelte';
 import '@testing-library/jest-dom/vitest';
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect, vi } from 'vitest';
 import * as PREEXISTING from './utils';
 import {base} from "$app/paths";
+import * as api from '../../src/lib/modules/api.svelte';
+import {goto} from "$app/navigation";
 
 describe('Thread Component', () => {
     test('shows loading skeleton when thread is null', async () => {
@@ -87,5 +89,34 @@ describe('Thread Component', () => {
         await waitFor(() => {
             expect(screen.getByTestId('closed-test')).toBeInTheDocument();
         });
+    });
+
+    test('should call delete API and navigate when successful', async () => {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-expect-error
+        vi.mocked(api.del).mockResolvedValue({});
+        render(Thread, { props: { thread: PREEXISTING.mockThread } });
+
+        // Open options menu
+        const optionsButton = screen.getByTestId("test-options");
+        await fireEvent.click(optionsButton);
+
+        // Click delete option
+        const deleteButton = screen.getByTestId('options-delete');
+        await fireEvent.click(deleteButton);
+
+        await waitFor(() => {
+            expect(api.del).toHaveBeenCalledWith(`/api/threads/${PREEXISTING.mockThread.id}`);
+            expect(goto).toHaveBeenCalledWith(`${base}?deleted`);
+        });
+    });
+
+    test('should open options menu when options button clicked', async () => {
+        render(Thread, { props: { thread: PREEXISTING.mockThread } });
+
+        const optionsButton = screen.getByTestId("test-options");
+        await fireEvent.click(optionsButton);
+
+        expect(screen.getByTestId('options-menu')).toBeInTheDocument();
     });
 });

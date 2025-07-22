@@ -114,6 +114,7 @@
 				stroke="currentColor"
 				class="size-8 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
 				onclick={() => (options = true)}
+				data-testid="test-options"
 			>
 				<path
 					stroke-linecap="round"
