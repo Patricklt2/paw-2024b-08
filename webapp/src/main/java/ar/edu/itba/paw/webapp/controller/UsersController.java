@@ -65,12 +65,13 @@ public class UsersController {
     @PreAuthorize("#top > 0 or hasAuthority('ADMIN')")
     public Response list(
             @BeanParam @Valid PaginationDto page,
-            @Min(0) @Max(100) @DefaultValue("0") @QueryParam("top") int top,
+            @Min(0) @Max(10) @DefaultValue("0") @QueryParam("top") int top,
             @DefaultValue("_") @QueryParam("filter") final String role,
             @DefaultValue("") @QueryParam("search") String search) {
         if (top > 0) {
             final Pagination<User> users = us.getAllUsersPaginatedScore(0, top);
-            return Response.ok(new JsonUserDto.Paged(users.getContent(), uriInfo)).cacheControl(new Cache().week())
+            return Response.ok(new JsonUserDto.Paged(users.getContent(), uriInfo))
+                    .cacheControl(new Cache().day())
                     .build();
         }
 
@@ -97,7 +98,7 @@ public class UsersController {
             throw new NotFoundException("User");
         }
 
-        return Response.ok(new JsonUserDto(user, uriInfo)).cacheControl(new Cache().day()).build();
+        return Response.ok(new JsonUserDto(user, uriInfo)).cacheControl(new Cache().hour()).build();
     }
 
     @POST
