@@ -9,6 +9,11 @@ import java.util.Set;
 import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
 
+import org.commonmark.node.Node;
+import org.commonmark.parser.Parser;
+import org.commonmark.renderer.html.HtmlRenderer;
+import org.owasp.html.PolicyFactory;
+import org.owasp.html.Sanitizers;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -109,7 +114,7 @@ public class EmailServiceImpl implements EmailService {
                 messageSource.getMessage("email.response.subject", null, locale),
                 Map.of(
                         "thread_name", thread.getTitle(),
-                        "answer_body", answer.getBody(),
+                        "answer_body", markdownToSafeHtml(answer.getBody()),
                         "url", getThreadUrl(thread)),
                 "responseEmailTemplate",
                 locale);
@@ -125,8 +130,8 @@ public class EmailServiceImpl implements EmailService {
                 messageSource.getMessage("email.response.answer.subject", null, locale),
                 Map.of(
                         "thread_name", thread.getTitle(),
-                        "answer_body", answer.getBody(),
-                        "reply_body", reply.getBody(),
+                        "answer_body", markdownToSafeHtml(answer.getBody()),
+                        "reply_body", markdownToSafeHtml(reply.getBody()),
                         "reply_user", reply.getUser().getUsername(),
                         "url", getThreadAnswerUrl(thread, answer)),
                 "answerReplyEmailTemplate",
@@ -200,7 +205,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     private String getThreadAnswerUrl(final UserThread t, final UserAnswer a) {
-        return String.format("%s/thread/%d/answer/%d", baseurl, t.getId(), a.getId());
+        return String.format("%s/thread/%d", baseurl, t.getId(), a.getId());
     }
 
     private String getThreadPfpUrl(final UserThread t) {
@@ -210,5 +215,21 @@ public class EmailServiceImpl implements EmailService {
 
     private String getCommunitiesUrl() {
         return String.format("%s/community", baseurl);
+    }
+
+    // Ngl, I can't think of any better place to write this
+    private static String markdownToSafeHtml(String md) {
+        Parser parser = Parser.builder().build();
+        Node document = parser.parse(md);
+
+        HtmlRenderer renderer = HtmlRenderer.builder().build();
+        String unsafeHtml = renderer.render(document);
+
+        PolicyFactory policy = Sanitizers.BLOCKS
+                .and(Sanitizers.FORMATTING)
+                .and(Sanitizers.LINKS)
+                .and(Sanitizers.IMAGES);
+
+        return policy.sanitize(unsafeHtml);
     }
 }
