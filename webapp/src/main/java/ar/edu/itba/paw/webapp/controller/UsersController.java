@@ -70,7 +70,8 @@ public class UsersController {
             @DefaultValue("") @QueryParam("search") String search) {
         if (top > 0) {
             final Pagination<User> users = us.getAllUsersPaginatedScore(0, top);
-            return Response.ok(new JsonUserDto.Paged(users.getContent(), uriInfo)).cacheControl(new Cache().week())
+            return Response.ok(new JsonUserDto.Paged(users.getContent(), uriInfo))
+                    .cacheControl(new Cache().day())
                     .build();
         }
 
@@ -97,7 +98,7 @@ public class UsersController {
             throw new NotFoundException("User");
         }
 
-        return Response.ok(new JsonUserDto(user, uriInfo)).cacheControl(new Cache().day()).build();
+        return Response.ok(new JsonUserDto(user, uriInfo)).cacheControl(new Cache().hour()).build();
     }
 
     @POST
