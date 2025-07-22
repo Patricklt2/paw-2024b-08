@@ -87,6 +87,7 @@
 					<span
 						style:background-color={colors[initial] ?? colors['A']}
 						class="flex size-5/6 items-center justify-center rounded-full font-bold text-white"
+						class:text-7xl={full}
 					>
 						{initial}
 					</span>
