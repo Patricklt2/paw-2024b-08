@@ -61,16 +61,16 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             log.debug("Session expired");
 
             final String refreshHeader = request.getHeader("X-Refresh-Token");
-            log.debug("Got refresh header: {}", header);
+            log.debug("Got refresh header: {}", refreshHeader);
 
-            if (refreshHeader == null || refreshHeader.isEmpty()) {
+            if (refreshHeader == null || !refreshHeader.startsWith("Bearer ")) {
                 log.debug("No refresh token found");
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             }
 
             final String refreshToken = refreshHeader.split(" ")[1].trim();
-            log.debug("Got refresh token: {}", refreshHeader);
+            log.debug("Got refresh token: {}", refreshToken);
 
             if (refreshToken.isEmpty()) {
                 log.debug("Empty refresh token");

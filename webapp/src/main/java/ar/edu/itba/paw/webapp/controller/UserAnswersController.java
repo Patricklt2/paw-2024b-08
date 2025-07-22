@@ -123,7 +123,7 @@ public class UserAnswersController {
     public Response create(@BeanParam @Valid UserAnswerDto form) {
         final UserAnswer reply;
 
-        if (form.getType() == "thread") {
+        if (form.getType().equals("thread")) {
             final UserThread thread = ts.findById(form.getId());
 
             if (thread == null || thread.isHidden()) {

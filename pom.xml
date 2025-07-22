@@ -46,6 +46,9 @@
     <org.projectlombok.version>1.18.38</org.projectlombok.version>
 
     <io.jsonwebtoken.version>0.12.6</io.jsonwebtoken.version>
+
+    <org.commonmark.version>0.25.0</org.commonmark.version>
+    <com.googlecode.owasp-java-html-sanitizer.version>20240325.1</com.googlecode.owasp-java-html-sanitizer.version>
   </properties>
 
   <modules>
@@ -329,6 +332,19 @@
         <artifactId>jjwt-jackson</artifactId>
         <version>${io.jsonwebtoken.version}</version>
         <scope>runtime</scope>
+      </dependency>
+
+      <!-- Markdown to HTML -->
+      <dependency>
+        <groupId>org.commonmark</groupId>
+        <artifactId>commonmark</artifactId>
+        <version>${org.commonmark.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>com.googlecode.owasp-java-html-sanitizer</groupId>
+        <artifactId>owasp-java-html-sanitizer</artifactId>
+        <version>${com.googlecode.owasp-java-html-sanitizer.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

@@ -15,10 +15,10 @@
     <div style="margin: 0 5%;">
         <h2 style="text-align: center;" th:text="#{email.response.answer.message.title (${thread_name})}"></h2>
         <i th:text="#{email.response.answer.receiver}"></i>
-        <p th:text="${answer_body}"></p>
+        <p th:utext="${answer_body}"></p>
         <br/>
         <i th:text="#{email.response.answer.sender (${reply_user})}"></i>
-        <p th:text="${reply_body}"></p>
+        <p th:utext="${reply_body}"></p>
         <div style="width: 100%; display: flex; text-align: center;">
             <a th:href="${url}"
                 th:text="#{email.response.cta}"

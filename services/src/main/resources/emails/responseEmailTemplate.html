@@ -14,7 +14,7 @@
 
     <div style="margin: 0 5%;">
         <h2 style="text-align: center;" th:text="#{email.response.message.title (${thread_name})}"></h2>
-        <p th:text="${answer_body}"></p>
+        <p th:utext="${answer_body}"></p>
         <div style="width: 100%; display: flex; text-align: center;">
             <a th:href="${url}"
                 th:text="#{email.response.cta}"

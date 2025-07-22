@@ -67,7 +67,7 @@ export async function send(path: string, options?: RequestInit, fetch = window.f
  * @throws An {@link ApiError} if the request fails
  */
 send.auth = async function (path: string, options?: RequestInit, fetch = window.fetch) {
-	if (expiration && expiration < new Date()) {
+	if (!expiration || expiration < new Date()) {
 		await login(undefined, fetch);
 	}
 
