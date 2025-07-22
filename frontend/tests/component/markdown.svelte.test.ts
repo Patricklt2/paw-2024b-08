@@ -1,7 +1,8 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
-import { describe, test, expect, vi } from 'vitest';
+import {render, screen, } from '@testing-library/svelte';
+import {describe, test, expect, } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import Markdown from "$lib/components/Markdown.svelte";
+
 
 describe('Markdown Component', () => {
     test('renders basic markdown content', async () => {

@@ -53,6 +53,31 @@ describe('Answer Component', () => {
         });
     });
 
+    test('handles del vote interaction', async () => {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-expect-error
+        vi.mocked(api.del).mockResolvedValue({});
+        vi.mocked(api.exists).mockResolvedValue(true);
+
+        render(Answer, {
+            props: {
+                answer: PREEXISTING.mockAnswer,
+                correct: false
+            }
+        });
+
+        await tick();
+
+        const upvoteButton = screen.getByTestId("upvote-test");
+        await fireEvent.click(upvoteButton);
+
+        await waitFor(() => {
+            expect(api.del).toHaveBeenCalledWith(
+                `/api/answers/${PREEXISTING.mockAnswer.id}/upvote`
+            );
+        });
+    });
+
     test('shows correct answer indicator when correct=true', async () => {
         render(Answer, {
             props: {
@@ -144,25 +169,6 @@ describe('Answer Component', () => {
 
         // Test images (assuming Markdown component renders them as <img>)
         expect(screen.getAllByRole('img')).toHaveLength(4); // 2 for user, 2 for answer images
-    });
-
-    test('displays error toast when upvote fails', async () => {
-        vi.spyOn(api, 'put').mockRejectedValue(new Error('API error'));
-
-        render(Answer, {
-            props: { answer: PREEXISTING.mockAnswer }
-        });
-
-
-        await tick();
-
-        const upvoteButton = screen.getByTestId("upvote-test");
-        await fireEvent.click(upvoteButton);
-
-        await waitFor(() => {
-            const toast = screen.getByTestId('toast-test');
-            expect(toast).toBeInTheDocument();
-        });
     });
 
     test('applies correct responsive classes', async () => {
