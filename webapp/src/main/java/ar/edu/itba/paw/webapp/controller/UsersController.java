@@ -65,7 +65,7 @@ public class UsersController {
     @PreAuthorize("#top > 0 or hasAuthority('ADMIN')")
     public Response list(
             @BeanParam @Valid PaginationDto page,
-            @Min(0) @Max(100) @DefaultValue("0") @QueryParam("top") int top,
+            @Min(0) @Max(10) @DefaultValue("0") @QueryParam("top") int top,
             @DefaultValue("_") @QueryParam("filter") final String role,
             @DefaultValue("") @QueryParam("search") String search) {
         if (top > 0) {
