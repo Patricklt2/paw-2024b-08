@@ -1,11 +1,11 @@
 <script lang="ts">
-    interface Props {
-        title: string;
-    }
+	interface Props {
+		title: string;
+	}
 
-    let { title }: Props = $props();
+	let { title }: Props = $props();
 </script>
 
 <div>
-    {title}
+	{title}
 </div>

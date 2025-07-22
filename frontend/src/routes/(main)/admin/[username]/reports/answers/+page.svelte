@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ReportsCarrousel from '$lib/components/ReportsCarrousel.svelte';
-	
+
 	import { page } from '$app/state';
 	let username = page.params.username;
 

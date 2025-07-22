@@ -120,15 +120,19 @@
 			<div
 				class="button-grid grid h-fit w-fit gap-x-3 *:h-fit *:w-fit *:cursor-pointer *:rounded-md *:px-12 *:py-0.5 *:text-sm *:text-white *:transition-colors"
 			>
-				<button onclick={() => handleAccept(report)} class="bg-green-600 hover:bg-green-700"
+				<button
+					onclick={() => handleAccept(report)}
+					class="bg-green-600 hover:bg-green-700"
 					data-testid="test-accept">{m.reports_accept_button()}</button
 				>
 				<button
 					onclick={() => handleAcceptAndBlock(report)}
 					class="bg-yellow-600 hover:bg-yellow-700"
-				data-testid="test-block&accept">{m.reports_accept_block_button()}</button
+					data-testid="test-block&accept">{m.reports_accept_block_button()}</button
 				>
-				<button onclick={() => handleReject(report)} class="bg-red-700 hover:bg-red-800"
+				<button
+					onclick={() => handleReject(report)}
+					class="bg-red-700 hover:bg-red-800"
 					data-testid="reject-test">{m.reports_reject_button()}</button
 				>
 			</div>

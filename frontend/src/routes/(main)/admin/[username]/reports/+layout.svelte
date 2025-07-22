@@ -13,7 +13,7 @@
 <div
 	class="flex h-full w-[95%] flex-col items-center justify-start gap-y-4 rounded-4xl bg-white shadow-lg"
 >
-	<div class="flex h-fit w-full items-center justify-start pt-4 pl-6 gap-x-1">
+	<div class="flex h-fit w-full items-center justify-start gap-x-1 pt-4 pl-6">
 		<h1 class="text-3xl font-bold">{m.reports_from()} {userName}</h1>
 	</div>
 	<div
@@ -42,4 +42,3 @@
 		grid-template-columns: 33% 33% 33%;
 	}
 </style>
-

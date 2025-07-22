@@ -67,7 +67,10 @@
 	<article class="thread grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg">
 		<div class="col-span-2 w-full px-4">
 			{#if !thread}
-				<div class="flex h-full flex-col justify-center gap-4 py-2 motion-safe:animate-pulse" data-testid="loading-thread-test">
+				<div
+					class="flex h-full flex-col justify-center gap-4 py-2 motion-safe:animate-pulse"
+					data-testid="loading-thread-test"
+				>
 					<div class="h-3 w-full rounded-full bg-gray-200 dark:bg-gray-700"></div>
 					<div class="h-3 w-3/5 rounded-full bg-gray-200 dark:bg-gray-700"></div>
 				</div>

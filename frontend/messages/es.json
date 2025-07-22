@@ -54,27 +54,33 @@
 	"community_articles": "Artículos",
 	"community_create_article": "Escribe un artículo",
 
-	"community_chip_followers": [{
-		"match": {
-			"count=0": "Sin seguidores",
-			"count=1": "1 seguidor",
-			"count=*": "{count} seguidores"
+	"community_chip_followers": [
+		{
+			"match": {
+				"count=0": "Sin seguidores",
+				"count=1": "1 seguidor",
+				"count=*": "{count} seguidores"
+			}
 		}
-	}],
-	"community_chip_threads": [{
-		"match": {
-			"count=0": "Sin preguntas",
-			"count=1": "1 pregunta",
-			"count=*": "{count} preguntas"
+	],
+	"community_chip_threads": [
+		{
+			"match": {
+				"count=0": "Sin preguntas",
+				"count=1": "1 pregunta",
+				"count=*": "{count} preguntas"
+			}
 		}
-	}],
-	"community_chip_articles": [{
-		"match": {
-			"count=0": "Sin artículos",
-			"count=1": "1 artículo",
-			"count=*": "{count} artículos"
+	],
+	"community_chip_articles": [
+		{
+			"match": {
+				"count=0": "Sin artículos",
+				"count=1": "1 artículo",
+				"count=*": "{count} artículos"
+			}
 		}
-	}],
+	],
 
 	"profile_title": "Mi perfil",
 	"profile_content": "Contenido",
@@ -107,7 +113,7 @@
 	"admin_no_users": "No se encontraron usuarios",
 	"admin_rank": "Rango",
 
-    "reports_title": "Reportes",
+	"reports_title": "Reportes",
 	"reports_user_reports": "Reportes de usuario",
 	"reports_no_reports": "No se encontraron reportes",
 	"reports_thread_reports": "Preguntas Reportadas",
@@ -137,12 +143,14 @@
 	"create_image": "Foto",
 	"create_button": "Crear",
 
-	"languages": [{
-		"match": {
-			"lang=en": "Inglés",
-			"lang=es": "Español"
+	"languages": [
+		{
+			"match": {
+				"lang=en": "Inglés",
+				"lang=es": "Español"
+			}
 		}
-	}],
+	],
 
 	"pagination_empty": "Esto está vacío, no hay nada para ver",
 
@@ -152,60 +160,62 @@
 	"errors_404": "No pudimos encontrar lo que buscabas",
 	"errors_500": "Algo salió mal, probá de nuevo más tarde",
 
-	"tags": [{
-		"match": {
-			"tag=12.09": "Química",
-			"tag=12.83": "Seguridad Ocupacional",
-			"tag=31.08": "Sistemas",
-			"tag=61.23": "Economía",
-			"tag=61.32": "Derecho",
-			"tag=72.03": "Intro Info",
-			"tag=72.07": "Protos",
-			"tag=72.08": "Arqui",
-			"tag=72.11": "SO",
-			"tag=72.20": "Redes",
-			"tag=72.25": "Simulación",
-			"tag=72.27": "SIA",
-			"tag=72.31": "PI",
-			"tag=72.32": "XML",
-			"tag=72.33": "POO",
-			"tag=72.34": "EDA",
-			"tag=72.35": "Ingesoft I",
-			"tag=72.36": "HCI",
-			"tag=72.37": "BD I",
-			"tag=72.38": "PAW",
-			"tag=72.39": "TLA",
-			"tag=72.40": "Ingesoft II",
-			"tag=72.41": "BD II",
-			"tag=72.42": "POD",
-			"tag=72.43": "Gestión de Proyectos",
-			"tag=72.44": "Criptografía",
-			"tag=72.45": "Proyecto Final",
-			"tag=72.98": "Práctica Laboral",
-			"tag=93.07": "Métodos Numéricos",
-			"tag=93.24": "Proba",
-			"tag=93.26": "Análisis I",
-			"tag=93.28": "Análisis II",
-			"tag=93.35": "Lógica",
-			"tag=93.41": "Física I",
-			"tag=93.42": "Física II",
-			"tag=93.43": "Física III",
-			"tag=93.58": "Álgebra",
-			"tag=93.59": "Discreta",
-			"tag=93.75": "MNA",
-			"tag=94.21": "Forma I",
-			"tag=94.23": "Forma III",
-			"tag=94.24": "Metodología",
-			"tag=94.51": "Inglés I",
-			"tag=94.52": "Inglés II",
-			"tag=INFO": "Informática",
-			"tag=INGR": "Ingreso",
-			"tag=GEN": "General",
-			"tag=Y1": "1er Año",
-			"tag=Y2": "2do Año",
-			"tag=Y3": "3er Año",
-			"tag=Y4": "4to Año",
-			"tag=Y5": "5to Año"
+	"tags": [
+		{
+			"match": {
+				"tag=12.09": "Química",
+				"tag=12.83": "Seguridad Ocupacional",
+				"tag=31.08": "Sistemas",
+				"tag=61.23": "Economía",
+				"tag=61.32": "Derecho",
+				"tag=72.03": "Intro Info",
+				"tag=72.07": "Protos",
+				"tag=72.08": "Arqui",
+				"tag=72.11": "SO",
+				"tag=72.20": "Redes",
+				"tag=72.25": "Simulación",
+				"tag=72.27": "SIA",
+				"tag=72.31": "PI",
+				"tag=72.32": "XML",
+				"tag=72.33": "POO",
+				"tag=72.34": "EDA",
+				"tag=72.35": "Ingesoft I",
+				"tag=72.36": "HCI",
+				"tag=72.37": "BD I",
+				"tag=72.38": "PAW",
+				"tag=72.39": "TLA",
+				"tag=72.40": "Ingesoft II",
+				"tag=72.41": "BD II",
+				"tag=72.42": "POD",
+				"tag=72.43": "Gestión de Proyectos",
+				"tag=72.44": "Criptografía",
+				"tag=72.45": "Proyecto Final",
+				"tag=72.98": "Práctica Laboral",
+				"tag=93.07": "Métodos Numéricos",
+				"tag=93.24": "Proba",
+				"tag=93.26": "Análisis I",
+				"tag=93.28": "Análisis II",
+				"tag=93.35": "Lógica",
+				"tag=93.41": "Física I",
+				"tag=93.42": "Física II",
+				"tag=93.43": "Física III",
+				"tag=93.58": "Álgebra",
+				"tag=93.59": "Discreta",
+				"tag=93.75": "MNA",
+				"tag=94.21": "Forma I",
+				"tag=94.23": "Forma III",
+				"tag=94.24": "Metodología",
+				"tag=94.51": "Inglés I",
+				"tag=94.52": "Inglés II",
+				"tag=INFO": "Informática",
+				"tag=INGR": "Ingreso",
+				"tag=GEN": "General",
+				"tag=Y1": "1er Año",
+				"tag=Y2": "2do Año",
+				"tag=Y3": "3er Año",
+				"tag=Y4": "4to Año",
+				"tag=Y5": "5to Año"
+			}
 		}
-	}]
+	]
 }
