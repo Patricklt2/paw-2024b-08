@@ -80,7 +80,7 @@
 					{#if owner}
 						<form onchange={(e) => change_pfp(e.currentTarget)} class="group relative h-full">
 							<div class="size-full transition-discrete duration-500 group-hover:blur-xs">
-								<UserBox position="hidden" {user} />
+								<UserBox position="hidden" {user} full />
 							</div>
 							<label
 								for="image"
@@ -109,7 +109,7 @@
 							/>
 						</form>
 					{:else}
-						<UserBox position="hidden" {user} />
+						<UserBox position="hidden" {user} full />
 					{/if}
 				</div>
 				<h1 class="text-3xl font-bold text-white">{username}</h1>

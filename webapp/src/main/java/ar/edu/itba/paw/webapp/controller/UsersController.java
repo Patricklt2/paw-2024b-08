@@ -32,6 +32,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.EmailValidationService;
 import ar.edu.itba.paw.services.UserService;
+import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
@@ -39,6 +40,7 @@ import ar.edu.itba.paw.webapp.dto.input.RoleDto;
 import ar.edu.itba.paw.webapp.dto.input.UserDto;
 import ar.edu.itba.paw.webapp.dto.input.UserSettingsDto;
 import ar.edu.itba.paw.webapp.dto.input.ValidationDto;
+import ar.edu.itba.paw.webapp.dto.output.JsonAuthDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonFullUserDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUserDto;
 
@@ -50,6 +52,9 @@ public class UsersController {
 
     @Autowired
     private EmailValidationService evs;
+
+    @Autowired
+    private JwtTokenUtil jwt;
 
     @Context
     private UriInfo uriInfo;
@@ -125,7 +130,8 @@ public class UsersController {
 
         us.verifyUser(user);
 
-        return Response.noContent().build();
+        final JwtTokenUtil.Create tokens = jwt.create(user);
+        return Response.ok(new JsonAuthDto(tokens.session(), tokens.refresh())).build();
     }
 
     @PATCH

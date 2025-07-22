@@ -143,11 +143,7 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 		localStorage.username = username;
 	}
 
-	tokens = data;
-	localStorage.session = tokens.session;
-	localStorage.refresh = tokens.session;
-
-	expiration = new Date(new Date().getTime() + 2 * 60 * 1000);
+	setSession(data);
 }
 
 /**
@@ -164,6 +160,31 @@ export async function logout() {
 		localStorage.removeItem('refresh');
 		localStorage.removeItem('username');
 	}
+}
+
+export async function verify(user: string, token: string, fetch = window.fetch) {
+	const body = new FormData();
+	body.append('token', token);
+
+	const response = await send(
+		`/api/users/${user}`,
+		{
+			method: 'POST',
+			body
+		},
+		fetch
+	);
+
+	username = user;
+	localStorage.username = username;
+	setSession(await response.json());
+}
+
+function setSession(data: Session) {
+	tokens = data;
+	localStorage.session = tokens.session;
+	localStorage.refresh = tokens.session;
+	expiration = new Date(new Date().getTime() + 2 * 60 * 1000);
 }
 
 /**
