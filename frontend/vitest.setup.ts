@@ -12,6 +12,7 @@ vi.mock('$lib/modules/api.svelte', () => ({
 	send: {
 		auth: vi.fn()
 	},
+	upload: vi.fn(),
 	auth: vi.fn(),
 	request: vi.fn(), // No implementation here
 	ApiError: class MockApiError extends Error {
