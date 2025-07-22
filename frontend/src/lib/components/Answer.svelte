@@ -164,7 +164,7 @@
 		{#await vote}
 			{@render disabled()}
 		{:then v}
-			<button onclick={v ? delvote : upvote} aria-label={v ? 'Remove upvote' : 'Upvote'}>
+			<button data-testid="upvote-test" onclick={v ? delvote : upvote} aria-label={v ? 'Remove upvote' : 'Upvote'}>
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
 					fill={v ? 'currentColor' : 'none'}
