@@ -1,4 +1,5 @@
-import './setup.test';
+import './setup.mock';
+
 import { render, fireEvent, screen } from '@testing-library/svelte';
 import Toast from '../../src/lib/components/Toast.svelte';
 import { describe, test, expect, vi } from 'vitest';

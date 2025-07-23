@@ -1,4 +1,5 @@
-import './setup.test';
+import './setup.mock';
+
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import Options from '../../src/lib/components/Options.svelte';
 import { vi, describe, test, expect } from 'vitest';

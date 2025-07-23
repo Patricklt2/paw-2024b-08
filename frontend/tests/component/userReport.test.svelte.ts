@@ -1,4 +1,5 @@
-import './setup.test';
+import './setup.mock';
+
 import { render, fireEvent, screen, waitFor } from '@testing-library/svelte';
 import UserReports from '../../src/lib/components/UserReports.svelte';
 import { describe, test, expect, vi } from 'vitest';

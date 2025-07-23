@@ -1,4 +1,5 @@
-import './setup.test';
+import './setup.mock';
+
 import { render, screen } from '@testing-library/svelte';
 import { describe, test, expect } from 'vitest';
 import '@testing-library/jest-dom/vitest';

@@ -1,4 +1,5 @@
-import './setup.test';
+import './setup.mock';
+
 import { render, screen } from '@testing-library/svelte';
 import Tag from '../../src/lib/components/Tag.svelte';
 import '@testing-library/jest-dom/vitest';

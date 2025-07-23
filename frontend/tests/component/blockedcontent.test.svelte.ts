@@ -1,4 +1,5 @@
-import './setup.test';
+import './setup.mock';
+
 import { describe, expect, test, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import BlockedContent from '$lib/components/BlockedContent.svelte';
