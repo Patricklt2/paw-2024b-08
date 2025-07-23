@@ -180,7 +180,7 @@ export async function verify(user: string, token: string, fetch = window.fetch) 
 	setSession(await response.json());
 }
 
-function setSession(data: Session) {
+export function setSession(data: Session) {
 	tokens = data;
 	localStorage.session = tokens.session;
 	localStorage.refresh = tokens.refresh;
