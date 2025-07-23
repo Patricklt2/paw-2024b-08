@@ -12,6 +12,11 @@
 	<div class="h-96 w-full">
 		<input type="text" name="body" placeholder="Report" />
 	</div>
+	{#if form()}
+		<p class="text-red-400">
+			{form()?.error.message}
+		</p>
+	{/if}
 	<input
 		type="submit"
 		value={m.create_button()}
