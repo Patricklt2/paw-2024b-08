@@ -1,3 +1,5 @@
+import './setup.test';
+
 import { describe, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import Article from '$lib/components/Article.svelte';

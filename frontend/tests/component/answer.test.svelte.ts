@@ -1,3 +1,4 @@
+import './setup.test';
 import { render, fireEvent, screen, waitFor } from '@testing-library/svelte';
 import Answer from '../../src/lib/components/Answer.svelte';
 import '@testing-library/jest-dom/vitest';

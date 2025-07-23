@@ -1,3 +1,4 @@
+import './setup.test';
 import { render, screen } from '@testing-library/svelte';
 import Pagination from '../../src/lib/components/Pagination.svelte';
 import '@testing-library/jest-dom/vitest';

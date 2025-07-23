@@ -183,7 +183,7 @@ export async function verify(user: string, token: string, fetch = window.fetch) 
 function setSession(data: Session) {
 	tokens = data;
 	localStorage.session = tokens.session;
-	localStorage.refresh = tokens.session;
+	localStorage.refresh = tokens.refresh;
 	expiration = new Date(new Date().getTime() + 2 * 60 * 1000);
 }
 

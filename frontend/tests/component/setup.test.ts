@@ -1,7 +1,7 @@
-// vitest.setup.ts
+// setup.test.ts
 import { beforeEach, vi } from 'vitest';
-import * as api from './src/lib/modules/api.svelte';
-import * as PREEXISTING from './tests/component/utils';
+import * as api from '$lib/modules/api.svelte.js';
+import * as PREEXISTING from './utils';
 
 // Basic global mocks (minimal implementations)
 vi.mock('$lib/modules/api.svelte', () => ({
