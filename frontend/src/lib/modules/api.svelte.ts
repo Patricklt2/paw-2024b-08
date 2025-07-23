@@ -196,16 +196,17 @@ export function setSession(data: Session) {
 async function parsed(response: Awaited<ReturnType<typeof send>>) {
 	if (!response.headers.has('Link')) return response.json();
 
-	const data = await response.json();
+	const results = await response.json();
 	const links = LinkHeader.parse(response.headers.get('Link')!);
 	console.log('API links:', links.rel('next'));
 
-	data._links = {
-		prev: links.rel('prev')[0]?.uri,
-		next: links.rel('next')[0]?.uri
+	return {
+		results,
+		_links: {
+			prev: links.rel('prev')[0]?.uri,
+			next: links.rel('next')[0]?.uri
+		}
 	};
-
-	return data;
 }
 
 /**

@@ -35,14 +35,8 @@ public class JsonUserDto {
     @Setter
     @NoArgsConstructor(access = AccessLevel.PACKAGE)
     public static class Paged {
-        private List<JsonUserDto> results;
-
-        public Paged(final Pagination<User> pagination, final UriInfo uri) {
-            this(pagination.getContent(), uri);
-        }
-
-        public Paged(final List<User> pagination, final UriInfo uri) {
-            this.results = pagination.stream().map(e -> new JsonUserDto(e, uri)).toList();
+        public static List<JsonUserDto> build(final Pagination<User> pagination, final UriInfo uri) {
+            return pagination.getContent().stream().map(e -> new JsonUserDto(e, uri)).toList();
         }
     }
 }

@@ -70,7 +70,7 @@ public class UsersController {
             @DefaultValue("") @QueryParam("search") String search) {
         if (top > 0) {
             final Pagination<User> users = us.getAllUsersPaginatedScore(0, top);
-            return Response.ok(new JsonUserDto.Paged(users.getContent(), uriInfo))
+            return Response.ok(users.getContent())
                     .cacheControl(new Cache().day())
                     .build();
         }
@@ -81,11 +81,11 @@ public class UsersController {
                 default -> us.getAllUsersPaginated(page.getStart(), page.getLimit());
             };
 
-            return PaginatedResponse.ok(users, JsonFullUserDto.Paged::new, uriInfo).build();
+            return PaginatedResponse.ok(users, JsonFullUserDto.Paged::build, uriInfo).build();
         }
 
         final List<User> users = us.searchUsersByText(search);
-        return Response.ok(new JsonFullUserDto.Paged(users, uriInfo)).build();
+        return Response.ok(users).build();
     }
 
     @GET

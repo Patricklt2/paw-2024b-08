@@ -45,8 +45,8 @@ public class JsonCommunityDto {
     public static class Paged {
         private List<JsonCommunityDto> results;
 
-        public Paged(final Pagination<Community> pagination, final UriInfo uri) {
-            this.results = pagination.getContent().stream().map(e -> new JsonCommunityDto(e, uri)).toList();
+        public static List<JsonCommunityDto> build(final Pagination<Community> pagination, final UriInfo uri) {
+            return pagination.getContent().stream().map(e -> new JsonCommunityDto(e, uri)).toList();
         }
     }
 }

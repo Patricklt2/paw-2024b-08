@@ -55,10 +55,8 @@ public class JsonUserThreadDto {
     @Setter
     @NoArgsConstructor(access = AccessLevel.PACKAGE)
     public static class Paged {
-        private List<JsonUserThreadDto> results;
-
-        public Paged(final Pagination<UserThread> pagination, final UriInfo uri) {
-            this.results = pagination.getContent().stream().map(e -> new JsonUserThreadDto(e, uri)).toList();
+        public static List<JsonUserThreadDto> build(final Pagination<UserThread> pagination, final UriInfo uri) {
+            return pagination.getContent().stream().map(e -> new JsonUserThreadDto(e, uri)).toList();
         }
     }
 }

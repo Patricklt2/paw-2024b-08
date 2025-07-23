@@ -16,7 +16,6 @@ import org.springframework.stereotype.Component;
 import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.services.TagService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
-import ar.edu.itba.paw.webapp.dto.output.JsonStringArrayDto;
 
 @Component
 @Path("tags")
@@ -30,6 +29,6 @@ public class TagsController {
     public Response tags(@DefaultValue("") @QueryParam("trending") String trending) {
         final List<String> tags = (trending.isEmpty() ? ts.getAll() : ts.getTrending())
                 .stream().map(Tag::getTag).toList();
-        return Response.ok(new JsonStringArrayDto(tags)).cacheControl(new Cache().week()).build();
+        return Response.ok(tags).cacheControl(new Cache().week()).build();
     }
 }

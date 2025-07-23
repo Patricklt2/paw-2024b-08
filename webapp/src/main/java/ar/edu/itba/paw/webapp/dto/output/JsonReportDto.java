@@ -82,11 +82,9 @@ public class JsonReportDto {
     @Getter
     @Setter
     @NoArgsConstructor(access = AccessLevel.PACKAGE)
-    public static class Paged<T extends Report> {
-        private List<JsonReportDto> results;
-
-        public Paged(final Pagination<T> pagination, final UriInfo uri) {
-            this.results = pagination.getContent().stream().map(e -> JsonReportDto.constructor(e, uri)).toList();
+    public static class Paged {
+        public static <T extends Report> List<JsonReportDto> build(final Pagination<T> pagination, final UriInfo uri) {
+            return pagination.getContent().stream().map(e -> JsonReportDto.constructor(e, uri)).toList();
         }
     }
 }
