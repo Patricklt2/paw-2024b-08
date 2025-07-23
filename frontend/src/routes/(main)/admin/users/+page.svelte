@@ -122,10 +122,6 @@
 						<div
 							class="*:text-md flex w-full items-center justify-center gap-x-4 text-center *:h-fit *:w-2/7 *:cursor-pointer *:rounded-lg *:py-0.5 *:text-white *:transition-colors"
 						>
-							<a
-								href="{base}/admin/{user.email.split('@')[0]}/reports/threads"
-								class="bg-neutral-500 hover:bg-neutral-600">{m.admin_reports_button()}</a
-							>
 							<button
 								type="button"
 								onclick={() => toggleBlock(user)}
@@ -200,10 +196,6 @@
 							<div
 								class="*:text-md flex w-full items-center justify-center gap-x-4 text-center *:h-fit *:w-2/7 *:cursor-pointer *:rounded-lg *:py-0.5 *:text-white *:transition-colors"
 							>
-								<a
-									href="{base}/admin/{user.email.split('@')[0]}/reports/threads"
-									class="bg-neutral-500 hover:bg-neutral-600">{m.admin_reports_button()}</a
-								>
 								<button
 									type="button"
 									onclick={() => toggleBlock(user)}
