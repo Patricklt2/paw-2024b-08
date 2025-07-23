@@ -1,8 +1,9 @@
 <script lang="ts">
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
 
-	import * as m from '$lib/paraglide/messages.js';
 	import { base } from '$app/paths';
+
+	import * as m from '$lib/paraglide/messages.js';
 
 	interface Params extends HTMLAnchorAttributes {
 		/**

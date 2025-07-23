@@ -1,6 +1,6 @@
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { defineConfig } from 'vitest/config';
+import { defineConfig, coverageConfigDefaults, defaultExclude } from 'vitest/config';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import icons from 'unplugin-icons/vite';
@@ -30,6 +30,24 @@ export default defineConfig(({ mode }) => ({
 	],
 
 	test: {
-		include: ['src/**/*.{test,spec}.{js,ts}', 'tests/**/*.{test,spec}.{js,ts}']
-	}
+		environment: 'jsdom',
+		globals: true,
+		include: [
+			'src/**/*.{test,spec}.{js,ts}',
+			'tests/**/*.{test,spec}.{js,ts}',
+			'tests/**/*.{test,spec}.svelte.{js,ts}'
+		],
+		coverage: {
+			exclude: [
+				...coverageConfigDefaults.exclude,
+				...defaultExclude,
+				'src/lib/paraglide/**',
+				'e2e/**',
+				'build/**',
+				'.svelte-kit/**'
+			]
+		}
+	},
+
+	resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined
 }));

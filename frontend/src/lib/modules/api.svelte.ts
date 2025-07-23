@@ -180,10 +180,10 @@ export async function verify(user: string, token: string, fetch = window.fetch) 
 	setSession(await response.json());
 }
 
-function setSession(data: Session) {
+export function setSession(data: Session) {
 	tokens = data;
 	localStorage.session = tokens.session;
-	localStorage.refresh = tokens.session;
+	localStorage.refresh = tokens.refresh;
 	expiration = new Date(new Date().getTime() + 2 * 60 * 1000);
 }
 
@@ -276,6 +276,25 @@ export async function create<R>(type: Resources, payload: FormData, fetch = wind
 	);
 
 	return [await response.json(), response.headers.get('Location')!] as [R, ResourceLink];
+}
+
+/**
+ * Upload an image to the API (POST with Authorization)
+ *
+ * @param file The image to upload
+ * @returns The location of the uploaded resource, null on error
+ */
+export async function upload(file: File) {
+	const payload = new FormData();
+	payload.append('image', file);
+
+	try {
+		const [, url] = await create('images', payload);
+		return url;
+	} catch (e) {
+		console.error('Ups', e);
+		return null;
+	}
 }
 
 /**

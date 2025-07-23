@@ -6,11 +6,12 @@
 	import Markdown from './Markdown.svelte';
 	import Options from './Options.svelte';
 
-	import * as m from '$lib/paraglide/messages.js';
 	import { del, exists, put, request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { version } from '$app/environment';
+
+	import * as m from '$lib/paraglide/messages.js';
 
 	interface Params {
 		/** Whether the answer is correct (defaults to false) */
@@ -120,6 +121,7 @@
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<svg
+			data-testid="options-button"
 			xmlns="http://www.w3.org/2000/svg"
 			fill="none"
 			viewBox="0 0 24 24"
@@ -137,9 +139,18 @@
 	</div>
 	<div class="row-start-2 pl-4">
 		{#if !answer}
-			<div class="flex h-full flex-col justify-center gap-4 py-2 motion-safe:animate-pulse">
-				<div class="h-2 w-full rounded-full bg-gray-200 dark:bg-gray-700"></div>
-				<div class="h-2 w-3/5 rounded-full bg-gray-200 dark:bg-gray-700"></div>
+			<div
+				class="flex h-full flex-col justify-center gap-4 py-2 motion-safe:animate-pulse"
+				data-testid="skeleton-container"
+			>
+				<div
+					class="h-2 w-full rounded-full bg-gray-200 dark:bg-gray-700"
+					data-testid="skeleton-line"
+				></div>
+				<div
+					class="h-2 w-3/5 rounded-full bg-gray-200 dark:bg-gray-700"
+					data-testid="skeleton-line"
+				></div>
 			</div>
 		{:else}
 			{@const value = `${answer.body}\n\n${answer.images.map((url, i) => `![${i}](${url})`).join('\n')}`}
@@ -153,7 +164,11 @@
 		{#await vote}
 			{@render disabled()}
 		{:then v}
-			<button onclick={v ? delvote : upvote} aria-label={v ? 'Remove upvote' : 'Upvote'}>
+			<button
+				data-testid="upvote-test"
+				onclick={v ? delvote : upvote}
+				aria-label={v ? 'Remove upvote' : 'Upvote'}
+			>
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
 					fill={v ? 'currentColor' : 'none'}

@@ -54,27 +54,33 @@
 	"community_articles": "Articles",
 	"community_create_article": "Create an article",
 
-	"community_chip_followers": [{
-		"match": {
-			"count=0": "No followers",
-			"count=1": "1 follower",
-			"count=*": "{count} followers"
+	"community_chip_followers": [
+		{
+			"match": {
+				"count=0": "No followers",
+				"count=1": "1 follower",
+				"count=*": "{count} followers"
+			}
 		}
-	}],
-	"community_chip_threads": [{
-		"match": {
-			"count=0": "No threads",
-			"count=1": "1 thread",
-			"count=*": "{count} threads"
+	],
+	"community_chip_threads": [
+		{
+			"match": {
+				"count=0": "No threads",
+				"count=1": "1 thread",
+				"count=*": "{count} threads"
+			}
 		}
-	}],
-	"community_chip_articles": [{
-		"match": {
-			"count=0": "No articles",
-			"count=1": "1 article",
-			"count=*": "{count} articles"
+	],
+	"community_chip_articles": [
+		{
+			"match": {
+				"count=0": "No articles",
+				"count=1": "1 article",
+				"count=*": "{count} articles"
+			}
 		}
-	}],
+	],
 
 	"profile_title": "My profile",
 	"profile_content": "Content",
@@ -107,7 +113,7 @@
 	"admin_no_users": "No users found",
 	"admin_rank": "Rank",
 
-    "reports_title": "Reports",
+	"reports_title": "Reports",
 	"reports_user_reports": "User Reports",
 	"reports_no_reports": "No reports found",
 	"reports_thread_reports": "Thread Reports",
@@ -137,12 +143,14 @@
 	"create_image": "Image",
 	"create_button": "Create",
 
-	"languages": [{
-		"match": {
-			"lang=en": "English",
-			"lang=es": "Spanish"
+	"languages": [
+		{
+			"match": {
+				"lang=en": "English",
+				"lang=es": "Spanish"
+			}
 		}
-	}],
+	],
 
 	"pagination_empty": "This is empty, there's nothing to see here",
 
@@ -152,60 +160,62 @@
 	"errors_404": "We couldn't find what you were looking for",
 	"errors_500": "Something went wrong, try again later",
 
-	"tags": [{
-		"match": {
-			"tag=12.09": "Chemistry",
-			"tag=12.83": "Occupational Safety",
-			"tag=31.08": "Systems",
-			"tag=61.23": "Economy",
-			"tag=61.32": "Law",
-			"tag=72.03": "Intro Info",
-			"tag=72.07": "Protos",
-			"tag=72.08": "Archi",
-			"tag=72.11": "OS",
-			"tag=72.20": "Networks",
-			"tag=72.25": "Simulations",
-			"tag=72.27": "AIS",
-			"tag=72.31": "IP",
-			"tag=72.32": "XML",
-			"tag=72.33": "OOP",
-			"tag=72.34": "DSA",
-			"tag=72.35": "Soft I",
-			"tag=72.36": "HCI",
-			"tag=72.37": "DB I",
-			"tag=72.38": "WAP",
-			"tag=72.39": "LTA",
-			"tag=72.40": "Soft II",
-			"tag=72.41": "DB II",
-			"tag=72.42": "DOP",
-			"tag=72.43": "Project Management",
-			"tag=72.44": "Criptography",
-			"tag=72.45": "Final Project",
-			"tag=72.98": "Workshop",
-			"tag=93.07": "Numerical Methods",
-			"tag=93.24": "Proba",
-			"tag=93.26": "Analysis I",
-			"tag=93.28": "Analysis II",
-			"tag=93.35": "Logic",
-			"tag=93.41": "Physics I",
-			"tag=93.42": "Physics II",
-			"tag=93.43": "Physics III",
-			"tag=93.58": "Algebra",
-			"tag=93.59": "Discrete",
-			"tag=93.75": "ANM",
-			"tag=94.21": "Training I",
-			"tag=94.23": "Training III",
-			"tag=94.24": "Methodology",
-			"tag=94.51": "English I",
-			"tag=94.52": "English II",
-			"tag=INFO": "Computer Science",
-			"tag=INGR": "Admission",
-			"tag=GEN": "General",
-			"tag=Y1": "1st Year",
-			"tag=Y2": "2nd Year",
-			"tag=Y3": "3rd Year",
-			"tag=Y4": "4th Year",
-			"tag=Y5": "5th Year"
+	"tags": [
+		{
+			"match": {
+				"tag=12.09": "Chemistry",
+				"tag=12.83": "Occupational Safety",
+				"tag=31.08": "Systems",
+				"tag=61.23": "Economy",
+				"tag=61.32": "Law",
+				"tag=72.03": "Intro Info",
+				"tag=72.07": "Protos",
+				"tag=72.08": "Archi",
+				"tag=72.11": "OS",
+				"tag=72.20": "Networks",
+				"tag=72.25": "Simulations",
+				"tag=72.27": "AIS",
+				"tag=72.31": "IP",
+				"tag=72.32": "XML",
+				"tag=72.33": "OOP",
+				"tag=72.34": "DSA",
+				"tag=72.35": "Soft I",
+				"tag=72.36": "HCI",
+				"tag=72.37": "DB I",
+				"tag=72.38": "WAP",
+				"tag=72.39": "LTA",
+				"tag=72.40": "Soft II",
+				"tag=72.41": "DB II",
+				"tag=72.42": "DOP",
+				"tag=72.43": "Project Management",
+				"tag=72.44": "Criptography",
+				"tag=72.45": "Final Project",
+				"tag=72.98": "Workshop",
+				"tag=93.07": "Numerical Methods",
+				"tag=93.24": "Proba",
+				"tag=93.26": "Analysis I",
+				"tag=93.28": "Analysis II",
+				"tag=93.35": "Logic",
+				"tag=93.41": "Physics I",
+				"tag=93.42": "Physics II",
+				"tag=93.43": "Physics III",
+				"tag=93.58": "Algebra",
+				"tag=93.59": "Discrete",
+				"tag=93.75": "ANM",
+				"tag=94.21": "Training I",
+				"tag=94.23": "Training III",
+				"tag=94.24": "Methodology",
+				"tag=94.51": "English I",
+				"tag=94.52": "English II",
+				"tag=INFO": "Computer Science",
+				"tag=INGR": "Admission",
+				"tag=GEN": "General",
+				"tag=Y1": "1st Year",
+				"tag=Y2": "2nd Year",
+				"tag=Y3": "3rd Year",
+				"tag=Y4": "4th Year",
+				"tag=Y5": "5th Year"
+			}
 		}
-	}]
+	]
 }

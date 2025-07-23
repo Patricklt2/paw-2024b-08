@@ -46,6 +46,7 @@
 		class="size-full"
 		style:--body-size="clamp(auto, auto, 6rem)"
 		aria-disabled={!article}
+		data-testid="preview-test"
 	>
 		{@render inner()}
 	</a>
@@ -87,6 +88,7 @@
 				stroke-width="1.5"
 				stroke="currentColor"
 				class="size-8 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
+				data-testid="options-test"
 				onclick={() => (options = true)}
 			>
 				<path
@@ -98,7 +100,10 @@
 		</div>
 		<div class="col-span-full row-start-2 w-full px-4">
 			{#if !article}
-				<div class="flex h-full flex-col justify-center gap-2 pr-4 motion-safe:animate-pulse">
+				<div
+					class="flex h-full flex-col justify-center gap-2 pr-4 motion-safe:animate-pulse"
+					data-testid="skeleton-loader"
+				>
 					<div class="h-3 w-full rounded-full bg-gray-200 dark:bg-gray-700"></div>
 					<div class="h-3 w-full rounded-full bg-gray-200 dark:bg-gray-700"></div>
 					<div class="h-3 w-3/5 rounded-full bg-gray-200 dark:bg-gray-700"></div>

@@ -40,7 +40,7 @@
 		<h1 class="text-2xl font-bold text-black">{m.admin_blocked_U()}</h1>
 	</div>
 	<div class="flex size-full flex-col gap-y-1 p-4">
-		<Pagination href="/api/users/" limit={15} filter={['blocked']} auth>
+		<Pagination href="/api/users/" limit={15} filter={['blocked']} auth preserved>
 			{#snippet loading()}
 				{#each { length: 5 }}
 					<UserBox position="right" />

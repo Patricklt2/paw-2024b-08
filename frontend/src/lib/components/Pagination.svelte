@@ -5,6 +5,8 @@
 	import { request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 	import { PUBLIC_API_ORIGIN } from '$env/static/public';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
+	import { preserve, restore } from '$lib/modules/statefull.svelte';
 
 	import * as m from '$lib/paraglide/messages';
 
@@ -51,6 +53,10 @@
 		 */
 		empty?: boolean;
 		/**
+		 * Wether to preserve the pagination state on back navigation.
+		 */
+		preserved?: boolean;
+		/**
 		 * The component to render per element.
 		 */
 		children: Snippet<[T]>;
@@ -71,6 +77,7 @@
 		params = {},
 		auth = false,
 		empty = true,
+		preserved = false,
 		children,
 		loading
 	}: Props = $props();
@@ -138,10 +145,48 @@
 
 		observer.observe(sentinel!);
 	});
+
+	let scrollY: number = $state(0);
+
+	type State = {
+		next: string | undefined;
+		load: boolean;
+		done: boolean;
+		entries: T[];
+		scrollY: number;
+	};
+
+	if (preserved) {
+		beforeNavigate(({ from, to }) => {
+			preserve(from, to, {
+				next,
+				load,
+				done,
+				entries,
+				scrollY
+			} satisfies State);
+		});
+
+		afterNavigate(({ from, to }) => {
+			const data = restore<State>(from, to);
+
+			if (data) {
+				next = data.next;
+				load = data.load;
+				done = data.done;
+				entries = data.entries;
+
+				// Nasty
+				setTimeout(() => (scrollY = data.scrollY), 500);
+			}
+		});
+	}
 </script>
 
-{#each entries as url}
-	{@render children(url)}
+<svelte:window bind:scrollY />
+
+{#each entries as e}
+	{@render children(e)}
 {:else}
 	{#if empty && done}
 		<div class="flex flex-col items-center">
@@ -155,7 +200,7 @@
 {/each}
 
 {#if !done}
-	<div bind:this={sentinel} class="h-0.5"></div>
+	<div bind:this={sentinel} class="h-0.5" data-testid="done-test"></div>
 {/if}
 
 {#if load}

@@ -53,6 +53,7 @@
 		class="size-full"
 		style:--body-size="clamp(auto, auto, 6rem)"
 		aria-disabled={!thread}
+		data-testid="preview-test"
 	>
 		{@render inner()}
 	</a>
@@ -66,7 +67,10 @@
 	<article class="thread grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg">
 		<div class="col-span-2 w-full px-4">
 			{#if !thread}
-				<div class="flex h-full flex-col justify-center gap-4 py-2 motion-safe:animate-pulse">
+				<div
+					class="flex h-full flex-col justify-center gap-4 py-2 motion-safe:animate-pulse"
+					data-testid="loading-thread-test"
+				>
 					<div class="h-3 w-full rounded-full bg-gray-200 dark:bg-gray-700"></div>
 					<div class="h-3 w-3/5 rounded-full bg-gray-200 dark:bg-gray-700"></div>
 				</div>
@@ -88,6 +92,7 @@
 									viewBox="0 0 20 20"
 									fill="currentColor"
 									class="size-5 fill-gray-600"
+									data-testid="closed-test"
 								>
 									<path
 										fill-rule="evenodd"
@@ -112,6 +117,7 @@
 				stroke="currentColor"
 				class="size-8 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
 				onclick={() => (options = true)}
+				data-testid="test-options"
 			>
 				<path
 					stroke-linecap="round"
