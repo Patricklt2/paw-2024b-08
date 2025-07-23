@@ -46,7 +46,7 @@
 	</div>
 	<div class="flex w-3/5 flex-col gap-4 *:h-auto">
 		{#key order}
-			<Pagination href="/api/threads/" params={{ user }} {order}>
+			<Pagination href="/api/threads/" params={{ user }} {order} preserved>
 				{#snippet loading()}
 					{#each { length: 5 }}
 						<Thread preview />

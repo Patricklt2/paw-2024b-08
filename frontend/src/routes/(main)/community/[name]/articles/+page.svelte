@@ -15,7 +15,7 @@
 <div class="flex size-full">
 	<div class="flex w-1/5"></div>
 	<div class="flex w-3/5 flex-col gap-4 *:h-auto">
-		<Pagination href="/api/communities/{data.community.name}/articles">
+		<Pagination href="/api/communities/{data.community.name}/articles" preserved>
 			{#snippet loading()}
 				{#each { length: 5 }}
 					<Article preview />

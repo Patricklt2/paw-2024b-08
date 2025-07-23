@@ -41,7 +41,7 @@
 		{#if search?.length || filter.length}
 			{#key filter}
 				{#key search}
-					<Pagination href="/api/threads/" {filter} {search}>
+					<Pagination href="/api/threads/" {filter} {search} preserved>
 						{#snippet loading()}
 							{#each { length: 5 }}
 								<Thread preview />
