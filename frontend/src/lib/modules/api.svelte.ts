@@ -289,7 +289,7 @@ export async function upload(file: File) {
 	payload.append('image', file);
 
 	try {
-		const [_, url] = await create('images', payload);
+		const [, url] = await create('images', payload);
 		return url;
 	} catch (e) {
 		console.error('Ups', e);
