@@ -77,7 +77,7 @@ public class UserAnswersController {
             }
 
             final Pagination<UserAnswer> answers = as.findByAnswerPaginated(answer, page.getStart(), page.getLimit());
-            return PaginatedResponse.ok(answers, JsonUserAnswerDto.Paged::build, uriInfo).build();
+            return PaginatedResponse.ok(JsonUserAnswerDto.page(answers, uriInfo), answers, uriInfo).build();
         }
 
         final UserThread thread = ts.findById(id);
@@ -93,7 +93,7 @@ public class UserAnswersController {
             default -> as.findByThreadPaginatedVotesDesc(thread, page.getStart(), page.getLimit());
         };
 
-        return PaginatedResponse.ok(answers, JsonUserAnswerDto.Paged::build, uriInfo).build();
+        return PaginatedResponse.ok(JsonUserAnswerDto.page(answers, uriInfo), answers, uriInfo).build();
     }
 
     @GET

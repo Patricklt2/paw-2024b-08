@@ -63,7 +63,8 @@ public class CommunitiesController {
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response list(@BeanParam @Valid PaginationDto page) {
         final Pagination<Community> community = cs.getAllCommunitiesPaginated(page.getStart(), page.getLimit());
-        return PaginatedResponse.ok(community, JsonCommunityDto.Paged::build, uriInfo).cacheControl(new Cache().day())
+        return PaginatedResponse.ok(JsonCommunityDto.page(community, uriInfo), community, uriInfo)
+                .cacheControl(new Cache().day())
                 .build();
     }
 
@@ -150,7 +151,7 @@ public class CommunitiesController {
             default -> ts.getByCommunityPaginatedTrending(page.getStart(), page.getLimit(), community);
         };
 
-        return PaginatedResponse.ok(threads, JsonUserThreadDto.Paged::build, uriInfo).build();
+        return PaginatedResponse.ok(JsonUserThreadDto.page(threads, uriInfo), threads, uriInfo).build();
     }
 
     @GET
@@ -171,7 +172,7 @@ public class CommunitiesController {
             default -> as.getByCommunityPaginatedCreatedAtDesc(community, page.getStart(), page.getLimit());
         };
 
-        return PaginatedResponse.ok(articles, JsonUserArticleDto.Paged::build, uriInfo).build();
+        return PaginatedResponse.ok(JsonUserArticleDto.page(articles, uriInfo), articles, uriInfo).build();
     }
 
     @GET

@@ -112,7 +112,7 @@ public class UserThreadsController {
             threads = new Pagination<>(results, 0, results.size() + 1, results.size());
         }
 
-        return PaginatedResponse.ok(threads, JsonUserThreadDto.Paged::build, uriInfo).build();
+        return PaginatedResponse.ok(JsonUserThreadDto.page(threads, uriInfo), threads, uriInfo).build();
     }
 
     @GET

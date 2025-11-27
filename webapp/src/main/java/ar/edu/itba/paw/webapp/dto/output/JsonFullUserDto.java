@@ -36,12 +36,11 @@ public class JsonFullUserDto {
         }
     }
 
-    @Getter
-    @Setter
-    @NoArgsConstructor(access = AccessLevel.PACKAGE)
-    public static class Paged {
-        public static List<JsonFullUserDto> build(final Pagination<User> pagination, final UriInfo uri) {
-            return pagination.getContent().stream().map(e -> new JsonFullUserDto(e, uri)).toList();
-        }
+    public static JsonFullUserDto[] page(final Pagination<User> pagination, final UriInfo uri) {
+        return page(pagination.getContent(), uri);
+    }
+
+    public static JsonFullUserDto[] page(final List<User> users, final UriInfo uri) {
+        return users.stream().map(e -> new JsonFullUserDto(e, uri)).toArray(JsonFullUserDto[]::new);
     }
 }

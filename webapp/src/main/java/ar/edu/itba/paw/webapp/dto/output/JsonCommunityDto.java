@@ -39,14 +39,8 @@ public class JsonCommunityDto {
         }
     }
 
-    @Getter
-    @Setter
-    @NoArgsConstructor(access = AccessLevel.PACKAGE)
-    public static class Paged {
-        private List<JsonCommunityDto> results;
-
-        public static List<JsonCommunityDto> build(final Pagination<Community> pagination, final UriInfo uri) {
-            return pagination.getContent().stream().map(e -> new JsonCommunityDto(e, uri)).toList();
-        }
+    public static JsonCommunityDto[] page(final Pagination<Community> pagination, final UriInfo uri) {
+        return pagination.getContent().stream().map(e -> new JsonCommunityDto(e, uri))
+                .toArray(JsonCommunityDto[]::new);
     }
 }

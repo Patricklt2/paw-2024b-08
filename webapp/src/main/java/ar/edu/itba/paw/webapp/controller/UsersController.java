@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import java.net.URI;
-import java.util.List;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Max;
@@ -69,8 +68,8 @@ public class UsersController {
             @DefaultValue("_") @QueryParam("filter") final String role,
             @DefaultValue("") @QueryParam("search") String search) {
         if (top > 0) {
-            final Pagination<User> users = us.getAllUsersPaginatedScore(0, top);
-            return Response.ok(users.getContent())
+            final var users = us.getAllUsersPaginatedScore(0, top);
+            return Response.ok(JsonUserDto.page(users, uriInfo))
                     .cacheControl(new Cache().day())
                     .build();
         }
@@ -81,11 +80,11 @@ public class UsersController {
                 default -> us.getAllUsersPaginated(page.getStart(), page.getLimit());
             };
 
-            return PaginatedResponse.ok(users, JsonFullUserDto.Paged::build, uriInfo).build();
+            return PaginatedResponse.ok(JsonFullUserDto.page(users, uriInfo), users, uriInfo).build();
         }
 
-        final List<User> users = us.searchUsersByText(search);
-        return Response.ok(users).build();
+        final var users = us.searchUsersByText(search);
+        return Response.ok(JsonFullUserDto.page(users, uriInfo)).build();
     }
 
     @GET

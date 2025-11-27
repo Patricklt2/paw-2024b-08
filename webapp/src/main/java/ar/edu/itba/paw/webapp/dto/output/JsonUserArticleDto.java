@@ -44,12 +44,8 @@ public class JsonUserArticleDto {
                 article.getTags().stream().map(Tag::getTag).toList());
     }
 
-    @Getter
-    @Setter
-    @NoArgsConstructor(access = AccessLevel.PACKAGE)
-    public static class Paged {
-        public static List<JsonUserArticleDto> build(final Pagination<UserArticle> pagination, final UriInfo uri) {
-            return pagination.getContent().stream().map(e -> new JsonUserArticleDto(e, uri)).toList();
-        }
+    public static JsonUserArticleDto[] page(final Pagination<UserArticle> pagination, final UriInfo uri) {
+        return pagination.getContent().stream().map(e -> new JsonUserArticleDto(e, uri))
+                .toArray(JsonUserArticleDto[]::new);
     }
 }

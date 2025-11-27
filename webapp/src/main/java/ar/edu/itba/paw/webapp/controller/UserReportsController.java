@@ -76,7 +76,7 @@ public class UserReportsController {
             default -> rs.getAllThreadReportsPaginated(page.getStart(), page.getLimit());
         };
 
-        return PaginatedResponse.ok(reports, JsonReportDto.Paged::build, uriInfo).build();
+        return PaginatedResponse.ok(JsonReportDto.page(reports, uriInfo), reports, uriInfo).build();
     }
 
     @GET
@@ -145,7 +145,7 @@ public class UserReportsController {
             default -> rs.getAllAnswerReportsPaginated(page.getStart(), page.getLimit());
         };
 
-        return PaginatedResponse.ok(reports, JsonReportDto.Paged::build, uriInfo).build();
+        return PaginatedResponse.ok(JsonReportDto.page(reports, uriInfo), reports, uriInfo).build();
     }
 
     @GET
@@ -214,7 +214,7 @@ public class UserReportsController {
             default -> rs.getAllArticleReportsPaginated(page.getStart(), page.getLimit());
         };
 
-        return PaginatedResponse.ok(reports, JsonReportDto.Paged::build, uriInfo).build();
+        return PaginatedResponse.ok(JsonReportDto.page(reports, uriInfo), reports, uriInfo).build();
     }
 
     @GET

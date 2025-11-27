@@ -39,12 +39,8 @@ public class JsonUserAnswerDto {
                         .toList());
     }
 
-    @Getter
-    @Setter
-    @NoArgsConstructor(access = AccessLevel.PACKAGE)
-    public static class Paged {
-        public static List<JsonUserAnswerDto> build(final Pagination<UserAnswer> pagination, final UriInfo uri) {
-            return pagination.getContent().stream().map(e -> new JsonUserAnswerDto(e, uri)).toList();
-        }
+    public static JsonUserAnswerDto[] page(final Pagination<UserAnswer> pagination, final UriInfo uri) {
+        return pagination.getContent().stream().map(e -> new JsonUserAnswerDto(e, uri))
+                .toArray(JsonUserAnswerDto[]::new);
     }
 }

@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.webapp.dto.output;
 
 import java.net.URI;
-import java.util.List;
 
 import javax.ws.rs.core.UriInfo;
 
@@ -31,12 +30,7 @@ public class JsonUserDto {
         }
     }
 
-    @Getter
-    @Setter
-    @NoArgsConstructor(access = AccessLevel.PACKAGE)
-    public static class Paged {
-        public static List<JsonUserDto> build(final Pagination<User> pagination, final UriInfo uri) {
-            return pagination.getContent().stream().map(e -> new JsonUserDto(e, uri)).toList();
-        }
+    public static JsonUserDto[] page(final Pagination<User> pagination, final UriInfo uri) {
+        return pagination.getContent().stream().map(e -> new JsonUserDto(e, uri)).toArray(JsonUserDto[]::new);
     }
 }

@@ -51,12 +51,8 @@ public class JsonUserThreadDto {
                 .map(i -> uri.getBaseUriBuilder().path("images").path(i.toString()).build()).toList();
     }
 
-    @Getter
-    @Setter
-    @NoArgsConstructor(access = AccessLevel.PACKAGE)
-    public static class Paged {
-        public static List<JsonUserThreadDto> build(final Pagination<UserThread> pagination, final UriInfo uri) {
-            return pagination.getContent().stream().map(e -> new JsonUserThreadDto(e, uri)).toList();
-        }
+    public static JsonUserThreadDto[] page(final Pagination<UserThread> pagination, final UriInfo uri) {
+        return pagination.getContent().stream().map(e -> new JsonUserThreadDto(e, uri))
+                .toArray(JsonUserThreadDto[]::new);
     }
 }
