@@ -186,7 +186,7 @@ public class CommunitiesController {
         final boolean subscribed = cs.userIsInCommunity(us.getCurrentUser(), community);
 
         if (subscribed) {
-            return Response.ok().build();
+            return Response.noContent().build();
         } else {
             // Not an error per se, so don't throw with NotFoundException
             return Response.status(Response.Status.NOT_FOUND).build();

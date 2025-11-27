@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.config.auth;
 
-import java.util.Collection;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,7 +36,7 @@ public class WebUserDetailsService implements UserDetailsService {
 
         String pswd = us.getPasswordHash(user);
 
-        return getWebUserDetails(user, pswd);
+        return this.getWebUserDetails(user, pswd);
     }
 
     /**
@@ -48,8 +47,8 @@ public class WebUserDetailsService implements UserDetailsService {
      * @return WebUserDetails object
      */
     public WebUserDetails getWebUserDetails(User user, String hash) {
-        Collection<SimpleGrantedAuthority> authorities = user.getRoles().stream()
-                .map(Object::toString).map(SimpleGrantedAuthority::new).collect(Collectors.toSet());
+        final var authorities = user.getRoles().stream().map(Object::toString).map(SimpleGrantedAuthority::new)
+                .collect(Collectors.toSet());
 
         return new WebUserDetails(user, hash, authorities);
     }

@@ -63,6 +63,7 @@ public class UserThreadsController {
 
     @GET
     @Path("/")
+    @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response list(
             @BeanParam @Valid final PaginationDto page,
             @DefaultValue("") @QueryParam("search") String search,

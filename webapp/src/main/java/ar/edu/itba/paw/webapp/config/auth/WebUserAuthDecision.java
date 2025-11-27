@@ -20,7 +20,9 @@ import ar.edu.itba.paw.services.CommunityService;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserArticleService;
 import ar.edu.itba.paw.services.UserThreadService;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Component("decisions")
 public class WebUserAuthDecision {
     private final UserThreadService ts;
@@ -52,6 +54,8 @@ public class WebUserAuthDecision {
     public AuthorizationDecision ownsThread(Supplier<Authentication> a, RequestAuthorizationContext c) {
         final Authentication auth = a.get();
         final long id = Long.parseLong(c.getVariables().get("id"));
+        log.debug("Looking for thread with id: {}", id);
+        log.debug("Auth Type: {}", auth.getPrincipal().getClass());
 
         if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
             return new AuthorizationDecision(false);

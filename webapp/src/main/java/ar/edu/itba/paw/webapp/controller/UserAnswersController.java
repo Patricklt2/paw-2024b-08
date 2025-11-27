@@ -56,6 +56,7 @@ public class UserAnswersController {
 
     @GET
     @Path("/")
+    @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response list(
             @BeanParam @Valid final PaginationDto page,
             @DefaultValue("0") @QueryParam("thread") final long threadId,
@@ -97,6 +98,7 @@ public class UserAnswersController {
 
     @GET
     @Path("/{id}")
+    @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response get(@Context Request req, @PathParam("id") long id) {
         final UserAnswer answer = as.findById(id);
 

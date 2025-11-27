@@ -1,7 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import java.util.List;
-
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -27,8 +25,8 @@ public class TagsController {
     @Path("/")
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response tags(@DefaultValue("") @QueryParam("trending") String trending) {
-        final List<String> tags = (trending.isEmpty() ? ts.getAll() : ts.getTrending())
-                .stream().map(Tag::getTag).toList();
+        final var tags = (trending.isEmpty() ? ts.getAll() : ts.getTrending())
+                .stream().map(Tag::getTag).toArray(String[]::new);
         return Response.ok(tags).cacheControl(new Cache().week()).build();
     }
 }
