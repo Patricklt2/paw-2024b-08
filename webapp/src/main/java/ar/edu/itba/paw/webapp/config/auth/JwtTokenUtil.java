@@ -8,12 +8,10 @@ import java.util.concurrent.TimeUnit;
 import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
-import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.models.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
@@ -33,7 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 public class JwtTokenUtil {
     @Autowired
-    private UserDetailsService userDetailsService;
+    private UserDetailsService uds;
 
     private final SecretKey key;
 
@@ -70,32 +68,37 @@ public class JwtTokenUtil {
         }
 
         try {
-            return new Parse(userDetailsService.loadUserByUsername(content.getSubject()), expired);
+            return new Parse((WebUserDetails) uds.loadUserByUsername(content.getSubject()), expired);
         } catch (UsernameNotFoundException e) {
             return null;
         }
     }
 
     public Create create(final User user) {
-        log.debug("Creating token for user: {}", user.getUsername());
+        final var email = user.getEmail();
+        log.debug("Creating token for email: {}", email);
+
+        final var roles = user.getRoles().stream().map(Object::toString).toArray(String[]::new);
+        log.debug("With roles: {}", (Object) roles);
+
         final String session = Jwts.builder()
-                .subject(user.getUsername())
-                .claim("roles", user.getRoles().stream().map(Roles::toString).toArray(String[]::new))
+                .subject(email)
+                .claim("roles", roles)
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + SESSION_EXPIRY_TIME))
                 .signWith(key, alg).compact();
 
         final String refresh = Jwts.builder()
-                .subject(user.getUsername())
+                .subject(email)
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + REFRESH_EXPIRY_TIME))
                 .signWith(key, alg).compact();
 
-        log.debug("Created token: {} {}", session, refresh);
+        log.debug("Created tokens: {} and {}", session, refresh);
         return new Create(session, refresh);
     }
 
-    public record Parse(UserDetails user, boolean expired) {
+    public record Parse(WebUserDetails user, boolean expired) {
     };
 
     public record Create(String session, String refresh) {

@@ -116,9 +116,9 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 	try {
 		// IMPORTANT! Never use send.auth here, as it will cause an infinite loop on revalidation
 		const res = await send(
-			'/api/sessions',
+			'/api/threads',
 			{
-				method: 'POST',
+				method: 'GET',
 				headers: {
 					Authorization: form
 						? 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(`${user}:${pass}`)))
@@ -129,7 +129,7 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 			fetch
 		);
 
-		data = await res.json();
+		data = getSession(res);
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 401) {
 			await logout();
@@ -177,7 +177,27 @@ export async function verify(user: string, token: string, fetch = window.fetch) 
 
 	username = user;
 	localStorage.username = username;
-	setSession(await response.json());
+	setSession(getSession(response));
+}
+
+/**
+ * Get session data from an authenticated response
+ *
+ * @param response The authenticated response with session data
+ * @returns The structured session data
+ */
+export function getSession(response: Response): Session {
+	const session = response.headers.get('X-Session-Token');
+	if (!session) {
+		throw new TypeError('Missing session token');
+	}
+
+	const refresh = response.headers.get('X-Refresh-Token') ?? tokens.refresh;
+	if (!refresh) {
+		throw new TypeError('Missing refresh token');
+	}
+
+	return { session, refresh };
 }
 
 export function setSession(data: Session) {

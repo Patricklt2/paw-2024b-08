@@ -16,6 +16,7 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import ar.edu.itba.paw.webapp.Globals;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -60,7 +61,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
         if (parsed.expired()) {
             log.debug("Session expired");
 
-            final String refreshHeader = request.getHeader("X-Refresh-Token");
+            final String refreshHeader = request.getHeader(Globals.REFRESH_TOKEN_HEADER);
             log.debug("Got refresh header: {}", refreshHeader);
 
             if (refreshHeader == null || !refreshHeader.startsWith("Bearer ")) {
@@ -92,6 +93,9 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             }
 
             log.debug("Accepted refresh token");
+
+            final var new_tokens = jwt.create(parsed.user().getUser());
+            response.setHeader(Globals.SESSION_TOKEN_HEADER, new_tokens.session());
         }
 
         log.debug("Setting authentication");
@@ -102,7 +106,6 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
-        // response.setHeader(HttpHeaders.AUTHORIZATION, header);
         chain.doFilter(request, response);
     }
 }

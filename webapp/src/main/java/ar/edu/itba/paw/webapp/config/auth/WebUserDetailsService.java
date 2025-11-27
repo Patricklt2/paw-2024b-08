@@ -22,11 +22,14 @@ public class WebUserDetailsService implements UserDetailsService {
         this.us = us;
     }
 
+    /**
+     * Loads a user by username (email in our case).
+     */
     @Override
     @Transactional(readOnly = true)
     public WebUserDetails loadUserByUsername(String username)
             throws UsernameNotFoundException {
-        User user = us.findByUsername(username);
+        User user = us.findByEmail(username);
 
         if (user == null) {
             throw new UsernameNotFoundException("User not found");
