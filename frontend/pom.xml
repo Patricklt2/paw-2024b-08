@@ -22,11 +22,27 @@
         <configuration>
           <filesets>
             <fileset>
-              <directory>dist</directory>
+              <directory>build</directory>
               <followSymlinks>false</followSymlinks>
             </fileset>
             <fileset>
               <directory>node</directory>
+              <followSymlinks>false</followSymlinks>
+            </fileset>
+            <fileset>
+              <directory>node_modules</directory>
+              <followSymlinks>false</followSymlinks>
+            </fileset>
+            <fileset>
+              <directory>.svelte-kit</directory>
+              <followSymlinks>false</followSymlinks>
+            </fileset>
+            <fileset>
+              <directory>src/lib/paraglide</directory>
+              <followSymlinks>false</followSymlinks>
+            </fileset>
+            <fileset>
+              <directory>project.inlang/cache</directory>
               <followSymlinks>false</followSymlinks>
             </fileset>
           </filesets>
