@@ -7,7 +7,7 @@ import { error } from '@sveltejs/kit';
 export const load = (async ({ fetch, parent }) => {
 	let tags;
 	try {
-		tags = (await request<{ results: string[] }>('/api/tags/' as ResourceLink, fetch)).results;
+		tags = await request<string[]>('/api/tags/' as ResourceLink, fetch);
 	} catch (e) {
 		if (e instanceof ApiError) {
 			error(e.status);

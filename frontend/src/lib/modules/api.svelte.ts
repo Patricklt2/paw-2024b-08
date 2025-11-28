@@ -97,7 +97,7 @@ send.auth = async function (path: string, options?: RequestInit, fetch = window.
  * @throws An {@link ApiError} if the request fails, logging out the user if the status is 401
  */
 export async function login(form?: FormData, fetch = window.fetch): Promise<void> {
-	let user: string = '';
+	let email: string = '';
 	let pass: string = '';
 
 	if (form) {
@@ -108,7 +108,7 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 			throw new TypeError('Invalid form data');
 		}
 
-		user = e.split('@')[0];
+		email = e;
 		pass = p;
 	} else console.warn('Refreshing');
 
@@ -116,12 +116,12 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 	try {
 		// IMPORTANT! Never use send.auth here, as it will cause an infinite loop on revalidation
 		const res = await send(
-			'/api/threads',
+			'/api/threads/?limit=1',
 			{
 				method: 'GET',
 				headers: {
 					Authorization: form
-						? 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(`${user}:${pass}`)))
+						? 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(`${email}:${pass}`)))
 						: `Bearer ${tokens.session}`,
 					'X-Refresh-Token': form ? '' : `Bearer ${tokens.refresh}`
 				}
@@ -139,7 +139,7 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 	}
 
 	if (form) {
-		username = user;
+		username = email.split('@')[0];
 		localStorage.username = username;
 	}
 

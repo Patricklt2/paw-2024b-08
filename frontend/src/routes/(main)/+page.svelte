@@ -74,12 +74,12 @@
 				{m.landing_tags_trending()}
 			</h3>
 			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4">
-				{#await request<{ results: string[] }>('/api/tags/?trending=1' as API.ResourceLink)}
+				{#await request<string[]>('/api/tags/?trending=1' as API.ResourceLink)}
 					{#each { length: 10 }}
 						<Tag />
 					{/each}
 				{:then tags}
-					{#each tags.results as tag}
+					{#each tags as tag}
 						<Tag {tag} />
 					{/each}
 				{:catch e}
@@ -97,21 +97,22 @@
 			</h3>
 			<div class="flex min-h-16 flex-col-reverse gap-[1px] bg-slate-400">
 				{#snippet user(user?: API.User)}
+					<!-- This is a front-end URL, not an API request, hence can't use self -->
 					{@const href = user ? `${base}/user/${user.email.split('@')[0]}` : '#'}
 					<a {href} class="flex w-full justify-center bg-white py-2 *:w-fit">
 						<UserBox {user} position="right" />
 					</a>
 				{/snippet}
 
-				{#await request<{ results: API.User[] }>('/api/users/?top=3')}
+				{#await request<API.User[]>('/api/users/?top=3')}
 					{#each { length: 3 }}
 						{@render user()}
 					{/each}
-				{:then { results }}
-					{#each results as u}
+				{:then users}
+					{#each users as u}
 						{@render user(u)}
 					{/each}
-				{:catch e}
+				{:catch}
 					{#each { length: 3 }}
 						{@render user()}
 					{/each}
