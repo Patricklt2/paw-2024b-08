@@ -19,14 +19,14 @@ public class CorsFilter extends OncePerRequestFilter {
             @NonNull HttpServletRequest request,
             @NonNull HttpServletResponse response,
             @NonNull FilterChain chain) throws ServletException, IOException {
-        final String origin = request.getHeader("Origin");
+        final var origin = request.getHeader("Origin");
 
         if (origin == null || !origin.equalsIgnoreCase("http://localhost:5173")) {
             chain.doFilter(request, response);
             return;
         }
 
-        final String headers = "X-Requested-With, X-Refresh-Token, Link, Location, Authorization, Accept-Version, Content-MD5, CSRF-Token, Content-Type, Content-Length, ETag";
+        final var headers = "X-Requested-With, X-Refresh-Token, Link, Location, Authorization, Accept-Version, Content-MD5, CSRF-Token, Content-Type, Content-Length, ETag";
 
         response.addHeader("Access-Control-Allow-Credentials", "true");
         response.addHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD");
