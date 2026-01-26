@@ -65,7 +65,7 @@ public class JwtTokenUtil {
         }
 
         log.debug("Got user: {}", content.getSubject());
-        final var refresh = content.get("refresh", Boolean.class);
+        final var refresh = (Boolean) content.getOrDefault("refresh", false);
 
         try {
             final var user = (WebUserDetails) uds.loadUserByUsername(content.getSubject());
@@ -85,7 +85,6 @@ public class JwtTokenUtil {
         final var session = Jwts.builder()
                 .subject(email)
                 .claim("roles", roles)
-                .claim("refresh", false)
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + SESSION_EXPIRY_TIME))
                 .signWith(key, alg).compact();
