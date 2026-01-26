@@ -63,7 +63,7 @@ public class UserAnswersController {
             @DefaultValue("0") @Min(0) @QueryParam("thread") final long threadId,
             @DefaultValue("0") @Min(0) @QueryParam("answer") final long answerId,
             @DefaultValue("_") @QueryParam("order") final String order) {
-        // @knd magic xor trick
+        // @kndtxt magic xor trick
         if (!((threadId != 0) ^ (answerId != 0))) {
             throw new IllegalArgumentException("Thread and answer IDs cannot be both set or both missing.");
         }
