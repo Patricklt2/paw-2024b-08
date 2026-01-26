@@ -101,6 +101,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
 
             final var new_tokens = jwt.create(parsed.user().getUser());
             response.setHeader(Globals.SESSION_TOKEN_HEADER, new_tokens.session());
+            response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
         }
 
         log.debug("Setting authentication");

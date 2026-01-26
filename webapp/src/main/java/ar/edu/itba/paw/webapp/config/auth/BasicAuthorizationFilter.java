@@ -1,5 +1,15 @@
 package ar.edu.itba.paw.webapp.config.auth;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
+import javax.servlet.FilterChain;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.ws.rs.core.HttpHeaders;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -12,16 +22,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import ar.edu.itba.paw.webapp.Globals;
-
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.ws.rs.core.HttpHeaders;
-
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 
 @Component
 public class BasicAuthorizationFilter extends OncePerRequestFilter {
@@ -57,6 +57,7 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
 
             response.setHeader(Globals.SESSION_TOKEN_HEADER, token.session());
             response.setHeader(Globals.REFRESH_TOKEN_HEADER, token.refresh());
+            response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
         } catch (final AuthenticationException failed) {
             SecurityContextHolder.clearContext();
             aep.commence(request, response, failed);
