@@ -69,7 +69,12 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
         if (refreshHeader != null) {
             log.debug("Got refresh header: {}", refreshHeader);
 
-            // TODO: validate BEARER prefix
+            if (!refreshHeader.startsWith("Bearer ")) {
+                log.debug("No bearer token found");
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
+
             final var refreshToken = refreshHeader.split(" ")[1].trim();
             log.debug("Got refresh token: {}", refreshToken);
 
