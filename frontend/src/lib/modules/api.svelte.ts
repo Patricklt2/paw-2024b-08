@@ -162,6 +162,27 @@ export async function logout() {
 	}
 }
 
+/**
+ * Register a new user on the API (POST _without_ Authorization)
+ *
+ * @param body The user data to send to the API
+ * @param fetch The fetch function to use
+ * @returns The response and location of the created user
+ * @throws An {@link ApiError} if the request fails
+ */
+export async function register<R>(body: FormData, fetch = window.fetch) {
+	const response = await send(
+		'/api/users',
+		{
+			method: 'POST',
+			body
+		},
+		fetch
+	);
+
+	return [await response.json(), response.headers.get('Location')!] as [R, ResourceLink];
+}
+
 export async function verify(user: string, token: string, fetch = window.fetch) {
 	const body = new FormData();
 	body.append('token', token);

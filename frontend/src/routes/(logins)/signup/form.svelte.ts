@@ -1,4 +1,4 @@
-import { ApiError, create } from '$lib/modules/api.svelte';
+import { ApiError, create, register } from '$lib/modules/api.svelte';
 import { fail, redirect } from '@sveltejs/kit';
 import { base } from '$app/paths';
 
@@ -8,7 +8,7 @@ async function handler(form: FormData) {
 	const email = form.get('email');
 
 	try {
-		await create('users', form, fetch);
+		await register(form, fetch);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			const { status, message } = error;
