@@ -1,5 +1,5 @@
 import type { PageLoad } from './$types';
-import type { ResourceLink } from '$lib/types/api';
+import type { Paginated, ResourceLink } from '$lib/types/api';
 
 import { ApiError, request } from '$lib/modules/api.svelte';
 import { error } from '@sveltejs/kit';
@@ -7,7 +7,7 @@ import { error } from '@sveltejs/kit';
 export const load = (async ({ fetch, url }) => {
 	let tags;
 	try {
-		tags = await request<string[]>('/api/tags/' as ResourceLink, fetch);
+		tags = (await request<Paginated<string>>('/api/tags/' as ResourceLink, fetch)).results;
 	} catch (e) {
 		if (e instanceof ApiError) {
 			error(e.status);

@@ -74,11 +74,11 @@
 				{m.landing_tags_trending()}
 			</h3>
 			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4">
-				{#await request<string[]>('/api/tags/?trending=1' as API.ResourceLink)}
+				{#await request<API.Paginated<string>>('/api/tags/?trending=1' as API.ResourceLink)}
 					{#each { length: 10 }}
 						<Tag />
 					{/each}
-				{:then tags}
+				{:then { results: tags }}
 					{#each tags as tag}
 						<Tag {tag} />
 					{/each}
@@ -104,11 +104,11 @@
 					</a>
 				{/snippet}
 
-				{#await request<API.User[]>('/api/users/?top=3')}
+				{#await request<API.Paginated<API.User>>('/api/users/?top=3')}
 					{#each { length: 3 }}
 						{@render user()}
 					{/each}
-				{:then users}
+				{:then { results: users }}
 					{#each users as u}
 						{@render user(u)}
 					{/each}

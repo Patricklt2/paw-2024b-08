@@ -208,16 +208,16 @@ export function setSession(data: Session) {
 }
 
 /**
- * Add `_links.prev` and `_links.next` to the response data if the Link header is present
+ * Add `_links.prev` and `_links.next` to the response data if the response is an Array
  *
  * @param response The fetch response to parse
  * @returns The response data with `_links.prev` and `_links.next` added if available
  */
 async function parsed(response: Awaited<ReturnType<typeof send>>) {
-	if (!response.headers.has('Link')) return response.json();
-
 	const results = await response.json();
-	const links = LinkHeader.parse(response.headers.get('Link')!);
+	if (!Array.isArray(results)) return results;
+
+	const links = LinkHeader.parse(response.headers.get('Link') ?? '');
 	console.log('API links:', links.rel('next'));
 
 	return {
