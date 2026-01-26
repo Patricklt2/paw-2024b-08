@@ -56,7 +56,7 @@ public class JwtTokenUtil {
                     .parseSignedClaims(jws)
                     .getPayload();
 
-            refresh = content.get("type", Boolean.class);
+            refresh = content.get("refresh", Boolean.class);
 
             log.debug("Got user: {}", content.getSubject());
         } catch (ExpiredJwtException e) {
