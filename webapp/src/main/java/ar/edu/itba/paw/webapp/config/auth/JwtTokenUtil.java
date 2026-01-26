@@ -47,7 +47,6 @@ public class JwtTokenUtil {
     public Parse parse(final String jws) {
         Claims content;
         var expired = false;
-        var refresh = false;
         try {
             content = Jwts
                     .parser()
@@ -55,23 +54,22 @@ public class JwtTokenUtil {
                     .build()
                     .parseSignedClaims(jws)
                     .getPayload();
-
-            refresh = content.get("refresh", Boolean.class);
-
-            log.debug("Got user: {}", content.getSubject());
         } catch (ExpiredJwtException e) {
             log.debug("Wow, that's an old token!");
-            expired = true;
 
+            expired = true;
             content = e.getClaims();
-            log.debug("Got user: {}", content.getSubject());
         } catch (JwtException | IllegalArgumentException e) {
             log.debug("Invalid token", e);
             return null;
         }
 
+        log.debug("Got user: {}", content.getSubject());
+        final var refresh = content.get("refresh", Boolean.class);
+
         try {
-            return new Parse((WebUserDetails) uds.loadUserByUsername(content.getSubject()), refresh, expired);
+            final var user = (WebUserDetails) uds.loadUserByUsername(content.getSubject());
+            return new Parse(user.getUser().getId(), user, refresh, expired);
         } catch (UsernameNotFoundException e) {
             return null;
         }
@@ -103,7 +101,10 @@ public class JwtTokenUtil {
         return new Create(session, refresh);
     }
 
-    public record Parse(WebUserDetails user, boolean expired, boolean refresh) {
+    public record Parse(long id, WebUserDetails user, boolean expired, boolean refresh) {
+        public boolean match(Parse that) {
+            return this.id == that.id;
+        }
     };
 
     public record Create(String session, String refresh) {
