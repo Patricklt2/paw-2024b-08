@@ -12,6 +12,8 @@
 	import { beforeNavigate } from '$app/navigation';
 
 	const { data }: PageProps = $props();
+	// Intentional non-mutable data
+	// svelte-ignore state_referenced_locally
 	const { tags } = data;
 
 	const options = $derived(tags.map((tag) => ({ label: m.tags({ tag }), value: tag })));

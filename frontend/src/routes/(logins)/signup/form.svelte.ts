@@ -1,4 +1,4 @@
-import { ApiError, create, register } from '$lib/modules/api.svelte';
+import { ApiError, register } from '$lib/modules/api.svelte';
 import { fail, redirect } from '@sveltejs/kit';
 import { base } from '$app/paths';
 

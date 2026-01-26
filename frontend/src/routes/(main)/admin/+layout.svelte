@@ -39,7 +39,7 @@
 					{m.admin_blocked_TAA()}
 				</a>
 			</div>
-			<hr class="h-full w-0.25 border-0 bg-neutral-300" />
+			<hr class="h-full w-px border-0 bg-neutral-300" />
 		</div>
 		<div class="size-full py-10">
 			{@render children()}

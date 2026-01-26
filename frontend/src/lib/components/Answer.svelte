@@ -32,7 +32,7 @@
 
 	let user = $derived(request<API.User>(answer?.user ?? null));
 	let meta = $derived(request<API.AnswerMetadata>(answer?.meta ?? null));
-	let vote = $state(answer ? exists(`/api/answers/${answer.id}/upvote`) : null);
+	let vote = $derived(answer ? exists(`/api/answers/${answer.id}/upvote`) : null);
 
 	let error: string | null = $state(null);
 	async function upvote() {

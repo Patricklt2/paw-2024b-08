@@ -82,7 +82,7 @@
 					{#each tags as tag}
 						<Tag {tag} />
 					{/each}
-				{:catch e}
+				{:catch}
 					{#each { length: 10 }}
 						<Tag />
 					{/each}
@@ -95,7 +95,7 @@
 			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white">
 				{m.landing_users_top()}
 			</h3>
-			<div class="flex min-h-16 flex-col-reverse gap-[1px] bg-slate-400">
+			<div class="flex min-h-16 flex-col-reverse gap-px bg-slate-400">
 				{#snippet user(user?: API.User)}
 					<!-- This is a front-end URL, not an API request, hence can't use self -->
 					{@const href = user ? `${base}/user/${user.email.split('@')[0]}` : '#'}

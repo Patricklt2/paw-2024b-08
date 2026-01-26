@@ -1,8 +1,9 @@
 import type { FullUser, ResourceLink, Resources, Roles, Session, User } from '$lib/types/api';
 
-import { base } from '$app/paths';
+import { resolve } from '$app/paths';
 import { browser } from '$app/environment';
 import { PUBLIC_API_ORIGIN } from '$env/static/public';
+import { SvelteDate, SvelteURL } from 'svelte/reactivity';
 
 import LinkHeader from 'http-link-header';
 import { jwtDecode } from 'jwt-decode';
@@ -36,11 +37,11 @@ export async function send(path: string, options?: RequestInit, fetch = window.f
 	let url;
 	try {
 		// Check if the path is a valid URL
-		url = new URL(path);
+		url = new SvelteURL(path);
 	} catch (e) {
 		if (!(e instanceof TypeError)) throw e;
 		// Assume it's a relative path (/api/...)
-		url = new URL(base + path, PUBLIC_API_ORIGIN);
+		url = new SvelteURL(resolve(path as `/${string}`), PUBLIC_API_ORIGIN);
 	}
 
 	console.log('API request:', url.href, options);
@@ -225,7 +226,7 @@ export function setSession(data: Session) {
 	tokens = data;
 	localStorage.session = tokens.session;
 	localStorage.refresh = tokens.refresh;
-	expiration = new Date(new Date().getTime() + 2 * 60 * 1000);
+	expiration = new SvelteDate(new SvelteDate().getTime() + 2 * 60 * 1000);
 }
 
 /**

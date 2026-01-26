@@ -3,7 +3,7 @@
 	import { onMount, type Snippet } from 'svelte';
 
 	import { request } from '$lib/modules/api.svelte';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { PUBLIC_API_ORIGIN } from '$env/static/public';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { preserve, restore } from '$lib/modules/statefull.svelte';
@@ -90,7 +90,7 @@
 
 	const req = $derived(!auth ? request : request.auth);
 
-	let next: string | undefined = `${PUBLIC_API_ORIGIN}${base}${href}?start=${start}&limit=${limit}`;
+	let next: string | undefined = PUBLIC_API_ORIGIN + resolve(`${href}?start=${start}&limit=${limit}`);
 	if (order) next += `&order=${order}`;
 	if (search) next += `&search=${search}`;
 	if (status) next += `&status=${status}`;

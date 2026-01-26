@@ -8,6 +8,8 @@
 	import * as m from '$lib/paraglide/messages';
 
 	let { data }: PageProps = $props();
+	// Intentional non-mutable data
+	// svelte-ignore state_referenced_locally
 	const { tags } = data;
 
 	let options = $derived(tags.map((tag) => ({ label: m.tags({ tag }), value: tag })));

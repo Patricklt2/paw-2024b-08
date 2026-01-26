@@ -70,7 +70,7 @@
 				</div>
 			{:else}
 				<h3
-					class="overflow-hidden pt-2 text-2xl font-bold break-words text-sky-800 {!preview
+					class="overflow-hidden pt-2 text-2xl font-bold wrap-break-word text-sky-800 {!preview
 						? 'text-center'
 						: ''}"
 				>
@@ -111,7 +111,7 @@
 			{:else if preview}
 				{@const lines = article.body.slice(0, 448).split('\n')}
 				<div class="relative h-full overflow-hidden">
-					<p class="ml-2 overflow-y-hidden text-lg/tight break-words">
+					<p class="ml-2 overflow-y-hidden text-lg/tight wrap-break-word">
 						{#each lines.slice(0, 4) as s}
 							{s}<br />
 						{/each}
