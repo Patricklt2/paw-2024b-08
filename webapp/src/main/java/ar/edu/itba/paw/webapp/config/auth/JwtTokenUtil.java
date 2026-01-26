@@ -69,7 +69,7 @@ public class JwtTokenUtil {
 
         try {
             final var user = (WebUserDetails) uds.loadUserByUsername(content.getSubject());
-            return new Parse(user.getUser().getId(), user, refresh, expired);
+            return new Parse(user.getUser().getId(), user, expired, refresh);
         } catch (UsernameNotFoundException e) {
             return null;
         }
