@@ -18,7 +18,7 @@
 		role.append('role', blocked ? 'unblock' : 'block');
 
 		try {
-			await patch(`/api/users/${user.email.split('@')[0]}`);
+			await patch(`/api/users/${user.email.split('@')[0]}`, role);
 
 			return {
 				...user,
@@ -41,7 +41,7 @@
 		role.append('role', admin ? 'unadmin' : 'admin');
 
 		try {
-			await patch(`/api/users/${user.email.split('@')[0]}`);
+			await patch(`/api/users/${user.email.split('@')[0]}`, role);
 
 			return {
 				...user,
