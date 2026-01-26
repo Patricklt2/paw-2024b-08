@@ -24,7 +24,9 @@ public class JsonUserAnswerDto {
     private URI meta;
     private URI user;
     private URI parent;
+    private URI answers;
     private List<URI> images;
+    private URI self;
 
     public JsonUserAnswerDto(final UserAnswer answer, final UriInfo uri) {
         this(
@@ -34,9 +36,11 @@ public class JsonUserAnswerDto {
                 uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).path("metadata").build(),
                 uri.getBaseUriBuilder().path("users").path(answer.getUser().getUsername()).build(),
                 uri.getBaseUriBuilder().path("threads").path(answer.getThread().getId().toString()).build(),
+                uri.getBaseUriBuilder().path("answers").queryParam("answer", answer.getId()).build(),
                 answer.getAttachments().stream()
                         .map(image -> uri.getBaseUriBuilder().path("images").path(image.toString()).build())
-                        .toList());
+                        .toList(),
+                uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).build());
     }
 
     public static JsonUserAnswerDto[] page(final Pagination<UserAnswer> pagination, final UriInfo uri) {

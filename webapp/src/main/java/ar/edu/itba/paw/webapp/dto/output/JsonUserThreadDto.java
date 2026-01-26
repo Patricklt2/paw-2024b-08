@@ -23,10 +23,12 @@ public class JsonUserThreadDto {
     private String created_at;
     private URI meta;
     private URI user;
+    private URI answers;
     private URI community;
     private URI correct;
     private List<URI> images;
     private List<String> tags;
+    private URI self;
 
     public JsonUserThreadDto(final UserThread thread, final UriInfo uri) {
         this.id = thread.getId();
@@ -35,8 +37,8 @@ public class JsonUserThreadDto {
         this.created_at = thread.getCreatedAt().toString();
         this.meta = uri.getBaseUriBuilder().path("threads").path(thread.getId().toString()).path("metadata").build();
         this.tags = thread.getTags().stream().map(Tag::getTag).toList();
-
         this.user = uri.getBaseUriBuilder().path("users").path(thread.getUser().getUsername()).build();
+        this.answers = uri.getBaseUriBuilder().path("answers").queryParam("thread", thread.getId()).build();
 
         if (thread.getCommunity() != null) {
             this.community = uri.getBaseUriBuilder().path("communities").path(thread.getCommunity().getCommunity())
@@ -49,6 +51,8 @@ public class JsonUserThreadDto {
 
         this.images = thread.getAttachments().stream()
                 .map(i -> uri.getBaseUriBuilder().path("images").path(i.toString()).build()).toList();
+
+        this.self = uri.getBaseUriBuilder().path("threads").path(thread.getId().toString()).build();
     }
 
     public static JsonUserThreadDto[] page(final Pagination<UserThread> pagination, final UriInfo uri) {

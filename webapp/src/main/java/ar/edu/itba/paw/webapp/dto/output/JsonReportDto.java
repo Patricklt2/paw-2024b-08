@@ -28,6 +28,7 @@ public class JsonReportDto {
     private String created_at;
     private URI resource;
     private URI user;
+    private URI self;
 
     private JsonReportDto(final Report report, final String type, final UserContent content, final UriInfo uri) {
         this(
@@ -37,7 +38,8 @@ public class JsonReportDto {
                 report.getReportReason(),
                 report.getReportDate().toString(),
                 uri.getBaseUriBuilder().path(type).path(content.getId().toString()).build(),
-                uri.getBaseUriBuilder().path("users").path(report.getUser().getUsername()).build());
+                uri.getBaseUriBuilder().path("users").path(report.getUser().getUsername()).build(),
+                uri.getBaseUriBuilder().path("reports").path(type).path(report.getId().toString()).build());
     }
 
     /**

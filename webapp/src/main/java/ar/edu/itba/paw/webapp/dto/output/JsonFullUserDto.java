@@ -24,6 +24,7 @@ public class JsonFullUserDto {
     private long rank;
     private List<String> roles;
     private URI image;
+    private URI self;
 
     public JsonFullUserDto(final User user, final UriInfo uri) {
         this.email = user.getEmail();
@@ -34,6 +35,8 @@ public class JsonFullUserDto {
         if (user.getProfilePicture() != null) {
             this.image = uri.getBaseUriBuilder().path("images").path(user.getProfilePicture().toString()).build();
         }
+
+        this.self = uri.getBaseUriBuilder().path("users").path(user.getUsername()).build();
     }
 
     public static JsonFullUserDto[] page(final Pagination<User> pagination, final UriInfo uri) {

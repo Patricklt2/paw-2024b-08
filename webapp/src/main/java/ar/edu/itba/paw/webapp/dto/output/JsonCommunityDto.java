@@ -23,6 +23,7 @@ public class JsonCommunityDto {
     private URI meta;
     private URI admin;
     private URI image;
+    private URI self;
 
     public JsonCommunityDto(final Community community, final UriInfo uri) {
         this.name = community.getCommunity();
@@ -37,6 +38,8 @@ public class JsonCommunityDto {
                     .path(community.getCommunityPicture().toString())
                     .build();
         }
+
+        this.self = uri.getBaseUriBuilder().path("communities").path(community.getCommunity()).build();
     }
 
     public static JsonCommunityDto[] page(final Pagination<Community> pagination, final UriInfo uri) {

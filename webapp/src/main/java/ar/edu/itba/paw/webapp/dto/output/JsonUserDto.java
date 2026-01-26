@@ -19,6 +19,7 @@ public class JsonUserDto {
     private String language;
     private long rank;
     private URI image;
+    private URI self;
 
     public JsonUserDto(final User user, final UriInfo uri) {
         this.email = user.getEmail();
@@ -28,6 +29,8 @@ public class JsonUserDto {
         if (user.getProfilePicture() != null) {
             this.image = uri.getBaseUriBuilder().path("images").path(user.getProfilePicture().toString()).build();
         }
+
+        this.self = uri.getBaseUriBuilder().path("users").path(user.getUsername()).build();
     }
 
     public static JsonUserDto[] page(final Pagination<User> pagination, final UriInfo uri) {

@@ -27,6 +27,7 @@ public class JsonUserArticleDto {
     private URI community;
     private List<URI> images;
     private List<String> tags;
+    private URI self;
 
     /**
      * Create an UserArticle entity.
@@ -41,7 +42,8 @@ public class JsonUserArticleDto {
                 uri.getBaseUriBuilder().path("communities").path(article.getCommunity().getCommunity()).build(),
                 article.getAttachments().stream()
                         .map(i -> uri.getBaseUriBuilder().path("images").path(i.toString()).build()).toList(),
-                article.getTags().stream().map(Tag::getTag).toList());
+                article.getTags().stream().map(Tag::getTag).toList(),
+                uri.getBaseUriBuilder().path("articles").path(article.getId().toString()).build());
     }
 
     public static JsonUserArticleDto[] page(final Pagination<UserArticle> pagination, final UriInfo uri) {
