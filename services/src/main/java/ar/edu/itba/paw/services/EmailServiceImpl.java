@@ -4,10 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 import javax.mail.MessagingException;
-import javax.mail.internet.MimeMessage;
 
 import org.commonmark.node.Node;
 import org.commonmark.parser.Parser;
@@ -40,6 +38,7 @@ import ar.edu.itba.paw.models.Community;
 
 @Service
 @PropertySource({ "classpath:mail.properties" })
+@SuppressWarnings("null")
 public class EmailServiceImpl implements EmailService {
     @Value("${mail.username}")
     private String email;
@@ -68,15 +67,20 @@ public class EmailServiceImpl implements EmailService {
 
     private void sendTemplate(final String to, final String subject, final Map<String, Object> templateModel,
             final String templateName, final Locale locale) {
-        Context context = new Context(locale);
+        final var context = new Context(locale);
         context.setVariables(templateModel);
         context.setVariable("baseurl", baseurl);
         context.setVariable("lang", locale.getLanguage());
-        String body = templateEngine.process(templateName, context);
+
+        final var body = templateEngine.process(templateName, context);
+        if (body == null || body.isBlank()) {
+            LOGGER.error("Error processing email template {}", templateName);
+            return;
+        }
 
         try {
-            MimeMessage message = sender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            final var message = sender.createMimeMessage();
+            final var helper = new MimeMessageHelper(message, true, "UTF-8");
 
             helper.setTo(to);
             helper.setSubject(subject);
@@ -123,7 +127,7 @@ public class EmailServiceImpl implements EmailService {
     @Async
     @Override
     public void sendAnswerReplyNotification(final UserAnswer answer, final UserAnswer reply, final Locale locale) {
-        UserThread thread = answer.getThread();
+        final var thread = answer.getThread();
 
         this.sendTemplate(
                 answer.getUser().getEmail(),
@@ -148,24 +152,24 @@ public class EmailServiceImpl implements EmailService {
         LOGGER.debug("Getting all users");
 
         LOGGER.debug("Getting latest thread per community");
-        final Map<Community, UserThread> latest = communityService.getOneWeeklyThreadPerCommunity();
+        final var latest = communityService.getOneWeeklyThreadPerCommunity();
 
         int page = 1;
         List<User> users;
         do {
             users = userService.getAllUsersPaginated(page++, 50).getContent();
-            for (User user : users) {
+            for (final var user : users) {
                 LOGGER.debug("Sending weekly email to {}", user);
 
-                final Locale locale = Locale.forLanguageTag(user.getLanguage().toString());
-                final Set<Community> communities = user.getCommunities();
+                final var locale = Locale.forLanguageTag(user.getLanguage().toString());
+                final var communities = user.getCommunities();
 
-                final List<Map<String, String>> threads = new ArrayList<>();
+                final var threads = new ArrayList<Map<String, String>>();
 
                 for (Community c : communities) {
                     LOGGER.debug("Checking community {}", c);
 
-                    UserThread t = latest.get(c);
+                    final var t = latest.get(c);
 
                     if (t != null) {
                         threads.add(Map.of(

@@ -23,6 +23,7 @@ import org.springframework.jdbc.datasource.SimpleDriverDataSource;
 import org.springframework.jdbc.datasource.init.DataSourceInitializer;
 import org.springframework.jdbc.datasource.init.DatabasePopulator;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.lang.NonNull;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
@@ -66,7 +67,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
     private Environment env;
 
     @Bean
-    public MessageSource messageSource() {
+    public @NonNull MessageSource messageSource() {
         final ReloadableResourceBundleMessageSource ms = new ReloadableResourceBundleMessageSource();
 
         // ms.setCacheMillis(5);
@@ -106,14 +107,15 @@ public class WebConfig extends WebMvcConfigurerAdapter {
     }
 
     @Bean
-    public DataSourceInitializer dataSourceInitializer(final DataSource ds) {
+    public DataSourceInitializer dataSourceInitializer(final @NonNull DataSource ds) {
         final DataSourceInitializer dsi = new DataSourceInitializer();
         dsi.setDataSource(ds);
         dsi.setDatabasePopulator(dbPopulator());
         return dsi;
     }
 
-    private DatabasePopulator dbPopulator() {
+    @SuppressWarnings("null")
+    private @NonNull DatabasePopulator dbPopulator() {
         final ResourceDatabasePopulator dbp = new ResourceDatabasePopulator();
 
         dbp.addScript(schema);
@@ -126,7 +128,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
     }
 
     @Bean
-    public TransactionManager transactionManager(final EntityManagerFactory emf) {
+    public TransactionManager transactionManager(final @NonNull EntityManagerFactory emf) {
         return new JpaTransactionManager(emf);
     }
 

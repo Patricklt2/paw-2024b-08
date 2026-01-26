@@ -68,6 +68,8 @@ public class JsonReportDto {
      */
     private static JsonReportDto constructor(final Report report, final UriInfo uri) {
         // Jokes on you Java, if you can't determine the type for me, I'll do it myself
+        if (report == null)
+            throw new IllegalArgumentException("Report cannot be null");
         if (report instanceof UserThreadReport r)
             return new JsonReportDto(r, uri);
         if (report instanceof UserAnswerReport r)

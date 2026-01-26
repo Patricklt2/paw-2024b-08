@@ -28,4 +28,9 @@ public class WebUserDetails extends org.springframework.security.core.userdetail
 
         return user.equals(other.user);
     }
+
+    @Override
+    public int hashCode() {
+        return user.hashCode();
+    }
 }

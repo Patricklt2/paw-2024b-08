@@ -18,10 +18,6 @@ public enum ReportFilters {
         this.includeHidden = includeHidden;
     }
 
-    ReportFilters(final ReportStatus status) {
-        this(status, false);
-    }
-
     ReportFilters() {
         this.query = "WHERE 1=1";
         this.sqlQuery = "WHERE 1=1";
