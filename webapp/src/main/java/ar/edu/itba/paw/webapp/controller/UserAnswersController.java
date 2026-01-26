@@ -62,7 +62,7 @@ public class UserAnswersController {
             @DefaultValue("0") @QueryParam("thread") final long threadId,
             @DefaultValue("0") @QueryParam("answer") final long answerId,
             @DefaultValue("_") @QueryParam("order") final String order) {
-        if ((threadId <= 0 && answerId <= 0) || threadId == answerId /* 0 == 0 */) {
+        if ((threadId != 0 && answerId != 0) || threadId == answerId /* 0 == 0 */) {
             throw new IllegalArgumentException("Thread and answer IDs cannot be both set or both missing.");
         }
 
