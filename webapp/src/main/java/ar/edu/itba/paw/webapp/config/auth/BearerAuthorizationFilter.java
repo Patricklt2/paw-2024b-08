@@ -31,7 +31,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             @NonNull HttpServletResponse response,
             @NonNull FilterChain chain) throws ServletException, IOException {
         // TODO: remove X-Plain header
-        response.setHeader("X-Plain", "Testing bearer filter");
+        response.addHeader("X-Plain", "Testing bearer filter");
 
         final var header = request.getHeader(HttpHeaders.AUTHORIZATION);
         final var refreshHeader = request.getHeader(Globals.REFRESH_TOKEN_HEADER);
@@ -41,7 +41,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
         if (header == null || !header.startsWith("Bearer ")) {
             log.debug("No bearer token found");
             // TODO: remove X-Plain header
-            response.setHeader("X-Plain", "No bearer token found");
+            response.addHeader("X-Plain", "No bearer token found");
             chain.doFilter(request, response);
             return;
         }
@@ -52,7 +52,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
         if (token.isEmpty()) {
             log.debug("Empty token");
             // TODO: remove X-Plain header
-            response.setHeader("X-Plain", "Empty token");
+            response.addHeader("X-Plain", "Empty token");
             chain.doFilter(request, response);
             return;
         }
@@ -64,7 +64,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
                 || SecurityContextHolder.getContext().getAuthentication() != null) {
             log.debug("Invalid user details");
             // TODO: remove X-Plain header
-            response.setHeader("X-Plain", "Invalid user details");
+            response.addHeader("X-Plain", "Invalid user details");
             chain.doFilter(request, response);
             return;
         }
@@ -73,7 +73,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             log.debug("Session expired with no refresh token");
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             // TODO: remove X-Plain header
-            response.setHeader("X-Plain", "Session expired with no refresh token");
+            response.addHeader("X-Plain", "Session expired with no refresh token");
             return;
         }
 
@@ -88,7 +88,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
                 log.debug("Empty refresh token");
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 // TODO: remove X-Plain header
-                response.setHeader("X-Plain", "Empty refresh token");
+                response.addHeader("X-Plain", "Empty refresh token");
                 return;
             }
 
@@ -97,7 +97,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
                 log.debug("Invalid or expired refresh token");
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 // TODO: remove X-Plain header
-                response.setHeader("X-Plain", "Invalid or expired refresh token");
+                response.addHeader("X-Plain", "Invalid or expired refresh token");
                 return;
             }
 
@@ -105,7 +105,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
                 log.debug("Refresh token user does not match session user");
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 // TODO: remove X-Plain header
-                response.setHeader("X-Plain", "Refresh token user does not match session user");
+                response.addHeader("X-Plain", "Refresh token user does not match session user");
                 return;
             }
 
@@ -124,7 +124,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
         // TODO: remove X-Plain header
-        response.setHeader("X-Plain", "Authenticated");
+        response.addHeader("X-Plain", "Authenticated");
         chain.doFilter(request, response);
     }
 }
