@@ -15,8 +15,8 @@ import org.springframework.jdbc.datasource.SimpleDriverDataSource;
 import org.springframework.jdbc.datasource.init.DataSourceInitializer;
 import org.springframework.jdbc.datasource.init.DatabasePopulator;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.lang.NonNull;
 import org.springframework.orm.jpa.JpaTransactionManager;
-import org.springframework.orm.jpa.JpaVendorAdapter;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.transaction.TransactionManager;
@@ -36,7 +36,7 @@ public class TestConfig {
 
     @Bean
     public DataSource dataSource() {
-        final SimpleDriverDataSource ds = new SimpleDriverDataSource();
+        final var ds = new SimpleDriverDataSource();
 
         ds.setDriverClass(JDBCDriver.class);
 
@@ -49,14 +49,14 @@ public class TestConfig {
 
     @Bean
     public LocalContainerEntityManagerFactoryBean entityManagerFactory() {
-        final LocalContainerEntityManagerFactoryBean mef = new LocalContainerEntityManagerFactoryBean();
+        final var mef = new LocalContainerEntityManagerFactoryBean();
         mef.setPackagesToScan("ar.edu.itba.paw.models");
         mef.setDataSource(dataSource());
 
-        JpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
+        final var vendorAdapter = new HibernateJpaVendorAdapter();
         mef.setJpaVendorAdapter(vendorAdapter);
 
-        Properties properties = new Properties();
+        final var properties = new Properties();
         properties.setProperty("hibernate.hbm2ddl.auto", "none");
         properties.setProperty("hibernate.dialect", "org.hibernate.dialect.HSQLDialect");
 
@@ -69,15 +69,16 @@ public class TestConfig {
     }
 
     @Bean
-    public DataSourceInitializer dsInitializer(final DataSource ds) {
-        final DataSourceInitializer dsi = new DataSourceInitializer();
+    public DataSourceInitializer dsInitializer(final @NonNull DataSource ds) {
+        final var dsi = new DataSourceInitializer();
         dsi.setDataSource(ds);
         dsi.setDatabasePopulator(dbPopulator());
         return dsi;
     }
 
-    private DatabasePopulator dbPopulator() {
-        final ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
+    @SuppressWarnings("null")
+    private @NonNull DatabasePopulator dbPopulator() {
+        final var populator = new ResourceDatabasePopulator();
 
         populator.addScript(pgsql);
         populator.addScript(schema);
@@ -87,7 +88,7 @@ public class TestConfig {
     }
 
     @Bean
-    public TransactionManager transactionManager(final EntityManagerFactory emf) {
+    public TransactionManager transactionManager(final @NonNull EntityManagerFactory emf) {
         return new JpaTransactionManager(emf);
     }
 }
