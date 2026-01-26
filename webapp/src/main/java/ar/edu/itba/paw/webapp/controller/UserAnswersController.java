@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 
 import javax.validation.Valid;
+import javax.validation.constraints.Min;
 import javax.ws.rs.BeanParam;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.DefaultValue;
@@ -59,10 +60,11 @@ public class UserAnswersController {
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response list(
             @BeanParam @Valid final PaginationDto page,
-            @DefaultValue("0") @QueryParam("thread") final long threadId,
-            @DefaultValue("0") @QueryParam("answer") final long answerId,
+            @DefaultValue("0") @Min(0) @QueryParam("thread") final long threadId,
+            @DefaultValue("0") @Min(0) @QueryParam("answer") final long answerId,
             @DefaultValue("_") @QueryParam("order") final String order) {
-        if ((threadId != 0 && answerId != 0) || threadId == answerId /* 0 == 0 */) {
+        // @knd magic xor trick
+        if (!((threadId != 0) ^ (answerId != 0))) {
             throw new IllegalArgumentException("Thread and answer IDs cannot be both set or both missing.");
         }
 
