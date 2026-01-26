@@ -13,18 +13,17 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.source>21</maven.compiler.source>
-    <maven.compiler.target>21</maven.compiler.target>
+    <maven.compiler.release>21</maven.compiler.release>
 
-    <org.springframework.version>5.3.33</org.springframework.version>
-    <org.springframework.security.version>5.8.11</org.springframework.security.version>
+    <org.springframework.version>5.3.43</org.springframework.version>
+    <org.springframework.security.version>5.8.15</org.springframework.security.version>
     <org.postgresql.version>42.7.3</org.postgresql.version>
     <org.hibernate.version>5.6.15.Final</org.hibernate.version>
     <org.hibernate.javax.persistence.version>1.0.0.Final</org.hibernate.javax.persistence.version>
     <javax.xml.bind.version>2.3.0</javax.xml.bind.version>
     <org.hibernate.validator.version>6.2.4.Final</org.hibernate.validator.version>
     <org.thymeleaf.version>3.1.2.RELEASE</org.thymeleaf.version>
-    <commons-fileupload.version>1.3.2</commons-fileupload.version>
+    <commons-fileupload.version>1.6.0</commons-fileupload.version>
     <org.glassfish.jersey.version>2.43</org.glassfish.jersey.version>
     <com.fasterxml.jackson.module.version>2.18.2</com.fasterxml.jackson.module.version>
 
@@ -40,7 +39,7 @@
     <javax.mail.version>1.4.7</javax.mail.version>
 
     <org.slf4j.version>1.7.36</org.slf4j.version>
-    <ch.qos.logback.version>1.2.13</ch.qos.logback.version>
+    <ch.qos.logback.version>1.5.25</ch.qos.logback.version>
     <org.logback-extensions.version>0.1.1</org.logback-extensions.version>
 
     <org.projectlombok.version>1.18.42</org.projectlombok.version>
@@ -48,7 +47,7 @@
     <io.jsonwebtoken.version>0.12.6</io.jsonwebtoken.version>
 
     <org.commonmark.version>0.25.0</org.commonmark.version>
-    <com.googlecode.owasp-java-html-sanitizer.version>20240325.1</com.googlecode.owasp-java-html-sanitizer.version>
+    <com.googlecode.owasp-java-html-sanitizer.version>20250508.1</com.googlecode.owasp-java-html-sanitizer.version>
   </properties>
 
   <modules>

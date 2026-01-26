@@ -81,7 +81,7 @@
 						alt={thread.correct ? 'Solved' : 'Pending'}
 						class="mt-2 size-8"
 					/>
-					<h3 class="overflow-hidden pt-2 text-2xl font-bold break-words text-sky-800">
+					<h3 class="overflow-hidden pt-2 text-2xl font-bold wrap-break-word text-sky-800">
 						{thread.title}
 					</h3>
 					{#await meta then data}
@@ -136,7 +136,7 @@
 			{:else if preview}
 				{@const lines = thread.body.slice(0, 448).split('\n')}
 				<div class="relative h-full overflow-hidden">
-					<p class="ml-2 overflow-y-hidden text-lg/tight break-words">
+					<p class="ml-2 overflow-y-hidden text-lg/tight wrap-break-word">
 						{#each lines.slice(0, 4) as s}
 							{s}<br />
 						{/each}

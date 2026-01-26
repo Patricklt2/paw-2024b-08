@@ -19,7 +19,7 @@
 	aria-label="overlay"
 >
 	<div
-		class="flex h-auto w-64 flex-col items-center justify-center gap-4 rounded-2xl bg-white/100 py-8"
+		class="flex h-auto w-64 flex-col items-center justify-center gap-4 rounded-2xl bg-white py-8"
 	>
 		<a
 			href="{base}/create/report/{resource}"
