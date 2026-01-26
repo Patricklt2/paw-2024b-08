@@ -63,6 +63,8 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
         if (parsed.expired() && refreshHeader == null) {
             log.debug("Session expired with no refresh token");
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            // TODO: remove X-Plain header
+            response.setHeader("X-Plain", "Session expired with no refresh token");
             return;
         }
 
@@ -70,12 +72,14 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             log.debug("Got refresh header: {}", refreshHeader);
 
             // TODO: validate BEARER prefix
-            final String refreshToken = refreshHeader.split(" ")[1].trim();
+            final var refreshToken = refreshHeader.split(" ")[1].trim();
             log.debug("Got refresh token: {}", refreshToken);
 
             if (refreshToken.isEmpty()) {
                 log.debug("Empty refresh token");
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                // TODO: remove X-Plain header
+                response.setHeader("X-Plain", "Empty refresh token");
                 return;
             }
 
@@ -83,12 +87,16 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             if (refreshParsed == null || !refreshParsed.refresh() || refreshParsed.expired()) {
                 log.debug("Invalid or expired refresh token");
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                // TODO: remove X-Plain header
+                response.setHeader("X-Plain", "Invalid or expired refresh token");
                 return;
             }
 
-            if (!refreshParsed.user().equals(parsed.user())) {
+            if (!refreshParsed.match(parsed)) {
                 log.debug("Refresh token user does not match session user");
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                // TODO: remove X-Plain header
+                response.setHeader("X-Plain", "Refresh token user does not match session user");
                 return;
             }
 
