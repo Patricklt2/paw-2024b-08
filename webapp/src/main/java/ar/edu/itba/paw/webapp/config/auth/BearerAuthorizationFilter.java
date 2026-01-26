@@ -65,6 +65,12 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             log.debug("Invalid user details");
             // TODO: remove X-Plain header
             response.addHeader("X-Plain", "Invalid user details");
+            if (parsed != null) {
+                response.addHeader("X-Plain", "Account locked: " + !parsed.user().isAccountNonLocked());
+                response.addHeader("X-Plain", "Authentication already set: " +
+                        (SecurityContextHolder.getContext().getAuthentication() != null));
+                response.addHeader("X-Plain", "Is refresh token: " + parsed.refresh());
+            }
             chain.doFilter(request, response);
             return;
         }
