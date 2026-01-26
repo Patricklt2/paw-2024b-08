@@ -24,6 +24,7 @@ public class UserReportsJpaDao implements UserReportsDao {
         try {
             em.persist(data);
             em.flush();
+            em.refresh(data);
         } catch (PersistenceException e) {
             throw new InvalidEntryException("Report already exists", e);
         }
@@ -178,6 +179,7 @@ public class UserReportsJpaDao implements UserReportsDao {
         try {
             em.persist(data);
             em.flush();
+            em.refresh(data);
         } catch (PersistenceException e) {
             throw new InvalidEntryException("Report already exists", e);
         }
@@ -319,6 +321,7 @@ public class UserReportsJpaDao implements UserReportsDao {
         try {
             em.persist(data);
             em.flush();
+            em.refresh(data);
         } catch (PersistenceException e) {
             throw new InvalidEntryException("Report already exists", e);
         }
