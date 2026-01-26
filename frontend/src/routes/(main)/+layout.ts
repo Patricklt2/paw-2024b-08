@@ -5,9 +5,8 @@ import { goto } from '$app/navigation';
 import { base } from '$app/paths';
 
 async function handle(form: FormData) {
-	await goto(`${base}/search`);
-
 	const search = form.get('search') as string | null;
+	await goto(`${base}/search?search=${search}`);
 	return { search };
 }
 
