@@ -46,7 +46,8 @@ public class JwtTokenUtil {
 
     public Parse parse(final String jws) {
         Claims content;
-        boolean expired = false;
+        var expired = false;
+        var refresh = false;
         try {
             content = Jwts
                     .parser()
@@ -54,6 +55,8 @@ public class JwtTokenUtil {
                     .build()
                     .parseSignedClaims(jws)
                     .getPayload();
+
+            refresh = content.get("type", Boolean.class);
 
             log.debug("Got user: {}", content.getSubject());
         } catch (ExpiredJwtException e) {
@@ -68,7 +71,7 @@ public class JwtTokenUtil {
         }
 
         try {
-            return new Parse((WebUserDetails) uds.loadUserByUsername(content.getSubject()), expired);
+            return new Parse((WebUserDetails) uds.loadUserByUsername(content.getSubject()), refresh, expired);
         } catch (UsernameNotFoundException e) {
             return null;
         }
@@ -81,15 +84,17 @@ public class JwtTokenUtil {
         final var roles = user.getRoles().stream().map(Object::toString).toArray(String[]::new);
         log.debug("With roles: {}", (Object) roles);
 
-        final String session = Jwts.builder()
+        final var session = Jwts.builder()
                 .subject(email)
                 .claim("roles", roles)
+                .claim("refresh", false)
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + SESSION_EXPIRY_TIME))
                 .signWith(key, alg).compact();
 
-        final String refresh = Jwts.builder()
+        final var refresh = Jwts.builder()
                 .subject(email)
+                .claim("refresh", true)
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + REFRESH_EXPIRY_TIME))
                 .signWith(key, alg).compact();
@@ -98,7 +103,7 @@ public class JwtTokenUtil {
         return new Create(session, refresh);
     }
 
-    public record Parse(WebUserDetails user, boolean expired) {
+    public record Parse(WebUserDetails user, boolean expired, boolean refresh) {
     };
 
     public record Create(String session, String refresh) {

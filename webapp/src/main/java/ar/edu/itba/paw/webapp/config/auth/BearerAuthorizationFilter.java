@@ -30,7 +30,9 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             @NonNull HttpServletRequest request,
             @NonNull HttpServletResponse response,
             @NonNull FilterChain chain) throws ServletException, IOException {
-        final String header = request.getHeader(HttpHeaders.AUTHORIZATION);
+        final var header = request.getHeader(HttpHeaders.AUTHORIZATION);
+        final var refreshHeader = request.getHeader(Globals.REFRESH_TOKEN_HEADER);
+
         log.debug("Got header: {}", header);
 
         if (header == null || !header.startsWith("Bearer ")) {
@@ -39,7 +41,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             return;
         }
 
-        final String token = header.split(" ")[1].trim();
+        final var token = header.split(" ")[1].trim();
         log.debug("Got token: {}", token);
 
         if (token.isEmpty()) {
@@ -48,28 +50,26 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             return;
         }
 
-        final JwtTokenUtil.Parse parsed = jwt.parse(token);
+        final var parsed = jwt.parse(token);
         log.debug("Got user details: {}", parsed);
 
-        if (parsed == null || !parsed.user().isAccountNonLocked()
+        if (parsed == null || parsed.refresh() || !parsed.user().isAccountNonLocked()
                 || SecurityContextHolder.getContext().getAuthentication() != null) {
             log.debug("Invalid user details");
             chain.doFilter(request, response);
             return;
         }
 
-        if (parsed.expired()) {
-            log.debug("Session expired");
+        if (parsed.expired() && refreshHeader == null) {
+            log.debug("Session expired with no refresh token");
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
 
-            final String refreshHeader = request.getHeader(Globals.REFRESH_TOKEN_HEADER);
+        if (refreshHeader != null) {
             log.debug("Got refresh header: {}", refreshHeader);
 
-            if (refreshHeader == null || !refreshHeader.startsWith("Bearer ")) {
-                log.debug("No refresh token found");
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                return;
-            }
-
+            // TODO: validate BEARER prefix
             final String refreshToken = refreshHeader.split(" ")[1].trim();
             log.debug("Got refresh token: {}", refreshToken);
 
@@ -79,8 +79,8 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            final JwtTokenUtil.Parse refreshParsed = jwt.parse(refreshToken);
-            if (refreshParsed == null || refreshParsed.expired()) {
+            final var refreshParsed = jwt.parse(refreshToken);
+            if (refreshParsed == null || !refreshParsed.refresh() || refreshParsed.expired()) {
                 log.debug("Invalid or expired refresh token");
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 return;
@@ -99,7 +99,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
         }
 
         log.debug("Setting authentication");
-        final UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+        final var authentication = new UsernamePasswordAuthenticationToken(
                 parsed.user().getUsername(),
                 parsed.user().getPassword(),
                 parsed.user().getAuthorities());
