@@ -40,7 +40,6 @@ import ar.edu.itba.paw.webapp.dto.input.RoleDto;
 import ar.edu.itba.paw.webapp.dto.input.UserDto;
 import ar.edu.itba.paw.webapp.dto.input.UserSettingsDto;
 import ar.edu.itba.paw.webapp.dto.input.ValidationDto;
-import ar.edu.itba.paw.webapp.dto.output.JsonFullUserDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUserDto;
 
 @Component
