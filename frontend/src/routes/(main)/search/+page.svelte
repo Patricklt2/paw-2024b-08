@@ -7,9 +7,10 @@
 	import MultiSelect from 'svelte-multiselect';
 
 	import { page } from '$app/state';
+	import { beforeNavigate, pushState } from '$app/navigation';
+	import { untrack } from 'svelte';
 
 	import * as m from '$lib/paraglide/messages';
-	import { beforeNavigate } from '$app/navigation';
 
 	const { data }: PageProps = $props();
 	// Intentional non-mutable data
@@ -25,6 +26,31 @@
 
 	const filter = $derived(selected.map((o) => o.value));
 	const search = $derived(data.searchbar.form()?.search ?? undefined);
+
+	let first = true;
+	$effect(() => {
+		selected;
+		console.log('selected changed');
+
+		if (first) {
+			first = false;
+			return;
+		}
+
+		const params = untrack(() => page.url.searchParams);
+
+		const active = params.getAll('filter');
+		if (active.length === filter.length) {
+			// Assume no change
+			return;
+		}
+
+		params.delete('filter');
+		untrack(() => filter).forEach((tag) => params.append('filter', tag));
+
+		console.log('pushState', page.url.toString());
+		pushState(page.url, {});
+	});
 
 	beforeNavigate(({ to }) => {
 		console.log(to);
