@@ -5,19 +5,30 @@
 	import Thread from '$lib/components/Thread.svelte';
 	import Answer from '$lib/components/Answer.svelte';
 	import Pagination from '$lib/components/Pagination.svelte';
-	import Toast from '$lib/components/Toast.svelte';
 
-	import { request } from '$lib/modules/api.svelte';
+	import {current_username, patch, request} from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 
 	import * as m from '$lib/paraglide/messages.js';
 
 	let { data }: PageProps = $props();
 	let thread = $derived(data.thread);
+	let currentUser = current_username();
 
 	let meta = $derived(request<API.ThreadMetadata>(thread?.meta ?? null));
 
 	let show_more: Record<number, boolean> = $state({});
+
+	async function markCorrect(id: number) {
+		try {
+			const form = new FormData();
+			form.append('correct', id.toString());
+
+			await patch(`/api/threads/${thread.id}`, form);
+		} catch (e) {
+			console.error('Failed to mark correct:', e);
+		}
+	}
 </script>
 
 <div class="thread-view mx-auto my-8 grid w-3/5 gap-6">
@@ -59,7 +70,12 @@
 						class="flex h-fit flex-col items-stretch gap-5"
 					>
 						<div class="w-full">
-							<Answer {answer} />
+							<Answer
+									{answer}
+									correct={thread.correct === answer.self}
+									owner={!!currentUser && thread.user.endsWith('/' + currentUser)}
+									oncorrect={markCorrect}
+							/>
 						</div>
 
 						<div class="flex w-full justify-between">
