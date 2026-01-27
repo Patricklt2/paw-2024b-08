@@ -51,7 +51,7 @@
 	{#if community}
 		<input type="hidden" name="community" id="community" value={community} />
 	{/if}
-	{#each selected as tag}
+	{#each selected as tag (tag.value)}
 		<input type="hidden" name="tags" id="tags" value={tag.value} />
 	{/each}
 </form>

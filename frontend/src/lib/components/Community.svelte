@@ -102,7 +102,7 @@
 				{/if}
 			{/snippet}
 
-			{#each ['followers', 'threads', 'articles'] as key}
+			{#each ['followers', 'threads', 'articles'] as key (key)}
 				{@const type = key as 'followers' | 'threads' | 'articles'}
 
 				{#await meta}

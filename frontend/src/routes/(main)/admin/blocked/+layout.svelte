@@ -1,13 +1,14 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
-	import type { LayoutData } from './$types';
+	import type { LayoutProps } from './$types';
+
 	import { page } from '$app/state';
 	import { base } from '$app/paths';
+
 	import * as m from '$lib/paraglide/messages.js';
 
-	let currentPath = $derived(page.url.pathname.split('/blocked')[1]);
+	let { children }: LayoutProps = $props();
 
-	let { data, children }: { data: LayoutData; children: Snippet } = $props();
+	let currentPath = $derived(page.url.pathname.split('/blocked')[1]);
 </script>
 
 <div

@@ -29,6 +29,7 @@
 
 	let first = true;
 	$effect(() => {
+		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		selected;
 		console.log('selected changed');
 

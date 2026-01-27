@@ -32,7 +32,7 @@
 				{m.landing_order()}
 			</h3>
 			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4">
-				{#each orders as [value, text], id}
+				{#each orders as [value, text], id (id)}
 					<a href="{page.url.pathname}?order={value}" class="*:cursor-pointer">
 						<label for="r{id}">
 							<input type="radio" {value} id="r{id}" name="order" bind:group={order} />

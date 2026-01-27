@@ -68,7 +68,7 @@
 	<div class="flex min-h-screen w-screen flex-col items-center justify-start gap-4 p-8 py-2">
 		<div class="flex h-32 w-full items-center justify-around gap-4">
 			<div class="flex h-full w-2/3 flex-wrap items-center justify-evenly overflow-y-auto">
-				{#each Object.keys(inputs) as name}
+				{#each Object.keys(inputs) as name (name)}
 					<div class="flex w-1/4 flex-col p-1">
 						<div class="flex items-center justify-between px-1.5">
 							<label for={name} class="w-7/8 overflow-hidden text-ellipsis">{name}</label>

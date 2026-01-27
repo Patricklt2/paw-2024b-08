@@ -116,7 +116,7 @@
 				{@const lines = article.body.slice(0, 448).split('\n')}
 				<div class="relative h-full overflow-hidden">
 					<p class="ml-2 overflow-y-hidden text-lg/tight wrap-break-word">
-						{#each lines.slice(0, 4) as s}
+						{#each lines.slice(0, 4) as s, i (i)}
 							{s}<br />
 						{/each}
 					</p>
@@ -140,7 +140,7 @@
 						<Tag />
 					{/each}
 				{:else}
-					{#each article.tags as tag}
+					{#each article.tags as tag (tag)}
 						<Tag {tag} />
 					{/each}
 				{/if}

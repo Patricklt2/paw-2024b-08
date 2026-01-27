@@ -90,7 +90,9 @@
 
 	// Reset state on href or params change
 	$effect(() => {
+		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		href;
+		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		params;
 
 		entries = [];
@@ -178,7 +180,7 @@
 
 <svelte:window bind:scrollY />
 
-{#each entries as e}
+{#each entries as e, i (i)}
 	{@render children(e)}
 {:else}
 	{#if empty && done}

@@ -1,11 +1,12 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import type { LayoutProps } from './$types';
+
 	import { page } from '$app/state';
-	import type { LayoutData } from './$types';
-	import * as m from '$lib/paraglide/messages.js';
 	import { base } from '$app/paths';
 
-	let { data, children }: { data: LayoutData; children: Snippet } = $props();
+	import * as m from '$lib/paraglide/messages.js';
+
+	let { children }: LayoutProps = $props();
 
 	let currentPath = $derived(page.url.pathname.split('/admin')[1]);
 </script>

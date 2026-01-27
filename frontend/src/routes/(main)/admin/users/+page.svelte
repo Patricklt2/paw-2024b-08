@@ -78,7 +78,7 @@
 		</form>
 		<div class="flex flex-col gap-y-2">
 			{#if form()}
-				{#each form()?.users ?? [] as user}
+				{#each form()?.users ?? [] as user (user.email)}
 					<div class="panel-items grid">
 						<UserBox {user} position="right" subtitle="{m.admin_rank()}: {user.rank.toString()}" />
 						<div class="relative flex w-full items-center justify-center *:font-bold">

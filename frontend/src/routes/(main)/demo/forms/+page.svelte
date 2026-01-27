@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { form, onsubmit } from './form.svelte';
+	// eslint-disable-next-line svelte/no-inspect
 	$inspect(form());
 </script>
 

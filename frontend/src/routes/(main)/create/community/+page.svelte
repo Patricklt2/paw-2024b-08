@@ -66,7 +66,7 @@
 		class="w-64 cursor-pointer rounded-full bg-sky-800 px-4 py-2 font-bold text-white transition-colors hover:bg-sky-700"
 	/>
 
-	{#each selected as tag}
+	{#each selected as tag (tag.value)}
 		<input type="hidden" name="tags" id="tags" value={tag.value} />
 	{/each}
 </form>
