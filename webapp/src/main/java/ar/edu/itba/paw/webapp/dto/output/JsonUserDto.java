@@ -20,7 +20,7 @@ public class JsonUserDto {
     private String language;
     private long rank;
     private boolean admin;
-    private boolean banned;
+    private boolean blocked;
     private URI image;
     private URI threads;
     private URI self;
@@ -30,7 +30,7 @@ public class JsonUserDto {
         this.language = user.getLanguage().toString();
         this.rank = user.getPosition();
         this.admin = user.isAdmin() || user.isRootAdmin();
-        this.banned = user.isBlocked();
+        this.blocked = user.isBlocked();
 
         if (user.getProfilePicture() != null) {
             this.image = uri.getBaseUriBuilder().path("images").path(user.getProfilePicture().toString()).build();
