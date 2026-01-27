@@ -80,11 +80,11 @@ public class UsersController {
                 default -> us.getAllUsersPaginated(page.getStart(), page.getLimit());
             };
 
-            return PaginatedResponse.ok(JsonFullUserDto.page(users, uriInfo), users, uriInfo).build();
+            return PaginatedResponse.ok(JsonUserDto.page(users, uriInfo), users, uriInfo).build();
         }
 
         final var users = us.searchUsersByText(search);
-        return Response.ok(JsonFullUserDto.page(users, uriInfo)).build();
+        return Response.ok(JsonUserDto.page(users, uriInfo)).build();
     }
 
     @GET

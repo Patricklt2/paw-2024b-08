@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.dto.output;
 
 import java.net.URI;
+import java.util.List;
 
 import javax.ws.rs.core.UriInfo;
 
@@ -18,6 +19,8 @@ public class JsonUserDto {
     private String email;
     private String language;
     private long rank;
+    private boolean admin;
+    private boolean banned;
     private URI image;
     private URI threads;
     private URI self;
@@ -26,16 +29,22 @@ public class JsonUserDto {
         this.email = user.getEmail();
         this.language = user.getLanguage().toString();
         this.rank = user.getPosition();
+        this.admin = user.isAdmin();
+        this.banned = user.isBlocked();
 
         if (user.getProfilePicture() != null) {
             this.image = uri.getBaseUriBuilder().path("images").path(user.getProfilePicture().toString()).build();
         }
 
-        this.threads = uri.getBaseUriBuilder().path("answers").queryParam("user", user.getUsername()).build();
+        this.threads = uri.getBaseUriBuilder().path("threads").queryParam("user", user.getUsername()).build();
         this.self = uri.getBaseUriBuilder().path("users").path(user.getUsername()).build();
     }
 
     public static JsonUserDto[] page(final Pagination<User> pagination, final UriInfo uri) {
         return pagination.getContent().stream().map(e -> new JsonUserDto(e, uri)).toArray(JsonUserDto[]::new);
+    }
+
+    public static JsonUserDto[] page(final List<User> users, final UriInfo uri) {
+        return users.stream().map(e -> new JsonUserDto(e, uri)).toArray(JsonUserDto[]::new);
     }
 }
