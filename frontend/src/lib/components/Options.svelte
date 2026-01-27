@@ -1,41 +1,81 @@
 <script lang="ts">
 	import { base } from '$app/paths';
-	let open: boolean = $state(true);
+	import { fade, scale } from 'svelte/transition';
+	import * as m from '$lib/paraglide/messages.js';
 
-	interface Params {
+	interface Props {
 		resource: string;
-		onclick?: () => void;
+		close: () => void;
+		onDelete?: () => void;
 	}
 
-	let { resource, onclick }: Params = $props();
+	let { resource, close, onDelete }: Props = $props();
+
+	function handleKeydown(e: KeyboardEvent) {
+		if (e.key === 'Escape') {
+			e.stopPropagation();
+			close();
+		}
+	}
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
+<svelte:window onkeydown={handleKeydown} />
+
 <div
-	class="fixed top-0 left-0 z-50 flex h-screen w-screen items-center justify-center bg-gray-400/50"
-	data-testid="options-menu"
-	onclick={(e) => (open = e.target !== e.currentTarget)}
-	aria-label="overlay"
+		class="fixed inset-0 z-[100] flex h-screen w-screen
+		items-center justify-center bg-gray-900/60 backdrop-blur-sm"
+		role="button"
+		tabindex="0"
+		onclick={(e) => {
+		if (e.target === e.currentTarget) {
+			close();
+		}
+	}}
+		onkeydown={(e) => {
+		if (e.key === 'Enter' || e.key === ' ') close();
+	}}
+		transition:fade={{ duration: 150 }}
 >
 	<div
-		class="flex h-auto w-64 flex-col items-center justify-center gap-4 rounded-2xl bg-white py-8"
+			class="flex w-72 flex-col gap-3 rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-black/5"
+			role="dialog"
+			aria-modal="true"
+			transition:scale={{ start: 0.95, duration: 150 }}
 	>
+		<h3 class="text-center text-lg font-bold text-gray-800">
+			{m.options_title?.() ?? 'Options'}
+		</h3>
+
 		<a
-			href="{base}/create/report/{resource}"
-			class="h-fit w-3/4 cursor-pointer rounded-2xl bg-blue-700 text-center text-white transition-colors hover:bg-blue-800"
-			data-testid="options-report"
+				href="{base}/create/report/{resource}"
+				class="flex w-full items-center justify-center gap-2 rounded-xl
+				bg-blue-600 px-4 py-2.5 font-semibold text-white shadow-sm transition-all
+				hover:bg-blue-700 hover:shadow-md active:scale-95"
+				onclick={close}
 		>
-			Crear Reporte
+			{m.options_report?.() ?? 'Report'}
 		</a>
-		{#if onclick}
+
+		{#if onDelete}
 			<button
-				{onclick}
-				class="h-fit w-3/4 cursor-pointer rounded-2xl bg-red-700 text-center text-white transition-colors hover:bg-red-800"
-				data-testid="options-delete"
+					onclick={() => {
+					onDelete();
+					close();
+				}}
+					class="flex w-full items-center justify-center gap-2 rounded-xl bg-red-100 px-4
+					py-2.5 font-semibold text-red-700 shadow-sm transition-all hover:bg-red-200
+					hover:shadow-md active:scale-95"
 			>
-				Borrar
+				{m.options_delete?.() ?? 'Delete'}
 			</button>
 		{/if}
+
+		<button
+				class="mt-2 w-full rounded-lg py-2 text-sm font-medium text-gray-500
+				hover:bg-gray-100 hover:text-gray-700"
+				onclick={close}
+		>
+			{m.options_cancel?.() ?? 'Cancel'}
+		</button>
 	</div>
 </div>

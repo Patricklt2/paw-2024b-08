@@ -61,7 +61,7 @@
 		}
 	}
 
-	let options: boolean = $state(false);
+	let showOptions: boolean = $state(false);
 
 	async function remove() {
 		try {
@@ -73,8 +73,12 @@
 	}
 </script>
 
-{#if options}
-	<Options resource="answers/{answer?.id}" onclick={remove} />
+{#if showOptions}
+	<Options
+			resource="answers/{answer?.id}"
+			onDelete={remove}
+			close={() => (showOptions = false)}
+	/>
 {/if}
 
 <div class="answer grid size-full gap-4 rounded-2xl bg-slate-200 p-4">
@@ -128,7 +132,7 @@
 			stroke-width="1.5"
 			stroke="currentColor"
 			class="size-8 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
-			onclick={() => (options = true)}
+			onclick={() => (showOptions = true)}
 		>
 			<path
 				stroke-linecap="round"

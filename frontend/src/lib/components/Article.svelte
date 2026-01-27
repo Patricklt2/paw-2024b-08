@@ -24,7 +24,7 @@
 	let user = $derived(request<API.User>(article?.user ?? null));
 	let comm = $derived(request<API.Community>(article?.community ?? null));
 
-	let options: boolean = $state(false);
+	let showOptions: boolean = $state(false);
 
 	async function remove() {
 		try {
@@ -36,8 +36,12 @@
 	}
 </script>
 
-{#if options}
-	<Options resource="articles/{article?.id}" onclick={remove} />
+{#if showOptions}
+	<Options
+			resource="articles/{article?.id}"
+			onDelete={remove}
+			 close={() => (showOptions = false)}
+	/>
 {/if}
 
 {#if preview}
@@ -89,7 +93,7 @@
 				stroke="currentColor"
 				class="size-8 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
 				data-testid="options-test"
-				onclick={() => (options = true)}
+				onclick={() => (showOptions = true)}
 			>
 				<path
 					stroke-linecap="round"

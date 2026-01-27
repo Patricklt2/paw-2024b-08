@@ -31,7 +31,7 @@
 			: request(null)
 	) as Promise<API.Community | undefined>;
 
-	let options: boolean = $state(false);
+	let showOptions: boolean = $state(false);
 
 	async function remove() {
 		try {
@@ -43,8 +43,12 @@
 	}
 </script>
 
-{#if options}
-	<Options resource="threads/{thread?.id}" onclick={remove} />
+{#if showOptions}
+	<Options
+			resource="threads/{thread?.id}"
+			onDelete={remove}
+			close={() => (showOptions = false)}
+	/>
 {/if}
 
 {#if preview}
@@ -116,7 +120,7 @@
 				stroke-width="1.5"
 				stroke="currentColor"
 				class="size-8 cursor-pointer rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
-				onclick={() => (options = true)}
+				onclick={() => (showOptions = true)}
 				data-testid="test-options"
 			>
 				<path
