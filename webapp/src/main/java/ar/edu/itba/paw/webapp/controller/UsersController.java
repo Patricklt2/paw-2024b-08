@@ -1,7 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import java.net.URI;
-
 import javax.validation.Valid;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -24,10 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
-import ar.edu.itba.paw.models.EmailValidation;
 import ar.edu.itba.paw.models.Languages;
-import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.EmailValidationService;
 import ar.edu.itba.paw.services.UserService;
@@ -74,7 +69,7 @@ public class UsersController {
         }
 
         if (search.isBlank()) {
-            final Pagination<User> users = switch (role) {
+            final var users = switch (role) {
                 case "blocked" -> us.getAllBlockedUsersPaginated(page.getStart(), page.getLimit());
                 default -> us.getAllUsersPaginated(page.getStart(), page.getLimit());
             };
@@ -90,7 +85,7 @@ public class UsersController {
     @Path("/{username}")
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response get(@PathParam("username") String username) {
-        final User user = us.findByUsername(username);
+        final var user = us.findByUsername(username);
 
         if (user == null) {
             throw new NotFoundException("User");
@@ -104,10 +99,10 @@ public class UsersController {
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response create(@BeanParam @Valid UserDto form) {
-        final User user = us.create(form.getEmail(), form.getPassword(),
+        final var user = us.create(form.getEmail(), form.getPassword(),
                 Languages.Type.fromLanguageCode(form.getLanguage()).get());
 
-        final URI uri = uriInfo.getAbsolutePathBuilder().path(user.getId().toString()).build();
+        final var uri = uriInfo.getAbsolutePathBuilder().path(user.getId().toString()).build();
         return Response.created(uri).entity(new JsonUserDto(user, uriInfo)).build();
     }
 
@@ -115,13 +110,13 @@ public class UsersController {
     @Path("/{username}")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     public Response validate(@PathParam("username") String username, @BeanParam @Valid ValidationDto form) {
-        final EmailValidation ev = evs.findByToken(form.getToken());
+        final var ev = evs.findByToken(form.getToken());
 
         if (ev == null) {
             throw new NotFoundException("Token");
         }
 
-        final User user = ev.getUser();
+        final var user = ev.getUser();
 
         if (!username.equals(user.getUsername())) {
             throw new NotFoundException("Token");
@@ -129,7 +124,7 @@ public class UsersController {
 
         us.verifyUser(user);
 
-        final JwtTokenUtil.Create tokens = jwt.create(user);
+        final var tokens = jwt.create(user);
         return Response.noContent()
                 .header(Globals.SESSION_TOKEN_HEADER, tokens.session())
                 .header(Globals.REFRESH_TOKEN_HEADER, tokens.refresh())
@@ -140,7 +135,7 @@ public class UsersController {
     @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     public Response update(@BeanParam @Valid UserSettingsDto form) {
-        final User user = us.getCurrentUser();
+        final var user = us.getCurrentUser();
 
         if (user == null) {
             throw new NotFoundException("User");
@@ -164,7 +159,7 @@ public class UsersController {
     public Response roles(
             @PathParam("username") String username,
             @BeanParam @Valid final RoleDto form) {
-        final User user = us.findByUsername(username);
+        final var user = us.findByUsername(username);
 
         if (user == null) {
             throw new NotFoundException("User");
