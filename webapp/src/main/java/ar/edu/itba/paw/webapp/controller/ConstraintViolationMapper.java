@@ -16,9 +16,9 @@ public class ConstraintViolationMapper implements ExceptionMapper<ConstraintViol
     public Response toResponse(ConstraintViolationException e) {
         log.error("Validation error", e);
 
-        StringBuilder msg = new StringBuilder();
+        final var msg = new StringBuilder();
         e.getConstraintViolations().forEach(v -> {
-            String variable = "Unknown";
+            var variable = "Unknown";
             for (Path.Node name : v.getPropertyPath()) {
                 // Skip the class path, if any
                 variable = name.getName();

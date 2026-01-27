@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import java.net.URI;
 import java.util.List;
 
 import javax.validation.Valid;
@@ -26,11 +25,9 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.Tag;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
+import ar.edu.itba.paw.services.CommunityService;
 import ar.edu.itba.paw.services.TagService;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
@@ -53,6 +50,9 @@ public class UserThreadsController {
     private UserAnswerService as;
 
     @Autowired
+    private CommunityService cs;
+
+    @Autowired
     private UserService us;
 
     @Autowired
@@ -69,14 +69,31 @@ public class UserThreadsController {
             @DefaultValue("") @QueryParam("search") String search,
             @QueryParam("filter") List<String> tl,
             @QueryParam("user") final String username,
+            @QueryParam("community") final String communityName,
             @DefaultValue("_") @QueryParam("order") final String order) {
         final Pagination<UserThread> threads;
 
-        final List<Tag> tags = tas.getTags(tl);
+        final var tags = tas.getTags(tl);
 
-        if (search.isEmpty() && tags.isEmpty()) {
+        if (communityName != null) {
+            final var community = cs.findByName(communityName);
+
+            if (community == null) {
+                throw new NotFoundException("Community");
+            }
+
+            threads = switch (order) {
+                case "newer" -> ts.getByCommunityPaginatedCreatedAtDesc(page.getStart(), page.getLimit(), community);
+                case "older" -> ts.getByCommunityPaginatedCreatedAtAsc(page.getStart(), page.getLimit(), community);
+                case "most_answers" ->
+                    ts.getByCommunityPaginatedAnswerCountDesc(page.getStart(), page.getLimit(), community);
+                case "least_answers" ->
+                    ts.getByCommunityPaginatedAnswerCountAsc(page.getStart(), page.getLimit(), community);
+                default -> ts.getByCommunityPaginatedTrending(page.getStart(), page.getLimit(), community);
+            };
+        } else if (search.isEmpty() && tags.isEmpty()) {
             if (username != null) {
-                final User user = us.findByUsername(username);
+                final var user = us.findByUsername(username);
 
                 if (user == null) {
                     throw new NotFoundException("User");
@@ -105,7 +122,7 @@ public class UserThreadsController {
         } else if (search.isEmpty()) {
             threads = ts.findByTagsPaginatedCreatedAtDesc(tags, page.getStart(), page.getLimit());
         } else {
-            final List<UserThread> results = tags.isEmpty()
+            final var results = tags.isEmpty()
                     ? ts.searchByText(search, false)
                     : ts.searchByTextAndTags(search, tags, false);
 
@@ -119,14 +136,14 @@ public class UserThreadsController {
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response get(@Context Request req, @PathParam("id") final long id) {
-        final UserThread thread = ts.findById(id);
+        final var thread = ts.findById(id);
 
         if (thread == null || thread.isHidden()) {
             throw new NotFoundException("Thread");
         }
 
-        final EntityTag tag = new EntityTag(String.valueOf(thread.getVersion()));
-        final Response.ResponseBuilder res = req.evaluatePreconditions(tag);
+        final var tag = new EntityTag(String.valueOf(thread.getVersion()));
+        final var res = req.evaluatePreconditions(tag);
 
         if (res != null) {
             return res.cacheControl(new Cache().hour()).build();
@@ -143,7 +160,7 @@ public class UserThreadsController {
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response create(@BeanParam @Valid final UserThreadDto form) {
-        final UserThread thread = ts.create(
+        final var thread = ts.create(
                 us.getCurrentUser(),
                 form.getTitle(),
                 form.getBody(),
@@ -151,7 +168,7 @@ public class UserThreadsController {
                 List.of(),
                 form.getCommunity());
 
-        final URI uri = uriInfo.getAbsolutePathBuilder().path(thread.getId().toString()).build();
+        final var uri = uriInfo.getAbsolutePathBuilder().path(thread.getId().toString()).build();
         return Response.created(uri).entity(new JsonUserThreadDto(thread, uriInfo)).build();
     }
 
@@ -161,14 +178,14 @@ public class UserThreadsController {
     public Response update(
             @PathParam("id") final long id,
             @BeanParam @Valid final UserThreadSettingsDto form) {
-        final UserThread thread = ts.findById(id);
+        final var thread = ts.findById(id);
 
         if (thread == null) {
             throw new NotFoundException("Thread");
         }
 
         if (form.getCorrect() != null) {
-            final UserAnswer answer = as.findById(form.getCorrect());
+            final var answer = as.findById(form.getCorrect());
 
             if (answer == null) {
                 throw new NotFoundException("Answer");
@@ -191,7 +208,7 @@ public class UserThreadsController {
     @DELETE
     @Path("/{id}")
     public Response delete(@PathParam("id") final long id) {
-        final UserThread thread = ts.findById(id);
+        final var thread = ts.findById(id);
 
         if (thread == null) {
             throw new NotFoundException("Thread");
@@ -206,7 +223,7 @@ public class UserThreadsController {
     @Path("/{id}/metadata")
     @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response meta(@PathParam("id") final long id) {
-        final UserThread thread = ts.findById(id);
+        final var thread = ts.findById(id);
 
         if (thread == null) {
             throw new NotFoundException("Thread");
