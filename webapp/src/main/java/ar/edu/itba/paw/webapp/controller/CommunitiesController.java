@@ -81,7 +81,7 @@ public class CommunitiesController {
 
         final var uri = uriInfo.getAbsolutePathBuilder().path(community.getCommunity()).build();
 
-        return Response.created(uri).build();
+        return Response.created(uri).entity(new JsonCommunityDto(community, uriInfo)).build();
     }
 
     @DELETE
