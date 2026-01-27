@@ -55,9 +55,9 @@
 	</div>
 
 	<div class="flex w-full flex-col gap-4 *:h-fit">
-		{@render inception('thread', thread.id)}
-		{#snippet inception(parent: 'thread' | 'answer', id: number, depth: number = 1)}
-			<Pagination href="/api/answers/" params={{ [parent]: id }}>
+		{@render inception(thread)}
+		{#snippet inception(parent: API.Thread | API.Answer, depth: number = 1)}
+			<Pagination href={parent.answers}>
 				{#snippet loading()}
 					{#each { length: 5 }}
 						<Answer />
@@ -110,7 +110,7 @@
 						</div>
 
 						{#if show_more[answer.id]}
-							{@render inception('answer', answer.id, depth + 1)}
+							{@render inception(answer, depth + 1)}
 						{/if}
 					</div>
 					<!-- <Toast message={error.message} --bg-color="red" --color="black" /> -->

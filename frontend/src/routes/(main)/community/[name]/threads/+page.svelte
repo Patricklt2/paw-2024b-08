@@ -44,20 +44,18 @@
 		</fieldset>
 	</div>
 	<div class="flex w-3/5 flex-col gap-4 *:h-auto">
-		{#key order}
-			<Pagination href="/api/communities/{data.community.name}/threads" {order} preserved>
-				{#snippet loading()}
-					{#each { length: 5 }}
-						<Thread preview />
-					{/each}
-				{/snippet}
+		<Pagination href={data.community.threads} params={{ order }} preserved>
+			{#snippet loading()}
+				{#each { length: 5 }}
+					<Thread preview />
+				{/each}
+			{/snippet}
 
-				{#snippet children(thread: API.Thread)}
-					<Thread {thread} preview />
-					<!-- <Toast message={error.message} --bg-color="red" --color="black" /> -->
-				{/snippet}
-			</Pagination>
-		{/key}
+			{#snippet children(thread: API.Thread)}
+				<Thread {thread} preview />
+				<!-- <Toast message={error.message} --bg-color="red" --color="black" /> -->
+			{/snippet}
+		</Pagination>
 	</div>
 	<div class="flex h-fit w-1/5 flex-col items-center gap-4 px-8">
 		<a

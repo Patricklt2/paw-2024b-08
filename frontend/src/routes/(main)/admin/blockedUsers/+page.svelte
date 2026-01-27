@@ -9,21 +9,17 @@
 
 	import * as m from '$lib/paraglide/messages.js';
 
-	async function toggleBlock(user: API.FullUser) {
-		const blocked = user.roles.includes('BLOCKED');
+	async function toggleBlock(user: API.User) {
+		const blocked = user.blocked;
 
 		const role = new FormData();
 		role.append('role', blocked ? 'unblock' : 'block');
 
 		try {
 			await patch(`/api/users/${user.email.split('@')[0]}`, role);
+			user.blocked = !blocked;
 
-			return {
-				...user,
-				roles: (blocked
-					? user.roles.filter((role) => role !== 'BLOCKED')
-					: [...user.roles, 'BLOCKED']) satisfies API.Roles[]
-			};
+			return user;
 		} catch (e) {
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
@@ -40,7 +36,7 @@
 		<h1 class="text-2xl font-bold text-black">{m.admin_blocked_U()}</h1>
 	</div>
 	<div class="flex size-full flex-col gap-y-1 p-4">
-		<Pagination href="/api/users/" limit={15} filter={['blocked']} auth preserved>
+		<Pagination href="/api/users/" params={{ filter: 'blocked' }} auth preserved>
 			{#snippet loading()}
 				{#each { length: 5 }}
 					<UserBox position="right" />
@@ -48,7 +44,7 @@
 				{/each}
 			{/snippet}
 
-			{#snippet children(user: API.FullUser)}
+			{#snippet children(user: API.User)}
 				<div class="panel-items grid">
 					<UserBox {user} position="right" subtitle="{m.admin_rank()}: {user.rank.toString()}" />
 					<div

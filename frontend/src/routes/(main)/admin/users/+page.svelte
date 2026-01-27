@@ -4,28 +4,22 @@
 	import UserBox from '$lib/components/UserBox.svelte';
 	import Pagination from '$lib/components/Pagination.svelte';
 
-	import { base } from '$app/paths';
 	import { fail } from '@sveltejs/kit';
 	import { ApiError, patch } from '$lib/modules/api.svelte';
 	import { form, onsubmit } from './form.svelte';
 
 	import * as m from '$lib/paraglide/messages.js';
 
-	async function toggleBlock(user: API.FullUser) {
-		const blocked = user.roles.includes('BLOCKED');
+	async function toggleBlock(user: API.User) {
+		const blocked = user.blocked;
 
 		const role = new FormData();
 		role.append('role', blocked ? 'unblock' : 'block');
 
 		try {
 			await patch(`/api/users/${user.email.split('@')[0]}`, role);
-
-			return {
-				...user,
-				roles: (blocked
-					? user.roles.filter((role) => role !== 'BLOCKED')
-					: [...user.roles, 'BLOCKED']) satisfies API.Roles[]
-			};
+			user.blocked = !blocked;
+			return user;
 		} catch (e) {
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
@@ -34,21 +28,16 @@
 		}
 	}
 
-	async function toggleAdmin(user: API.FullUser) {
-		const admin = user.roles.includes('ADMIN');
+	async function toggleAdmin(user: API.User) {
+		const admin = user.admin;
 
 		const role = new FormData();
 		role.append('role', admin ? 'unadmin' : 'admin');
 
 		try {
 			await patch(`/api/users/${user.email.split('@')[0]}`, role);
-
-			return {
-				...user,
-				roles: (admin
-					? user.roles.filter((role) => role !== 'ADMIN')
-					: [...user.roles, 'ADMIN']) satisfies API.Roles[]
-			};
+			user.admin = !admin;
+			return user;
 		} catch (e) {
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
@@ -93,11 +82,11 @@
 					<div class="panel-items grid">
 						<UserBox {user} position="right" subtitle="{m.admin_rank()}: {user.rank.toString()}" />
 						<div class="relative flex w-full items-center justify-center *:font-bold">
-							{#if user.roles.includes('BLOCKED')}
+							{#if user.blocked}
 								<h1 class="text-md absolute left-0 text-red-700">{m.admin_status_blocked()}</h1>
 							{/if}
 
-							{#if user.roles.includes('ADMIN')}
+							{#if user.admin}
 								<div
 									class="absolute left-1/2 flex -translate-x-1/2 transform items-center justify-center gap-x-2 text-lg text-slate-900"
 								>
@@ -125,24 +114,20 @@
 							<button
 								type="button"
 								onclick={() => toggleBlock(user)}
-								class={user.roles.includes('BLOCKED')
+								class={user.blocked
 									? 'bg-green-600 hover:bg-green-700'
 									: 'bg-red-700 hover:bg-red-800'}
 							>
-								{user.roles.includes('BLOCKED')
-									? `${m.admin_unblock_button()}`
-									: `${m.admin_block_button()}`}
+								{user.blocked ? `${m.admin_unblock_button()}` : `${m.admin_block_button()}`}
 							</button>
 							<button
 								type="button"
 								onclick={() => toggleAdmin(user)}
-								class={user.roles.includes('ADMIN')
+								class={user.admin
 									? 'bg-amber-600 hover:bg-amber-700'
 									: 'bg-blue-600 hover:bg-blue-700'}
 							>
-								{user.roles.includes('ADMIN')
-									? `${m.admin_unadmin_button()}`
-									: `${m.admin_admin_button()}`}
+								{user.admin ? `${m.admin_unadmin_button()}` : `${m.admin_admin_button()}`}
 							</button>
 						</div>
 					</div>
@@ -151,7 +136,7 @@
 					<h1>{m.admin_no_users()}</h1>
 				{/each}
 			{:else}
-				<Pagination href="/api/users/" limit={15} auth preserved>
+				<Pagination href="/api/users/" auth preserved>
 					{#snippet loading()}
 						{#each { length: 5 }}
 							<UserBox position="right" />
@@ -159,7 +144,7 @@
 						{/each}
 					{/snippet}
 
-					{#snippet children(user: API.FullUser)}
+					{#snippet children(user: API.User)}
 						<div class="panel-items grid">
 							<UserBox
 								{user}
@@ -167,11 +152,11 @@
 								subtitle="{m.admin_rank()}: {user.rank.toString()}"
 							/>
 							<div class="relative flex w-full items-center justify-center *:font-bold">
-								{#if user.roles.includes('BLOCKED')}
+								{#if user.blocked}
 									<h1 class="text-md absolute left-0 text-red-700">{m.admin_status_blocked()}</h1>
 								{/if}
 
-								{#if user.roles.includes('ADMIN')}
+								{#if user.admin}
 									<div
 										class="absolute left-1/2 flex -translate-x-1/2 transform items-center justify-center gap-x-2 text-lg text-slate-900"
 									>
@@ -199,24 +184,20 @@
 								<button
 									type="button"
 									onclick={() => toggleBlock(user)}
-									class={user.roles.includes('BLOCKED')
+									class={user.blocked
 										? 'bg-green-600 hover:bg-green-700'
 										: 'bg-red-700 hover:bg-red-800'}
 								>
-									{user.roles.includes('BLOCKED')
-										? `${m.admin_unblock_button()}`
-										: `${m.admin_block_button()}`}
+									{user.blocked ? `${m.admin_unblock_button()}` : `${m.admin_block_button()}`}
 								</button>
 								<button
 									type="button"
 									onclick={() => toggleAdmin(user)}
-									class={user.roles.includes('ADMIN')
+									class={user.admin
 										? 'bg-amber-600 hover:bg-amber-700'
 										: 'bg-blue-600 hover:bg-blue-700'}
 								>
-									{user.roles.includes('ADMIN')
-										? `${m.admin_unadmin_button()}`
-										: `${m.admin_admin_button()}`}
+									{user.admin ? `${m.admin_unadmin_button()}` : `${m.admin_admin_button()}`}
 								</button>
 							</div>
 						</div>

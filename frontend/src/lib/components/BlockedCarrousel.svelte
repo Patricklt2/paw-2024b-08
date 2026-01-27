@@ -14,12 +14,7 @@
 </script>
 
 <div class="mb-3 flex h-full w-full flex-col gap-y-2 pl-6">
-	<Pagination
-		href={`/api/reports/${contentType}` as API.ResourceLink}
-		status="approved"
-		auth
-		preserved
-	>
+	<Pagination href="/api/reports/{contentType}" params={{ status: 'approved' }} auth preserved>
 		{#snippet loading()}
 			{#each { length: 5 }}
 				<h1>{m.loading()}</h1>

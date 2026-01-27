@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
-	import type { ResourceLink, Paginated } from '$lib/types/api';
-	import { onMount, type Snippet } from 'svelte';
+	import type { Paginated } from '$lib/types/api';
+	import { onMount, untrack, type Snippet } from 'svelte';
 
 	import { request } from '$lib/modules/api.svelte';
 	import { resolve } from '$app/paths';
@@ -9,41 +9,18 @@
 	import { preserve, restore } from '$lib/modules/statefull.svelte';
 
 	import * as m from '$lib/paraglide/messages';
+	import { SvelteURL } from 'svelte/reactivity';
 
 	interface Props {
 		/**
 		 * The URL to the first page of the paginated resources.
 		 * @note origin and base must not be included.
 		 */
-		href: ResourceLink;
-		/**
-		 * The start param.
-		 */
-		start?: number;
-		/**
-		 * The limit param.
-		 */
-		limit?: number;
-		/**
-		 * The order param.
-		 */
-		order?: string;
-		/**
-		 * The search param.
-		 */
-		search?: string;
-		/**
-		 * The status param.
-		 */
-		status?: string;
-		/**
-		 * The filter param.
-		 */
-		filter?: string[];
+		href: `/${string}`;
 		/**
 		 * Custom parameters to append to the URL.
 		 */
-		params?: Record<string, string | number>;
+		params?: Record<string, string | string[] | number | number[] | null | undefined>;
 		/**
 		 * Wether the user must be authenticated to fetch the resources.
 		 */
@@ -54,6 +31,8 @@
 		empty?: boolean;
 		/**
 		 * Wether to preserve the pagination state on back navigation.
+		 *
+		 * @note This variable is NOT reactive.
 		 */
 		preserved?: boolean;
 		/**
@@ -68,12 +47,6 @@
 
 	let {
 		href,
-		start = 0,
-		limit = 25,
-		order,
-		search,
-		status,
-		filter = [],
 		params = {},
 		auth = false,
 		empty = true,
@@ -82,6 +55,7 @@
 		loading
 	}: Props = $props();
 
+	let next: URL | undefined = $state();
 	let entries = $state([] as T[]);
 
 	let load = $state(true);
@@ -90,14 +64,50 @@
 
 	const req = $derived(!auth ? request : request.auth);
 
-	let next: string | undefined = PUBLIC_API_ORIGIN + resolve(`${href}?start=${start}&limit=${limit}`);
-	if (order) next += `&order=${order}`;
-	if (search) next += `&search=${search}`;
-	if (status) next += `&status=${status}`;
-	if (filter.length) next += `&filter=${filter.join('&filter=')}`;
-	for (const [key, value] of Object.entries(params)) {
-		next += `&${key}=${value}`;
-	}
+	let sentinel: HTMLElement | null = $state(null);
+	let observer: IntersectionObserver;
+
+	onMount(() => {
+		observer = new IntersectionObserver(
+			(entries) => {
+				if (entries[0].isIntersecting) get();
+			},
+			{
+				root: null,
+				rootMargin: '100px',
+				threshold: 1.0
+			}
+		);
+
+		return () => {
+			try {
+				observer.disconnect();
+			} catch {
+				console.warn('Pagination: failed to disconnect observer on unmount');
+			}
+		};
+	});
+
+	// Reset state on href or params change
+	$effect(() => {
+		href;
+		params;
+
+		entries = [];
+
+		load = true;
+		done = false;
+		erro = false;
+
+		next = new SvelteURL(href.startsWith('http') ? href : PUBLIC_API_ORIGIN + resolve(href));
+		for (const [key, values] of Object.entries(params)) {
+			if (!values) continue;
+			[values].flat().forEach((v) => untrack(() => next?.searchParams.set(key, v.toString())));
+		}
+
+		observer.disconnect();
+		if (sentinel) observer.observe(sentinel!);
+	});
 
 	async function get() {
 		if (!next) return;
@@ -111,8 +121,7 @@
 		load = true;
 
 		try {
-			const response = await req<Paginated<T>>(url as ResourceLink);
-
+			const response = await req<Paginated<T>>(url);
 			entries.push(...response.results);
 			next = response._links?.next;
 		} catch (e) {
@@ -129,33 +138,17 @@
 		}
 	}
 
-	let sentinel: HTMLElement | null = $state(null);
-	let observer: IntersectionObserver;
-	onMount(() => {
-		observer = new IntersectionObserver(
-			(entries) => {
-				if (entries[0].isIntersecting) get();
-			},
-			{
-				root: null,
-				rootMargin: '100px',
-				threshold: 1.0
-			}
-		);
-
-		observer.observe(sentinel!);
-	});
-
 	let scrollY: number = $state(0);
 
 	type State = {
-		next: string | undefined;
+		next: URL | undefined;
 		load: boolean;
 		done: boolean;
 		entries: T[];
 		scrollY: number;
 	};
 
+	// svelte-ignore state_referenced_locally
 	if (preserved) {
 		beforeNavigate(({ from, to }) => {
 			preserve(from, to, {
@@ -199,9 +192,7 @@
 	{/if}
 {/each}
 
-{#if !done}
-	<div bind:this={sentinel} class="h-0.5" data-testid="done-test"></div>
-{/if}
+<div bind:this={sentinel} class={{ 'h-0.5': !done }} data-testid="done-test"></div>
 
 {#if load}
 	{@render loading()}

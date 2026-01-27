@@ -67,21 +67,17 @@
 	</div>
 	<div class="flex w-full flex-col items-center gap-6">
 		{#if search?.length || filter.length}
-			{#key filter}
-				{#key search}
-					<Pagination href="/api/threads/" {filter} {search} preserved>
-						{#snippet loading()}
-							{#each { length: 5 }}
-								<Thread preview />
-							{/each}
-						{/snippet}
+			<Pagination href="/api/threads/" params={{ filter, search }} preserved>
+				{#snippet loading()}
+					{#each { length: 5 }}
+						<Thread preview />
+					{/each}
+				{/snippet}
 
-						{#snippet children(thread: API.Thread)}
-							<Thread {thread} preview />
-						{/snippet}
-					</Pagination>
-				{/key}
-			{/key}
+				{#snippet children(thread: API.Thread)}
+					<Thread {thread} preview />
+				{/snippet}
+			</Pagination>
 		{:else}
 			<h3 class="font-bold">{m.search_something()}</h3>
 		{/if}

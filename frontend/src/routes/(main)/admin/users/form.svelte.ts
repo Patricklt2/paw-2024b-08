@@ -1,13 +1,15 @@
-import { ApiError, request } from '$lib/modules/api.svelte';
+import type { User } from '$lib/types/api';
+
 import forms from '$lib/modules/forms.svelte';
-import type { FullUser } from '$lib/types/api';
+import { ApiError, request } from '$lib/modules/api.svelte';
+
 import { fail } from '@sveltejs/kit';
 
 async function handler(form: FormData) {
 	const name = form.get('name');
 
 	try {
-		const users = await request.auth<FullUser[]>(`/api/users/?search=${name}`);
+		const users = await request.auth<User[]>(`/api/users/?search=${name}`);
 		return { users, name };
 	} catch (e) {
 		if (e instanceof ApiError) {

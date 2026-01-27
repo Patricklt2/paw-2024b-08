@@ -18,8 +18,8 @@ export type ResourceLink<
 
 export type Paginated<T> = {
 	_links?: {
-		prev?: string;
-		next?: string;
+		prev?: URL;
+		next?: URL;
 	};
 	results: T[];
 };
@@ -29,24 +29,28 @@ export type Session = {
 	refresh: string;
 };
 
-export type User = {
+export type Entity<T extends Resources> = {
+	self: ResourceLink<T>;
+};
+
+export type User = Entity<'users'> & {
 	email: string;
 	language: Languages;
 	rank: number;
+	admin: boolean;
+	blocked: boolean;
 	image: ResourceLink<'images'>;
+	threads: ResourceLink<'threads'>;
 };
 
-export type FullUser = User & {
-	roles: Roles[];
-};
-
-export type Thread = {
+export type Thread = Entity<'threads'> & {
 	id: number;
 	title: string;
 	body: string;
 	created_at: string;
 	meta: ResourceLink<'threads', `${Thread['id']}/metadata`>;
 	user: ResourceLink<'users'>;
+	answers: ResourceLink<'answers'>;
 	community?: ResourceLink<'communities'>;
 	correct?: ResourceLink<'answers'>;
 	images: ResourceLink<'images'>[];
@@ -58,13 +62,14 @@ export type ThreadMetadata = {
 	closed: boolean;
 };
 
-export type Answer = {
+export type Answer = Entity<'answers'> & {
 	id: number;
 	body: string;
 	created_at: string;
 	meta: ResourceLink<'answers', `${Answer['id']}/metadata`>;
 	user: ResourceLink<'users'>;
 	parent: ResourceLink<'threads'>;
+	answers: ResourceLink<'answers'>;
 	images: ResourceLink<'images'>[];
 };
 
@@ -73,7 +78,7 @@ export type AnswerMetadata = {
 	answers: number;
 };
 
-export type Article = {
+export type Article = Entity<'answers'> & {
 	id: number;
 	title: string;
 	body: string;
@@ -84,13 +89,15 @@ export type Article = {
 	tags: string[];
 };
 
-export type Community = {
+export type Community = Entity<'communities'> & {
 	name: string;
 	description: string;
 	tags: string[];
 	meta: ResourceLink<'communities', `${Community['name']}/metadata`>;
-	image: ResourceLink<'images'>;
 	admin: ResourceLink<'users'>;
+	image: ResourceLink<'images'>;
+	threads: ResourceLink<'threads'>;
+	articles: ResourceLink<'articles'>;
 };
 
 export type CommunityMetadata = {
@@ -99,7 +106,7 @@ export type CommunityMetadata = {
 	articles: number;
 };
 
-export type Report = {
+export type Report = Entity<'reports'> & {
 	id: number;
 	type: 'threads' | 'answers' | 'articles';
 	status: 'open' | 'approved' | 'rejected';
