@@ -7,10 +7,8 @@ import java.util.Map;
 
 import javax.mail.MessagingException;
 
-import org.commonmark.node.Node;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
-import org.owasp.html.PolicyFactory;
 import org.owasp.html.Sanitizers;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -222,14 +220,14 @@ public class EmailServiceImpl implements EmailService {
     }
 
     // Ngl, I can't think of any better place to write this
-    private static String markdownToSafeHtml(String md) {
-        Parser parser = Parser.builder().build();
-        Node document = parser.parse(md);
+    private static String markdownToSafeHtml(final String md) {
+        final var parser = Parser.builder().build();
+        final var document = parser.parse(md);
 
-        HtmlRenderer renderer = HtmlRenderer.builder().build();
-        String unsafeHtml = renderer.render(document);
+        final var renderer = HtmlRenderer.builder().build();
+        final var unsafeHtml = renderer.render(document);
 
-        PolicyFactory policy = Sanitizers.BLOCKS
+        final var policy = Sanitizers.BLOCKS
                 .and(Sanitizers.FORMATTING)
                 .and(Sanitizers.LINKS)
                 .and(Sanitizers.IMAGES);
