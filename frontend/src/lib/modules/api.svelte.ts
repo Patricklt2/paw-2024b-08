@@ -1,4 +1,4 @@
-import type { FullUser, ResourceLink, Resources, Roles, Session, User } from '$lib/types/api';
+import type { Paginated, ResourceLink, Resources, Roles, Session, User } from '$lib/types/api';
 
 import { resolve } from '$app/paths';
 import { browser } from '$app/environment';
@@ -33,15 +33,19 @@ export class ApiError extends Error {
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails
  */
-export async function send(path: string, options?: RequestInit, fetch = window.fetch) {
+export async function send(path: string | URL, options?: RequestInit, fetch = window.fetch) {
 	let url;
-	try {
-		// Check if the path is a valid URL
-		url = new SvelteURL(path);
-	} catch (e) {
-		if (!(e instanceof TypeError)) throw e;
-		// Assume it's a relative path (/api/...)
-		url = new SvelteURL(resolve(path as `/${string}`), PUBLIC_API_ORIGIN);
+	if (path instanceof URL) {
+		url = path;
+	} else {
+		try {
+			// Check if the path is a valid URL
+			url = new SvelteURL(path);
+		} catch (e) {
+			if (!(e instanceof TypeError)) throw e;
+			// Assume it's a relative path (/api/...)
+			url = new SvelteURL(resolve(path as `/${string}`), PUBLIC_API_ORIGIN);
+		}
 	}
 
 	console.log('API request:', url.href, options);
@@ -67,7 +71,7 @@ export async function send(path: string, options?: RequestInit, fetch = window.f
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails
  */
-send.auth = async function (path: string, options?: RequestInit, fetch = window.fetch) {
+send.auth = async function (path: string | URL, options?: RequestInit, fetch = window.fetch) {
 	if (!expiration || expiration < new Date()) {
 		await login(undefined, fetch);
 	}
@@ -242,13 +246,16 @@ async function parsed(response: Awaited<ReturnType<typeof send>>) {
 	const links = LinkHeader.parse(response.headers.get('Link') ?? '');
 	console.log('API links:', links.rel('next'));
 
+	const prev = links.rel('prev')[0]?.uri;
+	const next = links.rel('next')[0]?.uri;
+
 	return {
 		results,
 		_links: {
-			prev: links.rel('prev')[0]?.uri,
-			next: links.rel('next')[0]?.uri
+			prev: prev ? new SvelteURL(prev) : undefined,
+			next: next ? new SvelteURL(next) : undefined
 		}
-	};
+	} as Paginated<unknown>;
 }
 
 /**
@@ -266,7 +273,10 @@ async function parsed(response: Awaited<ReturnType<typeof send>>) {
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails
  */
-export async function request<Resource = unknown>(path: ResourceLink | null, fetch = window.fetch) {
+export async function request<Resource = unknown>(
+	path: ResourceLink | URL | null,
+	fetch = window.fetch
+) {
 	if (path === null) return new Promise<Resource>(() => {});
 
 	const response = await send(path, undefined, fetch);
@@ -289,7 +299,7 @@ export async function request<Resource = unknown>(path: ResourceLink | null, fet
  * @throws An {@link ApiError} if the request fails
  */
 request.auth = async function <Resource = unknown>(
-	path: ResourceLink | null,
+	path: ResourceLink | URL | null,
 	fetch = window.fetch
 ) {
 	if (path === null) return new Promise<Resource>(() => {});
@@ -318,7 +328,10 @@ export async function create<R>(type: Resources, payload: FormData, fetch = wind
 		fetch
 	);
 
-	return [await response.json(), response.headers.get('Location')!] as [R, ResourceLink];
+	return [
+		response.headers.get('Content-Length') !== '0' ? await response.json() : null,
+		response.headers.get('Location')!
+	] as [R, ResourceLink]; // TODO: handle null response
 }
 
 /**
@@ -349,7 +362,7 @@ export async function upload(file: File) {
  * @throws An {@link ApiError} if the request fails
  * @returns The location of the updated resource
  */
-export async function put(resource: ResourceLink, fetch = window.fetch) {
+export async function put(resource: ResourceLink | URL, fetch = window.fetch) {
 	const response = await send.auth(resource, { method: 'PUT' }, fetch);
 	return response.headers.get('Location');
 }
@@ -361,7 +374,11 @@ export async function put(resource: ResourceLink, fetch = window.fetch) {
  * @param payload The data to send to the API
  * @param fetch The fetch function to use
  */
-export async function patch(resource: ResourceLink, payload?: FormData, fetch = window.fetch) {
+export async function patch(
+	resource: ResourceLink | URL,
+	payload?: FormData,
+	fetch = window.fetch
+) {
 	await send.auth(
 		resource,
 		{
@@ -380,7 +397,7 @@ export async function patch(resource: ResourceLink, payload?: FormData, fetch = 
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails
  */
-export async function del(resource: ResourceLink, fetch = window.fetch) {
+export async function del(resource: ResourceLink | URL, fetch = window.fetch) {
 	await send.auth(resource, { method: 'DELETE' }, fetch);
 }
 
@@ -391,7 +408,7 @@ export async function del(resource: ResourceLink, fetch = window.fetch) {
  * @param fetch The fetch function to use
  * @returns True if the resource exists for the current user, false otherwise
  */
-export async function exists(resource: ResourceLink, fetch = window.fetch) {
+export async function exists(resource: ResourceLink | URL, fetch = window.fetch) {
 	try {
 		await send.auth(resource, undefined, fetch);
 		return true;
@@ -423,7 +440,7 @@ export async function current_user(fetch = window.fetch) {
 	return {
 		...user,
 		roles
-	} satisfies FullUser;
+	};
 }
 
 /**
