@@ -277,13 +277,12 @@ public class User implements Identified<Long> {
         return Objects.equals(id, other.getId()) &&
                 Objects.equals(email, other.getEmail()) &&
                 Objects.equals(imageId, other.getProfilePicture()) &&
-                Objects.equals(roles, other.getRoles()) &&
                 Objects.equals(language, other.getLanguage());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, email, profilePicture, roles, language);
+        return Objects.hash(id, email, profilePicture, language);
     }
 
     @Override

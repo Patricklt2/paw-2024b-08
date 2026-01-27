@@ -106,7 +106,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
 
         log.debug("Setting authentication");
         final var authentication = new UsernamePasswordAuthenticationToken(
-                parsed.user().getUsername(),
+                parsed.user(),
                 parsed.user().getPassword(),
                 parsed.user().getAuthorities());
         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
