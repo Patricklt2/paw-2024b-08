@@ -23,13 +23,15 @@ public class JsonCommunityDto {
     private URI meta;
     private URI admin;
     private URI image;
+    private URI threads;
+    private URI articles;
     private URI self;
 
     public JsonCommunityDto(final Community community, final UriInfo uri) {
         this.name = community.getCommunity();
         this.description = community.getDescription();
         this.tags = community.getTags().stream().map(Tag::getTag).toList();
-        this.meta = uri.getBaseUriBuilder().path("communities").path(community.getCommunity()).path("metadata").build();
+        this.meta = uri.getBaseUriBuilder().path("communities").path(this.name).path("metadata").build();
         this.admin = uri.getBaseUriBuilder().path("users").path(community.getCreator().getUsername()).build();
 
         if (community.getCommunityPicture() != null) {
@@ -39,7 +41,9 @@ public class JsonCommunityDto {
                     .build();
         }
 
-        this.self = uri.getBaseUriBuilder().path("communities").path(community.getCommunity()).build();
+        this.threads = uri.getBaseUriBuilder().path("threads").queryParam("community", this.name).build();
+        this.articles = uri.getBaseUriBuilder().path("articles").queryParam("community", this.name).build();
+        this.self = uri.getBaseUriBuilder().path("communities").path(this.name).build();
     }
 
     public static JsonCommunityDto[] page(final Pagination<Community> pagination, final UriInfo uri) {

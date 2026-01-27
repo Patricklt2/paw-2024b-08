@@ -19,6 +19,7 @@ public class JsonUserDto {
     private String language;
     private long rank;
     private URI image;
+    private URI threads;
     private URI self;
 
     public JsonUserDto(final User user, final UriInfo uri) {
@@ -30,6 +31,7 @@ public class JsonUserDto {
             this.image = uri.getBaseUriBuilder().path("images").path(user.getProfilePicture().toString()).build();
         }
 
+        this.threads = uri.getBaseUriBuilder().path("answers").queryParam("user", user.getUsername()).build();
         this.self = uri.getBaseUriBuilder().path("users").path(user.getUsername()).build();
     }
 
