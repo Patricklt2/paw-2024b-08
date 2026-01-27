@@ -6,7 +6,7 @@
 	import Answer from '$lib/components/Answer.svelte';
 	import Pagination from '$lib/components/Pagination.svelte';
 
-	import {current_username, patch, request} from '$lib/modules/api.svelte';
+	import { current_username, patch, request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 
 	import * as m from '$lib/paraglide/messages.js';
@@ -71,10 +71,10 @@
 					>
 						<div class="w-full">
 							<Answer
-									{answer}
-									correct={thread.correct === answer.self}
-									owner={!!currentUser && thread.user.endsWith('/' + currentUser)}
-									oncorrect={markCorrect}
+								{answer}
+								correct={thread.correct === answer.self}
+								owner={!!currentUser && thread.user.endsWith('/' + currentUser)}
+								oncorrect={markCorrect}
 							/>
 						</div>
 

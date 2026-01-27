@@ -74,11 +74,7 @@
 </script>
 
 {#if showOptions}
-	<Options
-			resource="answers/{answer?.id}"
-			onDelete={remove}
-			close={() => (showOptions = false)}
-	/>
+	<Options resource="answers/{answer?.id}" onDelete={remove} close={() => (showOptions = false)} />
 {/if}
 
 <div class="answer grid size-full gap-4 rounded-2xl bg-slate-200 p-4">

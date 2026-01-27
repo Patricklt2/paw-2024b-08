@@ -44,11 +44,7 @@
 </script>
 
 {#if showOptions}
-	<Options
-			resource="threads/{thread?.id}"
-			onDelete={remove}
-			close={() => (showOptions = false)}
-	/>
+	<Options resource="threads/{thread?.id}" onDelete={remove} close={() => (showOptions = false)} />
 {/if}
 
 {#if preview}

@@ -85,7 +85,7 @@
 				{/each}
 				<div class="flex h-full items-center">
 					<button
-						class="mt-5 flex h-14 w-14 cursor-pointer items-center justify-center rounded-lg inset-shadow-sm shadow-lg"
+						class="mt-5 flex h-14 w-14 cursor-pointer items-center justify-center rounded-lg shadow-lg inset-shadow-sm"
 						onclick={add}>+</button
 					>
 				</div>

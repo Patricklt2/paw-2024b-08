@@ -1,3 +1,7 @@
+# IDEs
+.vscode/
+.idea/
+
 # Package Managers
 package-lock.json
 pnpm-lock.yaml
@@ -7,3 +11,8 @@ bun.lockb
 
 # Miscellaneous
 /static/
+
+# Auto-generated translation files
+messages/*
+project.inlang/*
+!project.inlang/settings.json
