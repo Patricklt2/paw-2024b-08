@@ -29,7 +29,7 @@ public class JsonUserDto {
         this.email = user.getEmail();
         this.language = user.getLanguage().toString();
         this.rank = user.getPosition();
-        this.admin = user.isAdmin();
+        this.admin = user.isAdmin() || user.isRootAdmin();
         this.banned = user.isBlocked();
 
         if (user.getProfilePicture() != null) {
