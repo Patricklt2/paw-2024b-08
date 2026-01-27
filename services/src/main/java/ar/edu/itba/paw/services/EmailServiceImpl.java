@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.services;
 
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -199,7 +201,14 @@ public class EmailServiceImpl implements EmailService {
     }
 
     private String getVerificationUrl(final EmailValidation v) {
-        return String.format("%s/verify?token=%s&user=%s", baseurl, v.getToken(), v.getUser().getUsername());
+        var username = v.getUser().getUsername();
+        try {
+            username = URLEncoder.encode(v.getUser().getUsername(), "UTF-8");
+        } catch (UnsupportedEncodingException e) {
+            // If encoding fails, don't
+        }
+
+        return String.format("%s/verify?token=%s&user=%s", baseurl, v.getToken(), username);
     }
 
     private String getThreadUrl(final UserThread t) {
