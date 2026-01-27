@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.dto.input;
 
-import javax.validation.constraints.Min;
 import javax.validation.constraints.Size;
 
 import org.glassfish.jersey.media.multipart.FormDataParam;
@@ -13,7 +12,6 @@ public class UserSettingsDto {
     @FormDataParam("language")
     private String language;
 
-    @Min(0)
     @FormDataParam("image")
-    private Long image;
+    private String image;
 }

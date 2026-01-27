@@ -145,8 +145,10 @@ public class UsersController {
             us.setPreferredLanguage(user, form.getLanguage());
         }
 
-        if (form.getImage() != null) {
-            us.setUserPicture(user, form.getImage());
+        // TODO: ...
+        final var image_api_path = uriInfo.getBaseUriBuilder().path("images").build().toString();
+        if (form.getImage() != null && form.getImage().startsWith(image_api_path)) {
+            us.setUserPicture(user, Long.parseLong(form.getImage().substring(image_api_path.length() + 1)));
         }
 
         return Response.noContent().build();

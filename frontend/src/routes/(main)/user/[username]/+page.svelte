@@ -4,7 +4,7 @@
 	import UserBox from '$lib/components/UserBox.svelte';
 	import Toast from '$lib/components/Toast.svelte';
 
-	import { create, current_username, logout, patch } from '$lib/modules/api.svelte';
+	import { current_username, logout, patch, upload } from '$lib/modules/api.svelte';
 	import { changeLanguage } from '$lib/modules/i18n.svelte';
 	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
@@ -25,10 +25,10 @@
 
 		const form = new FormData(html);
 
-		let id: number;
+		let image: string | null;
 		try {
-			// Wow, I wasn't expecting this thing to work...
-			[{ id }] = await create<{ id: number }>('images', form);
+			image = await upload(form.get('image') as File);
+			if (!image) throw new Error('Upload failed');
 		} catch (e) {
 			console.error(e);
 			success = false;
@@ -36,10 +36,10 @@
 		}
 
 		const body = new FormData();
-		body.append('image', id.toString());
+		body.append('image', image);
 
 		try {
-			await patch(`/api/users/`, body);
+			await patch('/api/users/', body);
 			success = true;
 		} catch (e) {
 			console.error(e);
@@ -54,7 +54,7 @@
 		const form = new FormData(html);
 
 		try {
-			await patch(`/api/users/`, form);
+			await patch('/api/users/', form);
 			success = true;
 			changeLanguage(form.get('language') as 'es' | 'en');
 		} catch (e) {
