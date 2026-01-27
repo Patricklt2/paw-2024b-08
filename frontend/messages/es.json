@@ -154,6 +154,11 @@
 
 	"pagination_empty": "Esto está vacío, no hay nada para ver",
 
+	"options_title": "Opciones",
+	"options_report": "Reportar",
+	"options_delete": "Borrar",
+	"options_cancel": "Cancelar",
+
 	"errors_400": "No entendimos lo que dijiste",
 	"errors_401": "Parece que no estás logueado",
 	"errors_403": "No tenés permiso para hacer eso",

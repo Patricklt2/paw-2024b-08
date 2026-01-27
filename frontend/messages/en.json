@@ -154,6 +154,11 @@
 
 	"pagination_empty": "This is empty, there's nothing to see here",
 
+	"options_title": "Options",
+	"options_report": "Report",
+	"options_delete": "Delete",
+	"options_cancel": "Cancel",
+	
 	"errors_400": "We failed to understand what you said",
 	"errors_401": "Seems like you are not logged in",
 	"errors_403": "You are not allowed to do that",
