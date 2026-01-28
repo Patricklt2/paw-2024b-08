@@ -41,7 +41,7 @@
 					href="{base}/create/answer?{answer === undefined
 						? `thread=${thread.id}`
 						: `answer=${answer}`}"
-					class="w-fit cursor-pointer rounded-full bg-sky-800 px-4 py-2 font-bold text-white"
+					class="w-fit cursor-pointer rounded-full bg-sky-800 px-4 py-2 font-bold text-white hover:bg-sky-700"
 				>
 					{m.thread_reply()}
 				</a>
