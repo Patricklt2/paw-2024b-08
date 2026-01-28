@@ -37,6 +37,8 @@ import ar.edu.itba.paw.webapp.dto.input.ImageDto;
 @Component
 @Path("images")
 public class ImagesController {
+    private static final int DOWNSCALED_FACTOR = 4;
+
     @Autowired
     private ImageService imageService;
 
@@ -102,8 +104,8 @@ public class ImagesController {
     }
 
     private BufferedImage downscaleImage(final BufferedImage image) throws IOException {
-        final int w = image.getWidth() / 4;
-        final int h = image.getHeight() / 4;
+        final int w = image.getWidth() / DOWNSCALED_FACTOR;
+        final int h = image.getHeight() / DOWNSCALED_FACTOR;
 
         final java.awt.Image scaled = image.getScaledInstance(w, h, java.awt.Image.SCALE_SMOOTH);
         final BufferedImage resized = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
