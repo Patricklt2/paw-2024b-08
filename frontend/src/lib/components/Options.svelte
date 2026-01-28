@@ -23,7 +23,7 @@
 
 <div
 	class="fixed inset-0 z-100 flex h-screen w-screen
-		items-center justify-center bg-gray-900/60 backdrop-blur-sm"
+		items-center justify-center bg-gray-900/20 backdrop-blur-sm"
 	role="button"
 	tabindex="0"
 	onclick={(e) => {
@@ -49,8 +49,8 @@
 		<a
 			href="{base}/create/report/{resource}"
 			class="flex w-full items-center justify-center gap-2 rounded-xl
-				bg-blue-600 px-4 py-2.5 font-semibold text-white shadow-sm transition-all
-				hover:bg-blue-700 hover:shadow-md active:scale-95"
+				bg-sky-800 px-4 py-2.5 font-semibold text-white shadow-sm transition-all
+				hover:bg-sky-700 hover:shadow-md active:scale-95"
 			onclick={close}
 		>
 			{m.options_report() ?? 'Report'}
@@ -62,9 +62,9 @@
 					onDelete();
 					close();
 				}}
-				class="flex w-full items-center justify-center gap-2 rounded-xl bg-red-100 px-4
-					py-2.5 font-semibold text-red-700 shadow-sm transition-all hover:bg-red-200
-					hover:shadow-md active:scale-95"
+				class="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-800 px-4
+					py-2.5 font-semibold text-white shadow-sm transition-all hover:bg-sky-700
+					hover:shadow-md active:scale-95 cursor-pointer"
 			>
 				{m.options_delete() ?? 'Delete'}
 			</button>
@@ -72,7 +72,7 @@
 
 		<button
 			class="mt-2 w-full rounded-lg py-2 text-sm font-medium text-gray-500
-				hover:bg-gray-100 hover:text-gray-700"
+				hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
 			onclick={close}
 		>
 			{m.options_cancel() ?? 'Cancel'}
