@@ -1,5 +1,3 @@
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-nocheck
 // setup.test.ts
 import { beforeEach, vi } from 'vitest';
 import * as api from '$lib/modules/api.svelte.js';

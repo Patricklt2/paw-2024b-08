@@ -1,5 +1,3 @@
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-nocheck
 import * as API from '../../src/lib/types/api';
 
 export const mockReport: API.Report = {
