@@ -7,11 +7,12 @@ import { base } from '$app/paths';
 import '@testing-library/jest-dom/vitest';
 
 describe('OptionsMenu Component', () => {
-	const mockOnClick = vi.fn();
+	const mockClose = vi.fn();
+	const mockOnDelete = vi.fn();
 
 	test('renders menu with report option', () => {
 		render(Options, {
-			props: { resource: 'threads/123' }
+			props: { resource: 'threads/123', close: mockClose }
 		});
 
 		expect(screen.getByTestId('options-menu')).toBeInTheDocument();
@@ -23,7 +24,7 @@ describe('OptionsMenu Component', () => {
 
 	test('renders delete button when onclick prop provided', () => {
 		render(Options, {
-			props: { resource: 'threads/123', onclick: mockOnClick }
+			props: { resource: 'threads/123', close: mockClose }
 		});
 
 		expect(screen.getByTestId('options-delete')).toHaveTextContent('Borrar');
@@ -31,7 +32,7 @@ describe('OptionsMenu Component', () => {
 
 	test('does not render delete button without onclick prop', () => {
 		render(Options, {
-			props: { resource: 'threads/123' }
+			props: { resource: 'threads/123', close: mockClose }
 		});
 
 		expect(screen.queryByTestId('options-delete')).not.toBeInTheDocument();
@@ -39,19 +40,19 @@ describe('OptionsMenu Component', () => {
 
 	test('clicking delete button triggers onclick', async () => {
 		render(Options, {
-			props: { resource: 'threads/123', onclick: mockOnClick }
+			props: { resource: 'threads/123', close: mockClose, onDelete: mockOnDelete }
 		});
 
 		const deleteButton = screen.getByTestId('options-delete');
 		await fireEvent.click(deleteButton);
 
-		expect(mockOnClick).toHaveBeenCalledTimes(1);
+		expect(mockOnDelete).toHaveBeenCalledTimes(1);
 	});
 
 	//TODO needs the modal to be working first
 	test('clicking report triggers report', async () => {
 		render(Options, {
-			props: { resource: 'threads/123', onclick: mockOnClick }
+			props: { resource: 'threads/123', close: mockClose }
 		});
 
 		const reportButton = screen.getByTestId('options-report');
