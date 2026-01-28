@@ -93,7 +93,7 @@
 				stroke="currentColor"
 				class="size-8 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
 				data-testid="options-test"
-				onclick={() => (showOptions = true)}
+				onclick={(e) => {e.preventDefault(); e.stopPropagation(); showOptions = true}}
 			>
 				<path
 					stroke-linecap="round"

@@ -118,7 +118,7 @@
 				stroke-width="1.5"
 				stroke="currentColor"
 				class="size-8 cursor-pointer rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
-				onclick={() => (showOptions = true)}
+				onclick={(e) => {e.preventDefault(); e.stopPropagation(); showOptions = true}}
 				data-testid="test-options"
 			>
 				<path
