@@ -22,7 +22,7 @@ public class TagsController {
 
     @GET
     @Path("/")
-    @Produces("application/vnd.tags.list+json")
+    @Produces("application/vnd.tag.list+json")
     public Response tags(@DefaultValue("") @QueryParam("trending") String trending) {
         final var tags = (trending.isEmpty() ? ts.getAll() : ts.getTrending())
                 .stream().map(Tag::getTag).toArray(String[]::new);
