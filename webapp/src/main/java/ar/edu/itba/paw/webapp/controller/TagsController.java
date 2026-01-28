@@ -8,7 +8,6 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Response;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Tag;
@@ -23,7 +22,7 @@ public class TagsController {
 
     @GET
     @Path("/")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces("application/vnd.tags+json")
     public Response tags(@DefaultValue("") @QueryParam("trending") String trending) {
         final var tags = (trending.isEmpty() ? ts.getAll() : ts.getTrending())
                 .stream().map(Tag::getTag).toArray(String[]::new);

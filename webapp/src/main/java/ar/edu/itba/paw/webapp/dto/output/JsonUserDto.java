@@ -16,6 +16,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class JsonUserDto {
+    public static final String TYPE = "application/vnd.user+json";
+    public static final String LIST_TYPE = "application/vnd.user.list+json";
+
     private String email;
     private String language;
     private long rank;

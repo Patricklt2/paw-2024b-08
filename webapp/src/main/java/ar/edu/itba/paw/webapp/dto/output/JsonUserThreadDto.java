@@ -17,6 +17,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class JsonUserThreadDto {
+    public static final String TYPE = "application/vnd.thread+json";
+    public static final String LIST_TYPE = "application/vnd.thread.list+json";
+
     private long id;
     private String title;
     private String body;

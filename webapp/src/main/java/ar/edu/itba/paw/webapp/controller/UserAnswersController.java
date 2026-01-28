@@ -1,11 +1,11 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import java.net.URI;
 import java.util.List;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Min;
 import javax.ws.rs.BeanParam;
+import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
@@ -25,10 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
-import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
@@ -57,7 +54,7 @@ public class UserAnswersController {
 
     @GET
     @Path("/")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonUserAnswerDto.LIST_TYPE)
     public Response list(
             @BeanParam @Valid final PaginationDto page,
             @DefaultValue("0") @Min(0) @QueryParam("thread") final long threadId,
@@ -69,26 +66,26 @@ public class UserAnswersController {
         }
 
         // Sometimes math is cool
-        final long id = threadId + answerId;
+        final var id = threadId + answerId;
 
         if (answerId != 0) {
-            final UserAnswer answer = as.findById(id);
+            final var answer = as.findById(id);
 
             if (answer == null || answer.isHidden()) {
                 throw new NotFoundException("Answer");
             }
 
-            final Pagination<UserAnswer> answers = as.findByAnswerPaginated(answer, page.getStart(), page.getLimit());
+            final var answers = as.findByAnswerPaginated(answer, page.getStart(), page.getLimit());
             return PaginatedResponse.ok(JsonUserAnswerDto.page(answers, uriInfo), answers, uriInfo).build();
         }
 
-        final UserThread thread = ts.findById(id);
+        final var thread = ts.findById(id);
 
         if (thread == null || thread.isHidden()) {
             throw new NotFoundException("Thread");
         }
 
-        final Pagination<UserAnswer> answers = switch (order) {
+        final var answers = switch (order) {
             case "newer" -> as.findByThreadPaginatedCreatedAtDesc(thread, page.getStart(), page.getLimit());
             case "older" -> as.findByThreadPaginatedCreatedAtAsc(thread, page.getStart(), page.getLimit());
             case "least_votes" -> as.findByThreadPaginatedVotesAsc(thread, page.getStart(), page.getLimit());
@@ -100,16 +97,16 @@ public class UserAnswersController {
 
     @GET
     @Path("/{id}")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonUserAnswerDto.TYPE)
     public Response get(@Context Request req, @PathParam("id") long id) {
-        final UserAnswer answer = as.findById(id);
+        final var answer = as.findById(id);
 
         if (answer == null || answer.isHidden()) {
             throw new NotFoundException("Answer");
         }
 
-        final EntityTag tag = new EntityTag(String.valueOf(answer.getVersion()));
-        final Response.ResponseBuilder res = req.evaluatePreconditions(tag);
+        final var tag = new EntityTag(String.valueOf(answer.getVersion()));
+        final var res = req.evaluatePreconditions(tag);
 
         if (res != null) {
             return res.cacheControl(new Cache().hour()).build();
@@ -123,12 +120,13 @@ public class UserAnswersController {
 
     @POST
     @Path("/")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Produces(JsonUserAnswerDto.TYPE)
     public Response create(@BeanParam @Valid UserAnswerDto form) {
         final UserAnswer reply;
 
         if (form.getType().equals("thread")) {
-            final UserThread thread = ts.findById(form.getId());
+            final var thread = ts.findById(form.getId());
 
             if (thread == null || thread.isHidden()) {
                 throw new NotFoundException("Thread");
@@ -136,7 +134,7 @@ public class UserAnswersController {
 
             reply = as.create(us.getCurrentUser(), thread, form.getBody(), List.of());
         } else {
-            final UserAnswer answer = as.findById(form.getId());
+            final var answer = as.findById(form.getId());
 
             if (answer == null || answer.isHidden()) {
                 throw new NotFoundException("Answer");
@@ -145,14 +143,14 @@ public class UserAnswersController {
             reply = as.create(us.getCurrentUser(), answer, form.getBody(), List.of());
         }
 
-        final URI uri = uriInfo.getAbsolutePathBuilder().path(reply.getId().toString()).build();
+        final var uri = uriInfo.getAbsolutePathBuilder().path(reply.getId().toString()).build();
         return Response.created(uri).entity(new JsonUserAnswerDto(reply, uriInfo)).build();
     }
 
     @DELETE
     @Path("/{id}")
     public Response delete(@PathParam("id") long id) {
-        final UserAnswer answer = as.findById(id);
+        final var answer = as.findById(id);
 
         if (answer == null || answer.isHidden()) {
             throw new NotFoundException("Answer");
@@ -165,9 +163,9 @@ public class UserAnswersController {
 
     @GET
     @Path("/{id}/metadata")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonUserAnswerMetaDto.TYPE)
     public Response meta(@PathParam("id") long id) {
-        final UserAnswer answer = as.findById(id);
+        final var answer = as.findById(id);
 
         if (answer == null || answer.isHidden()) {
             throw new NotFoundException("Answer");
@@ -178,10 +176,9 @@ public class UserAnswersController {
 
     @GET
     @Path("/{id}/upvote")
-    @Produces(MediaType.TEXT_PLAIN_VALUE)
     public Response getUpvote(@PathParam("id") long id) {
-        final UserAnswer answer = as.findById(id);
-        final User user = us.getCurrentUser();
+        final var answer = as.findById(id);
+        final var user = us.getCurrentUser();
 
         if (answer == null || answer.isHidden()) {
             throw new NotFoundException("Answer");
@@ -198,8 +195,8 @@ public class UserAnswersController {
     @PUT
     @Path("/{id}/upvote")
     public Response upvote(@PathParam("id") long id) {
-        final UserAnswer answer = as.findById(id);
-        final User user = us.getCurrentUser();
+        final var answer = as.findById(id);
+        final var user = us.getCurrentUser();
 
         if (answer == null || answer.isHidden()) {
             throw new NotFoundException("Answer");
@@ -215,8 +212,8 @@ public class UserAnswersController {
     @DELETE
     @Path("/{id}/upvote")
     public Response removeUpvote(@PathParam("id") long id) {
-        final UserAnswer answer = as.findById(id);
-        final User user = us.getCurrentUser();
+        final var answer = as.findById(id);
+        final var user = us.getCurrentUser();
 
         if (answer == null || answer.isHidden()) {
             throw new NotFoundException("Answer");

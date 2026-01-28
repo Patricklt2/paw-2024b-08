@@ -18,6 +18,9 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class JsonUserAnswerDto {
+    public static final String TYPE = "application/vnd.answer+json";
+    public static final String LIST_TYPE = "application/vnd.answer.list+json";
+
     private long id;
     private String body;
     private String created_at;

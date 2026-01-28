@@ -51,7 +51,7 @@ public class UserArticlesController {
 
     @GET
     @Path("/")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonUserArticleDto.LIST_TYPE)
     public Response articles(
             @BeanParam @Valid final PaginationDto page,
             @QueryParam("community") @NotBlank final String communityName,
@@ -72,7 +72,7 @@ public class UserArticlesController {
 
     @GET
     @Path("/{id}")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonUserArticleDto.TYPE)
     public Response get(@Context Request req, @PathParam("id") long id) {
         final var article = as.find(id);
 
@@ -96,7 +96,7 @@ public class UserArticlesController {
     @POST
     @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonUserArticleDto.TYPE)
     public Response create(@BeanParam @Valid UserArticleDto form) {
         final var article = as.create(
                 us.getCurrentUser(),

@@ -17,6 +17,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class JsonCommunityDto {
+    public static final String TYPE = "application/vnd.community+json";
+    public static final String LIST_TYPE = "application/vnd.community.list+json";
+
     private String name;
     private String description;
     private List<String> tags;

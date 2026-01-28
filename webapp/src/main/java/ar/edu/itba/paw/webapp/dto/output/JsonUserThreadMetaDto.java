@@ -10,6 +10,8 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class JsonUserThreadMetaDto {
+    public static final String TYPE = "application/vnd.thread.meta+json";
+
     private long answers;
     private boolean closed;
 

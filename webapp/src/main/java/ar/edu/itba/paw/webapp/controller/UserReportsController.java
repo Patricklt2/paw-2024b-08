@@ -1,7 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import java.net.URI;
-
 import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
 import javax.ws.rs.BeanParam;
@@ -24,11 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.models.UserAnswerReport;
-import ar.edu.itba.paw.models.UserArticle;
-import ar.edu.itba.paw.models.UserArticleReport;
-import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.UserThreadReport;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserAnswerService;
@@ -65,7 +59,7 @@ public class UserReportsController {
 
     @GET
     @Path("/threads")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonReportDto.LIST_TYPE)
     public Response getThreadReportList(
             @BeanParam @Valid PaginationDto page,
             @DefaultValue("_") @QueryParam("status") String status) {
@@ -81,9 +75,9 @@ public class UserReportsController {
 
     @GET
     @Path("/threads/{id}")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonReportDto.TYPE)
     public Response getThreadReport(@PathParam("id") long id) {
-        final UserThreadReport report = rs.getThreadReportById(id);
+        final var report = rs.getThreadReportById(id);
 
         if (report == null) {
             throw new NotFoundException("Report not found");
@@ -95,20 +89,20 @@ public class UserReportsController {
     @POST
     @Path("/threads")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonReportDto.TYPE)
     public Response createThreadReport(@BeanParam @Valid ReportDto form) {
-        final UserThread resource = threads.findById(form.getId());
+        final var resource = threads.findById(form.getId());
 
         if (resource == null) {
             throw new NotFoundException("Thread not found");
         }
 
-        final UserThreadReport report = rs.reportUserThread(
+        final var report = rs.reportUserThread(
                 us.getCurrentUser(),
                 resource,
                 form.getBody());
 
-        final URI uri = uriInfo.getAbsolutePathBuilder().path(report.getId().toString()).build();
+        final var uri = uriInfo.getAbsolutePathBuilder().path(report.getId().toString()).build();
         return Response.created(uri).entity(new JsonReportDto(report, uriInfo)).build();
     }
 
@@ -117,7 +111,7 @@ public class UserReportsController {
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     public Response changeThreadReportStatus(@PathParam("id") long id,
             @NotEmpty @FormDataParam("status") String status) {
-        final UserThreadReport report = rs.getThreadReportById(id);
+        final var report = rs.getThreadReportById(id);
 
         if (report == null) {
             throw new NotFoundException("Report not found");
@@ -134,7 +128,7 @@ public class UserReportsController {
 
     @GET
     @Path("/answers")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonReportDto.LIST_TYPE)
     public Response getAnswersReportList(
             @BeanParam @Valid PaginationDto page,
             @DefaultValue("_") @QueryParam("status") String status) {
@@ -150,9 +144,9 @@ public class UserReportsController {
 
     @GET
     @Path("/answers/{id}")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonReportDto.TYPE)
     public Response getAnswerReport(@PathParam("id") long id) {
-        final UserAnswerReport report = rs.getAnswerReportById(id);
+        final var report = rs.getAnswerReportById(id);
 
         if (report == null) {
             throw new NotFoundException("Report not found");
@@ -164,20 +158,20 @@ public class UserReportsController {
     @POST
     @Path("/answers")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonReportDto.TYPE)
     public Response createAnswerReport(@BeanParam @Valid ReportDto form) {
-        final UserAnswer resource = answers.findById(form.getId());
+        final var resource = answers.findById(form.getId());
 
         if (resource == null) {
             throw new NotFoundException("Answer not found");
         }
 
-        final UserAnswerReport report = rs.reportUserAnswer(
+        final var report = rs.reportUserAnswer(
                 us.getCurrentUser(),
                 resource,
                 form.getBody());
 
-        final URI uri = uriInfo.getAbsolutePathBuilder().path(report.getId().toString()).build();
+        final var uri = uriInfo.getAbsolutePathBuilder().path(report.getId().toString()).build();
         return Response.created(uri).entity(new JsonReportDto(report, uriInfo)).build();
     }
 
@@ -186,7 +180,7 @@ public class UserReportsController {
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     public Response changeAnswerReportStatus(@PathParam("id") long id,
             @NotEmpty @FormDataParam("status") String status) {
-        final UserAnswerReport report = rs.getAnswerReportById(id);
+        final var report = rs.getAnswerReportById(id);
 
         if (report == null) {
             throw new NotFoundException("Report not found");
@@ -203,11 +197,11 @@ public class UserReportsController {
 
     @GET
     @Path("/articles")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonReportDto.LIST_TYPE)
     public Response getArticlesReportList(
             @BeanParam @Valid PaginationDto page,
             @DefaultValue("_") @QueryParam("status") String status) {
-        final Pagination<UserArticleReport> reports = switch (status.toUpperCase()) {
+        final var reports = switch (status.toUpperCase()) {
             case "OPEN" -> rs.getOpenArticleReportsPaginated(page.getStart(), page.getLimit());
             case "APPROVED" -> rs.getApprovedArticleReportsPaginated(page.getStart(), page.getLimit());
             case "REJECTED" -> rs.getRejectedArticleReportsPaginated(page.getStart(), page.getLimit());
@@ -219,9 +213,9 @@ public class UserReportsController {
 
     @GET
     @Path("/articles/{id}")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonReportDto.TYPE)
     public Response getArticleReport(@PathParam("id") long id) {
-        final UserArticleReport report = rs.getArticleReportById(id);
+        final var report = rs.getArticleReportById(id);
 
         if (report == null) {
             throw new NotFoundException("Report not found");
@@ -233,20 +227,20 @@ public class UserReportsController {
     @POST
     @Path("/articles")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonReportDto.TYPE)
     public Response createArticleReport(@BeanParam @Valid ReportDto form) {
-        final UserArticle resource = articles.find(form.getId());
+        final var resource = articles.find(form.getId());
 
         if (resource == null) {
             throw new NotFoundException("Article not found");
         }
 
-        final UserArticleReport report = rs.report(
+        final var report = rs.report(
                 us.getCurrentUser(),
                 resource,
                 form.getBody());
 
-        final URI uri = uriInfo.getAbsolutePathBuilder().path(report.getId().toString()).build();
+        final var uri = uriInfo.getAbsolutePathBuilder().path(report.getId().toString()).build();
         return Response.created(uri).entity(new JsonReportDto(report, uriInfo)).build();
     }
 
@@ -255,7 +249,7 @@ public class UserReportsController {
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     public Response changeArticleReportStatus(@PathParam("id") long id,
             @NotEmpty @FormDataParam("status") String status) {
-        final UserArticleReport report = rs.getArticleReportById(id);
+        final var report = rs.getArticleReportById(id);
 
         if (report == null) {
             throw new NotFoundException("Report not found");

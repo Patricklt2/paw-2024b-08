@@ -21,6 +21,9 @@ import lombok.Setter;
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class JsonReportDto {
+    public static final String TYPE = "application/vnd.report+json";
+    public static final String LIST_TYPE = "application/vnd.report.list+json";
+
     private Long id;
     private String type;
     private String status;

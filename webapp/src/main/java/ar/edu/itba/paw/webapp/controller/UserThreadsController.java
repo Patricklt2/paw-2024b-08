@@ -63,7 +63,7 @@ public class UserThreadsController {
 
     @GET
     @Path("/")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonUserThreadDto.LIST_TYPE)
     public Response list(
             @BeanParam @Valid final PaginationDto page,
             @DefaultValue("") @QueryParam("search") String search,
@@ -134,7 +134,7 @@ public class UserThreadsController {
 
     @GET
     @Path("/{id}")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonUserThreadDto.TYPE)
     public Response get(@Context Request req, @PathParam("id") final long id) {
         final var thread = ts.findById(id);
 
@@ -158,7 +158,7 @@ public class UserThreadsController {
     @POST
     @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonUserThreadDto.TYPE)
     public Response create(@BeanParam @Valid final UserThreadDto form) {
         final var thread = ts.create(
                 us.getCurrentUser(),
@@ -221,7 +221,7 @@ public class UserThreadsController {
 
     @GET
     @Path("/{id}/metadata")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonUserThreadMetaDto.TYPE)
     public Response meta(@PathParam("id") final long id) {
         final var thread = ts.findById(id);
 

@@ -76,7 +76,6 @@ public class ImagesController {
     @POST
     @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
     public Response createImage(@BeanParam @Valid ImageDto file) {
         final Image image = imageService.create(file.getImage());
         file.close();

@@ -10,6 +10,8 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class JsonUserAnswerMetaDto {
+    public static final String TYPE = "application/vnd.answer.meta+json";
+
     private long upvotes;
     private long answers;
 

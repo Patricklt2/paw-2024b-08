@@ -54,7 +54,7 @@ public class UsersController {
 
     @GET
     @Path("/")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonUserDto.LIST_TYPE)
     @PreAuthorize("#top > 0 or hasAuthority('ADMIN')")
     public Response list(
             @BeanParam @Valid PaginationDto page,
@@ -83,7 +83,7 @@ public class UsersController {
 
     @GET
     @Path("/{username}")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonUserDto.TYPE)
     public Response get(@PathParam("username") String username) {
         final var user = us.findByUsername(username);
 
@@ -97,7 +97,7 @@ public class UsersController {
     @POST
     @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonUserDto.TYPE)
     public Response create(@BeanParam @Valid UserDto form) {
         final var user = us.create(form.getEmail(), form.getPassword(),
                 Languages.Type.fromLanguageCode(form.getLanguage()).get());

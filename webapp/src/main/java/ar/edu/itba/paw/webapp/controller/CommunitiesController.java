@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import javax.validation.Valid;
 import javax.ws.rs.BeanParam;
+import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -43,7 +44,7 @@ public class CommunitiesController {
 
     @GET
     @Path("/")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonCommunityDto.LIST_TYPE)
     public Response list(@BeanParam @Valid PaginationDto page) {
         final var community = cs.getAllCommunitiesPaginated(page.getStart(), page.getLimit());
         return PaginatedResponse.ok(JsonCommunityDto.page(community, uriInfo), community, uriInfo)
@@ -53,7 +54,7 @@ public class CommunitiesController {
 
     @GET
     @Path("/{name}")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonCommunityDto.TYPE)
     public Response get(@PathParam("name") final String name) {
         final var community = cs.findByName(name);
 
@@ -66,7 +67,8 @@ public class CommunitiesController {
 
     @POST
     @Path("/")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Produces(JsonCommunityDto.TYPE)
     public Response create(@BeanParam @Valid final CommunityDto form) {
         if (cs.findByName(form.getName()) != null) {
             throw new CommunityExistsException(null);
@@ -100,7 +102,7 @@ public class CommunitiesController {
 
     @GET
     @Path("/{name}/metadata")
-    @Produces(MediaType.APPLICATION_JSON_VALUE)
+    @Produces(JsonCommunityMetaDto.TYPE)
     public Response meta(@PathParam("name") final String name) {
         final var community = cs.findByName(name);
 

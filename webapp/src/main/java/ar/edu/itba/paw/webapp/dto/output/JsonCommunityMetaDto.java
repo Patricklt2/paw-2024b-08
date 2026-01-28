@@ -10,6 +10,8 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class JsonCommunityMetaDto {
+    public static final String TYPE = "application/vnd.community.meta+json";
+
     private long followers;
     private long threads;
     private long articles;
