@@ -8,8 +8,8 @@ import { base } from '$app/paths';
 export const load = (async ({ fetch, params }) => {
 	let id: number;
 	try {
-		const answer = await request<Answer>(`/api/answers/${params.id}`, fetch);
-		const thread = await request<Thread>(answer.parent, fetch);
+		const answer = await request<Answer>(`/api/answers/${params.id}`, { type: 'answer' }, fetch);
+		const thread = await request<Thread>(answer.parent, { type: 'thread' }, fetch);
 		id = thread.id;
 	} catch (e) {
 		if (e instanceof ApiError) {
@@ -19,5 +19,5 @@ export const load = (async ({ fetch, params }) => {
 		error(500);
 	}
 
-	redirect(303, `${base}/thread/${id}`);
+	redirect(303, `${base}/thread/${id}?focus=${params.id}`);
 }) satisfies PageLoad;

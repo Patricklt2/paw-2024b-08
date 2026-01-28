@@ -21,12 +21,14 @@
 
 	let { thread, preview = false }: Params = $props();
 
-	let user = $derived(request<API.User>(thread?.user ?? null));
-	let meta = $derived(request<API.ThreadMetadata>(thread?.meta ?? null));
+	let user = $derived(request<API.User>(thread?.user ?? null, { type: 'user' }));
+	let meta = $derived(
+		request<API.ThreadMetadata>(thread?.meta ?? null, { type: 'thread', subtype: 'meta' })
+	);
 	let comm = $derived(
 		thread
 			? thread.community
-				? request<API.Community>(thread.community)
+				? request<API.Community>(thread.community, { type: 'community' })
 				: Promise.resolve()
 			: request(null)
 	) as Promise<API.Community | undefined>;

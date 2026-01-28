@@ -22,6 +22,10 @@
 		 */
 		params?: Record<string, string | string[] | number | number[] | null | undefined>;
 		/**
+		 * The content type of the resources to fetch.
+		 */
+		type: keyof typeof import('$lib/modules/api.svelte').ContentTypes;
+		/**
 		 * Wether the user must be authenticated to fetch the resources.
 		 */
 		auth?: boolean;
@@ -48,6 +52,7 @@
 	let {
 		href,
 		params = {},
+		type,
 		auth = false,
 		empty = true,
 		preserved = false,
@@ -88,12 +93,16 @@
 		};
 	});
 
-	// Reset state on href or params change
+	// Reset state on href, params, type or auth change
 	$effect(() => {
 		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		href;
 		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		params;
+		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
+		type;
+		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
+		auth;
 
 		entries = [];
 
@@ -123,7 +132,7 @@
 		load = true;
 
 		try {
-			const response = await req<Paginated<T>>(url);
+			const response = await req<Paginated<T>>(url, { type, subtype: 'list' });
 			entries.push(...response.results);
 			next = response._links?.next;
 		} catch (e) {

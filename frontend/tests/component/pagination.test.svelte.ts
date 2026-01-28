@@ -67,6 +67,7 @@ describe('Pagination Component', () => {
 		render(Pagination, {
 			props: {
 				href: '/api/threads/',
+				type: 'thread',
 				children: createRawSnippet<[unknown]>((data) => ({
 					render() {
 						return `<div>${(data() as { title: string }).title}</div>`;
@@ -103,6 +104,7 @@ describe('Pagination Component', () => {
 		render(Pagination, {
 			props: {
 				href: '/api/threads/',
+				type: 'thread',
 				children: createRawSnippet(() => ({
 					render() {
 						return '<div>Test Thread</div>';

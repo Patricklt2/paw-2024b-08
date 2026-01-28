@@ -1,4 +1,4 @@
-import type { Community, Resources } from '$lib/types/api';
+import type { Report, Resources } from '$lib/types/api';
 
 import { ApiError, create } from '$lib/modules/api.svelte';
 import { fail, redirect } from '@sveltejs/kit';
@@ -12,7 +12,7 @@ async function handler(form: FormData) {
 
 	let report;
 	try {
-		[report] = await create<Community>(`reports/${type}` as Resources, form);
+		[report] = await create<Report>(`reports/${type}` as Resources, form, 'report');
 	} catch (error) {
 		if (error instanceof ApiError) {
 			return fail(error.status, {

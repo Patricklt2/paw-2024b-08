@@ -41,7 +41,7 @@
 		return true;
 	}
 
-	let meta = $derived(request<API.CommunityMetadata>(community?.meta ?? null));
+	let meta = $derived(request<API.CommunityMetadata>(community?.meta ?? null, { type: 'community', subtype: 'meta' }));
 </script>
 
 {#if linked}

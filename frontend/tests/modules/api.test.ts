@@ -22,6 +22,8 @@ import { localStorageMock } from './localStorage.mock';
 
 import { PUBLIC_API_ORIGIN } from '$env/static/public';
 
+import { SvelteURL } from 'svelte/reactivity';
+
 vi.stubGlobal('localStorage', localStorageMock);
 
 let agent: MockAgent;
@@ -317,31 +319,28 @@ describe('API Functions', () => {
 			client
 				.intercept({
 					path: '/paw-2024b-08/api/threads/',
-					method: 'GET'
-				})
-				.reply(
-					200,
-					{
-						data: 'resource data'
-					},
-					{
-						headers: {
-							Link: '<http://localhost/api/threads?start=1&limit=4>; rel="prev", <http://localhost/api/threads?start=3&limit=4>; rel="next"'
-						}
+					method: 'GET',
+					headers: {
+						Accept: 'application/vnd.thread.list+json'
 					}
-				);
+				})
+				.reply(200, ['resource data'], {
+					headers: {
+						Link: '<http://localhost/api/threads?start=1&limit=4>; rel="prev", <http://localhost/api/threads?start=3&limit=4>; rel="next"'
+					}
+				});
 
-			const data = await request('/api/threads/');
+			const data = await request('/api/threads/', { type: 'thread', subtype: 'list' });
 			expect(data).toEqual({
-				data: 'resource data',
+				data: ['resource data'],
 				_links: {
-					prev: 'http://localhost/api/threads?start=1&limit=4',
-					next: 'http://localhost/api/threads?start=3&limit=4'
+					prev: new SvelteURL('http://localhost/api/threads?start=1&limit=4'),
+					next: new SvelteURL('http://localhost/api/threads?start=3&limit=4')
 				}
 			});
 		});
 
-		it('should return plain JSON if no Link header is present', async () => {
+		it('should return plain JSON if not an array', async () => {
 			client
 				.intercept({
 					path: '/paw-2024b-08/api/threads/1',
@@ -351,7 +350,7 @@ describe('API Functions', () => {
 					data: 'no link'
 				});
 
-			const data = await request('/api/threads/1');
+			const data = await request('/api/threads/1', { type: 'thread' });
 			expect(data).toEqual({
 				data: 'no link'
 			});
@@ -381,26 +380,21 @@ describe('API Functions', () => {
 					path: '/paw-2024b-08/api/users/',
 					method: 'GET',
 					headers: {
-						Authorization: 'Bearer mock_session_token'
+						Authorization: 'Bearer mock_session_token',
+						Accept: 'application/vnd.user.list+json'
 					}
 				})
-				.reply(
-					200,
-					{
-						data: 'authorized resource data'
-					},
-					{
-						headers: {
-							Link: '<http://localhost/api/users?start=0&limit=4>; rel="prev"'
-						}
+				.reply(200, ['authorized resource data'], {
+					headers: {
+						Link: '<http://localhost/api/users?start=0&limit=4>; rel="prev"'
 					}
-				);
+				});
 
-			const data = await request.auth('/api/users/');
+			const data = await request.auth('/api/users/', { type: 'user', subtype: 'list' });
 			expect(data).toEqual({
 				data: 'authorized resource data',
 				_links: {
-					prev: 'http://localhost/api/users?start=0&limit=4',
+					prev: new SvelteURL('http://localhost/api/users?start=0&limit=4'),
 					next: undefined
 				}
 			});
@@ -433,7 +427,8 @@ describe('API Functions', () => {
 					path: '/paw-2024b-08/api/articles',
 					method: 'POST',
 					headers: {
-						Authorization: 'Bearer mock_session_token'
+						Authorization: 'Bearer mock_session_token',
+						Accept: 'application/vnd.article.item+json'
 					}
 				})
 				.reply(
@@ -449,7 +444,7 @@ describe('API Functions', () => {
 					}
 				);
 
-			const [data, location] = await create('articles', payload);
+			const [data, location] = await create('articles', payload, 'article');
 			expect(data).toEqual({
 				id: 1,
 				name: 'new_article'

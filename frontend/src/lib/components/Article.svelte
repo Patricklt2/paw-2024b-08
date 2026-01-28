@@ -21,8 +21,8 @@
 
 	let { article, preview = false }: Params = $props();
 
-	let user = $derived(request<API.User>(article?.user ?? null));
-	let comm = $derived(request<API.Community>(article?.community ?? null));
+	let user = $derived(request<API.User>(article?.user ?? null, { type: 'user' }));
+	let comm = $derived(request<API.Community>(article?.community ?? null, { type: 'community' }));
 
 	let showOptions: boolean = $state(false);
 

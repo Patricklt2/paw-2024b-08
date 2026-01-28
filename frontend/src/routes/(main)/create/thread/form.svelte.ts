@@ -12,7 +12,7 @@ async function handler(form: FormData) {
 
 	let thread;
 	try {
-		[thread] = await create<Thread>('threads', form);
+		[thread] = await create<Thread>('threads', form, 'thread');
 	} catch (error) {
 		if (error instanceof ApiError) {
 			return fail(error.status, {

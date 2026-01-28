@@ -23,6 +23,44 @@ export class ApiError extends Error {
 	}
 }
 
+export const ContentTypes = {
+	thread: {
+		item: 'application/vnd.thread+json',
+		list: 'application/vnd.thread.list+json',
+		meta: 'application/vnd.thread.meta+json'
+	},
+	answer: {
+		item: 'application/vnd.answer+json',
+		list: 'application/vnd.answer.list+json',
+		meta: 'application/vnd.answer.meta+json'
+	},
+	article: {
+		item: 'application/vnd.article+json',
+		list: 'application/vnd.article.list+json',
+		meta: null
+	},
+	user: {
+		item: 'application/vnd.user+json',
+		list: 'application/vnd.user.list+json',
+		meta: null
+	},
+	community: {
+		item: 'application/vnd.community+json',
+		list: 'application/vnd.community.list+json',
+		meta: 'application/vnd.community.meta+json'
+	},
+	report: {
+		item: 'application/vnd.report+json',
+		list: 'application/vnd.report.list+json',
+		meta: null
+	},
+	tag: {
+		item: null,
+		list: 'application/vnd.tag.list+json',
+		meta: null
+	}
+} as const;
+
 /**
  * Send a request to the API
  *
@@ -180,6 +218,9 @@ export async function register<R>(body: FormData, fetch = window.fetch) {
 		'/api/users',
 		{
 			method: 'POST',
+			headers: {
+				Accept: ContentTypes.user.item
+			},
 			body
 		},
 		fetch
@@ -268,18 +309,35 @@ async function parsed(response: Awaited<ReturnType<typeof send>>) {
  * response as `_links.prev` and `_links.next`.
  *
  * @param path The path to the resource, null for a hanging promise
+ * @param content The content type of the resource to create, null for a hanging promise
+ * @param content.type The content type of the resource
+ * @param content.subtype The content subtype of the resource, defaults to 'item'
  * @param fetch The fetch function to use
  * @returns The resource from the API
+ * @throws TypeError if the content type is invalid
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails
  */
 export async function request<Resource = unknown>(
 	path: ResourceLink | URL | null,
+	content: {
+		type: keyof typeof ContentTypes;
+		subtype?: keyof (typeof ContentTypes)[keyof typeof ContentTypes];
+	} | null = null,
 	fetch = window.fetch
 ) {
 	if (path === null) return new Promise<Resource>(() => {});
 
-	const response = await send(path, undefined, fetch);
+	if (!content) {
+		throw new TypeError('Content type is required');
+	}
+
+	const Accept = ContentTypes[content.type][content.subtype ?? 'item'];
+	if (!Accept) {
+		throw new TypeError(`Invalid content type: ${content?.type} ${content?.subtype ?? 'item'}`);
+	}
+
+	const response = await send(path, { headers: { Accept } }, fetch);
 	return parsed(response) as Promise<Resource>;
 }
 
@@ -293,37 +351,68 @@ export async function request<Resource = unknown>(
  * response as `_links.prev` and `_links.next`.
  *
  * @param path The path to the resource, null for a hanging promise
+ * @param content The content type of the resource to create, null for a hanging promise
+ * @param content.type The content type of the resource
+ * @param content.subtype The content subtype of the resource, defaults to 'item'
  * @param fetch The fetch function to use
  * @returns The resource from the API
+ * @throws TypeError if the content type is invalid
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails
  */
 request.auth = async function <Resource = unknown>(
 	path: ResourceLink | URL | null,
+	content: {
+		type: keyof typeof ContentTypes;
+		subtype?: keyof (typeof ContentTypes)[keyof typeof ContentTypes];
+	} | null = null,
 	fetch = window.fetch
 ) {
 	if (path === null) return new Promise<Resource>(() => {});
 
-	const response = await send.auth(path, undefined, fetch);
+	if (!content) {
+		throw new TypeError('Content type is required');
+	}
+
+	const Accept = ContentTypes[content.type][content.subtype ?? 'item'];
+	if (!Accept) {
+		throw new TypeError(`Invalid content type: ${content?.type} ${content?.subtype ?? 'item'}`);
+	}
+
+	const response = await send.auth(path, { headers: { Accept } }, fetch);
 	return parsed(response) as Promise<Resource>;
 };
 
 /**
  * Create a resource on the API (POST with Authorization)
  *
- * @param type The type of resource to create
+ * @param resource The type of resource to create
  * @param payload The data to send to the API
+ * @param type The content type of the resource to create, or null if not applicable
  * @param fetch The fetch function to use
  * @returns The response and location of the created resource
+ * @throws TypeError if the content type is invalid
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails
  */
-export async function create<R>(type: Resources, payload: FormData, fetch = window.fetch) {
+export async function create<R>(
+	resource: Resources,
+	payload: FormData,
+	type: keyof typeof ContentTypes | null,
+	fetch = window.fetch
+) {
+	let Accept: string | null = null;
+	if (type && !(Accept = ContentTypes[type]['item'])) {
+		throw new TypeError(`Invalid content type: ${type} item`);
+	}
+
 	const response = await send.auth(
-		`/api/${type}`,
+		`/api/${resource}`,
 		{
 			method: 'POST',
-			body: payload
+			body: payload,
+			// Cheesy
+			headers: Accept ? { Accept } : undefined
 		},
 		fetch
 	);
@@ -345,7 +434,7 @@ export async function upload(file: File) {
 	payload.append('image', file);
 
 	try {
-		const [, url] = await create('images', payload);
+		const [, url] = await create('images', payload, null);
 		return url;
 	} catch (e) {
 		console.error('Ups', e);
@@ -430,7 +519,7 @@ export async function exists(resource: ResourceLink | URL, fetch = window.fetch)
 export async function current_user(fetch = window.fetch) {
 	if (!username || !tokens.session) return null;
 
-	const user = await request<User>(`/api/users/${username}`, fetch);
+	const user = await request<User>(`/api/users/${username}`, { type: 'user' }, fetch);
 	const { roles } = jwtDecode<{ roles?: Roles[] }>(tokens.session);
 
 	if (!roles) {

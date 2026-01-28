@@ -30,8 +30,10 @@
 
 	let { answer, correct = false, owner = false, oncorrect }: Params = $props();
 
-	let user = $derived(request<API.User>(answer?.user ?? null));
-	let meta = $derived(request<API.AnswerMetadata>(answer?.meta ?? null));
+	let user = $derived(request<API.User>(answer?.user ?? null, { type: 'user' }));
+	let meta = $derived(
+		request<API.AnswerMetadata>(answer?.meta ?? null, { type: 'answer', subtype: 'meta' })
+	);
 	let vote = $derived(answer ? exists(`/api/answers/${answer.id}/upvote`) : null);
 
 	let error: string | null = $state(null);

@@ -7,7 +7,13 @@ import { error } from '@sveltejs/kit';
 export const load = (async ({ fetch, parent }) => {
 	let tags;
 	try {
-		tags = (await request<Paginated<string>>('/api/tags/' as ResourceLink, fetch)).results;
+		tags = (
+			await request<Paginated<string>>(
+				'/api/tags/' as ResourceLink,
+				{ type: 'tag', subtype: 'list' },
+				fetch
+			)
+		).results;
 	} catch (e) {
 		if (e instanceof ApiError) {
 			error(e.status);

@@ -9,7 +9,11 @@ async function handler(form: FormData) {
 	const name = form.get('name');
 
 	try {
-		const users = await request.auth<User[]>(`/api/users/?search=${name}`);
+		const users = await request.auth<User[]>(`/api/users/?search=${name}`, {
+			type: 'user',
+			subtype: 'list'
+		});
+
 		return { users, name };
 	} catch (e) {
 		if (e instanceof ApiError) {

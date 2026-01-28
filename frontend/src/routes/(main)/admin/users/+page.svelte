@@ -136,7 +136,7 @@
 					<h1>{m.admin_no_users()}</h1>
 				{/each}
 			{:else}
-				<Pagination href="/api/users/" auth preserved>
+				<Pagination href="/api/users/" type="user" auth preserved>
 					{#snippet loading()}
 						{#each { length: 5 }}
 							<UserBox position="right" />

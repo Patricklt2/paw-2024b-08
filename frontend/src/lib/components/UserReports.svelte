@@ -13,9 +13,11 @@
 
 	let { report }: Params = $props();
 
-	let userData = $derived(request<API.User>(report?.user ?? null));
+	let userData = $derived(request<API.User>(report?.user ?? null, { type: 'user' }));
 	let resourceData = $derived(
-		request<API.Thread | API.Answer | API.Article>(report?.resource ?? null)
+		request<API.Thread | API.Answer | API.Article>(report?.resource ?? null, {
+			type: report?.type.slice(0, -1) as 'thread' | 'answer' | 'article'
+		})
 	);
 
 	async function handleAccept(report: API.Report) {
