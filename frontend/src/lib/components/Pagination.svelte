@@ -171,7 +171,10 @@
 			} satisfies State);
 		});
 
-		afterNavigate(({ from, to }) => {
+		afterNavigate(({ from, to, type }) => {
+			// wohooo fix
+			if (type !== 'popstate') return;
+
 			const data = restore<State>(from, to);
 
 			if (data) {
