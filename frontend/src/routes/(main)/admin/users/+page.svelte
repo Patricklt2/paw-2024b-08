@@ -100,8 +100,8 @@
 			>{m.admin_search_button()}</button>
 			{#if form()}
 				<button type="button" onclick={() => window.location.reload()}
-						class="flex h-fit w-14 cursor-pointer items-center justify-center rounded-full
-						bg-sky-950 px-10 py-0.5 font-bold text-white transition-colors hover:bg-blue-500"
+						class="flex h-fit w-fit cursor-pointer items-center justify-center rounded-full
+						bg-sky-950 px-5 py-0.5 font-bold text-white transition-colors hover:bg-blue-500"
 				>{m.admin_reset_button()}</button>
 			{/if}
 		</form>
