@@ -97,13 +97,12 @@
 					{:else if owner}
 						<button
 							onclick={() => oncorrect?.(answer.id)}
-							class="{owner ? 'cursor-pointer hover:bg-gray-200/20 rounded-full' : ''}"
 							title="Mark as correct"
 						>
 							<img
 								src="{base}/cached/ticks/pending.png?v={version}"
 								alt="Pending"
-								class="mt-2 size-8"
+								class="mt-2 size-8 cursor-pointer"
 							/>
 						</button>
 					{/if}
