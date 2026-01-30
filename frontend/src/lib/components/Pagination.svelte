@@ -115,7 +115,7 @@
 		next = new SvelteURL(href.startsWith('http') ? href : PUBLIC_API_ORIGIN + resolve(href));
 		for (const [key, values] of Object.entries(params)) {
 			if (!values) continue;
-			[values].flat().forEach((v) => untrack(() => next?.searchParams.set(key, v.toString())));
+			[values].flat().forEach((v) => untrack(() => next?.searchParams.append(key, v.toString())));
 		}
 
 		observer.disconnect();
