@@ -48,7 +48,7 @@
 		}
 	}
 
-	const searchName = $derived(page.url.searchParams.get('name') ?? '');
+	const searchName = $derived(page.url.searchParams.get('search') ?? '');
 </script>
 
 {#snippet userRow(user: API.User)}
@@ -96,7 +96,7 @@
 <div class="flex h-full w-[95%] flex-col items-center justify-center rounded-4xl bg-white shadow-lg">
 	<div class="flex size-full flex-col gap-y-3 p-4">
 		<form {onsubmit} class="flex items-center gap-x-2">
-			<input type="text" name="name" placeholder={m.admin_search_users()} required value={form()?.name ?? ''}
+			<input type="text" name="search" placeholder={m.admin_search_users()} required value={searchName}
 				   class="h-fit w-1/5 rounded-full border-2 border-gray-300 bg-white px-3 py-1" />
 			<button type="submit" class="flex h-fit w-12 cursor-pointer items-center justify-center rounded-full
 					bg-sky-950 px-10 py-0.5 font-bold text-white

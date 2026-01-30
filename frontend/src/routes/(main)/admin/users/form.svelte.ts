@@ -3,19 +3,19 @@ import { page } from '$app/state';
 import forms from '$lib/modules/forms.svelte';
 
 async function handler(form: FormData) {
-    const name = form.get('name')?.toString() ?? '';
+    const search = form.get('search')?.toString() ?? '';
     
     const url = new URL(page.url);
     
-    if (name) {
-        url.searchParams.set('name', name);
+    if (search) {
+        url.searchParams.set('search', search);
     } else {
-        url.searchParams.delete('name');
+        url.searchParams.delete('search');
     }
 
     await goto(url, { keepFocus: true, noScroll: true });
 
-    return { name };
+    return { search };
 }
 
 export const { form, onsubmit } = forms<typeof handler>(handler);
