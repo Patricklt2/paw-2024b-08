@@ -165,6 +165,11 @@
 	"errors_404": "We couldn't find what you were looking for",
 	"errors_500": "Something went wrong, try again later",
 
+
+	"report_title": "Create Report",
+	"report_label": "Description",
+	"report_placeholder": "Report reason...",
+
 	"tags": [
 		{
 			"match": {
