@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type * as API from '$lib/types/api';
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
 
 	import UserBox from '$lib/components/UserBox.svelte';
 	import Pagination from '$lib/components/Pagination.svelte';
@@ -45,6 +47,8 @@
 			return fail(500, { status: 500 });
 		}
 	}
+
+	const searchName = $derived(page.url.searchParams.get('name') ?? '');
 </script>
 
 {#snippet userRow(user: API.User)}
@@ -98,35 +102,28 @@
 					bg-sky-950 px-10 py-0.5 font-bold text-white
 					transition-colors hover:bg-blue-500"
 			>{m.admin_search_button()}</button>
-			{#if form()}
-				<button type="button" onclick={() => window.location.reload()}
-						class="flex h-fit w-fit cursor-pointer items-center justify-center rounded-full
+			{#if searchName}
+				<button 
+					type="button" 
+					onclick={() => goto(page.url.pathname)}
+					class="flex h-fit w-fit cursor-pointer items-center justify-center rounded-full
 						bg-sky-950 px-5 py-0.5 font-bold text-white transition-colors hover:bg-blue-500"
-				>{m.admin_reset_button()}</button>
+				>
+					{m.admin_reset_button()}
+				</button>
 			{/if}
 		</form>
 
 		<div class="flex flex-col gap-y-2">
-			{#if form()}
-				<Pagination
-						href="/api/users/"
-						type="user"
-						auth
-						preserved
-						params={{ search: form()?.name?.toString() }}
-						children={userRow}
-						loading={loadingState}
-				/>
-			{:else}
-				<Pagination
-						href="/api/users/"
-						type="user"
-						auth
-						preserved
-						children={userRow}
-						loading={loadingState}
-				/>
-			{/if}
+			<Pagination
+					href="/api/users/"
+					type="user"
+					auth
+					preserved
+					params={{ search: searchName }}
+					children={userRow}
+					loading={loadingState}
+			/>
 		</div>
 	</div>
 </div>

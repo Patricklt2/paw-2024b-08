@@ -1,26 +1,21 @@
-import type { User } from '$lib/types/api';
-
+import { goto } from '$app/navigation';
+import { page } from '$app/state'; 
 import forms from '$lib/modules/forms.svelte';
-import { ApiError, request } from '$lib/modules/api.svelte';
-
-import { fail } from '@sveltejs/kit';
 
 async function handler(form: FormData) {
-	const name = form.get('name');
+    const name = form.get('name')?.toString() ?? '';
+    
+    const url = new URL(page.url);
+    
+    if (name) {
+        url.searchParams.set('name', name);
+    } else {
+        url.searchParams.delete('name');
+    }
 
-	try {
-		const users = await request.auth<User[]>(`/api/users/?search=${name}`, {
-			type: 'user',
-			subtype: 'list'
-		});
+    await goto(url, { keepFocus: true, noScroll: true });
 
-		return { users, name };
-	} catch (e) {
-		if (e instanceof ApiError) {
-			return fail(e.status, { status: e.status });
-		}
-		return fail(500, { status: 500 });
-	}
+    return { name };
 }
 
 export const { form, onsubmit } = forms<typeof handler>(handler);
