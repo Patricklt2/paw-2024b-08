@@ -76,7 +76,7 @@
 </script>
 
 {#if showOptions}
-	<Options resource="answers/{answer?.id}" onDelete={remove} close={() => (showOptions = false)} />
+	<Options resource="answers/{answer?.id}" ondelete={remove} onclose={() => (showOptions = false)} />
 {/if}
 
 <div class="answer grid size-full gap-4 rounded-2xl bg-slate-200 p-4">
@@ -97,7 +97,7 @@
 					{:else if owner}
 						<button
 							onclick={() => oncorrect?.(answer.id)}
-							class="cursor-pointer"
+							class="cursor-pointer {owner ? 'hover:bg-gray-200/20 rounded-full' : ''}"
 							title="Mark as correct"
 						>
 							<img

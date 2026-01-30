@@ -39,8 +39,8 @@
 {#if showOptions}
 	<Options
 		resource="articles/{article?.id}"
-		onDelete={remove}
-		close={() => (showOptions = false)}
+		ondelete={remove}
+		onclose={() => (showOptions = false)}
 	/>
 {/if}
 
