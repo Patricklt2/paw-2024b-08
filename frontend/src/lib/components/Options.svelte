@@ -5,16 +5,16 @@
 
 	interface Props {
 		resource: string;
-		close: () => void;
-		onDelete?: () => void;
+		onclose: () => void;
+		ondelete?: () => void;
 	}
 
-	let { resource, close, onDelete }: Props = $props();
+	let { resource, onclose, ondelete }: Props = $props();
 
 	function handleKeydown(e: KeyboardEvent) {
 		if (e.key === 'Escape') {
 			e.stopPropagation();
-			close();
+			onclose();
 		}
 	}
 </script>
@@ -28,11 +28,11 @@
 	tabindex="0"
 	onclick={(e) => {
 		if (e.target === e.currentTarget) {
-			close();
+			onclose();
 		}
 	}}
 	onkeydown={(e) => {
-		if (e.key === 'Enter' || e.key === ' ') close();
+		if (e.key === 'Enter' || e.key === ' ') onclose();
 	}}
 	transition:fade={{ duration: 150 }}
 >
@@ -51,16 +51,16 @@
 			class="flex w-full items-center justify-center gap-2 rounded-xl
 				bg-sky-800 px-4 py-2.5 font-semibold text-white shadow-sm transition-all
 				hover:bg-sky-700 hover:shadow-md active:scale-95"
-			onclick={close}
+			onclick={onclose}
 		>
 			{m.options_report() ?? 'Report'}
 		</a>
 
-		{#if onDelete}
+		{#if ondelete}
 			<button
 				onclick={() => {
-					onDelete();
-					close();
+					ondelete();
+					onclose();
 				}}
 				class="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-800 px-4
 					py-2.5 font-semibold text-white shadow-sm transition-all hover:bg-sky-700
@@ -73,7 +73,7 @@
 		<button
 			class="mt-2 w-full rounded-lg py-2 text-sm font-medium text-gray-500
 				hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
-			onclick={close}
+			onclick={onclose}
 		>
 			{m.options_cancel() ?? 'Cancel'}
 		</button>
