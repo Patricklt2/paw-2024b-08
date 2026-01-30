@@ -97,7 +97,7 @@
 					{:else if owner}
 						<button
 							onclick={() => oncorrect?.(answer.id)}
-							class="cursor-pointer {owner ? 'hover:bg-gray-200/20 rounded-full' : ''}"
+							class="{owner ? 'cursor-pointer hover:bg-gray-200/20 rounded-full' : ''}"
 							title="Mark as correct"
 						>
 							<img
