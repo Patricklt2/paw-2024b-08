@@ -41,7 +41,7 @@
 		return true;
 	}
 
-	let meta = $derived(request<API.CommunityMetadata>(community?.meta ?? null, { type: 'community', subtype: 'meta' }));
+	let meta = $derived(request<API.CommunityMetadata>(community?.links.meta ?? null, { type: 'community', subtype: 'meta' }));
 </script>
 
 {#if linked}
@@ -62,7 +62,7 @@
 			{#if community}
 				<img
 					class="aspect-square size-full rounded-lg object-cover"
-					src={community.image}
+					src={community.links.image}
 					alt={community.name}
 				/>
 			{:else}

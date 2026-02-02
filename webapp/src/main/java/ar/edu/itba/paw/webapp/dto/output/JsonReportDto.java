@@ -29,9 +29,21 @@ public class JsonReportDto {
     private String status;
     private String body;
     private String created_at;
-    private URI resource;
-    private URI user;
-    private URI self;
+    private ReportLinksDto links;
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    private static class ReportLinksDto extends BaseLinksDto {
+        private URI resource;
+        private URI user;
+
+        public ReportLinksDto(URI resource, URI user, URI self) {
+            super(self);
+            this.resource = resource;
+            this.user = user;
+        }
+    }
 
     private JsonReportDto(final Report report, final String type, final UserContent content, final UriInfo uri) {
         this(
@@ -40,9 +52,12 @@ public class JsonReportDto {
                 report.getReportStatus().toString(),
                 report.getReportReason(),
                 report.getReportDate().toString(),
+                new ReportLinksDto(
                 uri.getBaseUriBuilder().path(type).path(content.getId().toString()).build(),
                 uri.getBaseUriBuilder().path("users").path(report.getUser().getUsername()).build(),
-                uri.getBaseUriBuilder().path("reports").path(type).path(report.getId().toString()).build());
+                uri.getBaseUriBuilder().path("reports").path(type).path(report.getId().toString()).build()
+                )
+        );
     }
 
     /**

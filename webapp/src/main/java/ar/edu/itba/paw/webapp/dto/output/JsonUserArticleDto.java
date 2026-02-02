@@ -26,11 +26,24 @@ public class JsonUserArticleDto {
     private String title;
     private String body;
     private String created_at;
-    private URI user;
-    private URI community;
-    private List<URI> images;
     private List<String> tags;
-    private URI self;
+    private UserArticleLinksDto links;
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    private static class UserArticleLinksDto extends BaseLinksDto {
+        private URI user;
+        private URI community;
+        private List<URI> images;
+
+        public UserArticleLinksDto(URI user, URI community, List<URI> images, URI self) {
+            super(self);
+            this.user = user;
+            this.community = community;
+            this.images = images;
+        }
+    }
 
     /**
      * Create an UserArticle entity.
@@ -41,12 +54,15 @@ public class JsonUserArticleDto {
                 article.getTitle(),
                 article.getBody(),
                 article.getCreatedAt().toString(),
+                article.getTags().stream().map(Tag::getTag).toList(),
+                new UserArticleLinksDto(
                 uri.getBaseUriBuilder().path("users").path(article.getUser().getUsername()).build(),
                 uri.getBaseUriBuilder().path("communities").path(article.getCommunity().getCommunity()).build(),
                 article.getAttachments().stream()
                         .map(i -> uri.getBaseUriBuilder().path("images").path(i.toString()).build()).toList(),
-                article.getTags().stream().map(Tag::getTag).toList(),
-                uri.getBaseUriBuilder().path("articles").path(article.getId().toString()).build());
+                uri.getBaseUriBuilder().path("articles").path(article.getId().toString()).build()
+                )
+        );
     }
 
     public static JsonUserArticleDto[] page(final Pagination<UserArticle> pagination, final UriInfo uri) {

@@ -21,14 +21,14 @@
 
 	let { thread, preview = false }: Params = $props();
 
-	let user = $derived(request<API.User>(thread?.user ?? null, { type: 'user' }));
+	let user = $derived(request<API.User>(thread?.links.user ?? null, { type: 'user' }));
 	let meta = $derived(
-		request<API.ThreadMetadata>(thread?.meta ?? null, { type: 'thread', subtype: 'meta' })
+		request<API.ThreadMetadata>(thread?.links.meta ?? null, { type: 'thread', subtype: 'meta' })
 	);
 	let comm = $derived(
 		thread
-			? thread.community
-				? request<API.Community>(thread.community, { type: 'community' })
+			? thread.links.community
+				? request<API.Community>(thread.links.community, { type: 'community' })
 				: Promise.resolve()
 			: request(null)
 	) as Promise<API.Community | undefined>;
@@ -79,8 +79,8 @@
 			{:else}
 				<div class="flex gap-4">
 					<img
-						src="{base}/cached/ticks/{thread.correct ? 'solved' : 'pending'}.png?v={version}"
-						alt={thread.correct ? 'Solved' : 'Pending'}
+						src="{base}/cached/ticks/{thread.links.correct ? 'solved' : 'pending'}.png?v={version}"
+						alt={thread.links.correct ? 'Solved' : 'Pending'}
 						class="mt-2 size-8"
 					/>
 					<h3 class="overflow-hidden pt-2 text-2xl font-bold wrap-break-word text-sky-800">
@@ -152,7 +152,7 @@
 					{/if}
 				</div>
 			{:else}
-				{@const value = `${thread.body}\n\n${thread.images.map((url, i) => `![${i}](${url})`).join('\n')}`}
+				{@const value = `${thread.body}\n\n${thread.links.images.map((url, i) => `![${i}](${url})`).join('\n')}`}
 				<Markdown {value} />
 			{/if}
 		</div>

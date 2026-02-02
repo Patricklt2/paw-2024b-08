@@ -33,28 +33,36 @@ export type Entity<T extends Resources> = {
 	self: ResourceLink<T>;
 };
 
-export type User = Entity<'users'> & {
+export type UserLinks = Entity<'users'> & {
+	threads: ResourceLink<'threads'>;
+	image: ResourceLink<'images'>;
+}
+
+export type User = {
 	email: string;
 	language: Languages;
 	rank: number;
 	admin: boolean;
 	blocked: boolean;
-	image: ResourceLink<'images'>;
-	threads: ResourceLink<'threads'>;
+	links: UserLinks;
 };
 
-export type Thread = Entity<'threads'> & {
-	id: number;
-	title: string;
-	body: string;
-	created_at: string;
+export type ThreadLinks = Entity<'threads'> & {
 	meta: ResourceLink<'threads', `${Thread['id']}/metadata`>;
 	user: ResourceLink<'users'>;
 	answers: ResourceLink<'answers'>;
 	community?: ResourceLink<'communities'>;
 	correct?: ResourceLink<'answers'>;
 	images: ResourceLink<'images'>[];
+}
+
+export type Thread = {
+	id: number;
+	title: string;
+	body: string;
+	created_at: string;
 	tags: string[];
+	links: ThreadLinks;
 };
 
 export type ThreadMetadata = {
@@ -62,15 +70,19 @@ export type ThreadMetadata = {
 	closed: boolean;
 };
 
-export type Answer = Entity<'answers'> & {
-	id: number;
-	body: string;
-	created_at: string;
+export type AnswerLinks = Entity<'answers'> & {
 	meta: ResourceLink<'answers', `${Answer['id']}/metadata`>;
 	user: ResourceLink<'users'>;
 	parent: ResourceLink<'threads'>;
 	answers: ResourceLink<'answers'>;
 	images: ResourceLink<'images'>[];
+}
+
+export type Answer = {
+	id: number;
+	body: string;
+	created_at: string;
+	links: AnswerLinks;
 };
 
 export type AnswerMetadata = {
@@ -78,26 +90,34 @@ export type AnswerMetadata = {
 	answers: number;
 };
 
-export type Article = Entity<'answers'> & {
+export type ArticleLinks = Entity<'articles'> & {
+	user: ResourceLink<'users'>;
+	community: ResourceLink<'communities'>;
+	images: ResourceLink<'images'>[];
+}
+
+export type Article = {
 	id: number;
 	title: string;
 	body: string;
 	created_at: string;
-	user: ResourceLink<'users'>;
-	community: ResourceLink<'communities'>;
-	images: ResourceLink<'images'>[];
 	tags: string[];
+	links: ArticleLinks;
 };
 
-export type Community = Entity<'communities'> & {
-	name: string;
-	description: string;
-	tags: string[];
+export type CommunityLinks = Entity<'communities'> & {
 	meta: ResourceLink<'communities', `${Community['name']}/metadata`>;
 	admin: ResourceLink<'users'>;
 	image: ResourceLink<'images'>;
 	threads: ResourceLink<'threads'>;
 	articles: ResourceLink<'articles'>;
+};
+
+export type Community = {
+	name: string;
+	description: string;
+	tags: string[];
+	links: CommunityLinks;
 };
 
 export type CommunityMetadata = {
@@ -106,12 +126,16 @@ export type CommunityMetadata = {
 	articles: number;
 };
 
-export type Report = Entity<'reports'> & {
+export type ReportLinks = Entity<'reports'> & {
+	resource: ResourceLink<Report['type']>;
+	user: ResourceLink<'users'>;
+}
+
+export type Report = {
 	id: number;
 	type: 'threads' | 'answers' | 'articles';
 	status: 'open' | 'approved' | 'rejected';
 	body: string;
 	created_at: string;
-	resource: ResourceLink<Report['type']>;
-	user: ResourceLink<'users'>;
+	links: ReportLinks;
 };

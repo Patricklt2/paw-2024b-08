@@ -9,7 +9,7 @@ export const load = (async ({ fetch, params }) => {
 	let id: number;
 	try {
 		const answer = await request<Answer>(`/api/answers/${params.id}`, { type: 'answer' }, fetch);
-		const thread = await request<Thread>(answer.parent, { type: 'thread' }, fetch);
+		const thread = await request<Thread>(answer.links.parent, { type: 'thread' }, fetch);
 		id = thread.id;
 	} catch (e) {
 		if (e instanceof ApiError) {

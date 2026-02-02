@@ -44,7 +44,7 @@
 		</fieldset>
 	</div>
 	<div class="flex w-3/5 flex-col gap-4 *:h-auto">
-		<Pagination href={data.community.threads} type="thread" params={{ order }} preserved>
+		<Pagination href={data.community.links.threads} type="thread" params={{ order }} preserved>
 			{#snippet loading()}
 				{#each { length: 5 }}
 					<Thread preview />

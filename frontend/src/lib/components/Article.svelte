@@ -21,8 +21,8 @@
 
 	let { article, preview = false }: Params = $props();
 
-	let user = $derived(request<API.User>(article?.user ?? null, { type: 'user' }));
-	let comm = $derived(request<API.Community>(article?.community ?? null, { type: 'community' }));
+	let user = $derived(request<API.User>(article?.links.user ?? null, { type: 'user' }));
+	let comm = $derived(request<API.Community>(article?.links.community ?? null, { type: 'community' }));
 
 	let showOptions: boolean = $state(false);
 
@@ -129,7 +129,7 @@
 					{/if}
 				</div>
 			{:else}
-				{@const value = `${article.body}\n\n${article.images.map((url, i) => `![${i}](${url})`).join('\n')}`}
+				{@const value = `${article.body}\n\n${article.links.images.map((url, i) => `![${i}](${url})`).join('\n')}`}
 				<Markdown {value} />
 			{/if}
 		</div>

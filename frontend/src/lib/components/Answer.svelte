@@ -30,9 +30,9 @@
 
 	let { answer, correct = false, owner = false, oncorrect }: Params = $props();
 
-	let user = $derived(request<API.User>(answer?.user ?? null, { type: 'user' }));
+	let user = $derived(request<API.User>(answer?.links.user ?? null, { type: 'user' }));
 	let meta = $derived(
-		request<API.AnswerMetadata>(answer?.meta ?? null, { type: 'answer', subtype: 'meta' })
+		request<API.AnswerMetadata>(answer?.links.meta ?? null, { type: 'answer', subtype: 'meta' })
 	);
 	let vote = $derived(answer ? exists(`/api/answers/${answer.id}/upvote`) : null);
 
@@ -154,7 +154,7 @@
 				></div>
 			</div>
 		{:else}
-			{@const value = `${answer.body}\n\n${answer.images.map((url, i) => `![${i}](${url})`).join('\n')}`}
+			{@const value = `${answer.body}\n\n${answer.links.images.map((url, i) => `![${i}](${url})`).join('\n')}`}
 			<Markdown {value} />
 		{/if}
 	</div>

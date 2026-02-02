@@ -48,9 +48,9 @@
 				: 'size-10'}"
 		>
 			<div class="col-start-1 row-start-1 flex size-full justify-center">
-				{#if user.image}
+				{#if user.links.image}
 					<img
-						src="{user.image}?s={full ? 'full' : 'smol'}"
+						src="{user.links.image}?s={full ? 'full' : 'smol'}"
 						alt={username}
 						class="size-5/6 rounded-full object-cover"
 					/>

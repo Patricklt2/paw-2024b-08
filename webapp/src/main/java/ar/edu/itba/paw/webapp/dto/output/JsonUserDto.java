@@ -7,10 +7,7 @@ import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.User;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
@@ -24,9 +21,21 @@ public class JsonUserDto {
     private long rank;
     private boolean admin;
     private boolean blocked;
-    private URI image;
-    private URI threads;
-    private URI self;
+    private UserLinksDto links;
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    private static class UserLinksDto extends BaseLinksDto {
+        private URI threads;
+        private URI image;
+
+        public UserLinksDto(URI self, URI threads, URI image) {
+            super(self);
+            this.threads = threads;
+            this.image = image;
+        }
+    }
 
     public JsonUserDto(final User user, final UriInfo uri) {
         this.email = user.getEmail();
@@ -35,12 +44,13 @@ public class JsonUserDto {
         this.admin = user.isAdmin() || user.isRootAdmin();
         this.blocked = user.isBlocked();
 
-        if (user.getProfilePicture() != null) {
-            this.image = uri.getBaseUriBuilder().path("images").path(user.getProfilePicture().toString()).build();
-        }
+        URI self = uri.getBaseUriBuilder().path("users").path(user.getUsername()).build();
+        URI threads = uri.getBaseUriBuilder().path("threads").queryParam("user", user.getUsername()).build();
+        URI image = user.getProfilePicture() != null
+                ? uri.getBaseUriBuilder().path("images").path(user.getProfilePicture().toString()).build()
+                : null;
 
-        this.threads = uri.getBaseUriBuilder().path("threads").queryParam("user", user.getUsername()).build();
-        this.self = uri.getBaseUriBuilder().path("users").path(user.getUsername()).build();
+        this.links = new UserLinksDto(self, threads, image);
     }
 
     public static JsonUserDto[] page(final Pagination<User> pagination, final UriInfo uri) {

@@ -13,9 +13,9 @@
 
 	let { report }: Params = $props();
 
-	let userData = $derived(request<API.User>(report?.user ?? null, { type: 'user' }));
+	let userData = $derived(request<API.User>(report?.links.user ?? null, { type: 'user' }));
 	let resourceData = $derived(
-		request<API.Thread | API.Answer | API.Article>(report?.resource ?? null, {
+		request<API.Thread | API.Answer | API.Article>(report?.links.resource ?? null, {
 			type: report?.type.slice(0, -1) as 'thread' | 'answer' | 'article'
 		})
 	);
@@ -50,7 +50,7 @@
 			await Promise.all([
 				patch(`/api/reports/${report.type}/${report.id}`, status),
 				del(`/api/${report.type}/${(await resourceData).id}`),
-				patch((await resourceData).user, role)
+				patch((await resourceData).links.user, role)
 			]);
 
 			return {};

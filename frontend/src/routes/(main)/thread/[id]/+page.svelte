@@ -16,7 +16,7 @@
 	let currentUser = current_username();
 
 	let meta = $derived(
-		request<API.ThreadMetadata>(thread?.meta ?? null, { type: 'thread', subtype: 'meta' })
+		request<API.ThreadMetadata>(thread?.links.meta ?? null, { type: 'thread', subtype: 'meta' })
 	);
 
 	let show_more: Record<number, boolean> = $state({});
@@ -59,7 +59,7 @@
 	<div class="flex w-full flex-col gap-4 *:h-fit">
 		{@render inception(thread)}
 		{#snippet inception(parent: API.Thread | API.Answer, depth: number = 1)}
-			<Pagination href={parent.answers} type="answer">
+			<Pagination href={parent.links.answers} type="answer">
 				{#snippet loading()}
 					{#each { length: 5 }}
 						<Answer />
@@ -74,14 +74,14 @@
 						<div class="w-full">
 							<Answer
 								{answer}
-								correct={thread.correct === answer.self}
-								owner={!!currentUser && thread.user.endsWith('/' + currentUser)}
+								correct={thread.links.correct === answer.links.self}
+								owner={!!currentUser && thread.links.user.endsWith('/' + currentUser)}
 								oncorrect={markCorrect}
 							/>
 						</div>
 
 						<div class="flex w-full justify-between">
-							{#await request<API.AnswerMetadata>(answer.meta, { type: 'answer', subtype: 'meta' })}
+							{#await request<API.AnswerMetadata>(answer.links.meta, { type: 'answer', subtype: 'meta' })}
 								<div></div>
 							{:then data}
 								{#if data.answers && !show_more[answer.id]}

@@ -23,30 +23,42 @@ public class JsonCommunityDto {
     private String name;
     private String description;
     private List<String> tags;
-    private URI meta;
-    private URI admin;
-    private URI image;
-    private URI threads;
-    private URI articles;
-    private URI self;
+    private CommunityLinksDto links;
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    private static class CommunityLinksDto extends BaseLinksDto {
+        private URI meta;
+        private URI admin;
+        private URI image;
+        private URI threads;
+        private URI articles;
+
+        public CommunityLinksDto(URI self, URI threads, URI image, URI articles, URI meta, URI admin) {
+            super(self);
+            this.threads = threads;
+            this.image = image;
+            this.articles = articles;
+            this.meta = meta;
+            this.admin = admin;
+        }
+    }
 
     public JsonCommunityDto(final Community community, final UriInfo uri) {
         this.name = community.getCommunity();
         this.description = community.getDescription();
         this.tags = community.getTags().stream().map(Tag::getTag).toList();
-        this.meta = uri.getBaseUriBuilder().path("communities").path(this.name).path("metadata").build();
-        this.admin = uri.getBaseUriBuilder().path("users").path(community.getCreator().getUsername()).build();
-
-        if (community.getCommunityPicture() != null) {
-            this.image = uri.getBaseUriBuilder()
-                    .path("images")
-                    .path(community.getCommunityPicture().toString())
-                    .build();
-        }
-
-        this.threads = uri.getBaseUriBuilder().path("threads").queryParam("community", this.name).build();
-        this.articles = uri.getBaseUriBuilder().path("articles").queryParam("community", this.name).build();
-        this.self = uri.getBaseUriBuilder().path("communities").path(this.name).build();
+        this.links = new CommunityLinksDto(
+                uri.getBaseUriBuilder().path("communities").path(this.name).build(),
+                uri.getBaseUriBuilder().path("threads").queryParam("community", this.name).build(),
+                community.getCommunityPicture() != null
+                        ? uri.getBaseUriBuilder().path("images").path(community.getCommunityPicture().toString()).build()
+                        : null,
+                uri.getBaseUriBuilder().path("articles").queryParam("community", this.name).build(),
+                uri.getBaseUriBuilder().path("communities").path(this.name).path("metadata").build(),
+                uri.getBaseUriBuilder().path("users").path(community.getCreator().getUsername()).build()
+        );
     }
 
     public static JsonCommunityDto[] page(final Pagination<Community> pagination, final UriInfo uri) {

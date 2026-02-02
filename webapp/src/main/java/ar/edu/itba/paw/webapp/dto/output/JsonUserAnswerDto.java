@@ -24,18 +24,34 @@ public class JsonUserAnswerDto {
     private long id;
     private String body;
     private String created_at;
-    private URI meta;
-    private URI user;
-    private URI parent;
-    private URI answers;
-    private List<URI> images;
-    private URI self;
+    private UserAnswerLinksDto links;
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    private static class UserAnswerLinksDto extends BaseLinksDto {
+        private URI meta;
+        private URI user;
+        private URI parent;
+        private URI answers;
+        private List<URI> images;
+
+        public UserAnswerLinksDto(URI meta, URI user, URI parent, URI answers, List<URI> images, URI self) {
+            super(self);
+            this.meta = meta;
+            this.user = user;
+            this.parent = parent;
+            this.answers = answers;
+            this.images = images;
+        }
+    }
 
     public JsonUserAnswerDto(final UserAnswer answer, final UriInfo uri) {
         this(
                 answer.getId(),
                 answer.getBody(),
                 answer.getCreatedAt().toString(),
+                new UserAnswerLinksDto(
                 uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).path("metadata").build(),
                 uri.getBaseUriBuilder().path("users").path(answer.getUser().getUsername()).build(),
                 uri.getBaseUriBuilder().path("threads").path(answer.getThread().getId().toString()).build(),
@@ -43,7 +59,9 @@ public class JsonUserAnswerDto {
                 answer.getAttachments().stream()
                         .map(image -> uri.getBaseUriBuilder().path("images").path(image.toString()).build())
                         .toList(),
-                uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).build());
+                uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).build()
+                )
+        );
     }
 
     public static JsonUserAnswerDto[] page(final Pagination<UserAnswer> pagination, final UriInfo uri) {
