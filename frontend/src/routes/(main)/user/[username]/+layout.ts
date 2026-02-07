@@ -5,7 +5,7 @@ import type { User } from '$lib/types/api';
 
 export const load = (async ({ fetch, params }) => {
 	try {
-		const user = await request<User>(`/api/users/${params.username}`, { type: 'user' }, fetch);
+		const user = await request<User>(`/api/users/${params.username}?b=1`, { type: 'user' }, fetch);
 		return { user };
 	} catch (e) {
 		if (e instanceof ApiError) {
