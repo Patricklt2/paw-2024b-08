@@ -519,7 +519,7 @@ export async function exists(resource: ResourceLink | URL, fetch = window.fetch)
 export async function current_user(fetch = window.fetch) {
 	if (!username || !tokens.session) return null;
 
-	const user = await request<User>(`/api/users/${username}`, { type: 'user' }, fetch);
+	const user = await request<User>(`/api/users/${username}?b=1`, { type: 'user' }, fetch);
 	const { roles } = jwtDecode<{ roles?: Roles[] }>(tokens.session);
 
 	if (!roles) {

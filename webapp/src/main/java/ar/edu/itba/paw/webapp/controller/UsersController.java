@@ -14,6 +14,8 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.EntityTag;
+import javax.ws.rs.core.Request;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
@@ -84,14 +86,23 @@ public class UsersController {
     @GET
     @Path("/{username}")
     @Produces(JsonUserDto.TYPE)
-    public Response get(@PathParam("username") String username) {
+    public Response get(
+            @Context Request req,
+            @PathParam("username") String username,
+            @QueryParam("b") final String bust) {
         final var user = us.findByUsername(username);
 
         if (user == null) {
             throw new NotFoundException("User");
         }
 
-        return Response.ok(new JsonUserDto(user, uriInfo)).cacheControl(new Cache().hour()).build();
+        final var tag = new EntityTag(user.tag());
+        final var res = req.evaluatePreconditions(tag);
+
+        return (res != null ? res : Response.ok(new JsonUserDto(user, uriInfo)))
+                .cacheControl(bust == null ? new Cache().hour() : null)
+                .tag(tag)
+                .build();
     }
 
     @POST

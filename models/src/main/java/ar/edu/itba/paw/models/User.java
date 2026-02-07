@@ -1,11 +1,23 @@
 package ar.edu.itba.paw.models;
 
-import java.util.Set;
-import java.util.TreeSet;
 import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToOne;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.Table;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -262,6 +274,21 @@ public class User implements Identified<Long> {
 
     public long getPosition() {
         return score.getPosition();
+    }
+
+    /**
+     * ETag generator for the user. Based on the dynamic fields of the entity.
+     *
+     * @return The ETag.
+     */
+    public String tag() {
+        final var image = this.profilePicture != null ? (long) this.profilePicture.getId() : 0;
+        final var lang = this.language.getId();
+        final var rank = this.score.getPosition();
+        final var role = String.join("-",
+                this.roles.stream().map(Roles::getId).sorted().map(Object::toString).toList());
+
+        return "%d-%d-%d-%d-%s".formatted(this.id, image, lang, rank, role);
     }
 
     @Override
