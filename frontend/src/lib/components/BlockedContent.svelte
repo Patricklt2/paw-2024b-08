@@ -12,7 +12,7 @@
 
 	let { report }: Params = $props();
 
-	const userData = $derived(request<API.User>(report?.user ?? null, { type: 'user' }));
+	const userData = $derived(request<API.User>(report?.links.user ?? null, { type: 'user' }));
 </script>
 
 <div class="justify-top flex size-full flex-col gap-y-2 pl-4">
