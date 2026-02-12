@@ -1,0 +1,1116 @@
+openapi: 3.0.3
+info:
+  title: PAW 2024b - ITBA Exchange API
+  description: >-
+    Full API specification for the ITBA Exchange platform. 
+    This API supports user management, threaded discussions, community organization, 
+    content articles, image hosting, and administrative moderation reporting.
+  version: 1.0.0
+  contact:
+    name: PAW 2024b Support
+    url: http://www.example.com
+    email: support@itba.edu.ar
+
+servers:
+  - url: /api
+    description: Base path for the Jersey REST servlet.
+
+tags:
+  - name: Users
+    description: Operations related to user authentication, profile management, and roles.
+  - name: Threads
+    description: Operations for creating, viewing, and managing discussion threads.
+  - name: Communities
+    description: Operations for community discovery, creation, and subscriptions.
+  - name: Answers
+    description: Operations for replying to threads and voting on answers.
+  - name: Articles
+    description: Operations for community-specific articles.
+  - name: Reports
+    description: Administrative operations for content moderation (threads, answers, articles).
+  - name: Images
+    description: Utility operations for uploading and retrieving images.
+  - name: Tags
+    description: Operations for retrieving content tags.
+  - name: Root
+    description: General API root operations.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        JWT Authorization header using the Bearer scheme. 
+        Example: "Authorization: Bearer {token}"
+
+  schemas:
+    # --- Input DTOs ---
+    UserDto:
+      type: object
+      required: [email, password, language]
+      properties:
+        email:
+          type: string
+          format: email
+          pattern: '.+@itba\.edu\.ar$'
+          description: Valid ITBA email address.
+        password:
+          type: string
+          minLength: 8
+          maxLength: 256
+          description: User password.
+        language:
+          type: string
+          minLength: 2
+          maxLength: 2
+          description: Preferred language code (e.g., 'en', 'es').
+
+    ValidationDto:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          description: Email verification token.
+
+    UserSettingsDto:
+      type: object
+      properties:
+        language:
+          type: string
+          minLength: 2
+          maxLength: 2
+        image:
+          type: string
+          description: URI or identifier for the profile picture.
+
+    RoleDto:
+      type: object
+      required: [role]
+      properties:
+        role:
+          type: string
+          pattern: '^((un)?admin|(un)?block)$'
+          description: Command to change role (admin, unadmin, block, unblock).
+
+    UserThreadDto:
+      type: object
+      required: [title, body, tags]
+      properties:
+        title:
+          type: string
+          maxLength: 256
+        body:
+          type: string
+          maxLength: 1024
+        tags:
+          type: array
+          items:
+            type: string
+          maxItems: 10
+        community:
+          type: string
+          description: Name of the community.
+
+    UserThreadSettingsDto:
+      type: object
+      properties:
+        correct:
+          type: integer
+          format: int64
+          description: ID of the answer marked as correct.
+        closed:
+          type: string
+          description: Status flag to close/open thread.
+
+    CommunityDto:
+      type: object
+      required: [name, description, tags]
+      properties:
+        name:
+          type: string
+          maxLength: 32
+          pattern: '^[a-zA-Z0-9_]+$'
+        description:
+          type: string
+          maxLength: 1024
+        tags:
+          type: array
+          items:
+            type: string
+        image:
+          type: string
+          format: binary
+
+    UserAnswerDto:
+      type: object
+      required: [type, id, body]
+      properties:
+        type:
+          type: string
+          enum: [thread, answer]
+        id:
+          type: integer
+          format: int64
+          description: ID of the parent thread or answer.
+        body:
+          type: string
+          maxLength: 256
+
+    UserArticleDto:
+      type: object
+      required: [title, body, tags, community]
+      properties:
+        title:
+          type: string
+          maxLength: 256
+        body:
+          type: string
+          maxLength: 4096
+        tags:
+          type: array
+          items:
+            type: string
+        community:
+          type: string
+
+    ReportDto:
+      type: object
+      required: [id, body]
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: ID of the resource being reported.
+        body:
+          type: string
+          maxLength: 256
+          description: Reason for the report.
+
+    ImageDto:
+      type: object
+      properties:
+        image:
+          type: string
+          format: binary
+
+    # --- Output DTOs (Simplified) ---
+    JsonUserDto:
+      type: object
+      properties:
+        email: { type: string }
+        language: { type: string }
+        rank: { type: integer, format: int64 }
+        admin: { type: boolean }
+        blocked: { type: boolean }
+        links: { type: object }
+
+    JsonUserThreadDto:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        title: { type: string }
+        body: { type: string }
+        created_at: { type: string }
+        tags: { type: array, items: { type: string } }
+        links: { type: object }
+
+    JsonCommunityDto:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        tags: { type: array, items: { type: string } }
+        links: { type: object }
+
+    JsonUserAnswerDto:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        body: { type: string }
+        created_at: { type: string }
+        links: { type: object }
+
+    JsonUserArticleDto:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        title: { type: string }
+        body: { type: string }
+        created_at: { type: string }
+        tags: { type: array, items: { type: string } }
+        links: { type: object }
+
+    JsonReportDto:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        type: { type: string }
+        status: { type: string }
+        body: { type: string }
+        created_at: { type: string }
+        links: { type: object }
+
+paths:
+  # --- RootController ---
+  /:
+    get:
+      tags: [Root]
+      operationId: root
+      summary: API Root
+      description: Check API availability.
+      responses:
+        '204':
+          description: API is available.
+
+  # --- UsersController ---
+  /users:
+    get:
+      tags: [Users]
+      operationId: listUsers
+      summary: List users
+      description: Retrieves a list of users. Requires ADMIN unless 'top' is specified.
+      parameters:
+        - name: start
+          in: query
+          schema: { type: integer, default: 0 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+        - name: top
+          in: query
+          description: Retrieve top N users by score.
+          schema: { type: integer, default: 0 }
+        - name: filter
+          in: query
+          description: Filter users by role (e.g. 'blocked').
+          schema: { type: string, default: '_' }
+        - name: search
+          in: query
+          description: Search users by text.
+          schema: { type: string, default: '' }
+      responses:
+        '200':
+          description: List of users.
+          content:
+            application/vnd.user.list+json:
+              schema: { type: array, items: { $ref: '#/components/schemas/JsonUserDto' } }
+
+    post:
+      tags: [Users]
+      operationId: createUser
+      summary: Register user
+      description: Registers a new user with email, password, and language.
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/UserDto' }
+      responses:
+        '201':
+          description: User created.
+          content:
+            application/vnd.user+json:
+              schema: { $ref: '#/components/schemas/JsonUserDto' }
+
+    patch:
+      tags: [Users]
+      operationId: updateUserSettings
+      summary: Update settings
+      description: Updates profile picture or language for the current user.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/UserSettingsDto' }
+      responses:
+        '204': { description: Settings updated. }
+
+  /users/{username}:
+    parameters:
+      - name: username
+        in: path
+        required: true
+        description: The username of the user.
+        schema: { type: string }
+
+    get:
+      tags: [Users]
+      operationId: getUser
+      summary: Get user details
+      description: Retrieves public profile information.
+      responses:
+        '200':
+          description: User details.
+          content:
+            application/vnd.user+json:
+              schema: { $ref: '#/components/schemas/JsonUserDto' }
+
+    post:
+      tags: [Users]
+      operationId: validateUser
+      summary: Validate email
+      description: Verifies user account with a token.
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/ValidationDto' }
+      responses:
+        '204': { description: Validated. }
+
+    patch:
+      tags: [Users]
+      operationId: manageUserRole
+      summary: Manage roles
+      description: Admin operation to block/unblock or set admin roles.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/RoleDto' }
+      responses:
+        '200': { description: Role updated. }
+
+  # --- UserThreadsController ---
+  /threads:
+    get:
+      tags: [Threads]
+      operationId: listThreads
+      summary: List threads
+      description: Retrieves threads filtered by community, tags, user, or search text.
+      parameters:
+        - name: start
+          in: query
+          schema: { type: integer, default: 0 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: filter
+          in: query
+          schema: { type: array, items: { type: string } }
+        - name: user
+          in: query
+          schema: { type: string }
+        - name: community
+          in: query
+          schema: { type: string }
+        - name: order
+          in: query
+          schema: { type: string, default: '_' }
+      responses:
+        '200':
+          description: List of threads.
+          content:
+            application/vnd.thread.list+json:
+              schema: { type: array, items: { $ref: '#/components/schemas/JsonUserThreadDto' } }
+
+    post:
+      tags: [Threads]
+      operationId: createThread
+      summary: Create thread
+      description: Creates a new discussion thread.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/UserThreadDto' }
+      responses:
+        '201':
+          description: Thread created.
+          content:
+            application/vnd.thread+json:
+              schema: { $ref: '#/components/schemas/JsonUserThreadDto' }
+
+  /threads/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Thread ID.
+        schema: { type: integer, format: int64 }
+
+    get:
+      tags: [Threads]
+      operationId: getThread
+      summary: Get thread
+      description: Retrieves a thread by ID.
+      responses:
+        '200':
+          description: Thread details.
+          content:
+            application/vnd.thread+json:
+              schema: { $ref: '#/components/schemas/JsonUserThreadDto' }
+
+    patch:
+      tags: [Threads]
+      operationId: updateThread
+      summary: Update thread
+      description: Closes a thread or marks an answer as correct.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/UserThreadSettingsDto' }
+      responses:
+        '204': { description: Thread updated. }
+
+    delete:
+      tags: [Threads]
+      operationId: deleteThread
+      summary: Delete thread
+      description: Hides a thread from view.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Thread deleted. }
+
+  /threads/{id}/metadata:
+    get:
+      tags: [Threads]
+      operationId: getThreadMeta
+      summary: Get metadata
+      description: Retrieves stats (answer count, closed status) for a thread.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Thread metadata.
+          content:
+            application/vnd.thread.meta+json:
+              schema:
+                type: object
+                properties:
+                  answers: { type: integer }
+                  closed: { type: boolean }
+
+  # --- CommunitiesController ---
+  /communities:
+    get:
+      tags: [Communities]
+      operationId: listCommunities
+      summary: List communities
+      description: Retrieves paginated communities.
+      parameters:
+        - name: start
+          in: query
+          schema: { type: integer, default: 0 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+      responses:
+        '200':
+          description: List of communities.
+          content:
+            application/vnd.community.list+json:
+              schema: { type: array, items: { $ref: '#/components/schemas/JsonCommunityDto' } }
+
+    post:
+      tags: [Communities]
+      operationId: createCommunity
+      summary: Create community
+      description: Admin operation to create a new community.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/CommunityDto' }
+      responses:
+        '201':
+          description: Community created.
+          content:
+            application/vnd.community+json:
+              schema: { $ref: '#/components/schemas/JsonCommunityDto' }
+
+  /communities/{name}:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        description: Community name.
+        schema: { type: string }
+
+    get:
+      tags: [Communities]
+      operationId: getCommunity
+      summary: Get community
+      description: Retrieves community details.
+      responses:
+        '200':
+          description: Community details.
+          content:
+            application/vnd.community+json:
+              schema: { $ref: '#/components/schemas/JsonCommunityDto' }
+
+    delete:
+      tags: [Communities]
+      operationId: deleteCommunity
+      summary: Close community
+      description: Admin operation to close a community.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Community closed. }
+
+  /communities/{name}/metadata:
+    get:
+      tags: [Communities]
+      operationId: getCommunityMeta
+      summary: Get metadata
+      description: Retrieves stats for a community.
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Community stats.
+          content:
+            application/vnd.community.meta+json:
+              schema:
+                type: object
+                properties:
+                  followers: { type: integer }
+                  threads: { type: integer }
+                  articles: { type: integer }
+
+  /communities/{name}/subscriptions:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        schema: { type: string }
+
+    get:
+      tags: [Communities]
+      operationId: checkSubscription
+      summary: Check subscription
+      description: Verifies if current user follows the community.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Following. }
+        '404': { description: Not following. }
+
+    put:
+      tags: [Communities]
+      operationId: subscribeCommunity
+      summary: Subscribe
+      description: Follows a community.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Subscribed. }
+
+    delete:
+      tags: [Communities]
+      operationId: unsubscribeCommunity
+      summary: Unsubscribe
+      description: Unfollows a community.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Unsubscribed. }
+
+  # --- UserAnswersController ---
+  /answers:
+    get:
+      tags: [Answers]
+      operationId: listAnswers
+      summary: List answers
+      description: Retrieves answers for a thread or parent answer.
+      parameters:
+        - name: start
+          in: query
+          schema: { type: integer, default: 0 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+        - name: thread
+          in: query
+          description: Thread ID.
+          schema: { type: integer, format: int64, default: 0 }
+        - name: answer
+          in: query
+          description: Parent Answer ID.
+          schema: { type: integer, format: int64, default: 0 }
+        - name: order
+          in: query
+          schema: { type: string, default: '_' }
+      responses:
+        '200':
+          description: List of answers.
+          content:
+            application/vnd.answer.list+json:
+              schema: { type: array, items: { $ref: '#/components/schemas/JsonUserAnswerDto' } }
+
+    post:
+      tags: [Answers]
+      operationId: createAnswer
+      summary: Create answer
+      description: Posts a reply.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/UserAnswerDto' }
+      responses:
+        '201':
+          description: Answer created.
+          content:
+            application/vnd.answer+json:
+              schema: { $ref: '#/components/schemas/JsonUserAnswerDto' }
+
+  /answers/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Answer ID.
+        schema: { type: integer, format: int64 }
+
+    get:
+      tags: [Answers]
+      operationId: getAnswer
+      summary: Get answer
+      description: Retrieves answer details.
+      responses:
+        '200':
+          description: Answer details.
+          content:
+            application/vnd.answer+json:
+              schema: { $ref: '#/components/schemas/JsonUserAnswerDto' }
+
+    delete:
+      tags: [Answers]
+      operationId: deleteAnswer
+      summary: Delete answer
+      description: Hides an answer.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Deleted. }
+
+  /answers/{id}/metadata:
+    get:
+      tags: [Answers]
+      operationId: getAnswerMeta
+      summary: Get metadata
+      description: Retrieves answer stats (upvotes, replies).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Metadata.
+          content:
+            application/vnd.answer.meta+json:
+              schema:
+                type: object
+                properties:
+                  upvotes: { type: integer }
+                  answers: { type: integer }
+
+  /answers/{id}/upvote:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+
+    get:
+      tags: [Answers]
+      operationId: checkUpvote
+      summary: Check upvote
+      description: Checks if current user upvoted.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Upvoted. }
+        '404': { description: Not upvoted. }
+
+    put:
+      tags: [Answers]
+      operationId: upvoteAnswer
+      summary: Upvote
+      description: Upvotes an answer.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Upvoted. }
+
+    delete:
+      tags: [Answers]
+      operationId: removeUpvote
+      summary: Remove upvote
+      description: Removes upvote.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Removed. }
+
+  # --- UserArticlesController ---
+  /articles:
+    get:
+      tags: [Articles]
+      operationId: listArticles
+      summary: List articles
+      description: Retrieves articles for a community.
+      parameters:
+        - name: start
+          in: query
+          schema: { type: integer, default: 0 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+        - name: community
+          in: query
+          required: true
+          schema: { type: string }
+        - name: order
+          in: query
+          schema: { type: string, default: '_' }
+      responses:
+        '200':
+          description: List of articles.
+          content:
+            application/vnd.article.list+json:
+              schema: { type: array, items: { $ref: '#/components/schemas/JsonUserArticleDto' } }
+
+    post:
+      tags: [Articles]
+      operationId: createArticle
+      summary: Create article
+      description: Publishes a new article.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/UserArticleDto' }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/vnd.article+json:
+              schema: { $ref: '#/components/schemas/JsonUserArticleDto' }
+
+  /articles/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+
+    get:
+      tags: [Articles]
+      operationId: getArticle
+      summary: Get article
+      description: Retrieves article details.
+      responses:
+        '200':
+          description: Article details.
+          content:
+            application/vnd.article+json:
+              schema: { $ref: '#/components/schemas/JsonUserArticleDto' }
+
+    delete:
+      tags: [Articles]
+      operationId: deleteArticle
+      summary: Delete article
+      description: Hides an article.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Deleted. }
+
+  # --- UserReportsController ---
+  # Explicit paths to match controller logic
+  /reports/threads:
+    get:
+      tags: [Reports]
+      operationId: listThreadReports
+      description: Retrieves thread reports.
+      summary: List thread reports
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: start
+          in: query
+          schema: { type: integer, default: 0 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+        - name: status
+          in: query
+          schema: { type: string, default: '_' }
+      responses:
+        '200':
+          description: Thread reports.
+          content:
+            application/vnd.report.list+json:
+              schema: { type: array, items: { $ref: '#/components/schemas/JsonReportDto' } }
+
+    post:
+      tags: [Reports]
+      operationId: createThreadReport
+      description: Creates a thread report.
+      summary: Report thread
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/ReportDto' }
+      responses:
+        '201':
+          description: Reported.
+          content:
+            application/vnd.report+json:
+              schema: { $ref: '#/components/schemas/JsonReportDto' }
+
+  /reports/threads/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+
+    get:
+      tags: [Reports]
+      operationId: getThreadReport
+      description: Retrieves thread report details.
+      summary: Get thread report
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Report details.
+          content:
+            application/vnd.report+json:
+              schema: { $ref: '#/components/schemas/JsonReportDto' }
+
+    patch:
+      tags: [Reports]
+      operationId: updateThreadReport
+      summary: Moderate thread report
+      description: Updates the status of a thread report.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [APPROVED, REJECTED] }
+      responses:
+        '204': { description: Updated. }
+
+  /reports/answers:
+    get:
+      tags: [Reports]
+      operationId: listAnswerReports
+      description: Retrieves answer reports.
+      summary: List answer reports
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: start
+          in: query
+          schema: { type: integer, default: 0 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+        - name: status
+          in: query
+          schema: { type: string, default: '_' }
+      responses:
+        '200':
+          description: Answer reports.
+          content:
+            application/vnd.report.list+json:
+              schema: { type: array, items: { $ref: '#/components/schemas/JsonReportDto' } }
+
+    post:
+      tags: [Reports]
+      operationId: createAnswerReport
+      description: Creates an answer report.
+      summary: Report answer
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/ReportDto' }
+      responses:
+        '201':
+          description: Reported.
+          content:
+            application/vnd.report+json:
+              schema: { $ref: '#/components/schemas/JsonReportDto' }
+
+  /reports/answers/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+
+    get:
+      tags: [Reports]
+      operationId: getAnswerReport
+      summary: Get answer report
+      description: Retrieves answer report details.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Report details.
+          content:
+            application/vnd.report+json:
+              schema: { $ref: '#/components/schemas/JsonReportDto' }
+
+    patch:
+      tags: [Reports]
+      operationId: updateAnswerReport
+      description: Updates the status of an answer report.
+      summary: Moderate answer report
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [APPROVED, REJECTED] }
+      responses:
+        '204': { description: Updated. }
+
+  /reports/articles:
+    get:
+      tags: [Reports]
+      operationId: listArticleReports
+      summary: List article reports
+      description: Retrieves article reports.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: start
+          in: query
+          schema: { type: integer, default: 0 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+        - name: status
+          in: query
+          schema: { type: string, default: '_' }
+      responses:
+        '200':
+          description: Article reports.
+          content:
+            application/vnd.report.list+json:
+              schema: { type: array, items: { $ref: '#/components/schemas/JsonReportDto' } }
+
+    post:
+      tags: [Reports]
+      operationId: createArticleReport
+      description: Creates an article report.
+      summary: Report article
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/ReportDto' }
+      responses:
+        '201':
+          description: Reported.
+          content:
+            application/vnd.report+json:
+              schema: { $ref: '#/components/schemas/JsonReportDto' }
+
+  /reports/articles/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+
+    get:
+      tags: [Reports]
+      operationId: getArticleReport
+      description: Retrieves article report details.
+      summary: Get article report
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Report details.
+          content:
+            application/vnd.report+json:
+              schema: { $ref: '#/components/schemas/JsonReportDto' }
+
+    patch:
+      tags: [Reports]
+      operationId: updateArticleReport
+      description: Updates the status of an article report.
+      summary: Moderate article report
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [APPROVED, REJECTED] }
+      responses:
+        '204': { description: Updated. }
+
+  # --- ImagesController ---
+  /images:
+    post:
+      tags: [Images]
+      operationId: uploadImage
+      summary: Upload image
+      description: Uploads a new image file.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/ImageDto' }
+      responses:
+        '201': { description: Uploaded. }
+
+  /images/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    get:
+      tags: [Images]
+      operationId: getImage
+      summary: Get image
+      description: Retrieves binary image content.
+      parameters:
+        - name: s
+          in: query
+          description: smol for thumbnail.
+          schema: { type: string }
+      responses:
+        '200':
+          description: Image content.
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+
+  # --- TagsController ---
+  /tags:
+    get:
+      tags: [Tags]
+      operationId: listTags
+      summary: List tags
+      description: Retrieves available or trending tags.
+      parameters:
+        - name: trending
+          in: query
+          description: If set, returns trending tags.
+          schema: { type: string }
+      responses:
+        '200':
+          description: List of tags.
+          content:
+            application/vnd.tag.list+json:
+              schema: { type: array, items: { type: string } }
