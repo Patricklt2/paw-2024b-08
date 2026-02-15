@@ -16,14 +16,16 @@
 		role.append('blocked', (!blocked).toString());
 
 		try {
-			await patch(user.links.self, role);
 			user.blocked = !blocked;
-
+			await patch(user.links.self, role);
 			return user;
 		} catch (e) {
+			user.blocked = blocked;
+
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
 			}
+
 			return fail(500, { status: 500 });
 		}
 	}
@@ -53,9 +55,12 @@
 						<button
 							type="button"
 							onclick={() => toggleBlock(user)}
-							class="bg-green-600 hover:bg-green-700"
+							class={{
+								'bg-green-600 hover:bg-green-700': user.blocked,
+								'bg-red-600 hover:bg-red-700': !user.blocked
+							}}
 						>
-							{m.admin_unblock_button()}
+							{user.blocked ? m.admin_unblock_button() : m.admin_block_button()}
 						</button>
 					</div>
 				</div>
