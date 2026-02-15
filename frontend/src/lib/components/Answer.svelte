@@ -42,6 +42,7 @@
 		vote = Promise.resolve(true);
 
 		try {
+			(await meta).upvotes++;
 			await put(`/api/answers/${answer.id}/upvote`);
 		} catch (e) {
 			console.error(e);
@@ -55,6 +56,7 @@
 		vote = Promise.resolve(false);
 
 		try {
+			(await meta).upvotes--;
 			await del(`/api/answers/${answer.id}/upvote`);
 		} catch (e) {
 			console.error(e);
