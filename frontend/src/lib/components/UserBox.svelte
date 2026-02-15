@@ -35,7 +35,7 @@
 			{@render title(undefined, loading_css, subtitle)}
 		{/if}
 	{:else}
-		{@const username = user.email.split('@')[0]}
+		{@const username = user.username}
 		{@const href = position !== 'hidden' ? `${base}/user/${username}` : '#'}
 
 		{#if position === 'left'}

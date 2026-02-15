@@ -40,6 +40,7 @@ export type UserLinks = Entity<'users'> & {
 
 export type User = {
 	email: string;
+	username: string;
 	language: Languages;
 	rank: number;
 	admin: boolean;

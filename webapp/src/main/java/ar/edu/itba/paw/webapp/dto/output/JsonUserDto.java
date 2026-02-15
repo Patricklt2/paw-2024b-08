@@ -17,6 +17,7 @@ public class JsonUserDto {
     public static final String LIST_TYPE = "application/vnd.user.list+json";
 
     private String email;
+    private String username;
     private String language;
     private long rank;
     private boolean admin;
@@ -39,13 +40,14 @@ public class JsonUserDto {
 
     public JsonUserDto(final User user, final UriInfo uri) {
         this.email = user.getEmail();
+        this.username = user.getUsername();
         this.language = user.getLanguage().toString();
         this.rank = user.getPosition();
         this.admin = user.isAdmin() || user.isRootAdmin();
         this.blocked = user.isBlocked();
 
-        URI self = uri.getBaseUriBuilder().path("users").path(user.getUsername()).build();
-        URI threads = uri.getBaseUriBuilder().path("threads").queryParam("user", user.getUsername()).build();
+        URI self = uri.getBaseUriBuilder().path("users").path(this.username).build();
+        URI threads = uri.getBaseUriBuilder().path("threads").queryParam("user", this.username).build();
         URI image = user.getProfilePicture() != null
                 ? uri.getBaseUriBuilder().path("images").path(user.getProfilePicture().toString()).build()
                 : null;

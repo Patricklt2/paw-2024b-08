@@ -14,7 +14,7 @@
 	let { data }: { data: PageData } = $props();
 	const user = $derived(data.user);
 
-	const username = $derived(data.user.email.split('@')[0]);
+	const username = $derived(data.user.username);
 	const owner = $derived(current_username() === username);
 
 	let success = $state(null as boolean | null);
@@ -119,7 +119,7 @@
 				<hr class="h-px border-0 bg-sky-300" />
 				<div class="flex">
 					<h1 class="text-2xl font-bold">{m.profile_email()}:&nbsp;</h1>
-					<p class="text-2xl">{user.email}</p>
+					<p class="text-2xl">{user.username}@itba.edu.ar</p>
 				</div>
 				<div class="flex gap-1">
 					<h1 class="text-2xl font-bold">{m.profile_lang()}:</h1>

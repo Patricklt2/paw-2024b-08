@@ -12,6 +12,7 @@ export const mockReport: API.Report = {
 
 export const mockUser: API.User = {
 	email: 'testuser@example.com',
+	username: 'testuser',
 	language: 'en',
 	rank: 1,
 	image: '/api/images/user-avatar-123'

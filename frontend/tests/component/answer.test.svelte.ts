@@ -27,7 +27,7 @@ describe('Answer Component', () => {
 		render(Answer, { props: { answer: PREEXISTING.mockAnswer } });
 
 		expect(await screen.findByText(PREEXISTING.mockAnswer.body)).toBeInTheDocument();
-		expect(screen.getByText(PREEXISTING.mockUser.email.split('@')[0])).toBeInTheDocument();
+		expect(screen.getByText(PREEXISTING.mockUser.username)).toBeInTheDocument();
 		expect(screen.getByText(PREEXISTING.mockAnswerMetadata.upvotes)).toBeInTheDocument();
 	});
 

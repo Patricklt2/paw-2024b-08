@@ -19,7 +19,7 @@ describe('BlockedContent Component', () => {
 		// Wait for content to load
 		await waitFor(() => {
 			expect(screen.getByText(PREEXISTING.mockReport.body)).toBeInTheDocument();
-			expect(screen.getByText(PREEXISTING.mockUser.email.split('@')[0])).toBeInTheDocument();
+			expect(screen.getByText(PREEXISTING.mockUser.username)).toBeInTheDocument();
 		});
 	});
 
