@@ -13,7 +13,7 @@
 		const blocked = user.blocked;
 
 		const role = new FormData();
-		role.append('role', blocked ? 'unblock' : 'block');
+		role.append('blocked', (!blocked).toString());
 
 		try {
 			await patch(`/api/users/${user.email.split('@')[0]}`, role);
