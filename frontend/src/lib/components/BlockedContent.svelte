@@ -25,10 +25,10 @@
 			<hr class="h-0.5 w-[90%] border-0 bg-gray-300" />
 			<div class=":*text-md flex gap-x-1">
 				<a
-					href="{base}/user/{(userData as API.User)?.email?.split('@')[0]}"
+					href="{base}/user/{(userData as API.User)?.username}"
 					class="cursor-pointer font-bold text-blue-700">{m.reports_report_user()}:</a
 				>
-				<h1>{(userData as API.User)?.email?.split('@')[0]}</h1>
+				<h1>{(userData as API.User)?.username}</h1>
 			</div>
 
 			<div class=":*text-md flex gap-x-1">

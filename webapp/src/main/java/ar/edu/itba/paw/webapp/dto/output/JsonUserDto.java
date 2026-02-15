@@ -16,7 +16,6 @@ public class JsonUserDto {
     public static final String TYPE = "application/vnd.user+json";
     public static final String LIST_TYPE = "application/vnd.user.list+json";
 
-    private String email;
     private String username;
     private String language;
     private long rank;
@@ -39,7 +38,6 @@ public class JsonUserDto {
     }
 
     public JsonUserDto(final User user, final UriInfo uri) {
-        this.email = user.getEmail();
         this.username = user.getUsername();
         this.language = user.getLanguage().toString();
         this.rank = user.getPosition();
