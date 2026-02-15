@@ -88,12 +88,13 @@ components:
 
     RoleDto:
       type: object
-      required: [role]
       properties:
-        role:
-          type: string
-          pattern: '^((un)?admin|(un)?block)$'
-          description: Command to change role (admin, unadmin, block, unblock).
+        admin:
+          type: boolean
+          description: Set to true to grant admin rights, false to revoke. Null to keep current.
+        blocked:
+          type: boolean
+          description: Set to true to block the user, false to unblock. Null to keep current.
 
     UserThreadDto:
       type: object
@@ -361,16 +362,16 @@ paths:
 
     patch:
       tags: [Users]
-      operationId: manageUserRole
+      operationId: updateRoles
       summary: Manage roles
-      description: Admin operation to block/unblock or set admin roles.
+      description: Admin operation to block/unblock or set admin roles using boolean states.
       security: [{ bearerAuth: [] }]
       requestBody:
         content:
           multipart/form-data:
             schema: { $ref: '#/components/schemas/RoleDto' }
       responses:
-        '200': { description: Role updated. }
+        '204': { description: Role updated. }
 
   # --- UserThreadsController ---
   /threads:

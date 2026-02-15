@@ -19,7 +19,7 @@ describe('Report Interface Component', () => {
 
 		await waitFor(() => {
 			expect(screen.getByText(PREEXISTING.mockThread.title)).toBeInTheDocument();
-			expect(screen.getByText(PREEXISTING.mockUser.email.split('@')[0])).toBeInTheDocument();
+			expect(screen.getByText(PREEXISTING.mockUser.username)).toBeInTheDocument();
 			expect(screen.getByText(PREEXISTING.mockReport.body)).toBeInTheDocument();
 		});
 	});

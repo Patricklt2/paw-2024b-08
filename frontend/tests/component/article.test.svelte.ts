@@ -27,7 +27,7 @@ describe('Article Component', () => {
 	test('displays user information when loaded', async () => {
 		render(Article, { props: { article: PREEXISTING.mockArticle } });
 
-		expect(await screen.findByText(PREEXISTING.mockUser.email.split('@')[0])).toBeInTheDocument();
+		expect(await screen.findByText(PREEXISTING.mockUser.username)).toBeInTheDocument();
 	});
 
 	test('displays community information when loaded', async () => {

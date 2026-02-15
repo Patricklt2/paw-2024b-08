@@ -9,8 +9,9 @@ import lombok.Getter;
 
 @Getter
 public class RoleDto {
-    @NotBlank
-    @Pattern(regexp = "^((un)?admin|(un)?block)$")
-    @FormDataParam("role")
-    private String role;
+    @FormDataParam("admin")
+    private Boolean admin;
+
+    @FormDataParam("blocked")
+    private Boolean blocked;
 }

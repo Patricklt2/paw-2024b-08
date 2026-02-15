@@ -16,10 +16,10 @@
 		const blocked = user.blocked;
 
 		const role = new FormData();
-		role.append('role', blocked ? 'unblock' : 'block');
+		role.append('blocked', (!blocked).toString());
 
 		try {
-			await patch(`/api/users/${user.email.split('@')[0]}`, role);
+			await patch(user.links.self, role);
 			user.blocked = !blocked;
 			return user;
 		} catch (e) {
@@ -34,10 +34,10 @@
 		const admin = user.admin;
 
 		const role = new FormData();
-		role.append('role', admin ? 'unadmin' : 'admin');
+		role.append('admin', (!admin).toString());
 
 		try {
-			await patch(`/api/users/${user.email.split('@')[0]}`, role);
+			await patch(user.links.self, role);
 			user.admin = !admin;
 			return user;
 		} catch (e) {

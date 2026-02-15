@@ -168,8 +168,7 @@ public class UsersController {
     @PATCH
     @Path("/{username}")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Produces(MediaType.TEXT_PLAIN_VALUE)
-    public Response roles(
+    public Response updateRoles(
             @PathParam("username") String username,
             @BeanParam @Valid final RoleDto form) {
         final var user = us.findByUsername(username);
@@ -178,13 +177,22 @@ public class UsersController {
             throw new NotFoundException("User");
         }
 
-        switch (form.getRole()) {
-            case "admin" -> us.makeAdmin(user);
-            case "unadmin" -> us.removeAdmin(user);
-            case "block" -> us.blockUser(user);
-            case "unblock" -> us.unblockUser(user);
+        if (form.getAdmin() != null) {
+            if (form.getAdmin() && !user.isAdmin()) {
+                us.makeAdmin(user);
+            } else if (!form.getAdmin() && user.isAdmin()) {
+                us.removeAdmin(user);
+            }
         }
 
-        return Response.ok(form.getRole().startsWith("un") ? "removed" : "added").build();
+        if (form.getBlocked() != null) {
+            if (form.getBlocked() && !user.isBlocked()) {
+                us.blockUser(user);
+            } else if (!form.getBlocked() && user.isBlocked()) {
+                us.unblockUser(user);
+            }
+        }
+
+        return Response.noContent().build();
     }
 }

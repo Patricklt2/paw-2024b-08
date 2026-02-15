@@ -95,7 +95,7 @@
 			<div class="flex h-full items-start justify-end">
 				{#await current_user() then user}
 					<a
-						href="{base}/{user ? `user/${user.email.split('@')[0]}` : 'login'}"
+						href="{base}/{user ? `user/${user.username}` : 'login'}"
 						class="flex items-center justify-center rounded-full bg-neutral-100
 						px-5 py-1.5 text-lg font-bold text-sky-800
 						transition-colors duration-300 hover:bg-sky-950 hover:text-neutral-100"

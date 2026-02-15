@@ -96,7 +96,7 @@
 			<div class="flex min-h-16 flex-col-reverse gap-px bg-slate-400">
 				{#snippet user(user?: API.User)}
 					<!-- This is a front-end URL, not an API request, hence can't use self -->
-					{@const href = user ? `${base}/user/${user.email.split('@')[0]}` : '#'}
+					{@const href = user ? `${base}/user/${user.username}` : '#'}
 					<a {href} class="flex w-full justify-center bg-white py-2 *:w-fit">
 						<UserBox {user} position="right" />
 					</a>
