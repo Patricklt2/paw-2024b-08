@@ -76,7 +76,11 @@
 </script>
 
 {#if showOptions}
-	<Options resource="answers/{answer?.id}" ondelete={remove} onclose={() => (showOptions = false)} />
+	<Options
+		resource="answers/{answer?.id}"
+		ondelete={remove}
+		onclose={() => (showOptions = false)}
+	/>
 {/if}
 
 <div class="answer grid size-full gap-4 rounded-2xl bg-slate-200 p-4">
@@ -95,10 +99,7 @@
 							class="mt-2 size-8"
 						/>
 					{:else if owner}
-						<button
-							onclick={() => oncorrect?.(answer.id)}
-							title="Mark as correct"
-						>
+						<button onclick={() => oncorrect?.(answer.id)} title="Mark as correct">
 							<img
 								src="{base}/cached/ticks/pending.png?v={version}"
 								alt="Pending"
@@ -128,7 +129,7 @@
 			viewBox="0 0 24 24"
 			stroke-width="1.5"
 			stroke="currentColor"
-			class="size-8 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800 cursor-pointer"
+			class="size-8 cursor-pointer rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
 			onclick={() => (showOptions = true)}
 		>
 			<path
