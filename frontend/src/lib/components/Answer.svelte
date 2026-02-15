@@ -68,8 +68,10 @@
 	let showOptions: boolean = $state(false);
 
 	async function remove() {
+		if (!answer) return;
+
 		try {
-			await del(`/api/answers/${answer?.id}`);
+			await del(answer.links.self);
 			await goto(`${base}?deleted`);
 		} catch (e) {
 			console.error(e);
