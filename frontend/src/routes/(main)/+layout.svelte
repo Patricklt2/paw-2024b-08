@@ -81,7 +81,7 @@
 					id="search"
 					class="size-full rounded-full bg-white px-3"
 					placeholder={m.navbar_search()}
-					value={data.searchbar.form()?.search ?? page.url.searchParams.get('search') ?? ''}
+					value={page.url.searchParams.get('search') ?? data.searchbar.form()?.search ?? ''}
 				/>
 				<button
 					type="submit"

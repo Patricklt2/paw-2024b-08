@@ -25,7 +25,11 @@
 	);
 
 	const filter = $derived(selected.map((o) => o.value));
-	const search = $derived(data.searchbar.form()?.search ?? undefined);
+	const search = $derived(
+			data.searchbar.form()?.search ??
+			page.url.searchParams.get('search') ??
+			undefined
+	);
 
 	let first = true;
 	$effect(() => {
