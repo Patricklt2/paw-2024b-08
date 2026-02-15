@@ -19,7 +19,7 @@
 		role.append('blocked', (!blocked).toString());
 
 		try {
-			await patch(`/api/users/${user.email.split('@')[0]}`, role);
+			await patch(user.links.self, role);
 			user.blocked = !blocked;
 			return user;
 		} catch (e) {
@@ -37,7 +37,7 @@
 		role.append('admin', (!admin).toString());
 
 		try {
-			await patch(`/api/users/${user.email.split('@')[0]}`, role);
+			await patch(user.links.self, role);
 			user.admin = !admin;
 			return user;
 		} catch (e) {
