@@ -507,11 +507,13 @@ export async function del(resource: ResourceLink | URL, fetch = window.fetch) {
 /**
  * Check if a resource is available for the current user
  *
- * @param resource The path to the resource to check
+ * @param resource The path to the resource to check, null for a hanging promise
  * @param fetch The fetch function to use
  * @returns True if the resource exists for the current user, false otherwise
  */
-export async function exists(resource: ResourceLink | URL, fetch = window.fetch) {
+export async function exists(resource: ResourceLink | URL | null, fetch = window.fetch) {
+	if (resource === null) return new Promise<boolean>(() => {});
+
 	try {
 		await send.auth(resource, undefined, fetch);
 		return true;
