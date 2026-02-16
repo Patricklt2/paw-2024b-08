@@ -10,7 +10,7 @@ export function renderKeyOnLanguage() {
 }
 
 export async function changeLanguage(language: runtime.Locale) {
-	await runtime.setLocale(language);
+	await runtime.setLocale(language, { reload: false });
 	return (renderKey = language);
 }
 
