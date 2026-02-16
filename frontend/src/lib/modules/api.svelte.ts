@@ -167,7 +167,8 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 						? 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(`${email}:${pass}`)))
 						: `Bearer ${tokens.session}`,
 					'X-Refresh-Token': form ? '' : `Bearer ${tokens.refresh}`,
-					Accept: ContentTypes.user.item
+					Accept: ContentTypes.user.item,
+					'Cache-Control': 'no-cache, max-age=0'
 				}
 			},
 			fetch
