@@ -2,6 +2,7 @@ import type { Paginated, ResourceLink, Resources, Roles, Session, User } from '$
 
 import { resolve } from '$app/paths';
 import { browser } from '$app/environment';
+import { refreshAll } from '$app/navigation';
 import { PUBLIC_API_ORIGIN } from '$env/static/public';
 import { SvelteDate, SvelteURL } from 'svelte/reactivity';
 
@@ -199,6 +200,8 @@ export function logout() {
 		localStorage.removeItem('user_link');
 		localStorage.removeItem('session');
 		localStorage.removeItem('refresh');
+
+		refreshAll();
 	}
 }
 
