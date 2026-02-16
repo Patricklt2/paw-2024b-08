@@ -162,13 +162,14 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 			user_link ?? `/api/users/${email.split('@')[0]}`,
 			{
 				method: 'GET',
+				cache: 'reload', // prevent cache hits, and don't use If-Modified-Since
+				credentials: import.meta.env.DEV ? 'include' : undefined, // Allow logins via CORS on dev
 				headers: {
 					Authorization: form
 						? 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(`${email}:${pass}`)))
 						: `Bearer ${tokens.session}`,
 					'X-Refresh-Token': form ? '' : `Bearer ${tokens.refresh}`,
-					Accept: ContentTypes.user.item,
-					'Cache-Control': 'no-cache, max-age=0'
+					Accept: ContentTypes.user.item
 				}
 			},
 			fetch
