@@ -156,7 +156,7 @@
 				type="user"
 				auth
 				preserved
-				params={{ search: searchName }}
+				params={{ search: searchName, limit: 20 }}
 				children={userRow}
 				loading={loadingState}
 			/>
