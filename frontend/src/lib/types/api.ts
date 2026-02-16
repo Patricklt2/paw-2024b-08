@@ -36,7 +36,7 @@ export type Entity<T extends Resources> = {
 export type UserLinks = Entity<'users'> & {
 	threads: ResourceLink<'threads'>;
 	image: ResourceLink<'images'>;
-}
+};
 
 export type User = {
 	username: string;
@@ -54,7 +54,7 @@ export type ThreadLinks = Entity<'threads'> & {
 	community?: ResourceLink<'communities'>;
 	correct?: ResourceLink<'answers'>;
 	images: ResourceLink<'images'>[];
-}
+};
 
 export type Thread = {
 	id: number;
@@ -76,7 +76,7 @@ export type AnswerLinks = Entity<'answers'> & {
 	parent: ResourceLink<'threads'>;
 	answers: ResourceLink<'answers'>;
 	images: ResourceLink<'images'>[];
-}
+};
 
 export type Answer = {
 	id: number;
@@ -94,7 +94,7 @@ export type ArticleLinks = Entity<'articles'> & {
 	user: ResourceLink<'users'>;
 	community: ResourceLink<'communities'>;
 	images: ResourceLink<'images'>[];
-}
+};
 
 export type Article = {
 	id: number;
@@ -129,7 +129,7 @@ export type CommunityMetadata = {
 export type ReportLinks = Entity<'reports'> & {
 	resource: ResourceLink<Report['type']>;
 	user: ResourceLink<'users'>;
-}
+};
 
 export type Report = {
 	id: number;
