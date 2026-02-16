@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types';
+	import type { Languages } from '$lib/types/api';
 
 	import UserBox from '$lib/components/UserBox.svelte';
 	import Toast from '$lib/components/Toast.svelte';
@@ -52,12 +53,19 @@
 
 		const form = new FormData(html);
 
+		const pre = user.language;
+		const lang = form.get('language') as Languages;
+
 		try {
+			user.language = lang;
 			await patch('/api/users/', form);
+
 			success = true;
-			changeLanguage(form.get('language') as 'es' | 'en');
+			changeLanguage(lang);
 		} catch (e) {
 			console.error(e);
+
+			user.language = pre;
 			success = false;
 		}
 	}
