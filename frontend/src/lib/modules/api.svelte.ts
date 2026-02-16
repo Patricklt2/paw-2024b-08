@@ -544,7 +544,7 @@ export async function exists(resource: ResourceLink | URL | null, fetch = window
  * @throws An {@link ApiError} if the request fails
  */
 export async function current_user(revalidate = false, fetch = window.fetch) {
-	if (!tokens.session || !user_link) return null;
+	if (!is_logged()) return null;
 
 	const user = await request.auth<User>(
 		user_link,
@@ -554,7 +554,7 @@ export async function current_user(revalidate = false, fetch = window.fetch) {
 	);
 
 	// This order ensures the most fresh token
-	const { roles } = jwtDecode<{ roles?: Roles[] }>(tokens.session);
+	const { roles } = jwtDecode<{ roles?: Roles[] }>(tokens.session!);
 
 	if (!roles) {
 		throw new TypeError('Token does not contain roles, invalid state');
@@ -564,4 +564,8 @@ export async function current_user(revalidate = false, fetch = window.fetch) {
 		...user,
 		roles
 	};
+}
+
+export function is_logged(): boolean {
+	return !!tokens.session && !!user_link;
 }

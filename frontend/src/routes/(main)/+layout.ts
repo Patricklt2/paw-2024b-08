@@ -1,6 +1,8 @@
 import type { LayoutLoad } from './$types';
 
 import forms from '$lib/modules/forms.svelte';
+import { current_user } from '$lib/modules/api.svelte';
+
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import { resolve } from '$app/paths';
@@ -20,6 +22,7 @@ async function handle(form: FormData) {
 
 export const load = (async () => {
 	return {
+		user: await current_user(false, fetch),
 		searchbar: forms<typeof handle>(handle)
 	};
 }) satisfies LayoutLoad;
