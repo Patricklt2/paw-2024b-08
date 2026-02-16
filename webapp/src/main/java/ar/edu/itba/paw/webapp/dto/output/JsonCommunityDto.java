@@ -34,14 +34,17 @@ public class JsonCommunityDto {
         private URI image;
         private URI threads;
         private URI articles;
+        private URI subscriptions;
 
-        public CommunityLinksDto(URI self, URI threads, URI image, URI articles, URI meta, URI admin) {
+        public CommunityLinksDto(final URI self, final URI threads, final URI image, final URI articles, final URI meta,
+                final URI admin, final URI subscriptions) {
             super(self);
             this.threads = threads;
             this.image = image;
             this.articles = articles;
             this.meta = meta;
             this.admin = admin;
+            this.subscriptions = subscriptions;
         }
     }
 
@@ -53,12 +56,13 @@ public class JsonCommunityDto {
                 uri.getBaseUriBuilder().path("communities").path(this.name).build(),
                 uri.getBaseUriBuilder().path("threads").queryParam("community", this.name).build(),
                 community.getCommunityPicture() != null
-                        ? uri.getBaseUriBuilder().path("images").path(community.getCommunityPicture().toString()).build()
+                        ? uri.getBaseUriBuilder().path("images").path(community.getCommunityPicture().toString())
+                                .build()
                         : null,
                 uri.getBaseUriBuilder().path("articles").queryParam("community", this.name).build(),
                 uri.getBaseUriBuilder().path("communities").path(this.name).path("metadata").build(),
-                uri.getBaseUriBuilder().path("users").path(community.getCreator().getUsername()).build()
-        );
+                uri.getBaseUriBuilder().path("users").path(community.getCreator().getUsername()).build(),
+                uri.getBaseUriBuilder().path("communities").path(this.name).path("subscriptions").build());
     }
 
     public static JsonCommunityDto[] page(final Pagination<Community> pagination, final UriInfo uri) {

@@ -22,57 +22,52 @@
 
 	async function handleAccept(report: API.Report) {
 		const status = new FormData();
-		status.append('status', 'approved');
+		status.set('status', 'approved');
 
 		try {
-			await Promise.all([
-				patch(`/api/reports/${report.type}/${report.id}`, status),
-				del(`/api/${report.type}/${(await resourceData).id}`)
-			]);
-
-			return {};
+			await Promise.all([patch(report.links.self, status), del(report.links.resource)]);
 		} catch (e) {
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
 			}
+
 			return fail(500, { status: 500 });
 		}
 	}
 
 	async function handleAcceptAndBlock(report: API.Report) {
 		const status = new FormData();
-		status.append('status', 'approved');
+		status.set('status', 'approved');
 
 		const role = new FormData();
 		role.append('role', 'block');
 
 		try {
 			await Promise.all([
-				patch(`/api/reports/${report.type}/${report.id}`, status),
-				del(`/api/${report.type}/${(await resourceData).id}`),
+				patch(report.links.self, status),
+				del(report.links.resource),
 				patch((await resourceData).links.user, role)
 			]);
-
-			return {};
 		} catch (e) {
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
 			}
+
 			return fail(500, { status: 500 });
 		}
 	}
 
 	async function handleReject(report: API.Report) {
 		const status = new FormData();
-		status.append('status', 'rejected');
+		status.set('status', 'rejected');
 
 		try {
-			await patch(`/api/reports/${report.type}/${report.id}`, status);
-			return {};
+			await patch(report.links.self, status);
 		} catch (e) {
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
 			}
+
 			return fail(500, { status: 500 });
 		}
 	}

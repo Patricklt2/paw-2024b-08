@@ -22,13 +22,17 @@
 	let { article, preview = false }: Params = $props();
 
 	let user = $derived(request<API.User>(article?.links.user ?? null, { type: 'user' }));
-	let comm = $derived(request<API.Community>(article?.links.community ?? null, { type: 'community' }));
+	let comm = $derived(
+		request<API.Community>(article?.links.community ?? null, { type: 'community' })
+	);
 
 	let showOptions: boolean = $state(false);
 
 	async function remove() {
+		if (!article) return;
+
 		try {
-			await del(`/api/articles/${article?.id}`);
+			await del(article.links.self);
 			await goto(`${base}?deleted`);
 		} catch (e) {
 			console.error(e);
@@ -93,7 +97,11 @@
 				stroke="currentColor"
 				class="size-8 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
 				data-testid="options-test"
-				onclick={(e) => {e.preventDefault(); e.stopPropagation(); showOptions = true}}
+				onclick={(e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					showOptions = true;
+				}}
 			>
 				<path
 					stroke-linecap="round"

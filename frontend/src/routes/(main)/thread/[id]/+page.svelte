@@ -22,11 +22,11 @@
 	let show_more: Record<number, boolean> = $state({});
 
 	async function markCorrect(id: number) {
-		try {
-			const form = new FormData();
-			form.append('correct', id.toString());
+		const form = new FormData();
+		form.append('correct', id.toString());
 
-			await patch(`/api/threads/${thread.id}`, form);
+		try {
+			await patch(thread.links.self, form);
 		} catch (e) {
 			console.error('Failed to mark correct:', e);
 		}

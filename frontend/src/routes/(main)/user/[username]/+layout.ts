@@ -9,7 +9,9 @@ export const load = (async ({ parent, fetch, params }) => {
 		const { user: self } = await parent();
 
 		if (params.username === self?.username) {
-			return { user: await current_user(true, fetch), owner: true };
+			// There's a minuscule chance this line becomes racy...
+			// Funny
+			return { user: (await current_user(true, fetch)) as User, owner: true };
 		}
 
 		const user = await request<User>(

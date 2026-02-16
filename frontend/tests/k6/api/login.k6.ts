@@ -26,7 +26,7 @@ export const options = {
 };
 
 export default function () {
-	const url = 'http://pawserver.it.itba.edu.ar/paw-2024b-08/api/sessions';
+	const url = 'http://pawserver.it.itba.edu.ar/paw-2024b-08/api/threads';
 	const params = {
 		headers: {
 			Authorization: 'Basic dGVzdC5hZG1pbjp0ZXN0LmFkbWluDQo='

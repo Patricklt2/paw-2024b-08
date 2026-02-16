@@ -36,8 +36,10 @@
 	let showOptions: boolean = $state(false);
 
 	async function remove() {
+		if (!thread) return;
+
 		try {
-			await del(`/api/threads/${thread?.id}`);
+			await del(thread.links.self);
 			await goto(`${base}?deleted`);
 		} catch (e) {
 			console.error(e);
@@ -46,7 +48,11 @@
 </script>
 
 {#if showOptions}
-	<Options resource="threads/{thread?.id}" ondelete={remove} onclose={() => (showOptions = false)} />
+	<Options
+		resource="threads/{thread?.id}"
+		ondelete={remove}
+		onclose={() => (showOptions = false)}
+	/>
 {/if}
 
 {#if preview}
@@ -118,7 +124,11 @@
 				stroke-width="1.5"
 				stroke="currentColor"
 				class="size-8 cursor-pointer rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
-				onclick={(e) => {e.preventDefault(); e.stopPropagation(); showOptions = true}}
+				onclick={(e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					showOptions = true;
+				}}
 				data-testid="test-options"
 			>
 				<path

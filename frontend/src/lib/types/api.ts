@@ -74,6 +74,7 @@ export type AnswerLinks = Entity<'answers'> & {
 	meta: ResourceLink<'answers', `${Answer['id']}/metadata`>;
 	user: ResourceLink<'users'>;
 	parent: ResourceLink<'threads'>;
+	upvotes: ResourceLink<'answers', `${Answer['id']}/upvote`>;
 	answers: ResourceLink<'answers'>;
 	images: ResourceLink<'images'>[];
 };
@@ -111,6 +112,7 @@ export type CommunityLinks = Entity<'communities'> & {
 	image: ResourceLink<'images'>;
 	threads: ResourceLink<'threads'>;
 	articles: ResourceLink<'articles'>;
+	subscriptions: ResourceLink<'communities', `${Community['name']}/subscriptions`>;
 };
 
 export type Community = {

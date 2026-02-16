@@ -17,9 +17,9 @@
 	async function onfollow(s: boolean) {
 		try {
 			if (s) {
-				await put(`/api/communities/${data.community.name}/subscriptions`);
+				await put(data.community.links.subscriptions);
 			} else {
-				await del(`/api/communities/${data.community.name}/subscriptions`);
+				await del(data.community.links.subscriptions);
 			}
 		} catch (e) {
 			if (e instanceof ApiError && e.status === 401) {
