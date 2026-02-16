@@ -4,7 +4,7 @@
 	import UserBox from '$lib/components/UserBox.svelte';
 	import Toast from '$lib/components/Toast.svelte';
 
-	import { current_username, logout, patch, upload } from '$lib/modules/api.svelte';
+	import { logout, patch, upload } from '$lib/modules/api.svelte';
 	import { changeLanguage } from '$lib/modules/i18n.svelte';
 	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
@@ -12,10 +12,9 @@
 	import * as m from '$lib/paraglide/messages.js';
 
 	let { data }: { data: PageData } = $props();
-	const user = $derived(data.user);
 
-	const username = $derived(data.user.username);
-	const owner = $derived(current_username() === username);
+	const user = $derived(data.user);
+	const owner = $derived(data.owner);
 
 	let success = $state(null as boolean | null);
 
@@ -112,7 +111,7 @@
 						<UserBox position="hidden" {user} full />
 					{/if}
 				</div>
-				<h1 class="text-3xl font-bold text-white">{username}</h1>
+				<h1 class="text-3xl font-bold text-white">{user.username}</h1>
 			</div>
 			<div class="flex size-full flex-col justify-center gap-2 rounded-3xl bg-white px-4">
 				<h1 class="text-2xl font-bold">{m.profile_info()}</h1>
@@ -141,7 +140,7 @@
 				<h1 class="text-2xl font-bold">{m.profile_content()}</h1>
 				<div class="flex gap-2 text-center">
 					<a
-						href="{base}/user/{username}/threads"
+						href="{base}/user/{user.username}/threads"
 						class="h-fit w-full cursor-pointer rounded-full bg-blue-950 py-2 text-xl font-bold text-white transition-colors hover:bg-sky-300 hover:text-blue-950"
 					>
 						{m.profile_threads()}

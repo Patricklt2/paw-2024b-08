@@ -6,14 +6,14 @@
 	import Answer from '$lib/components/Answer.svelte';
 	import Pagination from '$lib/components/Pagination.svelte';
 
-	import { current_username, patch, request } from '$lib/modules/api.svelte';
+	import { patch, request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 
 	import * as m from '$lib/paraglide/messages.js';
 
 	let { data }: PageProps = $props();
 	let thread = $derived(data.thread);
-	let currentUser = current_username();
+	let owner = $derived(data.owner);
 
 	let meta = $derived(
 		request<API.ThreadMetadata>(thread?.links.meta ?? null, { type: 'thread', subtype: 'meta' })
@@ -75,13 +75,13 @@
 							<Answer
 								{answer}
 								correct={thread.links.correct === answer.links.self}
-								owner={!!currentUser && thread.links.user.endsWith('/' + currentUser)}
+								{owner}
 								oncorrect={markCorrect}
 							/>
 						</div>
 
 						<div class="flex w-full justify-between">
-							{#await request<API.AnswerMetadata>(answer.links.meta, { type: 'answer', subtype: 'meta' })}
+							{#await request<API.AnswerMetadata>( answer.links.meta, { type: 'answer', subtype: 'meta' } )}
 								<div></div>
 							{:then data}
 								{#if data.answers && !show_more[answer.id]}

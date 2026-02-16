@@ -107,7 +107,7 @@
 						{@render user()}
 					{/each}
 				{:then { results: users }}
-					{#each users as u (u.email)}
+					{#each users as u (u.username)}
 						{@render user(u)}
 					{/each}
 				{:catch}

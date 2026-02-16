@@ -11,6 +11,7 @@ export const load = (async ({ params, fetch }) => {
 		const community = await request<Community>(
 			`/api/communities/${name}`,
 			{ type: 'community' },
+			undefined,
 			fetch
 		);
 

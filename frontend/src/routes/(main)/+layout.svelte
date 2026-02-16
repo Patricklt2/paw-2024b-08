@@ -63,11 +63,10 @@
 
 					{@render button(m.navbar_home(), base, current === 'home')}
 					{@render button(m.navbar_community(), `${base}/community`, current === 'community')}
-					{#await current_user() then user}
-						{#if user?.roles.includes('ADMIN')}
-							{@render button(m.navbar_admin(), `${base}/admin`, current === 'admin')}
-						{/if}
-					{/await}
+
+					{#if data.user?.roles.includes('ADMIN')}
+						{@render button(m.navbar_admin(), `${base}/admin`, current === 'admin')}
+					{/if}
 				</div>
 			</div>
 			<form
@@ -93,16 +92,14 @@
 				</button>
 			</form>
 			<div class="flex h-full items-start justify-end">
-				{#await current_user() then user}
-					<a
-						href="{base}/{user ? `user/${user.username}` : 'login'}"
-						class="flex items-center justify-center rounded-full bg-neutral-100
-						px-5 py-1.5 text-lg font-bold text-sky-800
-						transition-colors duration-300 hover:bg-sky-950 hover:text-neutral-100"
-					>
-						{user ? m.navbar_profile() : m.navbar_login()}
-					</a>
-				{/await}
+				<a
+					href="{base}/{data.user ? `user/${data.user.username}` : 'login'}"
+					class="flex items-center justify-center rounded-full bg-neutral-100
+					px-5 py-1.5 text-lg font-bold text-sky-800
+					transition-colors duration-300 hover:bg-sky-950 hover:text-neutral-100"
+				>
+					{data.user ? m.navbar_profile() : m.navbar_login()}
+				</a>
 			</div>
 		</div>
 	</div>

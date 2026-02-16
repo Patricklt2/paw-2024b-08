@@ -88,8 +88,7 @@ public class UsersController {
     @Produces(JsonUserDto.TYPE)
     public Response get(
             @Context Request req,
-            @PathParam("username") String username,
-            @QueryParam("b") final String bust) {
+            @PathParam("username") String username) {
         final var user = us.findByUsername(username);
 
         if (user == null) {
@@ -100,7 +99,7 @@ public class UsersController {
         final var res = req.evaluatePreconditions(tag);
 
         return (res != null ? res : Response.ok(new JsonUserDto(user, uriInfo)))
-                .cacheControl(bust == null ? new Cache().hour() : null)
+                .cacheControl(new Cache().hour())
                 .tag(tag)
                 .build();
     }
@@ -135,8 +134,11 @@ public class UsersController {
 
         us.verifyUser(user);
 
+        final var uri = uriInfo.getAbsolutePath();
         final var tokens = jwt.create(user);
+
         return Response.noContent()
+                .location(uri)
                 .header(Globals.SESSION_TOKEN_HEADER, tokens.session())
                 .header(Globals.REFRESH_TOKEN_HEADER, tokens.refresh())
                 .build();
