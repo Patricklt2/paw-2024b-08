@@ -59,7 +59,7 @@
               <goal>install-node-and-npm</goal>
             </goals>
             <configuration>
-              <nodeVersion>v24.13.0</nodeVersion>
+              <nodeVersion>v24.13.1</nodeVersion>
             </configuration>
           </execution>
           <execution>
