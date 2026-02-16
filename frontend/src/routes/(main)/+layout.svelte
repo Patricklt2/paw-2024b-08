@@ -7,7 +7,6 @@
 	import { version } from '$app/environment';
 	// @ts-expect-error - SvelteKit fails to find the module, but it exists
 	import SearchIcon from '~icons/mdi/search';
-	import { current_user } from '$lib/modules/api.svelte';
 
 	let { children, data }: LayoutProps = $props();
 
