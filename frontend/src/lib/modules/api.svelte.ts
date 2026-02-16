@@ -110,9 +110,7 @@ export async function send(path: string | URL, options?: RequestInit, fetch = wi
  * @throws An {@link ApiError} if the request fails
  */
 send.auth = async function (path: string | URL, options?: RequestInit, fetch = window.fetch) {
-	if (!expiration || expiration < new Date()) {
-		await login(undefined, fetch);
-	}
+	await checkSession(fetch);
 
 	return send(
 		path,
@@ -139,7 +137,7 @@ send.auth = async function (path: string | URL, options?: RequestInit, fetch = w
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails, logging out the user if the status is 401
  */
-export async function login(form?: FormData, fetch = window.fetch): Promise<void> {
+export async function login(form?: FormData, fetch = window.fetch) {
 	let email: string = '';
 	let pass: string = '';
 
@@ -172,7 +170,7 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 		);
 
 		setSession(getSession(res));
-		await current_user(true, fetch);
+		return current_user(true, fetch);
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 401) {
 			await logout();
@@ -265,6 +263,21 @@ export function getSession(response: Response): Session {
 	}
 
 	return { session, refresh };
+}
+
+/**
+ * Check for expired session tokens, and refresh if possible
+ *
+ * @param fetch The fetch function to use
+ * @returns The refreshed user data, null if no refresh happened
+ * @throws An {@link ApiError} if the request fails, logging out the user if the status is 401
+ */
+export async function checkSession(fetch = window.fetch) {
+	if (!expiration || expiration < new SvelteDate()) {
+		return login(undefined, fetch);
+	}
+
+	return null;
 }
 
 export function setSession(data: Session) {
@@ -534,8 +547,17 @@ export async function exists(resource: ResourceLink | URL | null, fetch = window
  * @throws TypeError if the token is not a valid JWT
  * @throws An {@link ApiError} if the request fails
  */
-export async function current_user(revalidate = false, fetch = window.fetch) {
+export async function current_user(
+	revalidate = false,
+	fetch = window.fetch
+): Promise<(User & { roles: Roles[] }) | null> {
 	if (!tokens.session || !user_link) return null;
+
+	// Doing a session check triggers a current_user update,
+	// so it would be dumb not to take advantage of the
+	// already fetched data
+	const refreshed = await checkSession(fetch);
+	if (refreshed) return refreshed;
 
 	const { roles } = jwtDecode<{ roles?: Roles[] }>(tokens.session);
 
