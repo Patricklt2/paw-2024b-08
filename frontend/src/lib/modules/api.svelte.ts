@@ -549,7 +549,7 @@ export async function current_user(revalidate = false, fetch = window.fetch) {
 	const user = await request.auth<User>(
 		user_link,
 		{ type: 'user' },
-		revalidate ? { headers: { 'Cache-Control': 'no-cache, max-age=0' } } : undefined,
+		{ cache: revalidate ? 'no-cache' : undefined },
 		fetch
 	);
 
