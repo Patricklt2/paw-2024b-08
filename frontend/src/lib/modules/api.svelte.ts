@@ -110,7 +110,9 @@ export async function send(path: string | URL, options?: RequestInit, fetch = wi
  * @throws An {@link ApiError} if the request fails
  */
 send.auth = async function (path: string | URL, options?: RequestInit, fetch = window.fetch) {
-	await checkSession(fetch);
+	if (!expiration || expiration < new Date()) {
+		await login(undefined, fetch);
+	}
 
 	return send(
 		path,
@@ -137,7 +139,7 @@ send.auth = async function (path: string | URL, options?: RequestInit, fetch = w
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails, logging out the user if the status is 401
  */
-export async function login(form?: FormData, fetch = window.fetch) {
+export async function login(form?: FormData, fetch = window.fetch): Promise<void> {
 	let email: string = '';
 	let pass: string = '';
 
@@ -156,24 +158,26 @@ export async function login(form?: FormData, fetch = window.fetch) {
 	try {
 		// IMPORTANT! Never use send.auth here, as it will cause an infinite loop on revalidation
 		const res = await send(
-			'/api/threads/?limit=1',
+			// user_link is null on first login, this is the best we can do with the current info
+			user_link ?? `/api/users/${email.split('@')[0]}`,
 			{
 				method: 'GET',
 				headers: {
 					Authorization: form
 						? 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(`${email}:${pass}`)))
 						: `Bearer ${tokens.session}`,
-					'X-Refresh-Token': form ? '' : `Bearer ${tokens.refresh}`
+					'X-Refresh-Token': form ? '' : `Bearer ${tokens.refresh}`,
+					Accept: ContentTypes.user.item
 				}
 			},
 			fetch
 		);
 
-		setSession(getSession(res));
-		return current_user(true, fetch);
+		const user: User = await res.json();
+		setSession(getSession(res), user.links.self);
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 401) {
-			await logout();
+			logout();
 		}
 
 		throw error;
@@ -183,7 +187,7 @@ export async function login(form?: FormData, fetch = window.fetch) {
 /**
  * Disable authorized requests to the API
  */
-export async function logout() {
+export function logout() {
 	user_link = null;
 	tokens.session = null;
 	tokens.refresh = null;
@@ -204,7 +208,7 @@ export async function logout() {
  * @returns The response and location of the created user
  * @throws An {@link ApiError} if the request fails
  */
-export async function register<R>(body: FormData, fetch = window.fetch) {
+export async function register(body: FormData, fetch = window.fetch) {
 	const response = await send(
 		'/api/users',
 		{
@@ -217,10 +221,7 @@ export async function register<R>(body: FormData, fetch = window.fetch) {
 		fetch
 	);
 
-	user_link = response.headers.get('Location') as ResourceLink<'users'>;
-	localStorage.user_link = user_link;
-
-	return [await response.json(), user_link] as [R, ResourceLink];
+	return [await response.json(), response.headers.get('Location')] as [User, ResourceLink<'users'>];
 }
 
 export async function verify(user: string, token: string, fetch = window.fetch) {
@@ -238,11 +239,7 @@ export async function verify(user: string, token: string, fetch = window.fetch) 
 		fetch
 	);
 
-	user_link = response.headers.get('Location') as ResourceLink<'users'>;
-	localStorage.user_link = user_link;
-
-	setSession(getSession(response));
-	await current_user(true, fetch);
+	setSession(getSession(response), response.headers.get('Location') as ResourceLink<'users'>);
 }
 
 /**
@@ -266,25 +263,22 @@ export function getSession(response: Response): Session {
 }
 
 /**
- * Check for expired session tokens, and refresh if possible
+ * Sets a user's session
  *
- * @param fetch The fetch function to use
- * @returns The refreshed user data, null if no refresh happened
- * @throws An {@link ApiError} if the request fails, logging out the user if the status is 401
+ * @param data The session data
+ * @param link The user's resource link
  */
-export async function checkSession(fetch = window.fetch) {
-	if (!expiration || expiration < new SvelteDate()) {
-		return login(undefined, fetch);
-	}
-
-	return null;
-}
-
-export function setSession(data: Session) {
+export function setSession(data: Session, link: ResourceLink<'users'>) {
 	tokens = data;
-	localStorage.session = tokens.session;
-	localStorage.refresh = tokens.refresh;
+	user_link = link;
+
 	expiration = new SvelteDate(new SvelteDate().getTime() + 2 * 60 * 1000);
+
+	if (browser) {
+		localStorage.user_link = user_link;
+		localStorage.session = tokens.session;
+		localStorage.refresh = tokens.refresh;
+	}
 }
 
 /**
@@ -547,34 +541,22 @@ export async function exists(resource: ResourceLink | URL | null, fetch = window
  * @throws TypeError if the token is not a valid JWT
  * @throws An {@link ApiError} if the request fails
  */
-export async function current_user(
-	revalidate = false,
-	fetch = window.fetch
-): Promise<(User & { roles: Roles[] }) | null> {
+export async function current_user(revalidate = false, fetch = window.fetch) {
 	if (!tokens.session || !user_link) return null;
 
-	// Doing a session check triggers a current_user update,
-	// so it would be dumb not to take advantage of the
-	// already fetched data
-	const refreshed = await checkSession(fetch);
-	if (refreshed) return refreshed;
-
-	const { roles } = jwtDecode<{ roles?: Roles[] }>(tokens.session);
-
-	if (!roles) {
-		throw new TypeError('Token does not contain roles, invalid state');
-	}
-
-	const user = await request<User>(
+	const user = await request.auth<User>(
 		user_link,
 		{ type: 'user' },
 		revalidate ? { headers: { 'Cache-Control': 'no-cache, max-age=0' } } : undefined,
 		fetch
 	);
 
-	// user_link will be updated on the next Svelte tick
-	// Thanks $derived!
-	if (browser) localStorage.user_link = user.links.self;
+	// This order ensures the most fresh token
+	const { roles } = jwtDecode<{ roles?: Roles[] }>(tokens.session);
+
+	if (!roles) {
+		throw new TypeError('Token does not contain roles, invalid state');
+	}
 
 	return {
 		...user,
