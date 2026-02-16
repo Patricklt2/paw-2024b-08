@@ -180,7 +180,7 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 		setSession(getSession(res), user.links.self);
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 401) {
-			logout();
+			await logout();
 		}
 
 		throw error;
@@ -190,7 +190,7 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 /**
  * Disable authorized requests to the API
  */
-export function logout() {
+export async function logout() {
 	user_link = null;
 	tokens.session = null;
 	tokens.refresh = null;
@@ -201,7 +201,7 @@ export function logout() {
 		localStorage.removeItem('session');
 		localStorage.removeItem('refresh');
 
-		refreshAll();
+		await refreshAll();
 	}
 }
 

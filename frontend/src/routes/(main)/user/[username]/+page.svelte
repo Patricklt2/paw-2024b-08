@@ -70,9 +70,9 @@
 		}
 	}
 
-	function bye() {
-		logout();
-		goto(base);
+	async function bye() {
+		await logout();
+		await goto(base);
 	}
 </script>
 
