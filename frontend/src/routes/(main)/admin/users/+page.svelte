@@ -8,7 +8,7 @@
 
 	import { fail } from '@sveltejs/kit';
 	import { ApiError, patch } from '$lib/modules/api.svelte';
-	import { form, onsubmit } from './form.svelte';
+	import { form, onsubmit, reset } from './form.svelte';
 
 	import * as m from '$lib/paraglide/messages.js';
 
@@ -141,7 +141,7 @@
 			{#if searchName}
 				<button
 					type="button"
-					onclick={() => goto(page.url.pathname)}
+					onclick={() => (reset(), goto(page.url.pathname))}
 					class="flex h-fit w-fit cursor-pointer items-center justify-center rounded-full
 						bg-sky-950 px-5 py-0.5 font-bold text-white transition-colors hover:bg-blue-500"
 				>

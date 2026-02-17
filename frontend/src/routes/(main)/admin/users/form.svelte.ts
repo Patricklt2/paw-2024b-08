@@ -19,4 +19,4 @@ async function handler(form: FormData) {
 	return { search };
 }
 
-export const { form, onsubmit } = forms<typeof handler>(handler);
+export const { form, onsubmit, reset } = forms<typeof handler>(handler);
