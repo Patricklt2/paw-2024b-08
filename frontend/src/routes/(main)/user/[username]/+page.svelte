@@ -138,7 +138,9 @@
 							</select>
 						</form>
 					{:else}
-						<p class="text-2xl">{m.languages({ lang: user.language.toLowerCase() })}</p>
+						<p class="text-2xl">
+							{m.languages({ lang: user.language.toLowerCase() as Languages })}
+						</p>
 					{/if}
 				</div>
 			</div>
