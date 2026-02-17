@@ -26,9 +26,7 @@
 
 	const filter = $derived(selected.map((o) => o.value));
 	const search = $derived(
-			data.searchbar.form()?.search ??
-			page.url.searchParams.get('search') ??
-			undefined
+		data.searchbar.form()?.search ?? page.url.searchParams.get('search') ?? undefined
 	);
 
 	let first = true;
@@ -72,7 +70,12 @@
 	</div>
 	<div class="flex w-full flex-col items-center gap-6">
 		{#if search?.length || filter.length}
-			<Pagination href="/api/threads/" type="thread" params={{ filter, search }} preserved>
+			<Pagination
+				href="/api/threads/"
+				type="thread"
+				params={{ filter, search }}
+				preserved={!search}
+			>
 				{#snippet loading()}
 					{#each { length: 5 }}
 						<Thread preview />
