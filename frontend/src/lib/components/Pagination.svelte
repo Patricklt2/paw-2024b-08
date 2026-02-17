@@ -105,22 +105,22 @@
 		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		auth;
 
-		if (navigating?.type === 'popstate') return;
+		if (navigating?.type !== 'popstate') {
+			entries = [];
 
-		entries = [];
+			load = true;
+			done = false;
+			erro = false;
 
-		load = true;
-		done = false;
-		erro = false;
-
-		next = new SvelteURL(href.startsWith('http') ? href : PUBLIC_API_ORIGIN + resolve(href));
-		for (const [key, values] of Object.entries(params)) {
-			if (!values) continue;
-			[values].flat().forEach((v) => untrack(() => next?.searchParams.append(key, v.toString())));
+			next = new SvelteURL(href.startsWith('http') ? href : PUBLIC_API_ORIGIN + resolve(href));
+			for (const [key, values] of Object.entries(params)) {
+				if (!values) continue;
+				[values].flat().forEach((v) => untrack(() => next?.searchParams.append(key, v.toString())));
+			}
 		}
 
 		observer.disconnect();
-		if (sentinel) observer.observe(sentinel!);
+		if (sentinel && untrack(() => !done)) observer.observe(sentinel!);
 	});
 
 	async function get() {
@@ -155,7 +155,7 @@
 	let scrollY: number = $state(0);
 
 	type State = {
-		next: URL | undefined;
+		next: string | undefined;
 		load: boolean;
 		done: boolean;
 		entries: T[];
@@ -166,22 +166,21 @@
 	if (preserved) {
 		beforeNavigate(({ from, to }) => {
 			preserve(from, to, {
-				next,
+				next: $state.snapshot(next),
 				load,
 				done,
-				entries,
+				entries: $state.snapshot(entries) as T[],
 				scrollY
 			} satisfies State);
 		});
 
 		afterNavigate(({ from, to, type }) => {
-			// wohooo fix
 			if (type !== 'popstate') return;
 
 			const data = restore<State>(from, to);
 
 			if (data) {
-				next = data.next;
+				next = data.next ? new SvelteURL(data.next) : undefined;
 				load = data.load;
 				done = data.done;
 				entries = data.entries;
