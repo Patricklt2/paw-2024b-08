@@ -170,6 +170,7 @@ public class UsersController {
     @PATCH
     @Path("/{username}")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("#form.admin != null ? hasAuthority('ROOT_ADMIN') : #form.blocked != null ? hasAuthority('ADMIN') : #username == authentication.principal.user.username")
     public Response updateRoles(
             @PathParam("username") String username,
             @BeanParam @Valid final RoleDto form) {
