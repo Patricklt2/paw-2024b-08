@@ -40,7 +40,7 @@
 		status.set('status', 'approved');
 
 		const role = new FormData();
-		role.append('role', 'block');
+		role.append('blocked', 'true');
 
 		try {
 			await Promise.all([
