@@ -10,7 +10,7 @@
 
 	import * as m from '$lib/paraglide/messages';
 	import { SvelteURL } from 'svelte/reactivity';
-	import {navigating} from "$app/state";
+	import { navigating } from '$app/state';
 
 	interface Props {
 		/**
@@ -98,13 +98,14 @@
 	$effect(() => {
 		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		href;
-		if (navigating?.type === 'popstate') return;
 		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		params;
 		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		type;
 		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		auth;
+
+		if (navigating?.type === 'popstate') return;
 
 		entries = [];
 
