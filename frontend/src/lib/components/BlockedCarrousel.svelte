@@ -22,9 +22,7 @@
 		preserved
 	>
 		{#snippet loading()}
-			{#each { length: 5 }}
-				<h1>{m.loading()}</h1>
-			{/each}
+			<h1>{m.loading()}</h1>
 		{/snippet}
 
 		{#snippet children(report: API.Report)}
