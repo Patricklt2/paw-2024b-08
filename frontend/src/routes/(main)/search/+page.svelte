@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 	import type * as API from '$lib/types/api';
+	import type { TagsInputs } from '$lib/paraglide/messages';
 
 	import Pagination from '$lib/components/Pagination.svelte';
 	import Thread from '$lib/components/Thread.svelte';
@@ -17,9 +18,12 @@
 	// svelte-ignore state_referenced_locally
 	const { tags } = data;
 
-	const options = $derived(tags.map((tag) => ({ label: m.tags({ tag }), value: tag })));
+	const options = $derived(
+		(tags as TagsInputs['tag'][]).map((tag) => ({ label: m.tags({ tag }), value: tag }))
+	);
+
 	let selected = $derived(
-		tags
+		(tags as TagsInputs['tag'][])
 			.filter((o) => page.url.searchParams.getAll('filter').includes(o))
 			.map((tag) => ({ label: m.tags({ tag }), value: tag }))
 	);
