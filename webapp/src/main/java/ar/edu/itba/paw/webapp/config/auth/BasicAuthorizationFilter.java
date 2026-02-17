@@ -38,7 +38,7 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
             @NonNull FilterChain chain)
             throws ServletException, IOException {
-        final String header = request.getHeader(HttpHeaders.AUTHORIZATION);
+        final var header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (header == null || !header.startsWith("Basic ")) {
             chain.doFilter(request, response);
             return;
