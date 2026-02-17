@@ -10,7 +10,7 @@ public class WebUserDetails extends org.springframework.security.core.userdetail
     private final User user;
 
     public WebUserDetails(User user, String password, Collection<? extends GrantedAuthority> authorities) {
-        super(user.getEmail(), password, user.isUser(), true, true, !user.isBlocked(), authorities);
+        super(user.getEmail(), password, authorities);
         this.user = user;
     }
 

@@ -53,8 +53,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
         final var parsed = jwt.parse(token);
         log.debug("Got user details: {}", parsed);
 
-        if (parsed == null || parsed.refresh() || !parsed.user().isAccountNonLocked()
-                || SecurityContextHolder.getContext().getAuthentication() != null) {
+        if (parsed == null || parsed.refresh() || SecurityContextHolder.getContext().getAuthentication() != null) {
             log.debug("Invalid user details");
             chain.doFilter(request, response);
             return;
