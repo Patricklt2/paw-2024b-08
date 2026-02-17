@@ -33,7 +33,6 @@ import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
-import ar.edu.itba.paw.webapp.dto.input.RoleDto;
 import ar.edu.itba.paw.webapp.dto.input.UserDto;
 import ar.edu.itba.paw.webapp.dto.input.UserSettingsDto;
 import ar.edu.itba.paw.webapp.dto.input.ValidationDto;
@@ -145,35 +144,12 @@ public class UsersController {
     }
 
     @PATCH
-    @Path("/")
-    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Response update(@BeanParam @Valid UserSettingsDto form) {
-        final var user = us.getCurrentUser();
-
-        if (user == null) {
-            throw new NotFoundException("User");
-        }
-
-        if (form.getLanguage() != null) {
-            us.setPreferredLanguage(user, form.getLanguage());
-        }
-
-        // TODO: ...
-        final var image_api_path = uriInfo.getBaseUriBuilder().path("images").build().toString();
-        if (form.getImage() != null && form.getImage().startsWith(image_api_path)) {
-            us.setUserPicture(user, Long.parseLong(form.getImage().substring(image_api_path.length() + 1)));
-        }
-
-        return Response.noContent().build();
-    }
-
-    @PATCH
     @Path("/{username}")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("#form.admin != null ? hasAuthority('ROOT_ADMIN') : #form.blocked != null ? hasAuthority('ADMIN') : #username == authentication.principal.user.username")
-    public Response updateRoles(
-            @PathParam("username") String username,
-            @BeanParam @Valid final RoleDto form) {
+    @PreAuthorize("(#form.admin != null || #form.blocked != null) ? hasAuthority(#form.admin != null ? 'ROOT_ADMIN' : 'ADMIN') : #username == authentication.principal.user.username")
+    public Response update(
+            @PathParam("username") final String username,
+            @BeanParam @Valid final UserSettingsDto form) {
         final var user = us.findByUsername(username);
 
         if (user == null) {
@@ -194,6 +170,16 @@ public class UsersController {
             } else if (!form.getBlocked() && user.isBlocked()) {
                 us.unblockUser(user);
             }
+        }
+
+        if (form.getLanguage() != null) {
+            us.setPreferredLanguage(user, form.getLanguage());
+        }
+
+        // TODO: ...
+        final var image_api_path = uriInfo.getBaseUriBuilder().path("images").build().toString();
+        if (form.getImage() != null && form.getImage().startsWith(image_api_path)) {
+            us.setUserPicture(user, Long.parseLong(form.getImage().substring(image_api_path.length() + 1)));
         }
 
         return Response.noContent().build();

@@ -39,7 +39,7 @@
 		body.append('image', image);
 
 		try {
-			await patch('/api/users/', body);
+			await patch(user.links.self, body);
 			success = true;
 		} catch (e) {
 			console.error(e);
@@ -58,7 +58,7 @@
 
 		try {
 			user.language = lang;
-			await patch('/api/users/', form);
+			await patch(user.links.self, form);
 
 			success = true;
 			changeLanguage(lang);
