@@ -10,7 +10,6 @@
 
 	import * as m from '$lib/paraglide/messages';
 	import { SvelteURL } from 'svelte/reactivity';
-	import { navigating } from '$app/state';
 
 	interface Props {
 		/**
@@ -105,22 +104,20 @@
 		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		auth;
 
-		if (navigating?.type !== 'popstate') {
-			entries = [];
+		entries = [];
 
-			load = true;
-			done = false;
-			erro = false;
+		load = true;
+		done = false;
+		erro = false;
 
-			next = new SvelteURL(href.startsWith('http') ? href : PUBLIC_API_ORIGIN + resolve(href));
-			for (const [key, values] of Object.entries(params)) {
-				if (!values) continue;
-				[values].flat().forEach((v) => untrack(() => next?.searchParams.append(key, v.toString())));
-			}
+		next = new SvelteURL(href.startsWith('http') ? href : PUBLIC_API_ORIGIN + resolve(href));
+		for (const [key, values] of Object.entries(params)) {
+			if (!values) continue;
+			[values].flat().forEach((v) => untrack(() => next?.searchParams.append(key, v.toString())));
 		}
 
 		observer.disconnect();
-		if (sentinel && untrack(() => !done)) observer.observe(sentinel!);
+		if (sentinel) observer.observe(sentinel!);
 	});
 
 	async function get() {
