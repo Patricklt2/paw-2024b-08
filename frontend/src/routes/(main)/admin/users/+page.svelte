@@ -12,6 +12,12 @@
 
 	import * as m from '$lib/paraglide/messages.js';
 
+	let { data } = $props();
+
+	const isRoot = $derived(
+		data.user?.roles.includes('ROOT_ADMIN')
+	);
+
 	async function toggleBlock(user: API.User) {
 		const blocked = user.blocked;
 
@@ -99,13 +105,15 @@
 			>
 				{user.blocked ? m.admin_unblock_button() : m.admin_block_button()}
 			</button>
-			<button
-				type="button"
-				onclick={() => toggleAdmin(user)}
-				class={user.admin ? 'bg-amber-600 hover:bg-amber-700' : 'bg-blue-600 hover:bg-blue-700'}
-			>
-				{user.admin ? m.admin_unadmin_button() : m.admin_admin_button()}
-			</button>
+			{#if isRoot}
+				<button
+					type="button"
+					onclick={() => toggleAdmin(user)}
+					class={user.admin ? 'bg-amber-600 hover:bg-amber-700' : 'bg-blue-600 hover:bg-blue-700'}
+				>
+					{user.admin ? m.admin_unadmin_button() : m.admin_admin_button()}
+				</button>
+			{/if}
 		</div>
 	</div>
 	<hr class="h-0.5 w-full border-0 bg-gray-300" />

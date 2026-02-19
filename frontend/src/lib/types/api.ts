@@ -8,7 +8,7 @@ export type Resources =
 	| 'reports'
 	| 'images';
 
-export type Roles = 'USER' | 'ADMIN' | 'ROOT-ADMIN' | 'BLOCKED';
+export type Roles = 'USER' | 'ADMIN' | 'ROOT_ADMIN' | 'BLOCKED';
 export type Languages = 'es' | 'en';
 
 export type ResourceLink<
