@@ -39,29 +39,44 @@
 	let error: string | null = $state(null);
 	async function upvote() {
 		if (!answer) return;
-		vote = Promise.resolve(true);
+
+		const currentMeta = await meta;
 
 		try {
-			(await meta).upvotes++;
+			[vote, meta] = [
+				Promise.resolve(true), 
+				Promise.resolve({ ...currentMeta, upvotes: currentMeta.upvotes + 1 })
+			];
 			await put(answer.links.upvote);
 		} catch (e) {
 			console.error(e);
 			error = 'Failed to upvote answer';
-			vote = Promise.resolve(false);
+			[vote, meta] = [
+				Promise.resolve(false), 
+				Promise.resolve({ ...currentMeta, upvotes: currentMeta.upvotes - 1 })
+			];
 		}
 	}
 
 	async function delvote() {
 		if (!answer) return;
-		vote = Promise.resolve(false);
+		
+		const currentMeta = await meta;
 
 		try {
-			(await meta).upvotes--;
+			[vote, meta] = [
+				Promise.resolve(false), 
+				Promise.resolve({ ...currentMeta, upvotes: currentMeta.upvotes - 1 })
+			];
+
 			await del(answer.links.upvote);
 		} catch (e) {
 			console.error(e);
 			error = 'Failed to remove upvote';
-			vote = Promise.resolve(true);
+			[vote, meta] = [
+				Promise.resolve(true), 
+				Promise.resolve({ ...currentMeta, upvotes: currentMeta.upvotes + 1 })
+			];
 		}
 	}
 
