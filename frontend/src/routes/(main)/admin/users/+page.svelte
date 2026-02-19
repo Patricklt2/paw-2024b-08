@@ -54,7 +54,7 @@
 		}
 	}
 
-	const searchName = $derived(form()?.search ?? page.url.searchParams.get('search') ?? '');
+	const searchName = $derived(page.url.searchParams.get('search') ?? '');
 </script>
 
 {#snippet userRow(user: API.User)}
