@@ -447,10 +447,14 @@ public class UserThreadJpaDao implements UserThreadDao {
         return em.createNativeQuery("""
                 SELECT *
                 FROM threads_view
-                LEFT JOIN thread_tags tt ON id = tt.thread_id
                 WHERE to_tsquery('english', :query) @@ to_tsvector('english', title || ' ' || body)
                     AND is_hidden = FALSE
-                    AND tt.tag_id IN ( :tags )
+                AND EXISTS (
+                    SELECT 1 
+                    FROM thread_tags tt 
+                    WHERE tt.thread_id = threads_view.id 
+                        AND tt.tag_id IN ( :tags )
+                )
                 ORDER BY ts_rank_cd(
                     to_tsvector('english', title || ' ' || body),
                     to_tsquery('english', :query)
