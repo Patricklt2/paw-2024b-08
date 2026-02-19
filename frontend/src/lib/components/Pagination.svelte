@@ -156,7 +156,6 @@
 		load: boolean;
 		done: boolean;
 		entries: T[];
-		scrollY: number;
 	};
 
 	// svelte-ignore state_referenced_locally
@@ -166,8 +165,7 @@
 				next: $state.snapshot(next),
 				load,
 				done,
-				entries: $state.snapshot(entries) as T[],
-				scrollY
+				entries: $state.snapshot(entries) as T[]
 			} satisfies State);
 		});
 
@@ -181,15 +179,10 @@
 				load = data.load;
 				done = data.done;
 				entries = data.entries;
-
-				// Nasty
-				setTimeout(() => (scrollY = data.scrollY), 500);
 			}
 		});
 	}
 </script>
-
-<svelte:window bind:scrollY />
 
 {#each entries as e, i (i)}
 	{@render children(e)}
