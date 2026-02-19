@@ -1,16 +1,22 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 	import CreateComponent from '$lib/components/CreateComponent.svelte';
-	import { form, onsubmit } from './form.svelte';
-	import { m } from '$lib/paraglide/messages';
+	import { form, onsubmit } from './form.svelte.ts';
+	import { m } from '$lib/paraglide/messages.js';
 
 	let { data }: PageProps = $props();
 </script>
 
 <CreateComponent
 	heading={m.create_article()}
-	tags={data.tags}
-	community={data.community}
+	showTitle={true}
+	showTags={true}
+	tagsData={data.tags}
+	showMarkdown={true}
 	formState={form}
 	{onsubmit}
-/>
+>
+	{#if data.community}
+		<input type="hidden" name="community" id="community" value={data.community} />
+	{/if}
+</CreateComponent>

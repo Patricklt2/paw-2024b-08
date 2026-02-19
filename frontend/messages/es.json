@@ -138,6 +138,10 @@
 	"blocked_articles": "Articulos Bloqueados",
 	"blocked_answers": "Respuestas Bloqueadas",
 
+	"create_answer_title": "Crear Respuesta",
+	"create_answer_content": "Tu Respuesta",
+
+	"create_community_title": "Crear Comunidad",
 	"create_title": "Título",
 	"create_community_name": "Nombre de comunidad",
 	"create_description": "Descripción",
@@ -150,6 +154,8 @@
 	"create_content": "Contenido",
 
 	"create_article": "Crear Artículo",
+
+	"upload_image": "Click para subir imagen...",
 
 	"languages": [
 		{

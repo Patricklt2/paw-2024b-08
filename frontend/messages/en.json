@@ -138,17 +138,27 @@
 	"blocked_articles": "Blocked Articles",
 	"blocked_answers": "Blocked Answers",
 
+	"create_community_title": "Create Community",
 	"create_title": "Title",
 	"create_community_name": "Community Name",
 	"create_description": "Description",
 	"create_image": "Image",
 	"create_button": "Create",
 
+	"create_answer_title": "Create Answer",
+	"create_answer_content": "Your Response",
+
 	"create_thread_title": "Create Thread",
 	"create_tags": "Tags",
 	"create_content": "Content",
 
 	"create_article": "Create Article",
+
+	"report_title": "Create Report",
+	"report_label": "Description",
+	"report_placeholder": "Report reason...",
+
+	"upload_image": "Click to upload image...",
 
 	"languages": [
 		{
@@ -171,11 +181,6 @@
 	"errors_403": "You are not allowed to do that",
 	"errors_404": "We couldn't find what you were looking for",
 	"errors_500": "Something went wrong, try again later",
-
-
-	"report_title": "Create Report",
-	"report_label": "Description",
-	"report_placeholder": "Report reason...",
 
 	"report_status": "Report Status:",
 	"report_accept_status": "Report Accepted",
