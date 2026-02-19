@@ -170,6 +170,11 @@
 	"report_label": "Description",
 	"report_placeholder": "Report reason...",
 
+	"report_status": "Report Status:",
+	"report_accept_status": "Report Accepted",
+	"report_reject_status": "Report Rejected",
+	"report_block_status": "Report Accepted & User Blocked",
+
 	"tags": [
 		{
 			"match": {

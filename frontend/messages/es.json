@@ -169,6 +169,11 @@
 	"report_label": "Descripción",
 	"report_placeholder": "Motivo del reporte...",
 
+	"report_status": "Estado del reporte:",
+	"report_accept_status": "Reporte Aceptado",
+	"report_reject_status": "Reporte Rechazado",
+	"report_block_status": "Reporte Aceptado & Usuario Bloqueado",
+
 	"tags": [
 		{
 			"match": {

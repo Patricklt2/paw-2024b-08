@@ -20,12 +20,15 @@
 		})
 	);
 
+	let actionTaken = $state<'accepted' | 'blocked' | 'rejected' | null>(null);
+
 	async function handleAccept(report: API.Report) {
 		const status = new FormData();
 		status.set('status', 'approved');
 
 		try {
 			await Promise.all([patch(report.links.self, status), del(report.links.resource)]);
+			actionTaken = 'accepted';
 		} catch (e) {
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
@@ -48,6 +51,7 @@
 				del(report.links.resource),
 				patch((await resourceData).links.user, role)
 			]);
+			actionTaken = 'blocked';
 		} catch (e) {
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
@@ -63,6 +67,7 @@
 
 		try {
 			await patch(report.links.self, status);
+			actionTaken = 'rejected';
 		} catch (e) {
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
@@ -114,25 +119,40 @@
 				<h1 class="font-bold text-blue-700">{m.reports_report_reason()}:</h1>
 				<h1>{report.body}</h1>
 			</div>
-			<div
-				class="button-grid grid h-fit w-fit gap-x-3 *:h-fit *:w-fit *:cursor-pointer *:rounded-md *:px-12 *:py-0.5 *:text-sm *:text-white *:transition-colors"
-			>
-				<button
-					onclick={() => handleAccept(report)}
-					class="bg-green-600 hover:bg-green-700"
-					data-testid="test-accept">{m.reports_accept_button()}</button
+			{#if !actionTaken}
+				<div
+					class="button-grid grid h-fit w-fit gap-x-3 *:h-fit *:w-fit *:cursor-pointer *:rounded-md *:px-12 *:py-0.5 *:text-sm *:text-white *:transition-colors"
 				>
-				<button
-					onclick={() => handleAcceptAndBlock(report)}
-					class="bg-yellow-600 hover:bg-yellow-700"
-					data-testid="test-block&accept">{m.reports_accept_block_button()}</button
-				>
-				<button
-					onclick={() => handleReject(report)}
-					class="bg-red-700 hover:bg-red-800"
-					data-testid="reject-test">{m.reports_reject_button()}</button
-				>
-			</div>
+					<button
+						onclick={() => handleAccept(report)}
+						class="bg-green-600 hover:bg-green-700"
+						data-testid="test-accept">{m.reports_accept_button()}</button
+					>
+					<button
+						onclick={() => handleAcceptAndBlock(report)}
+						class="bg-yellow-600 hover:bg-yellow-700"
+						data-testid="test-block&accept">{m.reports_accept_block_button()}</button
+					>
+					<button
+						onclick={() => handleReject(report)}
+						class="bg-red-700 hover:bg-red-800"
+						data-testid="reject-test">{m.reports_reject_button()}</button
+					>
+				</div>
+			{:else}
+				<div class=":*text-md flex gap-x-1">
+					<h1 class="font-bold text-blue-700">{m.report_status()}</h1>
+					<h1>
+						{#if actionTaken === 'accepted'}
+							{m.report_accept_status()}
+						{:else if actionTaken === 'blocked'}
+							{m.report_block_status()}
+						{:else if actionTaken === 'rejected'}
+							{m.report_reject_status()}
+						{/if}
+					</h1>
+				</div>
+			{/if}
 		{:catch error}
 			<Toast message={error.message} --bg-color="red" --color="black" />
 		{/await}
