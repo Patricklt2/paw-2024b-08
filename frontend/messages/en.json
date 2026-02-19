@@ -144,6 +144,10 @@
 	"create_image": "Image",
 	"create_button": "Create",
 
+	"create_thread_title": "Create Thread",
+	"create_thread_tags": "Tags",
+	"create_thread_content": "Content",
+
 	"languages": [
 		{
 			"match": {

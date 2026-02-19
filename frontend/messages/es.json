@@ -144,6 +144,10 @@
 	"create_image": "Foto",
 	"create_button": "Crear",
 
+	"create_thread_title": "Crear Pregunta",
+	"create_thread_tags": "Etiquetas",
+	"create_thread_content": "Contenido",
+
 	"languages": [
 		{
 			"match": {
