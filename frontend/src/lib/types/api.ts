@@ -74,7 +74,7 @@ export type AnswerLinks = Entity<'answers'> & {
 	meta: ResourceLink<'answers', `${Answer['id']}/metadata`>;
 	user: ResourceLink<'users'>;
 	parent: ResourceLink<'threads'>;
-	upvotes: ResourceLink<'answers', `${Answer['id']}/upvote`>;
+	upvote: ResourceLink<'answers', `${Answer['id']}/upvote`>;
 	answers: ResourceLink<'answers'>;
 	images: ResourceLink<'images'>[];
 };

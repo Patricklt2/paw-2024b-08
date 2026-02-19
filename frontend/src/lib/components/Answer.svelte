@@ -34,7 +34,7 @@
 	let meta = $derived(
 		request<API.AnswerMetadata>(answer?.links.meta ?? null, { type: 'answer', subtype: 'meta' })
 	);
-	let vote = $derived(answer ? exists(answer.links.upvotes) : null);
+	let vote = $derived(answer ? exists(answer.links.upvote) : null);
 
 	let error: string | null = $state(null);
 	async function upvote() {
@@ -43,7 +43,7 @@
 
 		try {
 			(await meta).upvotes++;
-			await put(answer.links.upvotes);
+			await put(answer.links.upvote);
 		} catch (e) {
 			console.error(e);
 			error = 'Failed to upvote answer';
@@ -57,7 +57,7 @@
 
 		try {
 			(await meta).upvotes--;
-			await del(answer.links.upvotes);
+			await del(answer.links.upvote);
 		} catch (e) {
 			console.error(e);
 			error = 'Failed to remove upvote';
