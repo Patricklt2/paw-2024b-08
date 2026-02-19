@@ -110,6 +110,18 @@
 								</svg>
 							</div>
 						{/if}
+
+						<div class="flex items-center pt-3 gap-1.5 text-gray-500" title="Responses">
+							<svg 
+								xmlns="http://www.w3.org/2000/svg" 
+								viewBox="0 0 20 20" 
+								fill="currentColor" 
+								class="size-5"
+							>
+								<path fill-rule="evenodd" d="M10 2c-5.523 0-10 4.03-10 9s4.477 9 10 9a9.96 9.96 0 0 0 4.636-1.138l4.484 1.345a1 1 0 0 0 1.226-1.226l-1.345-4.484A9.96 9.96 0 0 0 20 11c0-4.97-4.477-9-10-9ZM4 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0Zm5-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm5 1a1 1 0 1 1 2 0 1 1 0 0 1-2 0Z" clip-rule="evenodd" />
+							</svg>
+							<span class="font-bold text-lg/none">{data.answers}</span>
+						</div>
 					{/await}
 				</div>
 			{/if}
