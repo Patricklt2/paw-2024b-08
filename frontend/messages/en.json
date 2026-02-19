@@ -145,8 +145,10 @@
 	"create_button": "Create",
 
 	"create_thread_title": "Create Thread",
-	"create_thread_tags": "Tags",
-	"create_thread_content": "Content",
+	"create_tags": "Tags",
+	"create_content": "Content",
+
+	"create_article": "Create Article",
 
 	"languages": [
 		{

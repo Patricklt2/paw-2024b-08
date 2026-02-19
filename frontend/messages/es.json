@@ -145,8 +145,11 @@
 	"create_button": "Crear",
 
 	"create_thread_title": "Crear Pregunta",
-	"create_thread_tags": "Etiquetas",
-	"create_thread_content": "Contenido",
+	
+	"create_tags": "Etiquetas",
+	"create_content": "Contenido",
+
+	"create_article": "Crear Artículo",
 
 	"languages": [
 		{
