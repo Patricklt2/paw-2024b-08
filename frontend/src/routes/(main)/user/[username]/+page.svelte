@@ -77,7 +77,11 @@
 </script>
 
 <div class="profile grid size-full gap-4 p-6">
-	<h1 class="text-3xl font-bold">{m.profile_title()}</h1>
+	{#if owner}
+		<h1 class="text-3xl font-bold">{m.profile_title()}</h1>
+	{:else}
+		<h1 class="text-3xl font-bold">{m.profile_title_alt()}{user.username}</h1>
+	{/if}
 	<div class="flex justify-center">
 		<div
 			class="profile-content md-shadow grid h-fit w-2/3 max-w-4xl gap-x-8 gap-y-6 rounded-3xl bg-sky-800 p-8"

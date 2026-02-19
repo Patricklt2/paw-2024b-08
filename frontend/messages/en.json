@@ -83,6 +83,7 @@
 	],
 
 	"profile_title": "My profile",
+	"profile_title_alt": "Profile of ",
 	"profile_content": "Content",
 	"profile_info": "Information",
 	"profile_email": "Email",
