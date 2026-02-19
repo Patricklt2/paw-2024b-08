@@ -16,6 +16,8 @@ let tokens = $state({
 	refresh: browser ? (localStorage.refresh as string) : null
 });
 
+const token_data = $derived(tokens.session ? jwtDecode<{ roles?: Roles[] }>(tokens.session) : null);
+
 let expiration = $state(null) as Date | null;
 
 export class ApiError extends Error {
@@ -556,16 +558,13 @@ export async function current_user(revalidate = false, fetch = window.fetch) {
 		fetch
 	);
 
-	// This order ensures the most fresh token
-	const { roles } = jwtDecode<{ roles?: Roles[] }>(tokens.session!);
-
-	if (!roles) {
+	if (!token_data?.roles) {
 		throw new TypeError('Token does not contain roles, invalid state');
 	}
 
 	return {
 		...user,
-		roles
+		roles: token_data.roles
 	};
 }
 
