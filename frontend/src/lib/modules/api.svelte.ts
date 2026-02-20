@@ -519,7 +519,7 @@ export async function del(resource: ResourceLink | URL, fetch = window.fetch) {
 }
 
 /**
- * Check if a resource is available for the current user
+ * Check if a resource is available for the current user (HEAD with Authorization)
  *
  * @param resource The path to the resource to check, null for a hanging promise
  * @param fetch The fetch function to use
@@ -529,7 +529,7 @@ export async function exists(resource: ResourceLink | URL | null, fetch = window
 	if (resource === null) return new Promise<boolean>(() => {});
 
 	try {
-		await send.auth(resource, undefined, fetch);
+		await send.auth(resource, { method: 'HEAD' }, fetch);
 		return true;
 	} catch (e) {
 		if (e instanceof ApiError && e.status === 404) return false;
