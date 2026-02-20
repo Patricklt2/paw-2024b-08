@@ -21,14 +21,17 @@
 
 	let show_more: Record<number, boolean> = $state({});
 
-	async function markCorrect(id: number) {
+	async function markCorrect(answer: API.Answer) {
 		const form = new FormData();
-		form.append('correct', id.toString());
+		form.append('correct', answer.id.toString());
 
+		const before = thread.links.correct;
 		try {
+			thread.links.correct = answer.links.self;
 			await patch(thread.links.self, form);
 		} catch (e) {
 			console.error('Failed to mark correct:', e);
+			thread.links.correct = before;
 		}
 	}
 </script>

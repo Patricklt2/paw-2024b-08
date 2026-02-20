@@ -23,9 +23,9 @@
 		/**
 		 * Callback when the correct button is clicked
 		 *
-		 * @param id The answer ID to mark as correct
+		 * @param answer The answer to mark as correct
 		 */
-		oncorrect?: (id: number) => void;
+		oncorrect?: (answer: API.Answer) => void;
 	}
 
 	let { answer, correct = false, owner = false, oncorrect }: Params = $props();
@@ -104,7 +104,7 @@
 							class="mt-2 size-8"
 						/>
 					{:else if owner}
-						<button onclick={() => oncorrect?.(answer.id)} title="Mark as correct">
+						<button onclick={() => oncorrect?.(answer)} title="Mark as correct">
 							<img
 								src="{base}/cached/ticks/pending.png?v={version}"
 								alt="Pending"
