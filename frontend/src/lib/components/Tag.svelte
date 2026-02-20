@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
+	import type { TagsInputs } from '$lib/paraglide/messages.js';
 
 	import { base } from '$app/paths';
 
@@ -21,7 +22,7 @@
 	class="rounded-xl border bg-sky-200 px-2.5 py-1 text-sm font-semibold text-blue-800 transition-colors duration-300 ease-in-out hover:border-sky-900 hover:bg-cyan-600 hover:text-white"
 >
 	{#if props.tag}
-		#{m.tags({ tag: props.tag }) ?? props.tag}
+		#{m.tags({ tag: props.tag as TagsInputs['tag'] }) ?? props.tag}
 	{:else}
 		<p class="motion-safe:animate-bounce">...</p>
 	{/if}
