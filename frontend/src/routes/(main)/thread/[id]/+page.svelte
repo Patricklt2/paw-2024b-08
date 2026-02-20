@@ -12,8 +12,9 @@
 	import * as m from '$lib/paraglide/messages.js';
 
 	let { data }: PageProps = $props();
-	let thread = $derived(data.thread);
-	let owner = $derived(data.owner);
+	const thread = $derived(data.thread);
+	const owner = $derived(data.owner);
+	let correct = $derived(thread.links.correct);
 
 	let meta = $derived(
 		request<API.ThreadMetadata>(thread?.links.meta ?? null, { type: 'thread', subtype: 'meta' })
@@ -25,13 +26,13 @@
 		const form = new FormData();
 		form.append('correct', answer.id.toString());
 
-		const before = thread.links.correct;
+		const before = correct;
 		try {
-			thread.links.correct = answer.links.self;
+			correct = answer.links.self;
 			await patch(thread.links.self, form);
 		} catch (e) {
 			console.error('Failed to mark correct:', e);
-			thread.links.correct = before;
+			correct = before;
 		}
 	}
 </script>
@@ -77,7 +78,7 @@
 						<div class="w-full">
 							<Answer
 								{answer}
-								correct={thread.links.correct === answer.links.self}
+								correct={correct === answer.links.self}
 								{owner}
 								oncorrect={markCorrect}
 							/>
