@@ -16,17 +16,15 @@
 	let error: string | null = $state(null);
 	async function onfollow(s: boolean) {
 		try {
-			if (s) {
-				await put(data.community.links.subscriptions);
-			} else {
-				await del(data.community.links.subscriptions);
-			}
+			await (s ? put : del)(data.community.links.subscriptions);
+			return s;
 		} catch (e) {
 			if (e instanceof ApiError && e.status === 401) {
 				await goto(`${base}/login`);
 			}
 
 			error = m.error();
+			return !s;
 		}
 	}
 </script>

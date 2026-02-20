@@ -14,13 +14,17 @@
 		 * Callback for when the user clicks the follow button
 		 *
 		 * @param follow True if the user wants to follow the community, false to unfollow
+		 * @returns The status after commiting to the API
 		 */
-		onfollow?: (follow: boolean) => void;
+		onfollow?: (follow: boolean) => Promise<boolean>;
 	}
 
 	let { community, linked = false, onfollow }: Params = $props();
 
-	let following = $derived(exists(community?.links.subscriptions ?? null));
+	let following = $derived(exists(community?.links.subscriptions ?? null)) as
+		| Promise<boolean>
+		| boolean;
+
 	let meta = $derived(
 		request<API.CommunityMetadata>(community?.links.meta ?? null, {
 			type: 'community',
@@ -104,7 +108,8 @@
 					{@render pill(m.loading())}
 				{:then follower}
 					{@const msg = follower ? m.following() : m.follow()}
-					{@render pill(msg, () => onfollow(!follower))}
+					<!-- Naaaaasty optimism, I love it -->
+					{@render pill(msg, async () => (following = await onfollow((following = !follower))))}
 				{/await}
 			{/if}
 		</div>
