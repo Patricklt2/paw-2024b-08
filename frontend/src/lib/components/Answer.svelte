@@ -34,7 +34,7 @@
 	let meta = $derived(
 		request<API.AnswerMetadata>(answer?.links.meta ?? null, { type: 'answer', subtype: 'meta' })
 	);
-	let vote = $derived(answer ? exists(answer.links.upvote) : null);
+	let vote = $derived(exists(answer?.links.upvote ?? null));
 
 	let error: string | null = $state(null);
 	async function upvote() {
