@@ -36,47 +36,33 @@
 	);
 	let vote = $derived(exists(answer?.links.upvote ?? null));
 
+	// Store the variation in votes since the user opened
+	let diff = $state(0);
 	let error: string | null = $state(null);
+
 	async function upvote() {
 		if (!answer) return;
 
-		const currentMeta = await meta;
-
 		try {
-			[vote, meta] = [
-				Promise.resolve(true), 
-				Promise.resolve({ ...currentMeta, upvotes: currentMeta.upvotes + 1 })
-			];
+			diff++;
 			await put(answer.links.upvote);
 		} catch (e) {
 			console.error(e);
 			error = 'Failed to upvote answer';
-			[vote, meta] = [
-				Promise.resolve(false), 
-				Promise.resolve({ ...currentMeta, upvotes: currentMeta.upvotes - 1 })
-			];
+			diff--;
 		}
 	}
 
 	async function delvote() {
 		if (!answer) return;
-		
-		const currentMeta = await meta;
 
 		try {
-			[vote, meta] = [
-				Promise.resolve(false), 
-				Promise.resolve({ ...currentMeta, upvotes: currentMeta.upvotes - 1 })
-			];
-
+			diff--;
 			await del(answer.links.upvote);
 		} catch (e) {
 			console.error(e);
 			error = 'Failed to remove upvote';
-			[vote, meta] = [
-				Promise.resolve(true), 
-				Promise.resolve({ ...currentMeta, upvotes: currentMeta.upvotes + 1 })
-			];
+			diff++;
 		}
 	}
 
@@ -180,11 +166,13 @@
 	</div>
 	<div class="row-start-2 mb-2 flex flex-col items-center justify-end gap-2">
 		{#await meta then data}
-			<p>{data.upvotes}</p>
+			<p>{data.upvotes + diff}</p>
 		{/await}
 		{#await vote}
 			{@render disabled()}
-		{:then v}
+		{:then voted}
+			{@const v = diff ? diff > 0 : voted}
+
 			<button
 				data-testid="upvote-test"
 				onclick={v ? delvote : upvote}
