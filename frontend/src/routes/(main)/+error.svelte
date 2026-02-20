@@ -34,7 +34,7 @@
 			)}
 		{/if}
 
-		<span class="text-sm font-extralight text-transparent hover:text-black">
+		<span class="text-sm font-extralight text-black">
 			{page.status}: {page.error?.message}
 		</span>
 	</div>
