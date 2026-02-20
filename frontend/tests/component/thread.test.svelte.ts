@@ -76,9 +76,17 @@ describe('Thread Component', () => {
 	});
 
 	test('shows solved icon for correct threads', async () => {
+		const solvedThread = {
+			...PREEXISTING.mockThread,
+			links: {
+				...PREEXISTING.mockThread.links,
+				correct: '/api/answers/1' 
+			}
+		};
+
 		render(Thread, {
 			props: {
-				thread: { ...PREEXISTING.mockThread, correct: '/api/answers/1' }
+				thread: solvedThread
 			}
 		});
 

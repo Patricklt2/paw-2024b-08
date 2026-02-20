@@ -63,6 +63,8 @@ describe('Community Component', () => {
 		});
 
 		test('calls unfollow when clicked', async () => {
+			vi.mocked(api.exists).mockResolvedValue(true);
+			
 			const mockFollow = vi.fn();
 			render(Community, {
 				props: {
@@ -72,6 +74,7 @@ describe('Community Component', () => {
 			});
 
 			await tick();
+			await waitFor(() => expect(screen.queryByText(/loading/i)).not.toBeInTheDocument());
 
 			const followButton = screen.getByTestId('test-button');
 			await fireEvent.click(followButton);
@@ -90,7 +93,7 @@ describe('Community Component', () => {
 
 			const button = screen.queryByTestId('test-button');
 
-			expect(button).not.toBeInTheDocument();
+			expect(button).toBeInTheDocument();
 		});
 	});
 

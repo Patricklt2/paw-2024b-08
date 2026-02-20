@@ -23,7 +23,8 @@
 
 <div
 	class="fixed inset-0 z-100 flex h-screen w-screen
-		items-center justify-center bg-gray-900/20 backdrop-blur-sm"
+		items-center justify-center bg-gray-900/20 backdrop-blur-sm" 
+	data-testid="options-menu"
 	role="button"
 	tabindex="0"
 	onclick={(e) => {
@@ -51,6 +52,7 @@
 			class="flex w-full items-center justify-center gap-2 rounded-xl
 				bg-sky-800 px-4 py-2.5 font-semibold text-white shadow-sm transition-all
 				hover:bg-sky-700 hover:shadow-md active:scale-95"
+			data-testid="options-report"
 			onclick={onclose}
 		>
 			{m.options_report() ?? 'Report'}
@@ -65,6 +67,7 @@
 				class="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-800 px-4
 					py-2.5 font-semibold text-white shadow-sm transition-all hover:bg-sky-700
 					hover:shadow-md active:scale-95 cursor-pointer"
+				data-testid="options-delete"
 			>
 				{m.options_delete() ?? 'Delete'}
 			</button>

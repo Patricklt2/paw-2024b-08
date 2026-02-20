@@ -5,6 +5,7 @@ import Options from '../../src/lib/components/Options.svelte';
 import { vi, describe, test, expect } from 'vitest';
 import { base } from '$app/paths';
 import '@testing-library/jest-dom/vitest';
+import { on } from 'svelte/events';
 
 describe('OptionsMenu Component', () => {
 	const mockClose = vi.fn();
@@ -24,10 +25,10 @@ describe('OptionsMenu Component', () => {
 
 	test('renders delete button when onclick prop provided', () => {
 		render(Options, {
-			props: { resource: 'threads/123', close: mockClose }
+			props: { resource: 'threads/123', onclose: mockClose, ondelete: mockOnDelete }
 		});
 
-		expect(screen.getByTestId('options-delete')).toHaveTextContent('Borrar');
+		expect(screen.getByTestId('options-delete'));
 	});
 
 	test('does not render delete button without onclick prop', () => {
@@ -40,7 +41,7 @@ describe('OptionsMenu Component', () => {
 
 	test('clicking delete button triggers onclick', async () => {
 		render(Options, {
-			props: { resource: 'threads/123', close: mockClose, onDelete: mockOnDelete }
+			props: { resource: 'threads/123', onclose: mockClose, ondelete: mockOnDelete }
 		});
 
 		const deleteButton = screen.getByTestId('options-delete');

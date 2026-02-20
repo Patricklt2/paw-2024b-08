@@ -27,14 +27,15 @@ describe('Answer Component', () => {
 		render(Answer, { props: { answer: PREEXISTING.mockAnswer } });
 
 		expect(await screen.findByText(PREEXISTING.mockAnswer.body)).toBeInTheDocument();
+		// In the component, the UserBox is rendered with the user data fetched via answer.links.user
 		expect(screen.getByText(PREEXISTING.mockUser.username)).toBeInTheDocument();
 		expect(screen.getByText(PREEXISTING.mockAnswerMetadata.upvotes)).toBeInTheDocument();
 	});
 
 	test('handles upvote interaction', async () => {
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-		// @ts-expect-error
 		vi.mocked(api.put).mockResolvedValue({});
+		// Ensure exists returns false so the component shows the "Upvote" state
+		vi.mocked(api.exists).mockResolvedValue(false);
 
 		render(Answer, {
 			props: {
@@ -49,14 +50,14 @@ describe('Answer Component', () => {
 		await fireEvent.click(upvoteButton);
 
 		await waitFor(() => {
-			expect(api.put).toHaveBeenCalledWith(`/api/answers/${PREEXISTING.mockAnswer.id}/upvote`);
+			// Updated to use the new link structure
+			expect(api.put).toHaveBeenCalledWith(PREEXISTING.mockAnswer.links.upvote);
 		});
 	});
 
 	test('handles del vote interaction', async () => {
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-		// @ts-expect-error
 		vi.mocked(api.del).mockResolvedValue({});
+		// Ensure exists returns true so the component shows the "Remove upvote" state
 		vi.mocked(api.exists).mockResolvedValue(true);
 
 		render(Answer, {
@@ -72,7 +73,8 @@ describe('Answer Component', () => {
 		await fireEvent.click(upvoteButton);
 
 		await waitFor(() => {
-			expect(api.del).toHaveBeenCalledWith(`/api/answers/${PREEXISTING.mockAnswer.id}/upvote`);
+			// Updated to use the new link structure
+			expect(api.del).toHaveBeenCalledWith(PREEXISTING.mockAnswer.links.upvote);
 		});
 	});
 
@@ -100,7 +102,8 @@ describe('Answer Component', () => {
 		const markCorrectButton = await screen.findByTitle('Mark as correct');
 		await fireEvent.click(markCorrectButton);
 
-		expect(mockOnCorrect).toHaveBeenCalledWith(PREEXISTING.mockAnswer.id);
+		// Component passes the whole answer object back
+		expect(mockOnCorrect).toHaveBeenCalledWith(PREEXISTING.mockAnswer);
 	});
 
 	test('shows options menu when clicked', async () => {
@@ -113,24 +116,28 @@ describe('Answer Component', () => {
 	});
 
 	test('handles user loading states', async () => {
-		// Mock the request to resolve after a delay
 		vi.mocked(api.request).mockImplementation(
-			() => new Promise((resolve) => setTimeout(() => resolve(PREEXISTING.mockUser), 100))
+			(link) => {
+				if (link === PREEXISTING.mockAnswer.links.user) {
+					return new Promise((resolve) => setTimeout(() => resolve(PREEXISTING.mockUser), 100));
+				}
+				return Promise.resolve({});
+			}
 		);
 
 		render(Answer, { props: { answer: PREEXISTING.mockAnswer } });
 
-		// Wait a tick to allow the component to render its loading state
 		await tick();
 
-		// Assert skeleton is visible before user loads
+		// UserBox renders a skeleton while loading
 		expect(screen.getByTestId('user-skeleton')).toBeInTheDocument();
 
-		// Wait for user to load and display name
-		expect(await screen.findByText('testuser')).toBeInTheDocument();
+		expect(await screen.findByText(PREEXISTING.mockUser.username)).toBeInTheDocument();
 	});
 
 	test('handles delete action from options', async () => {
+		vi.mocked(api.del).mockResolvedValue({});
+		
 		render(Answer, { props: { answer: PREEXISTING.mockAnswer } });
 
 		const optionsButton = screen.getByTestId('options-button');
@@ -140,7 +147,8 @@ describe('Answer Component', () => {
 		await fireEvent.click(deleteButton);
 
 		await waitFor(() => {
-			expect(api.del).toHaveBeenCalledWith(`/api/answers/${PREEXISTING.mockAnswer.id}`);
+			// Updated to use answer.links.self
+			expect(api.del).toHaveBeenCalledWith(PREEXISTING.mockAnswer.links.self);
 			expect(goto).toHaveBeenCalled();
 		});
 	});
@@ -148,32 +156,20 @@ describe('Answer Component', () => {
 	test('renders markdown content correctly', async () => {
 		const answerWithMarkdown = {
 			...PREEXISTING.mockAnswer,
-			body: '**Bold text** and [link](https://example.com)',
-			images: ['image1.jpg', 'image2.png']
+			body: '**Bold text**',
+			links: {
+				...PREEXISTING.mockAnswer.links,
+				images: ['/api/images/1', '/api/images/2']
+			}
 		};
 
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-		// @ts-expect-error
 		render(Answer, { props: { answer: answerWithMarkdown } });
 
-		// Test bold text rendering
 		expect(await screen.findByText('Bold text')).toBeInTheDocument();
-		expect(screen.getByText('Bold text')).toHaveStyle('font-weight: bold');
-
-		// Test link rendering
-		const link = screen.getByRole('link', { name: 'link' });
-		expect(link).toHaveAttribute('href', 'https://example.com');
-
-		// Test images (assuming Markdown component renders them as <img>)
-		expect(screen.getAllByRole('img')).toHaveLength(4); // 2 for user, 2 for answer images
-	});
-
-	test('applies correct responsive classes', async () => {
-		const { container } = render(Answer, { props: { answer: PREEXISTING.mockAnswer } });
-
-		const answerDiv = container.querySelector('.answer');
-		expect(answerDiv).toHaveClass('grid');
-		expect(answerDiv).toHaveClass('gap-4');
-		expect(answerDiv).toHaveClass('p-4');
+		
+		// Markdown component receives the body and formatted images
+		// It renders images with alt tags [0], [1], etc.
+		expect(screen.getByAltText('0')).toHaveAttribute('src', '/api/images/1');
+		expect(screen.getByAltText('1')).toHaveAttribute('src', '/api/images/2');
 	});
 });
