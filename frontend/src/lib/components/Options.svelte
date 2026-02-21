@@ -7,9 +7,10 @@
 		resource: string;
 		onclose: () => void;
 		ondelete?: () => void;
+		onclosethread?: () => void;
 	}
 
-	let { resource, onclose, ondelete }: Props = $props();
+	let { resource, onclose, ondelete, onclosethread }: Props = $props();
 
 	function handleKeydown(e: KeyboardEvent) {
 		if (e.key === 'Escape') {
@@ -70,6 +71,21 @@
 				data-testid="options-delete"
 			>
 				{m.options_delete() ?? 'Delete'}
+			</button>
+		{/if}
+
+		{#if onclosethread }
+			<button
+				onclick={() => {
+					onclosethread();
+					onclose();
+				}}
+				class="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-800 px-4
+					py-2.5 font-semibold text-white shadow-sm transition-all hover:bg-sky-700
+					hover:shadow-md active:scale-95 cursor-pointer"
+				data-testid="options-close-thread"
+			>
+				{m.options_close_thread() ?? 'Close Thread'}
 			</button>
 		{/if}
 

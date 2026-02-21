@@ -7,10 +7,11 @@
 	import Options from './Options.svelte';
 
 	import * as m from '$lib/paraglide/messages.js';
-	import { del, request } from '$lib/modules/api.svelte';
+	import { del, request, patch } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { version } from '$app/environment';
+	import { page } from '$app/state';
 
 	interface Params {
 		/** Whether to show a preview of the thread (shorter body and linked) */
@@ -22,6 +23,7 @@
 	let { thread, preview = false }: Params = $props();
 
 	let user = $derived(request<API.User>(thread?.links.user ?? null, { type: 'user' }));
+
 	let meta = $derived(
 		request<API.ThreadMetadata>(thread?.links.meta ?? null, { type: 'thread', subtype: 'meta' })
 	);
@@ -33,7 +35,12 @@
 			: request(null)
 	) as Promise<API.Community | undefined>;
 
+
+	let currentUser = $derived(page.data.user as API.User | undefined);
+	let canClose = $derived(thread?.links.user === currentUser?.links.self || currentUser?.admin === true);
+
 	let showOptions: boolean = $state(false);
+	let optimisticClosed: boolean | null = $state(null);
 
 	async function remove() {
 		if (!thread) return;
@@ -45,14 +52,38 @@
 			console.error(e);
 		}
 	}
+
+	async function closeThread() {
+        if (!thread) return;
+
+        const currentMeta = await meta;
+        const currentStatus = optimisticClosed ?? currentMeta.closed;
+        const newStatus = !currentStatus;
+
+        optimisticClosed = newStatus;
+
+        try {
+            const payload = new FormData();
+            payload.append('closed', String(newStatus));
+            await patch(thread.links.self, payload);
+            
+        } catch (e) {
+            console.error("Failed to toggle thread status:", e);
+            optimisticClosed = currentStatus;
+        }
+    }
 </script>
 
 {#if showOptions}
-	<Options
-		resource="threads/{thread?.id}"
-		ondelete={remove}
-		onclose={() => (showOptions = false)}
-	/>
+	{#await meta then data}
+        {@const isClosed = optimisticClosed ?? data.closed}
+        <Options
+            resource="threads/{thread?.id}"
+            ondelete={remove}
+            onclose={() => (showOptions = false)}
+            onclosethread={canClose && !isClosed? closeThread : undefined}
+        />
+    {/await}
 {/if}
 
 {#if preview}
@@ -92,29 +123,28 @@
 					<h3 class="overflow-hidden pt-2 text-2xl font-bold wrap-break-word text-sky-800">
 						{thread.title}
 					</h3>
-					{#await meta then data}
-						{#if data.closed}
-							<div class="flex pt-3.5">
-								<svg
-									xmlns="http://www.w3.org/2000/svg"
-									viewBox="0 0 20 20"
-									fill="currentColor"
-									class="size-5 fill-gray-600"
-									data-testid="closed-test"
-								>
-									<path
-										fill-rule="evenodd"
-										d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z"
-										clip-rule="evenodd"
-									/>
-								</svg>
-							</div>
-						{/if}
-					{/await}
 				</div>
 			{/if}
 		</div>
-		<div class="col-start-3 flex justify-end">
+		<div class="flex col-start-3 items-start justify-end gap-1 self-start">
+			{#await meta then data}
+				{@const isClosed = optimisticClosed ?? data.closed}
+				{#if isClosed }
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 0 20 20"
+						fill="currentColor"
+						class="size-5 fill-gray-600 mt-2"
+						data-testid="closed-test"
+					>
+						<path
+							fill-rule="evenodd"
+							d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z"
+							clip-rule="evenodd"
+						/>
+					</svg>
+				{/if}
+			{/await}
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<!-- svelte-ignore a11y_click_events_have_key_events -->
 			<svg
@@ -123,7 +153,7 @@
 				viewBox="0 0 24 24"
 				stroke-width="1.5"
 				stroke="currentColor"
-				class="size-8 cursor-pointer rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
+				class="size-7 cursor-pointer mt-1 rounded-full transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
 				onclick={(e) => {
 					e.preventDefault();
 					e.stopPropagation();
@@ -220,8 +250,8 @@
 
 <style>
 	.thread {
-		grid-template-columns: 1fr auto 3rem;
-		grid-template-rows: auto var(--body-size) 3.5rem;
+		grid-template-columns: 1fr auto minmax(3rem, auto);
+        grid-template-rows: auto var(--body-size) 3.5rem;
 	}
 
 	.blurrer > * {

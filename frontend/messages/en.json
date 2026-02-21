@@ -125,6 +125,8 @@
 	"reports_report_reason": "Reason",
 	"reports_report_user": "User",
 
+	"options_close_thread": "Close Thread",
+
 	"reports_accept_button": "Accept",
 	"reports_reject_button": "Reject",
 	"reports_accept_block_button": "Accept and Block",
