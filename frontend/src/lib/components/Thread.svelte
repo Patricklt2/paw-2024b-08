@@ -110,18 +110,6 @@
 								</svg>
 							</div>
 						{/if}
-
-						<div class="flex items-center pt-3 gap-1.5 text-gray-500" title="Responses">
-							<svg 
-								xmlns="http://www.w3.org/2000/svg" 
-								viewBox="0 0 20 20" 
-								fill="currentColor" 
-								class="size-5"
-							>
-								<path fill-rule="evenodd" d="M10 2c-5.523 0-10 4.03-10 9s4.477 9 10 9a9.96 9.96 0 0 0 4.636-1.138l4.484 1.345a1 1 0 0 0 1.226-1.226l-1.345-4.484A9.96 9.96 0 0 0 20 11c0-4.97-4.477-9-10-9ZM4 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0Zm5-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm5 1a1 1 0 1 1 2 0 1 1 0 0 1-2 0Z" clip-rule="evenodd" />
-							</svg>
-							<span class="font-bold text-lg/none">{data.answers}</span>
-						</div>
 					{/await}
 				</div>
 			{/if}
@@ -185,6 +173,25 @@
 						<Tag />
 					{/each}
 				{:else}
+					{#await meta then data}
+						<div class="flex items-center gap-1.5 mr-2 text-sky-900" title="Responses">
+							<svg 
+								xmlns="http://www.w3.org/2000/svg" 
+								fill="none" 
+								viewBox="0 0 24 24" 
+								stroke-width="1.5" 
+								stroke="currentColor" 
+								class="size-7"
+							>
+								<path 
+									stroke-linecap="round" 
+									stroke-linejoin="round" 
+									d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z" 
+								/>
+							</svg>
+							<span class="font-bold text-md/none">{data.answers}</span>
+						</div>
+					{/await}
 					{#each thread.tags as tag (tag)}
 						<Tag {tag} />
 					{/each}
