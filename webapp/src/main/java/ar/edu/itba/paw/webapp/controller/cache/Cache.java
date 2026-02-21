@@ -23,6 +23,16 @@ public class Cache extends CacheControl {
         return this;
     }
 
+    /*
+    * Metadata are expected to change more often than the actual content, so we set a minimal cache time
+    *
+    * @see https://blog.nginx.org/blog/benefits-of-microcaching-nginx
+    */
+    public Cache metadata() {
+        this.setMaxAge(3);
+        return this;
+    }
+
     /**
      * Similar to must-revalidate, but the response is immediately invalidated
      *

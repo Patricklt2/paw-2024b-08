@@ -229,6 +229,6 @@ public class UserThreadsController {
             throw new NotFoundException("Thread");
         }
 
-        return Response.ok(new JsonUserThreadMetaDto(thread)).cacheControl(new Cache().minute()).build();
+        return Response.ok(new JsonUserThreadMetaDto(thread)).cacheControl(new Cache().metadata()).build();
     }
 }

@@ -171,7 +171,7 @@ public class UserAnswersController {
             throw new NotFoundException("Answer");
         }
 
-        return Response.ok(new JsonUserAnswerMetaDto(answer)).cacheControl(new Cache().minute()).build();
+        return Response.ok(new JsonUserAnswerMetaDto(answer)).cacheControl(new Cache().metadata()).build();
     }
 
     @GET

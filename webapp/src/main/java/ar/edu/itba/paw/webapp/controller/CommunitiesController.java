@@ -110,7 +110,7 @@ public class CommunitiesController {
             throw new NotFoundException("Community");
         }
 
-        return Response.ok(new JsonCommunityMetaDto(community)).cacheControl(new Cache().minute()).build();
+        return Response.ok(new JsonCommunityMetaDto(community)).cacheControl(new Cache().metadata()).build();
     }
 
     @GET
