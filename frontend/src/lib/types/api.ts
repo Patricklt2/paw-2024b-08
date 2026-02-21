@@ -14,7 +14,7 @@ export type Languages = 'es' | 'en';
 export type ResourceLink<
 	Type extends Resources = Resources,
 	ID extends string = string
-> = `${`/${string}` | ''}/api/${Type}/${ID}`;
+> = `${`/${string}` | ''}/api/${Type}${`/${ID}` | `?${string}` | ''}`;
 
 export type Paginated<T> = {
 	_links?: {

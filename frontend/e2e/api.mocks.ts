@@ -59,7 +59,7 @@ export async function mockUsers(page: Page) {
             blocked: false,
             links: {
                 self: `/api/users/${username}`,
-                threads: `/api/users/threads?user=${username}`,
+                threads: `/api/threads?user=${username}`,
                 image: '/api/images/1'
             }
         };
@@ -116,7 +116,7 @@ export async function mockThreads(page: Page) {
                 self: `/api/threads/${id}`,
                 meta: `/api/threads/${id}/metadata`,
                 user: '/api/users/user',
-                answers: `/api/threads?thread=${id}`,
+                answers: `/api/answers?thread=${id}`,
                 correct: '/api/answers/1',
                 images: []
             }
