@@ -21,6 +21,7 @@
 	);
 
 	let show_more: Record<number, boolean> = $state({});
+	let optimisticClosed: boolean | null = $state(null);
 
 	async function markCorrect(answer: API.Answer) {
 		const form = new FormData();
@@ -40,7 +41,8 @@
 <div class="thread-view mx-auto my-8 grid w-3/5 gap-6">
 	{#snippet reply_button(answer?: number)}
 		{#await meta then { closed }}
-			{#if !closed}
+		{@const isClosed = optimisticClosed ?? closed}
+			{#if !isClosed}
 				<a
 					href="{base}/create/answer?{answer === undefined
 						? `thread=${thread.id}`
@@ -54,7 +56,7 @@
 	{/snippet}
 
 	<div class="flex h-full flex-col items-end gap-4">
-		<Thread {thread} />
+		<Thread {thread} bind:optimisticClosed />
 		<div class="flex w-full justify-end">
 			{@render reply_button()}
 		</div>

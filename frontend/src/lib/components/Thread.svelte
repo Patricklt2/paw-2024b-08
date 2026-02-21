@@ -18,9 +18,11 @@
 		preview?: boolean;
 		/** The thread to display (undefined or null if loading) */
 		thread?: API.Thread | null;
+		/** Shared optimistic state for thread closure */
+		optimisticClosed?: boolean | null;
 	}
 
-	let { thread, preview = false }: Params = $props();
+	let { thread, preview = false, optimisticClosed = $bindable(null) }: Params = $props();
 
 	let user = $derived(request<API.User>(thread?.links.user ?? null, { type: 'user' }));
 
@@ -40,7 +42,6 @@
 	let canClose = $derived(thread?.links.user === currentUser?.links.self || currentUser?.admin === true);
 
 	let showOptions: boolean = $state(false);
-	let optimisticClosed: boolean | null = $state(null);
 
 	async function remove() {
 		if (!thread) return;
