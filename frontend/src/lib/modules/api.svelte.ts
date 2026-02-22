@@ -161,6 +161,8 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 
 		email = e;
 		pass = p;
+	} else if (!account.session || !account.refresh) {
+		throw new ReferenceError('Missing both form and tokens');
 	} else console.warn('Refreshing');
 
 	let res: Response;
@@ -592,8 +594,8 @@ export async function current_user(revalidate = false, fetch = window.fetch) {
 
 export function is_logged(): boolean {
 	// Check all the account details are not null
-	const entries = Object.entries(account);
-	return entries.length === 3 && entries.every((e) => !!e);
+	const values = Object.values(account);
+	return values.length === 3 && values.every((e) => !!e);
 }
 
 function refresh_if_expired(fetch = window.fetch) {
