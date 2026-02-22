@@ -27,6 +27,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.webapp.config.auth.BasicAuthorizationFilter;
@@ -143,6 +144,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .addFilterBefore(bearer, UsernamePasswordAuthenticationFilter.class);
     }
 
+    @Component
     private class UnauthorizedRequestHandler implements AuthenticationEntryPoint {
         @Override
         public void commence(final HttpServletRequest request, final HttpServletResponse response,
@@ -152,6 +154,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         }
     }
 
+    @Component
     private class ForbiddenRequestHandler implements AccessDeniedHandler {
         @Override
         public void handle(final HttpServletRequest request, final HttpServletResponse response,
