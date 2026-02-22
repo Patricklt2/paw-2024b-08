@@ -59,13 +59,39 @@ public class VerifyAccountFilter extends OncePerRequestFilter {
             return;
         }
 
-        final var token = request.getHeader(HttpHeaders.AUTHORIZATION);
-        final var email = request.getHeader(Globals.USERNAME_HEADER) + "@itba.edu.ar";
-
-        log.debug("Got token: {}", token);
-        log.debug("Got email: {}", email);
-
         try {
+            final var auth = request.getHeader(HttpHeaders.AUTHORIZATION);
+            final var username = request.getHeader(Globals.USERNAME_HEADER);
+
+            log.debug("Got header: {}", auth);
+
+            // https://datatracker.ietf.org/doc/html/rfc9577
+            // It isn't _exactly_ this use case, but close enough
+            if (auth == null || !auth.startsWith("PrivateToken ")) {
+                chain.doFilter(request, response);
+                return;
+            }
+
+            final var token = auth.split(" ")[1].trim();
+            log.debug("Got token: {}", token);
+
+            if (token.isEmpty()) {
+                log.debug("Empty token");
+                chain.doFilter(request, response);
+                return;
+            }
+
+            log.debug("Got username: {}", username);
+
+            if (username == null || username.isBlank()) {
+                log.debug("Empty username");
+                chain.doFilter(request, response);
+                return;
+            }
+
+            final var email = username + "@itba.edu.ar";
+            log.debug("Got email: {}", email);
+
             final var validation = evs.findByToken(token);
             if (validation == null) {
                 log.debug("Token not found");

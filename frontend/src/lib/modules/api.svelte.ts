@@ -170,7 +170,7 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 			'/api/threads?limit=1',
 			{
 				method: 'HEAD',
-				cache: 'reload', // prevent cache hits, and don't use If-Modified-Since
+				cache: 'no-cache', // Prevent cache hits
 				credentials: import.meta.env.DEV ? 'include' : undefined, // Allow logins via CORS on dev
 				headers: {
 					Authorization: form
@@ -250,8 +250,11 @@ export async function verify(user: string, token: string, fetch = window.fetch) 
 		'/api/threads?limit=1',
 		{
 			method: 'HEAD',
+			cache: 'no-cache', // Prevent cache hits
+			credentials: import.meta.env.DEV ? 'include' : undefined, // Allow logins via CORS on dev
 			headers: {
-				Authorization: token,
+				// https://datatracker.ietf.org/doc/html/rfc9577
+				Authorization: `PrivateToken ${token}`,
 				'X-Username': user
 			}
 		},
