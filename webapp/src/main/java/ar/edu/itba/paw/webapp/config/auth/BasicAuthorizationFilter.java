@@ -8,9 +8,7 @@ import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.ws.rs.core.Context;
 import javax.ws.rs.core.HttpHeaders;
-import javax.ws.rs.core.UriInfo;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
@@ -24,6 +22,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import ar.edu.itba.paw.webapp.Globals;
 
@@ -40,9 +39,6 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
 
     @Autowired
     private JwtTokenUtil jwt;
-
-    @Context
-    private UriInfo uri;
 
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
@@ -92,9 +88,9 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
             SecurityContextHolder.getContext().setAuthentication(auth);
 
             // Set the login headers
-            login(user, response);
+            login(request, response, user);
         } catch (final LockedException e) {
-            login(user, response);
+            login(request, response, user);
             fail(request, response, e);
             // Fun fact! You can't rethrow and exception to be handled by
             // following catchs. Discovered with the help of @catamuller :]
@@ -138,14 +134,19 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
     /**
      * Sets the required headers to commit a login
      *
-     * @param user     The user details
+     * @param request  The HTTP request object
      * @param response The HTTP response object
+     * @param user     The user details
      */
-    private void login(final WebUserDetails user, final HttpServletResponse response) {
+    private void login(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
+            final WebUserDetails user) {
         final var token = jwt.create(user.getUser());
-        final var link = uri.getBaseUriBuilder().path("users").path(user.getUser().getUsername()).build().toString();
 
-        response.setHeader(Globals.USERLINK_TOKEN_HEADER, link);
+        final var uri = ServletUriComponentsBuilder.fromRequest(request);
+        final var link = uri.replacePath(null).pathSegment("api", "users", "{username}")
+                .build(user.getUser().getUsername()).toString();
+
+        response.setHeader(Globals.USER_LINK_HEADER, link);
         response.setHeader(Globals.SESSION_TOKEN_HEADER, token.session());
         response.setHeader(Globals.REFRESH_TOKEN_HEADER, token.refresh());
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
