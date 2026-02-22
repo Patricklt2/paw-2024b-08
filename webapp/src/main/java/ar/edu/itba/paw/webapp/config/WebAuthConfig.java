@@ -145,7 +145,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         public void commence(final HttpServletRequest request, final HttpServletResponse response,
                 final AuthenticationException e)
                 throws IOException {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.flushBuffer();
         }
     }
 
@@ -154,7 +155,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         public void handle(final HttpServletRequest request, final HttpServletResponse response,
                 final AccessDeniedException e)
                 throws IOException {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            response.flushBuffer();
         }
     }
 }
