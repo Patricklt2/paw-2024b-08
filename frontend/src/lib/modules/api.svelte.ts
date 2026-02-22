@@ -195,7 +195,7 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 			res = error.response;
 		} catch {
 			await logout();
-			return;
+			throw error;
 		}
 	}
 
