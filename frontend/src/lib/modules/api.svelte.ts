@@ -171,7 +171,7 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 		res = await send(
 			'/api/threads?limit=1',
 			{
-				method: 'GET',
+				method: 'HEAD',
 				cache: 'reload', // prevent cache hits, and don't use If-Modified-Since
 				credentials: import.meta.env.DEV ? 'include' : undefined, // Allow logins via CORS on dev
 				headers: {
@@ -184,11 +184,13 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 			fetch
 		);
 	} catch (error) {
-		if (!(error instanceof ApiError) || error.status !== 401) {
+		if (!(error instanceof ApiError) || error.response.status !== 401) {
 			throw error;
 		}
 
 		try {
+			// If login headers were provided anyways, use them.
+			// Most probably this was caused by a blocked user login.
 			getSession(error.response);
 			res = error.response;
 		} catch {
