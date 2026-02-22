@@ -589,7 +589,8 @@ export async function current_user(revalidate = false, fetch = window.fetch) {
 
 export function is_logged(): boolean {
 	// Check all the account details are not null
-	return Object.entries(account).every((e) => !!e);
+	const entries = Object.entries(account);
+	return entries.length === 3 && entries.every((e) => !!e);
 }
 
 function refresh_if_expired(fetch = window.fetch) {
