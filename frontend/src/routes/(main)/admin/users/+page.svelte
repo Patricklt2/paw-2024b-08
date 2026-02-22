@@ -69,12 +69,12 @@
 
 		<div class="relative flex w-full items-center justify-center *:font-bold">
 			{#if user.blocked}
-				<h1 class="text-md absolute left-0 text-red-700">{m.admin_status_blocked()}</h1>
+				<h1 class="text-md absolute left-0 text-red-700 dark:text-red-400">{m.admin_status_blocked()}</h1>
 			{/if}
 
 			{#if user.admin}
 				<div
-					class="absolute left-1/2 flex -translate-x-1/2 transform items-center justify-center gap-x-2 text-lg text-slate-900"
+					class="absolute left-1/2 flex -translate-x-1/2 transform items-center justify-center gap-x-2 text-lg text-slate-900 dark:text-gray-200"
 				>
 					<h1>{m.admin_status_admin()}</h1>
 					<svg
@@ -116,7 +116,7 @@
 			{/if}
 		</div>
 	</div>
-	<hr class="h-0.5 w-full border-0 bg-gray-300" />
+	<hr class="separator h-0.5 w-full border-0 bg-gray-300" />
 {/snippet}
 
 {#snippet loadingState()}
@@ -127,7 +127,7 @@
 {/snippet}
 
 <div
-	class="flex h-full w-[95%] flex-col items-center justify-center rounded-4xl bg-white shadow-lg"
+	class="flex h-full w-[95%] flex-col items-center justify-center rounded-4xl bg-white shadow-lg dark:bg-slate-800 dark:shadow-black/20"
 >
 	<div class="flex size-full flex-col gap-y-3 p-4">
 		<!-- svelte-ignore component_name_lowercase -->
@@ -138,7 +138,7 @@
 				placeholder={m.admin_search_users()}
 				required
 				value={searchName}
-				class="h-fit w-1/5 rounded-full border-2 border-gray-300 bg-white px-3 py-1"
+				class="input-search h-fit w-1/5 rounded-full border-2 border-gray-300 bg-white px-3 py-1 dark:bg-slate-700 dark:text-white"
 			/>
 			<button
 				type="submit"
@@ -177,4 +177,14 @@
 		grid-template-rows: auto;
 		grid-template-columns: 20% 1fr 40%;
 	}
+
+	@media (prefers-color-scheme: dark) {
+        .separator {
+            background-color: #334155; /* slate-700 */
+        }
+
+        .input-search {
+            border-color: #475569; /* slate-600 */
+        }
+    }
 </style>

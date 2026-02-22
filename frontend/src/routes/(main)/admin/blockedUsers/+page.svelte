@@ -32,17 +32,17 @@
 </script>
 
 <div
-	class="flex h-full w-[95%] flex-col items-center justify-center rounded-4xl bg-white shadow-lg"
+	class="flex h-full w-[95%] flex-col items-center justify-center rounded-4xl bg-white shadow-lg dark:bg-slate-800 dark:shadow-black/20 dark:text-gray-200"
 >
 	<div class="flex w-full items-center justify-start p-4">
-		<h1 class="text-2xl font-bold text-black">{m.admin_blocked_U()}</h1>
+		<h1 class="text-2xl font-bold text-black dark:text-white">{m.admin_blocked_U()}</h1>
 	</div>
 	<div class="flex size-full flex-col gap-y-1 p-4">
 		<Pagination href="/api/users/" type="user" params={{ filter: 'blocked' }} auth preserved>
 			{#snippet loading()}
 				{#each { length: 5 }}
 					<UserBox position="right" />
-					<hr class="h-0.5 w-full border-0 bg-gray-300" />
+					<hr class="separator h-0.5 w-full border-0 bg-gray-300" />
 				{/each}
 			{/snippet}
 
@@ -64,7 +64,7 @@
 						</button>
 					</div>
 				</div>
-				<hr class="h-0.5 w-full border-0 bg-gray-300" />
+				<hr class="separator h-0.5 w-full border-0 bg-gray-300" />
 				<!-- <Toast message={error.message} --bg-color="red" --color="black" /> -->
 			{/snippet}
 		</Pagination>
@@ -76,4 +76,10 @@
 		grid-template-rows: auto;
 		grid-template-columns: 20% 1fr;
 	}
+
+	@media (prefers-color-scheme: dark) {
+        .separator {
+            background-color: #334155 !important; /* slate-700 */
+        }
+    }
 </style>
