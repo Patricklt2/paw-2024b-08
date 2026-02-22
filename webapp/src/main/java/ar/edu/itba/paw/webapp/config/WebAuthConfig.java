@@ -58,7 +58,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     @Override
     protected void configure(final AuthenticationManagerBuilder auth) throws Exception {
-        auth.userDetailsService(this.uds).passwordEncoder(this.passwordEncoderBean());
+        auth.userDetailsService(this.uds).passwordEncoder(this.passwordEncoder());
     }
 
     @Bean
@@ -68,17 +68,17 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     }
 
     @Bean
-    public PasswordEncoder passwordEncoderBean() {
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    public AuthenticationEntryPoint authenticationEntryPointBean() {
+    public AuthenticationEntryPoint authenticationEntryPoint() {
         return new UnauthorizedRequestHandler();
     }
 
     @Bean
-    public JwtTokenUtil jwtTokenUtilBean() throws IOException {
+    public JwtTokenUtil jwtTokenUtil() throws IOException {
         final var token = this.env.getProperty("security.hs512.key");
         if (token == null) {
             throw new IOException("Missing JWT secret key");
