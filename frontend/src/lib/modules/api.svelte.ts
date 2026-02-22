@@ -252,15 +252,13 @@ export async function verify(user: string, token: string, fetch = window.fetch) 
 	const response = await send(
 		// Don't use user_link here, always read from the url params
 		// Ensures data consistency and prevents edge case scenarios
-		`/api/users/${user}`,
+		'/api/threads?limit=1',
 		{
-			method: 'POST',
-			body
+			method: 'HEAD'
 		},
 		fetch
 	);
 
-	// TODO: this doesn't work (yet)
 	setSession(getSession(response));
 }
 

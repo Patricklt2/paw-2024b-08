@@ -1,0 +1,136 @@
+package ar.edu.itba.paw.webapp.config.auth;
+
+import java.io.IOException;
+
+import javax.servlet.FilterChain;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.ws.rs.core.HttpHeaders;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.NonNull;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import ar.edu.itba.paw.services.EmailValidationService;
+import ar.edu.itba.paw.services.UserService;
+import ar.edu.itba.paw.webapp.Globals;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Component
+public class VerifyAccountFilter extends OncePerRequestFilter {
+    @Autowired
+    private AuthenticationManager am;
+
+    @Autowired
+    private AuthenticationEntryPoint aep;
+
+    @Autowired
+    private UserDetailsService uds;
+
+    @Autowired
+    private UserService us;
+
+    @Autowired
+    private EmailValidationService evs;
+
+    @Autowired
+    private JwtTokenUtil jwt;
+
+    @Override
+    protected void doFilterInternal(
+            final @NonNull HttpServletRequest request,
+            final @NonNull HttpServletResponse response,
+            final @NonNull FilterChain chain) throws ServletException, IOException {
+        // If already logged with something else on the chain, don't overwrite
+        if (SecurityContextHolder.getContext().getAuthentication() != null) {
+            chain.doFilter(request, response);
+            return;
+        }
+
+        final var token = request.getHeader(HttpHeaders.AUTHORIZATION);
+        final var email = request.getHeader(Globals.USERNAME_HEADER) + "@itba.edu.ar";
+
+        log.debug("Got token: {}", token);
+        log.debug("Got email: {}", email);
+
+        try {
+            final var validation = evs.findByToken(token);
+            if (validation == null) {
+                log.debug("Token not found");
+                throw new UsernameNotFoundException("Invalid token");
+            }
+
+            final var details = (WebUserDetails) uds.loadUserByUsername(email);
+            if (!details.getUser().equals(validation.getUser())) {
+                log.debug("Input user doesn't match token user");
+                throw new BadCredentialsException("Invalid user");
+            }
+
+            us.verifyUser(details.getUser());
+
+            log.debug("Setting authentication");
+            final var authentication = new UsernamePasswordAuthenticationToken(
+                    details.getUser(),
+                    details.getPassword());
+
+            // Ensure the new roles are included as authorities
+            am.authenticate(authentication);
+
+            // Set the global auth variable with the authenticated data
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+
+            login(request, response, details);
+        } catch (final AuthenticationException e) {
+            fail(request, response, e);
+            return;
+        }
+
+        chain.doFilter(request, response);
+    }
+
+    /**
+     * Sets the required headers to commit a login
+     *
+     * @param request  The HTTP request object
+     * @param response The HTTP response object
+     * @param user     The user details
+     */
+    private void login(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
+            final WebUserDetails user) {
+        final var token = jwt.create(user.getUser());
+
+        final var uri = ServletUriComponentsBuilder.fromRequest(request);
+        final var link = uri.replacePath(null).pathSegment("paw-2024b-08", "api", "users", "{username}")
+                .build(user.getUser().getUsername()).toString();
+
+        response.setHeader(Globals.USER_LINK_HEADER, link);
+        response.setHeader(Globals.SESSION_TOKEN_HEADER, token.session());
+        response.setHeader(Globals.REFRESH_TOKEN_HEADER, token.refresh());
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+    }
+
+    /**
+     * Handle a failed authentication
+     *
+     * @param request  The HTTP request object
+     * @param response The HTTP response object
+     * @param e        The authentication exception that failed
+     */
+    private void fail(final HttpServletRequest request, final HttpServletResponse response,
+            final AuthenticationException e) throws IOException, ServletException {
+        SecurityContextHolder.clearContext();
+        aep.commence(request, response, e);
+    }
+}

@@ -26,16 +26,12 @@ import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Languages;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
-import ar.edu.itba.paw.services.EmailValidationService;
 import ar.edu.itba.paw.services.UserService;
-import ar.edu.itba.paw.webapp.Globals;
-import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
 import ar.edu.itba.paw.webapp.dto.input.UserDto;
 import ar.edu.itba.paw.webapp.dto.input.UserSettingsDto;
-import ar.edu.itba.paw.webapp.dto.input.ValidationDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUserDto;
 
 @Component
@@ -43,12 +39,6 @@ import ar.edu.itba.paw.webapp.dto.output.JsonUserDto;
 public class UsersController {
     @Autowired
     private UserService us;
-
-    @Autowired
-    private EmailValidationService evs;
-
-    @Autowired
-    private JwtTokenUtil jwt;
 
     @Context
     private UriInfo uriInfo;
@@ -113,34 +103,6 @@ public class UsersController {
 
         final var uri = uriInfo.getAbsolutePathBuilder().path(user.getId().toString()).build();
         return Response.created(uri).entity(new JsonUserDto(user, uriInfo)).build();
-    }
-
-    @POST
-    @Path("/{username}")
-    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Response validate(@PathParam("username") String username, @BeanParam @Valid ValidationDto form) {
-        final var ev = evs.findByToken(form.getToken());
-
-        if (ev == null) {
-            throw new NotFoundException("Token");
-        }
-
-        final var user = ev.getUser();
-
-        if (!username.equals(user.getUsername())) {
-            throw new NotFoundException("Token");
-        }
-
-        us.verifyUser(user);
-
-        final var uri = uriInfo.getAbsolutePath();
-        final var tokens = jwt.create(user);
-
-        return Response.noContent()
-                .location(uri)
-                .header(Globals.SESSION_TOKEN_HEADER, tokens.session())
-                .header(Globals.REFRESH_TOKEN_HEADER, tokens.refresh())
-                .build();
     }
 
     @PATCH
