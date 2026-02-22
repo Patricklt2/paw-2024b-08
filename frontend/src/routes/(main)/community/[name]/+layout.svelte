@@ -29,7 +29,7 @@
 	}
 </script>
 
-<div class="flex h-full py-16">
+<div class="flex h-full py-16 dark:text-gray-200">
 	<div class="community-page grid size-full justify-items-center gap-8">
 		<div class="h-full w-4/5">
 			<Community community={data.community} {onfollow} />
@@ -38,9 +38,9 @@
 			{#snippet button(href: string, text: string, selected: boolean)}
 				<a
 					{href}
-					class="rounded-full px-4 py-2 font-bold text-white hover:bg-sky-600 {selected
+					class="rounded-full px-4 py-2 font-bold text-white hover:bg-sky-600 dark:hover:bg-sky-500 {selected
 						? 'bg-sky-600'
-						: 'bg-sky-800'}"
+						: 'bg-sky-800 dark:bg-slate-700'}"
 				>
 					{text}
 				</a>

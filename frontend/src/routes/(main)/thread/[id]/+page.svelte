@@ -38,7 +38,7 @@
 	}
 </script>
 
-<div class="thread-view mx-auto my-8 grid w-3/5 gap-6">
+<div class="thread-view mx-auto my-8 grid w-3/5 gap-6 dark:text-gray-200">
 	{#snippet reply_button(answer?: number)}
 		{#await meta then { closed }}
 		{@const isClosed = optimisticClosed ?? closed}
@@ -93,7 +93,7 @@
 								{#if data.answers && !show_more[answer.id]}
 									<button
 										onclick={() => (show_more[answer.id] = true)}
-										class="mx-4 flex h-full cursor-pointer items-center gap-2 hover:underline"
+										class="mx-4 flex h-full cursor-pointer items-center gap-2 text-slate-700 transition-colors hover:text-sky-800 hover:underline dark:text-slate-400 dark:hover:text-sky-300"
 									>
 										Show more
 										<svg

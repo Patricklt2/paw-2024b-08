@@ -11,7 +11,7 @@
 	const { data } = $props();
 </script>
 
-<div class="flex w-full justify-center py-8">
+<div class="flex w-full justify-center py-8 dark:text-gray-200">
 	<div class="w-1/6"></div>
 	<div class="flex w-2/3 flex-col items-center gap-4">
 		<Pagination href="/api/communities/" type="community" preserved>
@@ -35,7 +35,7 @@
 		{#if data.user?.roles.includes('ADMIN')}
 			<a
 				href="{base}/create/community"
-				class="w-full cursor-pointer rounded-full bg-sky-800 px-4 py-2 text-xl font-extrabold text-white transition-colors hover:bg-sky-700"
+				class="w-full cursor-pointer rounded-full bg-sky-800 px-4 py-2 text-xl font-extrabold text-white transition-colors hover:bg-sky-700 dark:bg-sky-700 dark:hover:bg-sky-600"
 			>
 				{m.community_create()}
 			</a>

@@ -23,17 +23,17 @@
 	let order = $derived(page.url.searchParams.get('order') ?? orders[0][0]);
 </script>
 
-<div class="flex size-full">
+<div class="flex size-full dark:text-gray-200">
 	<div class="flex w-1/5 justify-center px-8">
 		<fieldset
-			class="flex h-fit w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg *:w-full"
+			class="flex h-fit w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg dark:shadow-black/20 *:w-full"
 		>
-			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white">
+			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white dark:bg-sky-900">
 				{m.landing_order()}
 			</h3>
-			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4">
+			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4 dark:bg-slate-800">
 				{#each orders as [value, text], id (id)}
-					<a href="{page.url.pathname}?order={value}" class="*:cursor-pointer">
+					<a href="{page.url.pathname}?order={value}" class="*:cursor-pointer dark:text-gray-300 dark:hover:text-white transition-colors">
 						<label for="r{id}">
 							<input type="radio" {value} id="r{id}" name="order" bind:group={order} />
 							{text}
@@ -60,7 +60,7 @@
 	<div class="flex h-fit w-1/5 flex-col items-center gap-4 px-8">
 		<a
 			href="{base}/create/thread?community={data.community.name}"
-			class="w-full cursor-pointer rounded-full bg-sky-800 px-4 py-2 text-xl font-extrabold text-white transition-colors hover:bg-sky-700"
+			class="w-full cursor-pointer rounded-full bg-sky-800 px-4 py-2 text-xl font-extrabold text-white transition-colors hover:bg-sky-700 dark:bg-sky-700 dark:hover:bg-sky-600"
 		>
 			{m.landing_ask()}
 		</a>

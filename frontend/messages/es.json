@@ -154,6 +154,9 @@
 	"create_content": "Contenido",
 
 	"create_article": "Crear Artículo",
+	
+	"select_english": "English",
+	"select_spanish": "Español",
 
 	"options_close_thread": "Cerrar Pregunta",
 
@@ -189,6 +192,11 @@
 	"report_accept_status": "Reporte Aceptado",
 	"report_reject_status": "Reporte Rechazado",
 	"report_block_status": "Reporte Aceptado & Usuario Bloqueado",
+
+	"so_blocked_title": "Fuiste bloqueado",
+	"so_blocked_message": "Parece que un administrador restringió tu acceso a algunas funciones",
+	"so_apology": "Lamentamos las molestias",
+	"so_apology_2": "Si crees que esto fue un error, por favor contáctanos",
 
 	"tags": [
 		{

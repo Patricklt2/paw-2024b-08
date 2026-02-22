@@ -156,6 +156,14 @@
 
 	"create_article": "Create Article",
 
+	"select_english": "English",
+	"select_spanish": "Español",
+
+	"so_blocked_title": "So you are blocked",
+	"so_blocked_message": "Seems like an admin restricted your access to some features",
+	"so_apology": "We are sorry for the inconvenience",
+	"so_apology_2": "If you think this was a mistake, please contact us",
+
 	"report_title": "Create Report",
 	"report_label": "Description",
 	"report_placeholder": "Report reason...",
