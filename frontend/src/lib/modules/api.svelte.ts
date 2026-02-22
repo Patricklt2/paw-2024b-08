@@ -244,15 +244,16 @@ export async function register(body: FormData, fetch = window.fetch) {
 }
 
 export async function verify(user: string, token: string, fetch = window.fetch) {
-	const body = new FormData();
-	body.append('token', token);
-
 	const response = await send(
 		// Don't use user_link here, always read from the url params
 		// Ensures data consistency and prevents edge case scenarios
 		'/api/threads?limit=1',
 		{
-			method: 'HEAD'
+			method: 'HEAD',
+			headers: {
+				Authorization: token,
+				'X-Username': user
+			}
 		},
 		fetch
 	);
