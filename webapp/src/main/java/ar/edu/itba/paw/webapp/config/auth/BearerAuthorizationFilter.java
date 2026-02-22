@@ -10,9 +10,10 @@ import javax.ws.rs.core.HttpHeaders;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.CredentialsExpiredException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,9 +28,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Component
 public class BearerAuthorizationFilter extends OncePerRequestFilter {
-    @Autowired
-    private AuthenticationManager am;
-
     @Autowired
     private AuthenticationEntryPoint aep;
 
@@ -124,15 +122,21 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             }
 
             log.debug("Setting authentication");
-            final var unauth = new UsernamePasswordAuthenticationToken(
+            final var auth = UsernamePasswordAuthenticationToken.authenticated(
                     sessionParsed.user(),
-                    sessionParsed.user().getPassword(),
+                    null, // We don't know the password, only the hash
                     sessionParsed.user().getAuthorities());
 
-            // Even if we already know the tokens are valid, calling authenticate
-            // ensures the user status is verified (enabled and not locked, as
+            // Even if we already know the tokens are valid, we must
+            // ensure the user status is verified (enabled and not locked, as
             // defined in our WebUserDetails)
-            final var auth = am.authenticate(unauth);
+            if (!sessionParsed.user().isEnabled()) {
+                throw new DisabledException("User is disabled");
+            }
+
+            if (!sessionParsed.user().isAccountNonExpired()) {
+                throw new LockedException("User account is locked");
+            }
 
             // Set the global auth variable with the authenticated data
             SecurityContextHolder.getContext().setAuthentication(auth);

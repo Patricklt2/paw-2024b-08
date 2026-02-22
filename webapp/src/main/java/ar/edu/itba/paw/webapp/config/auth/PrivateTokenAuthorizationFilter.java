@@ -10,8 +10,9 @@ import javax.ws.rs.core.HttpHeaders;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -30,9 +31,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Component
 public class PrivateTokenAuthorizationFilter extends OncePerRequestFilter {
-    @Autowired
-    private AuthenticationManager am;
-
     @Autowired
     private AuthenticationEntryPoint aep;
 
@@ -98,7 +96,7 @@ public class PrivateTokenAuthorizationFilter extends OncePerRequestFilter {
                 throw new UsernameNotFoundException("Invalid token");
             }
 
-            final var details = (WebUserDetails) uds.loadUserByUsername(email);
+            var details = (WebUserDetails) uds.loadUserByUsername(email);
             if (!details.getUser().equals(validation.getUser())) {
                 log.debug("Input user doesn't match token user");
                 throw new BadCredentialsException("Invalid user");
@@ -106,13 +104,22 @@ public class PrivateTokenAuthorizationFilter extends OncePerRequestFilter {
 
             us.verifyUser(details.getUser());
 
-            log.debug("Setting authentication");
-            final var unauth = new UsernamePasswordAuthenticationToken(
-                    details.getUser(),
-                    details.getPassword());
+            // Refresh the user details with the new authorities
+            details = (WebUserDetails) uds.loadUserByUsername(email);
 
-            // Ensure the new roles are included as authorities
-            final var auth = am.authenticate(unauth);
+            log.debug("Setting authentication");
+            final var auth = UsernamePasswordAuthenticationToken.authenticated(
+                    details.getUser(),
+                    null, // We don't know the password, only the hash
+                    details.getAuthorities());
+
+            if (!details.isEnabled()) {
+                throw new DisabledException("User is disabled");
+            }
+
+            if (!details.isAccountNonExpired()) {
+                throw new LockedException("User account is locked");
+            }
 
             // Set the global auth variable with the authenticated data
             SecurityContextHolder.getContext().setAuthentication(auth);
