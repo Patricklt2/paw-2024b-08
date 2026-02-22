@@ -81,7 +81,9 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
             // checks that all the user statuses are valid (true),
             // as configured in the WebUserDetails
             logger.debug("Authenticating user...");
-            final var auth = am.authenticate(new UsernamePasswordAuthenticationToken(user, input.pass()));
+            final var unauth = new UsernamePasswordAuthenticationToken(user, input.pass());
+
+            final var auth = am.authenticate(unauth);
             logger.debug(auth);
 
             // Set the global auth variable with the authenticated data

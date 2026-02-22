@@ -124,7 +124,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             }
 
             log.debug("Setting authentication");
-            final var authentication = new UsernamePasswordAuthenticationToken(
+            final var unauth = new UsernamePasswordAuthenticationToken(
                     sessionParsed.user(),
                     sessionParsed.user().getPassword(),
                     sessionParsed.user().getAuthorities());
@@ -132,10 +132,10 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             // Even if we already know the tokens are valid, calling authenticate
             // ensures the user status is verified (enabled and not locked, as
             // defined in our WebUserDetails)
-            am.authenticate(authentication);
+            final var auth = am.authenticate(unauth);
 
             // Set the global auth variable with the authenticated data
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+            SecurityContextHolder.getContext().setAuthentication(auth);
         } catch (final AuthenticationException e) {
             fail(request, response, e);
             return;

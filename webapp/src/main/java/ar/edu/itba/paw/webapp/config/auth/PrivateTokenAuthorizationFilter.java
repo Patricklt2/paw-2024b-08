@@ -60,19 +60,19 @@ public class PrivateTokenAuthorizationFilter extends OncePerRequestFilter {
         }
 
         try {
-            final var auth = request.getHeader(HttpHeaders.AUTHORIZATION);
+            final var header = request.getHeader(HttpHeaders.AUTHORIZATION);
             final var username = request.getHeader(Globals.USERNAME_HEADER);
 
-            log.debug("Got header: {}", auth);
+            log.debug("Got header: {}", header);
 
             // https://datatracker.ietf.org/doc/html/rfc9577
             // It isn't _exactly_ this use case, but close enough
-            if (auth == null || !auth.startsWith("PrivateToken ")) {
+            if (header == null || !header.startsWith("PrivateToken ")) {
                 chain.doFilter(request, response);
                 return;
             }
 
-            final var token = auth.split(" ")[1].trim();
+            final var token = header.split(" ")[1].trim();
             log.debug("Got token: {}", token);
 
             if (token.isEmpty()) {
@@ -107,15 +107,15 @@ public class PrivateTokenAuthorizationFilter extends OncePerRequestFilter {
             us.verifyUser(details.getUser());
 
             log.debug("Setting authentication");
-            final var authentication = new UsernamePasswordAuthenticationToken(
+            final var unauth = new UsernamePasswordAuthenticationToken(
                     details.getUser(),
                     details.getPassword());
 
             // Ensure the new roles are included as authorities
-            am.authenticate(authentication);
+            final var auth = am.authenticate(unauth);
 
             // Set the global auth variable with the authenticated data
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+            SecurityContextHolder.getContext().setAuthentication(auth);
 
             login(request, response, details);
         } catch (final AuthenticationException e) {
