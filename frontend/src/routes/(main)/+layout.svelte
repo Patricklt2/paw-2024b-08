@@ -23,13 +23,14 @@
 </script>
 
 <div class="web grid min-h-screen w-full">
-	<nav class="h-full w-full bg-sky-800">
+	<nav class="h-full w-full bg-sky-800 dark:bg-sky-950">
 		{@render navbar(current)}
 	</nav>
-	<main class="w-full bg-neutral-100">
+	<main class="w-full bg-neutral-100 dark:bg-slate-900 dark:text-gray-200">
 		{@render children()}
 	</main>
-	<footer class="w-full border-t border-neutral-300 bg-neutral-100 py-6 text-center">
+	<footer class="w-full border-t border-neutral-300 bg-neutral-100 py-6 text-center
+	dark:border-slate-800 dark:bg-slate-900 dark:text-gray-400">
 		{@render footer()}
 	</footer>
 </div>
@@ -50,8 +51,8 @@
 						selected: boolean
 					)}
 						{@const classes = selected
-							? 'bg-neutral-100 text-sky-800'
-							: 'bg-sky-800 text-neutral-100 hover:bg-sky-950'}
+							? 'bg-neutral-100 text-sky-800 dark:bg-slate-900 dark:text-sky-300'
+							: 'bg-sky-800 text-neutral-100 hover:bg-sky-950 dark:bg-sky-950 dark:hover:bg-sky-900'}
 						<a
 							{href}
 							class="{classes} flex items-center justify-center rounded-t-3xl px-3 text-lg font-bold transition-colors"
@@ -77,7 +78,7 @@
 					type="text"
 					name="search"
 					id="search"
-					class="size-full rounded-full bg-white px-3"
+					class="size-full rounded-full bg-white px-3 dark:bg-slate-800 dark:text-gray-200 dark:placeholder-gray-400"
 					placeholder={m.navbar_search()}
 					value={page.url.searchParams.get('search') ?? data.searchbar.form()?.search ?? ''}
 				/>
@@ -85,7 +86,7 @@
 					type="submit"
 					aria-label="Search"
 					class="absolute top-0 right-0 flex h-full w-12 cursor-pointer items-center justify-center rounded-full
-					bg-neutral-100 transition-colors hover:bg-neutral-300"
+					bg-neutral-100 transition-colors hover:bg-neutral-300 dark:bg-slate-700 dark:text-gray-200 dark:hover:bg-slate-600"
 				>
 					<SearchIcon />
 				</button>
@@ -95,7 +96,8 @@
 					href="{base}/{data.user ? `user/${data.user.username}` : 'login'}"
 					class="flex items-center justify-center rounded-full bg-neutral-100
 					px-5 py-1.5 text-lg font-bold text-sky-800
-					transition-colors duration-300 hover:bg-sky-950 hover:text-neutral-100"
+					transition-colors duration-300 hover:bg-sky-950 hover:text-neutral-100
+					dark:bg-slate-800 dark:text-sky-300 dark:hover:bg-slate-700 dark:hover:text-white"
 				>
 					{data.user ? m.navbar_profile() : m.navbar_login()}
 				</a>

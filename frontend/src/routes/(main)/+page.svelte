@@ -24,15 +24,15 @@
 	let order = $derived(page.url.searchParams.get('order') ?? orders[0][0]);
 </script>
 
-<div class="flex size-full justify-center py-8">
+<div class="flex size-full justify-center py-8 dark:text-gray-200">
 	<div class="flex w-1/5 justify-center px-8">
 		<fieldset
-			class="flex h-fit w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg *:w-full"
+			class="flex h-fit w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg *:w-full dark:shadow-black/20"
 		>
-			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white">
+			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white dark:bg-sky-900">
 				{m.landing_order()}
 			</h3>
-			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4">
+			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4 dark:bg-slate-800">
 				{#each orders as [value, text], id (id)}
 					<a href="{page.url.pathname}?order={value}" class="*:cursor-pointer">
 						<label for="r{id}">
@@ -66,12 +66,12 @@
 			{m.landing_ask()}
 		</a>
 		<div
-			class="flex h-1/3 w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg *:w-full"
+			class="flex h-1/3 w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg dark:shadow-black/20 *:w-full"
 		>
-			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white">
+			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white dark:bg-sky-900">
 				{m.landing_tags_trending()}
 			</h3>
-			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4">
+			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4 dark:bg-slate-800">
 				{#await request<API.Paginated<string>>( '/api/tags/?trending=1' as API.ResourceLink, { type: 'tag', subtype: 'list' } )}
 					{#each { length: 10 }}
 						<Tag />
@@ -88,16 +88,16 @@
 			</div>
 		</div>
 		<div
-			class="flex h-1/3 w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg *:w-full"
+			class="flex h-1/3 w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg dark:shadow-black/20 *:w-full"
 		>
-			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white">
+			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white dark:bg-sky-900">
 				{m.landing_users_top()}
 			</h3>
-			<div class="flex min-h-16 flex-col-reverse gap-px bg-slate-400">
+			<div class="flex min-h-16 flex-col-reverse gap-px bg-slate-400 dark:bg-slate-700">
 				{#snippet user(user?: API.User)}
 					<!-- This is a front-end URL, not an API request, hence can't use self -->
 					{@const href = user ? `${base}/user/${user.username}` : '#'}
-					<a {href} class="flex w-full justify-center bg-white py-2 *:w-fit">
+					<a {href} class="flex w-full justify-center bg-white py-2 transition-colors hover:bg-gray-50 dark:bg-slate-800 dark:hover:bg-slate-700 *:w-fit">
 						<UserBox {user} position="right" />
 					</a>
 				{/snippet}
