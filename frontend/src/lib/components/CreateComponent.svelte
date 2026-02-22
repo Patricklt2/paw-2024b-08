@@ -70,14 +70,14 @@
 </script>
 
 <div class="flex h-full w-full items-center justify-center p-6">
-	<div class="flex h-fit w-full max-w-4xl flex-col items-center rounded-4xl bg-white p-8 shadow-lg">
-		<h1 class="mb-6 text-3xl font-bold text-slate-900">{heading}</h1>
+	<div class="flex h-fit w-full max-w-4xl flex-col items-center rounded-4xl bg-white p-8 shadow-lg dark:bg-slate-800 dark:text-gray-200">
+		<h1 class="mb-6 text-3xl font-bold text-slate-900 dark:text-gray-300">{heading}</h1>
 
 		<form {onsubmit} {oninput} class="flex w-full flex-col items-center gap-6">
 			
 			{#if showTitle}
 				<div class="flex w-full flex-col gap-2">
-					<label for={titleName} class="ml-2 text-lg font-bold text-slate-700">{titleLabel}</label>
+					<label for={titleName} class="ml-2 text-lg font-bold text-slate-700 dark:text-gray-300">{titleLabel}</label>
 					<input
 						type="text"
 						bind:value={title}
@@ -86,23 +86,25 @@
 						id={titleName}
 						placeholder={titleLabel}
 						class="w-full rounded-2xl border-2 border-gray-200 bg-gray-50 p-2 text-lg transition-all 
-                        focus:border-sky-600 focus:bg-white focus:outline-none"
+                        focus:border-sky-600 focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-700 
+						dark:text-gray-200 dark:focus:border-sky-400 dark:focus:bg-slate-800"
 					/>
 				</div>
 			{/if}
 
 			{#if showTags}
-				<div class="flex w-full flex-col gap-2">
-					<h3 class="ml-2 text-lg font-bold text-slate-700">{m.create_tags()}</h3>
+				<div class="flex w-full flex-col gap-2 multiselect-wrapper">
+					<h3 class="ml-2 text-lg font-bold text-slate-700 dark:text-gray-300">{m.create_tags()}</h3>
 					<MultiSelect bind:selected {options} maxSelect={10} required placeholder={m.create_tags()} />
 				</div>
 			{/if}
 
 			{#if showMarkdown}
 				<div class="flex w-full flex-col gap-2">
-					<h3 class="ml-2 text-lg font-bold text-slate-700">{markdownLabel}</h3>
+					<h3 class="ml-2 text-lg font-bold text-slate-700 dark:text-gray-300">{markdownLabel}</h3>
 					<div class="h-64 w-full overflow-hidden rounded-3xl border-2 border-gray-200 bg-gray-50 transition-all 
-                    focus-within:border-sky-600 focus-within:bg-white">
+                    focus-within:border-sky-600 focus-within:bg-white dark:border-slate-600 dark:bg-slate-700 dark:focus-within:border-sky-400 
+					dark:focus-within:bg-slate-800">
 						<Markdown bind:value={body} editor />
 					</div>
 				</div>
@@ -110,24 +112,26 @@
 
 			{#if showDescription}
 				<div class="flex w-full flex-col gap-2">
-					<label for={descriptionName} class="ml-2 text-lg font-bold text-slate-700">{descriptionLabel}</label>
+					<label for={descriptionName} class="ml-2 text-lg font-bold text-slate-700 dark:text-gray-300">{descriptionLabel}</label>
 					<textarea
 						name={descriptionName}
 						id={descriptionName}
 						required
 						class="h-32 w-full resize-none rounded-3xl border-2 border-gray-200 bg-gray-50 p-4 text-lg transition-all 
-                        focus:border-sky-600 focus:bg-white focus:outline-none"
+                        focus:border-sky-600 focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-700 dark:text-gray-200 
+						dark:focus:border-sky-400 dark:focus:bg-slate-800"
 					></textarea>
 				</div>
 			{/if}
 
 			{#if showImage}
 				<div class="flex w-full flex-col gap-2">
-					<h3 class="ml-2 text-lg font-bold text-slate-700">{imageLabel}</h3>
+					<h3 class="ml-2 text-lg font-bold text-slate-700 dark:text-gray-300">{imageLabel}</h3>
 					<label
 						for={imageName}
 						class="flex cursor-pointer items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-gray-300 
-                        bg-gray-50 py-6 text-gray-500 transition-all hover:bg-gray-100 hover:text-gray-700"
+                        bg-gray-50 py-6 text-gray-500 transition-all hover:bg-gray-100 hover:text-gray-700
+						dark:border-slate-500 dark:bg-slate-700 dark:text-gray-400 dark:hover:bg-slate-600 dark:hover:text-gray-200"
 					>
 						<span class="font-medium">{m.upload_image()}</span>
 						{#if image}
@@ -141,7 +145,7 @@
 			{/if}
 
 			{#if formState()?.error}
-				<div class="w-full rounded-2xl border border-red-100 bg-red-50 p-4 text-center">
+				<div class="w-full rounded-2xl border border-red-100 bg-red-50 p-4 text-center dark:border-red-900 dark:bg-red-900/30">
 					<p class="font-medium text-red-600">{formState()?.error?.message}</p>
 				</div>
 			{/if}
@@ -167,3 +171,32 @@
 		</form>
 	</div>
 </div>
+
+<style>
+    /* Light mode */
+    :global(.multiselect-wrapper) {
+        --sms-bg: var(--color-gray-50);
+        --sms-border: 2px solid var(--color-gray-200);
+        --sms-border-radius: 1rem;
+        --sms-padding: 0.5rem;
+        --sms-focus-border: 2px solid var(--color-sky-600);
+        --sms-options-bg: var(--color-white);
+        --sms-options-border-radius: 0.5rem;
+        --sms-active-bg: var(--color-gray-100);
+    }
+
+    /* Dark mode */
+    @media (prefers-color-scheme: dark) {
+        :global(.multiselect-wrapper) {
+            --sms-bg: var(--color-slate-700);
+            --sms-border: 2px solid var(--color-slate-600);
+            --sms-text-color: var(--color-gray-200);
+            --sms-options-bg: var(--color-slate-800);
+            --sms-selected-bg: var(--color-slate-600);
+            --sms-selected-text-color: var(--color-gray-200);
+            --sms-active-bg: var(--color-slate-700);
+            --sms-focus-border: 2px solid var(--color-sky-400);
+            --sms-placeholder-color: var(--color-gray-400);
+        }
+    }
+</style>

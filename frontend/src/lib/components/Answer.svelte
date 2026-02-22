@@ -88,7 +88,7 @@
 	/>
 {/if}
 
-<div class="answer grid size-full gap-4 rounded-2xl bg-slate-200 p-4">
+<div class="answer grid size-full gap-4 rounded-2xl bg-slate-200 p-4 dark:bg-slate-800 dark:text-gray-200">
 	<div class="ml-4 flex w-fit gap-4">
 		{#if !answer}
 			<UserBox position="right" />
@@ -206,7 +206,7 @@
 				viewBox="0 0 24 24"
 				stroke-width="1.5"
 				stroke="currentColor"
-				class="size-6 text-slate-500"
+				class="size-6 text-slate-500 dark:text-slate-400"
 			>
 				<path
 					stroke-linecap="round"

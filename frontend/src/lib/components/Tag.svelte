@@ -19,7 +19,8 @@
 <a
 	href={props.tag ? `${base}/search?filter=${props.tag}` : '#'}
 	{...props}
-	class="rounded-xl border bg-sky-200 px-2.5 py-1 text-sm font-semibold text-blue-800 transition-colors duration-300 ease-in-out hover:border-sky-900 hover:bg-cyan-600 hover:text-white"
+	class="rounded-xl border bg-sky-200 px-2.5 py-1 text-sm font-semibold text-blue-800 transition-colors duration-300 ease-in-out hover:border-sky-900 hover:bg-cyan-600 hover:text-white
+	dark:border-slate-600 dark:bg-slate-700 dark:text-sky-300 dark:hover:border-sky-400 dark:hover:bg-sky-600 dark:hover:text-white"
 	data-testid="tag"
 >
 	{#if props.tag}

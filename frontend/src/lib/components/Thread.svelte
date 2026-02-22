@@ -104,7 +104,7 @@
 {/if}
 
 {#snippet inner()}
-	<article class="thread grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg">
+	<article class="thread grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg dark:bg-slate-800 dark:text-gray-200">
 		<div class="col-span-2 w-full px-4">
 			{#if !thread}
 				<div
@@ -121,7 +121,7 @@
 						alt={thread.links.correct ? 'Solved' : 'Pending'}
 						class="mt-2 size-8"
 					/>
-					<h3 class="overflow-hidden pt-2 text-2xl font-bold wrap-break-word text-sky-800">
+					<h3 class="overflow-hidden pt-2 text-2xl font-bold wrap-break-word text-sky-800 dark:text-sky-300">
 						{thread.title}
 					</h3>
 				</div>
@@ -135,7 +135,7 @@
 						xmlns="http://www.w3.org/2000/svg"
 						viewBox="0 0 20 20"
 						fill="currentColor"
-						class="size-5 fill-gray-600 mt-2"
+						class="size-5 fill-gray-600 mt-2 dark:fill-gray-400"
 						data-testid="closed-test"
 					>
 						<path
@@ -205,7 +205,7 @@
 					{/each}
 				{:else}
 					{#await meta then data}
-						<div class="flex items-center gap-1.5 mr-2 text-sky-900" title="Responses">
+						<div class="flex items-center gap-1.5 mr-2 text-sky-900 dark:text-sky-300" title="Responses">
 							<svg 
 								xmlns="http://www.w3.org/2000/svg" 
 								fill="none" 

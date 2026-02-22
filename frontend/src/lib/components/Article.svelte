@@ -65,7 +65,7 @@
 {/if}
 
 {#snippet inner()}
-	<article class="article grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg">
+	<article class="article grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg dark:bg-slate-800 dark:text-gray-200">
 		<div class="col-span-2 w-full pl-6">
 			{#if !article}
 				<div
@@ -78,7 +78,7 @@
 				</div>
 			{:else}
 				<h3
-					class="overflow-hidden pt-2 text-2xl font-bold wrap-break-word text-sky-800 {!preview
+					class="overflow-hidden pt-2 text-2xl font-bold wrap-break-word text-sky-800 dark:text-sky-300 {!preview
 						? 'text-center'
 						: ''}"
 				>

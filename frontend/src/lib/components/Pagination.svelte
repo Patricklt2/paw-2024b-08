@@ -188,7 +188,7 @@
 	{@render children(e)}
 {:else}
 	{#if empty && done}
-		<div class="flex flex-col items-center">
+		<div class="flex flex-col items-center dark:text-gray-200">
 			<h3 class="text-lg font-bold">{m.pagination_empty()}</h3>
 			<img
 				src="https://cdn.dribbble.com/users/331307/screenshots/4688503/robot-drib.gif"

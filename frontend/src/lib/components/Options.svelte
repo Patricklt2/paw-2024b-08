@@ -24,7 +24,7 @@
 
 <div
 	class="fixed inset-0 z-100 flex h-screen w-screen
-		items-center justify-center bg-gray-900/20 backdrop-blur-sm" 
+		items-center justify-center bg-gray-900/20 backdrop-blur-sm dark:bg-gray-900/60" 
 	data-testid="options-menu"
 	role="button"
 	tabindex="0"
@@ -39,12 +39,13 @@
 	transition:fade={{ duration: 150 }}
 >
 	<div
-		class="flex w-72 flex-col gap-3 rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-black/5"
+		class="flex w-72 flex-col gap-3 rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-black/5 
+		dark:bg-slate-800 dark:ring-white/10"
 		role="dialog"
 		aria-modal="true"
 		transition:scale={{ start: 0.95, duration: 150 }}
 	>
-		<h3 class="text-center text-lg font-bold text-gray-800">
+		<h3 class="text-center text-lg font-bold text-gray-800 dark:text-gray-300">
 			{m.options_title() ?? 'Options'}
 		</h3>
 
@@ -52,7 +53,7 @@
 			href="{base}/create/report/{resource}"
 			class="flex w-full items-center justify-center gap-2 rounded-xl
 				bg-sky-800 px-4 py-2.5 font-semibold text-white shadow-sm transition-all
-				hover:bg-sky-700 hover:shadow-md active:scale-95"
+				hover:bg-sky-700 hover:shadow-md active:scale-95 dark:text-gray-300"
 			data-testid="options-report"
 			onclick={onclose}
 		>
@@ -67,7 +68,7 @@
 				}}
 				class="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-800 px-4
 					py-2.5 font-semibold text-white shadow-sm transition-all hover:bg-sky-700
-					hover:shadow-md active:scale-95 cursor-pointer"
+					hover:shadow-md active:scale-95 cursor-pointer dark:text-gray-300"
 				data-testid="options-delete"
 			>
 				{m.options_delete() ?? 'Delete'}
@@ -91,7 +92,8 @@
 
 		<button
 			class="mt-2 w-full rounded-lg py-2 text-sm font-medium text-gray-500
-				hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
+				hover:bg-gray-100 hover:text-gray-700 cursor-pointer
+				dark:text-gray-400 dark:hover:bg-slate-700 dark:hover:text-gray-200"
 			onclick={onclose}
 		>
 			{m.options_cancel() ?? 'Cancel'}

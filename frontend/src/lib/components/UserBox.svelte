@@ -21,7 +21,7 @@
 </script>
 
 <div
-	class="flex size-full items-center {position === 'left' ? 'justify-end' : 'justify-start'} gap-4"
+	class="flex size-full items-center {position === 'left' ? 'justify-end' : 'justify-start'} gap-4 dark:text-gray-200"
 	data-testid="user-skeleton"
 >
 	{#if !user}
@@ -126,19 +126,19 @@
 					{username}
 				</a>
 				{#if community}
-					<a href="{base}/community/{community.name}" class="text-sm text-blue-400 underline">
+					<a href="{base}/community/{community.name}" class="text-sm text-blue-600 underline dark:text-blue-400">
 						@{community.name}
 					</a>
 				{/if}
 			</div>
 			{#if subtitle}
-				<span>
+				<span class="text-sm text-slate-600 dark:text-slate-400">
 					{subtitle}
 				</span>
 			{/if}
 		</div>
 	{:else}
-		<div class="flex size-full w-24 flex-col items-end justify-center text-neutral-400">
+		<div class="flex size-full w-24 flex-col items-end justify-center text-neutral-400 dark:text-neutral-500">
 			<div class="h-3 w-full {href_or_css}"></div>
 			{#if subtitle}
 				<span>

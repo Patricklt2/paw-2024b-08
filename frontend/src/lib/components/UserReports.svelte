@@ -78,31 +78,31 @@
 	}
 </script>
 
-<div class="justify-top flex size-full flex-col gap-y-2 pl-4">
+<div class="justify-top flex size-full flex-col gap-y-2 pl-4 dark:text-gray-200">
 	{#if !report}
 		<h1 data-testid="loading-test">{m.loading()}</h1>
 	{:else}
 		{#await Promise.all([userData, resourceData])}
 			<h1>{m.loading()}</h1>
 		{:then [userData, resourceData]}
-			<hr class="h-0.5 w-[90%] border-0 bg-gray-300" />
+			<hr class="h-0.5 w-[90%] border-0 bg-gray-300 dark:bg-gray-700" />
 			<div class=":*text-md flex gap-x-1">
 				{#if report.type === 'threads'}
 					<a
 						href="{base}/thread/{(resourceData as API.Thread)?.id}"
-						class="cursor-pointer font-bold text-blue-700">{m.reports_report_title()}:</a
+						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400">{m.reports_report_title()}:</a
 					>
 					<h1>{(resourceData as API.Thread)?.title}</h1>
 				{:else if report.type === 'answers'}
 					<a
 						href="{base}/answer/{(resourceData as API.Answer)?.id}"
-						class="cursor-pointer font-bold text-blue-700">{m.reports_report_answer()}:</a
+						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400">{m.reports_report_answer()}:</a
 					>
 					<h1>{(resourceData as API.Answer)?.body}</h1>
 				{:else if report.type === 'articles'}
 					<a
 						href="{base}/article/{(resourceData as API.Article)?.id}"
-						class="cursor-pointer font-bold text-blue-700">{m.reports_report_title()}:</a
+						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400">{m.reports_report_title()}:</a
 					>
 					<h1>{(resourceData as API.Article)?.title}</h1>
 				{/if}
@@ -110,13 +110,13 @@
 			<div class=":*text-md flex gap-x-1">
 				<a
 					href="{base}/user/{(userData as API.User)?.username}"
-					class="cursor-pointer font-bold text-blue-700">{m.reports_report_user()}:</a
+					class="cursor-pointer font-bold text-blue-700 dark:text-blue-400">{m.reports_report_user()}:</a
 				>
 				<h1>{(userData as API.User)?.username}</h1>
 			</div>
 
 			<div class=":*text-md flex gap-x-1">
-				<h1 class="font-bold text-blue-700">{m.reports_report_reason()}:</h1>
+				<h1 class="font-bold text-blue-700 dark:text-blue-400">{m.reports_report_reason()}:</h1>
 				<h1>{report.body}</h1>
 			</div>
 			{#if !actionTaken}
@@ -141,7 +141,7 @@
 				</div>
 			{:else}
 				<div class=":*text-md flex gap-x-1">
-					<h1 class="font-bold text-blue-700">{m.report_status()}</h1>
+					<h1 class="font-bold text-blue-700 dark:text-blue-400">{m.report_status()}</h1>
 					<h1>
 						{#if actionTaken === 'accepted'}
 							{m.report_accept_status()}
