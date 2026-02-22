@@ -156,7 +156,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
         final var token = jwt.create(user.getUser());
 
         final var uri = ServletUriComponentsBuilder.fromRequest(request);
-        final var link = uri.replacePath(null).pathSegment("api", "users", "{username}")
+        final var link = uri.replacePath(null).pathSegment("paw-2024b-08", "api", "users", "{username}")
                 .build(user.getUser().getUsername()).toString();
 
         response.setHeader(Globals.USER_LINK_HEADER, link);
