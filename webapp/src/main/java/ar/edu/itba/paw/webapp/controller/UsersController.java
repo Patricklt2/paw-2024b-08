@@ -146,7 +146,7 @@ public class UsersController {
     @PATCH
     @Path("/{username}")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("(#form.admin != null || #form.blocked != null) ? hasAuthority(#form.admin != null ? 'ROOT_ADMIN' : 'ADMIN') : #username == authentication.principal.user.username")
+    @PreAuthorize("(#form.admin != null or #form.blocked != null) ? hasAuthority(#form.admin != null ? 'ROOT_ADMIN' : 'ADMIN') : #username == authentication.principal.user.username")
     public Response update(
             @PathParam("username") final String username,
             @BeanParam @Valid final UserSettingsDto form) {
