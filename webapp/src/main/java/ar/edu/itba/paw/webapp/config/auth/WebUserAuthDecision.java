@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.config.auth;
 
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +10,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.stereotype.Component;
 
+import ar.edu.itba.paw.models.UserContent;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserArticleService;
 import ar.edu.itba.paw.services.UserThreadService;
@@ -27,105 +29,117 @@ public class WebUserAuthDecision {
     private UserArticleService ars;
 
     /**
-     * Checks if the thread is owned by the logged user
+     * Checks if the thread is controlled by the logged user
      * 
      * @implNote
      *           1. The user must be logged in<br>
      *           2. The user must be the thread creator or an admin<br>
-     *           3. The user must be a validated and non-blocked user<br>
      *
-     * @param auth     The authentication object
-     * @param threadId The thread id to check
+     * @param a The authentication supplier
+     * @param c The request context
      * @return The decision
      */
-    public AuthorizationDecision ownsThread(final Supplier<Authentication> a, final RequestAuthorizationContext c) {
-        final var auth = a.get();
-        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
-            return new AuthorizationDecision(false);
-        }
-
-        final var user = details.getUser();
-        if (!user.isUser() || user.isBlocked()) {
-            return new AuthorizationDecision(false);
-        }
-
-        final var id = Long.parseLong(c.getVariables().get("id"));
-
-        log.debug("Auth Type: {}", auth.getPrincipal().getClass());
-        log.debug("Looking for thread with id: {}", id);
-
-        final var thread = ts.findById(id);
-        if (thread == null || thread.isHidden()) {
-            // Let the Controller decide
-            return new AuthorizationDecision(true);
-        }
-
-        return new AuthorizationDecision(Objects.equals(thread.getUser(), user) || user.isAdmin());
+    @SuppressWarnings("null")
+    public AuthorizationDecision thread(final Supplier<Authentication> a, final RequestAuthorizationContext c) {
+        return this.contentControl(ts::findById, a, c);
     }
 
     /**
-     * Checks if the answer is owned by the logged user
+     * Checks if the answer is controlled by the logged user
      * 
      * @implNote
      *           1. The user must be logged in<br>
      *           2. The user must be the answer creator or an admin<br>
-     *           3. The user must be a validated and non-blocked user<br>
      *
-     * @param auth     The authentication object
-     * @param threadId The answer id to check
+     * @param a The authentication supplier
+     * @param c The request context
      * @return The decision
      */
-    public AuthorizationDecision ownsAnswer(final Supplier<Authentication> a, final RequestAuthorizationContext c) {
-        final var auth = a.get();
-        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
-            return new AuthorizationDecision(false);
-        }
-
-        final var user = details.getUser();
-        if (!user.isUser() || user.isBlocked()) {
-            return new AuthorizationDecision(false);
-        }
-
-        final var id = Long.parseLong(c.getVariables().get("id"));
-        final var answer = as.findById(id);
-        if (answer == null || answer.isHidden()) {
-            // Let the Controller decide
-            return new AuthorizationDecision(true);
-        }
-
-        return new AuthorizationDecision(Objects.equals(answer.getUser(), user) || user.isAdmin());
+    @SuppressWarnings("null")
+    public AuthorizationDecision answer(final Supplier<Authentication> a, final RequestAuthorizationContext c) {
+        return this.contentControl(as::findById, a, c);
     }
 
     /**
-     * Checks if the article is owned by the logged user
+     * Checks if the article is controlled by the logged user
      * 
      * @implNote
      *           1. The user must be logged in<br>
      *           2. The user must be the article creator or an admin<br>
-     *           3. The user must be a validated and non-blocked user<br>
      *
-     * @param auth     The authentication object
-     * @param threadId The article id to check
+     * @param a The authentication supplier
+     * @param c The request context
      * @return The decision
      */
-    public AuthorizationDecision ownsArticle(final Supplier<Authentication> a, final RequestAuthorizationContext c) {
-        final var auth = a.get();
-        if (auth == null || !(auth.getPrincipal() instanceof WebUserDetails details)) {
+    @SuppressWarnings("null")
+    public AuthorizationDecision article(final Supplier<Authentication> a, final RequestAuthorizationContext c) {
+        return this.contentControl(ars::find, a, c);
+    }
+
+    /**
+     * Checks if the account is editable by the logged user
+     *
+     * @implNote
+     *           1. The user must be logged in<br>
+     *           2. The user must be the owner or an admin<br>
+     *
+     * @param a The authentication supplier
+     * @param c The request context
+     * @return The decision
+     */
+    public AuthorizationDecision account(final Supplier<Authentication> a,
+            final RequestAuthorizationContext c) {
+        final var details = this.details(a.get());
+        if (details == null) {
             return new AuthorizationDecision(false);
         }
 
         final var user = details.getUser();
-        if (!user.isUser() || user.isBlocked()) {
+        final var id = c.getVariables().get("id");
+        return new AuthorizationDecision(Objects.equals(id, user.getUsername()) || user.isAdmin());
+    }
+
+    /**
+     * Checks if the content is controlled by the logged user
+     * 
+     * @implNote
+     *           1. The user must be logged in<br>
+     *           2. The user must be the content creator or an admin<br>
+     *
+     * @param f The content finder
+     * @param a The authentication supplier
+     * @param c The request context
+     * @return The decision
+     */
+    private AuthorizationDecision contentControl(
+            final Function<Long, UserContent> f,
+            final Supplier<Authentication> a,
+            final RequestAuthorizationContext c) {
+        final var details = this.details(a.get());
+        if (details == null) {
             return new AuthorizationDecision(false);
         }
 
         final var id = Long.parseLong(c.getVariables().get("id"));
-        final var article = ars.find(id);
-        if (article == null || article.isHidden()) {
+        final var content = f.apply(id);
+        if (content == null || content.isHidden()) {
             // Let the Controller decide
             return new AuthorizationDecision(true);
         }
 
-        return new AuthorizationDecision(Objects.equals(article.getUser(), user) || user.isAdmin());
+        final var user = details.getUser();
+        return new AuthorizationDecision(Objects.equals(content.getUser(), user) || user.isAdmin());
+    }
+
+    /**
+     * Only return the details if the user is valid
+     * 
+     * @param auth The authentication data
+     * @return The user details if valid auth, null otherwise
+     */
+    private WebUserDetails details(final Authentication auth) {
+        return auth != null && auth.getPrincipal() instanceof WebUserDetails details
+                ? details
+                : null;
     }
 }
