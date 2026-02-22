@@ -135,7 +135,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers(HttpMethod.PATCH, "/api/reports/**")
                         .hasAuthority(Roles.Type.ADMIN.toString()))
                 .exceptionHandling(handling -> handling
-                        .authenticationEntryPoint(new UnauthorizedRequestHandler())
                         .accessDeniedHandler(new ForbiddenRequestHandler()))
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.disable())
@@ -154,7 +153,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         }
     }
 
-    @Component
     private class ForbiddenRequestHandler implements AccessDeniedHandler {
         @Override
         public void handle(final HttpServletRequest request, final HttpServletResponse response,
