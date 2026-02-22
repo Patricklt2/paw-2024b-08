@@ -454,6 +454,7 @@ export async function create<R>(
 	}
 
 	const response = await send.auth(
+		// As we aren't using HATEOAS, we don't know the creations urls "dynamically"
 		`/api/${resource}`,
 		{
 			method: 'POST',
