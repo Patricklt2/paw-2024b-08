@@ -74,11 +74,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     }
 
     @Bean
-    public AuthenticationEntryPoint authenticationEntryPoint() {
-        return new UnauthorizedRequestHandler();
-    }
-
-    @Bean
     public JwtTokenUtil jwtTokenUtil() throws IOException {
         final var token = this.env.getProperty("security.hs512.key");
         if (token == null) {
@@ -135,6 +130,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers(HttpMethod.PATCH, "/api/reports/**")
                         .hasAuthority(Roles.Type.ADMIN.toString()))
                 .exceptionHandling(handling -> handling
+                        .authenticationEntryPoint(new UnauthorizedRequestHandler())
                         .accessDeniedHandler(new ForbiddenRequestHandler()))
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.disable())
