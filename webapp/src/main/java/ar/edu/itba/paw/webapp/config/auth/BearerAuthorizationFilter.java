@@ -6,7 +6,9 @@ import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.HttpHeaders;
+import javax.ws.rs.core.UriInfo;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
@@ -34,6 +36,9 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
 
     @Autowired
     private JwtTokenUtil jwt;
+
+    @Context
+    private UriInfo uri;
 
     @Override
     protected void doFilterInternal(
@@ -151,7 +156,9 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
      */
     private void login(final WebUserDetails user, final HttpServletResponse response) {
         final var token = jwt.create(user.getUser());
+        final var link = uri.getBaseUriBuilder().path("users").path(user.getUser().getUsername()).build().toString();
 
+        response.setHeader(Globals.USERLINK_TOKEN_HEADER, link);
         response.setHeader(Globals.SESSION_TOKEN_HEADER, token.session());
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
     }

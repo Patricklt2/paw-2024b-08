@@ -9,20 +9,27 @@ import { SvelteDate, SvelteURL } from 'svelte/reactivity';
 import LinkHeader from 'http-link-header';
 import { jwtDecode } from 'jwt-decode';
 
-let user_link = $state(browser ? (localStorage.user_link as ResourceLink<'users'>) : null);
-
-let tokens = $state({
+let account = $state({
 	session: browser ? (localStorage.session as string) : null,
-	refresh: browser ? (localStorage.refresh as string) : null
+	refresh: browser ? (localStorage.refresh as string) : null,
+	link: browser ? (localStorage.user_link as ResourceLink<'users'>) : null
 });
 
-const token_data = $derived(tokens.session ? jwtDecode<{ roles?: Roles[] }>(tokens.session) : null);
+const token_data = $derived(
+	account.session ? jwtDecode<{ roles?: Roles[] }>(account.session) : null
+);
 
 let expiration = $state(null) as Date | null;
 
 export class ApiError extends Error {
-	constructor(readonly status: number) {
-		super(`API request failed with status ${status}`);
+	constructor(
+		readonly response: Response,
+		/**
+		 * @deprecated Prefer reading from the response object directly
+		 */
+		readonly status: number
+	) {
+		super(`API request failed with status ${response.status}`);
 	}
 }
 
@@ -94,7 +101,7 @@ export async function send(path: string | URL, options?: RequestInit, fetch = wi
 
 	if (!response.ok) {
 		console.error(response);
-		throw new ApiError(response.status);
+		throw new ApiError(response, response.status);
 	}
 
 	return response;
@@ -123,7 +130,7 @@ send.auth = async function (path: string | URL, options?: RequestInit, fetch = w
 			...options,
 			headers: {
 				...options?.headers,
-				Authorization: `Bearer ${tokens.session}`
+				Authorization: `Bearer ${account.session}`
 			}
 		},
 		fetch
@@ -158,11 +165,11 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 		pass = p;
 	} else console.warn('Refreshing');
 
+	let res: Response;
 	try {
 		// IMPORTANT! Never use send.auth here, as it will cause an infinite loop on revalidation
-		const res = await send(
-			// user_link is null on first login, this is the best we can do with the current info
-			user_link ?? `/api/users/${email.split('@')[0]}`,
+		res = await send(
+			'/api/threads?limit=1',
 			{
 				method: 'GET',
 				cache: 'reload', // prevent cache hits, and don't use If-Modified-Since
@@ -170,32 +177,37 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 				headers: {
 					Authorization: form
 						? 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(`${email}:${pass}`)))
-						: `Bearer ${tokens.session}`,
-					'X-Refresh-Token': form ? '' : `Bearer ${tokens.refresh}`,
-					Accept: ContentTypes.user.item
+						: `Bearer ${account.session}`,
+					'X-Refresh-Token': form ? '' : `Bearer ${account.refresh}`
 				}
 			},
 			fetch
 		);
-
-		const user: User = await res.json();
-		setSession(getSession(res), user.links.self);
 	} catch (error) {
-		if (error instanceof ApiError && error.status === 401) {
-			await logout();
+		if (!(error instanceof ApiError) || error.status !== 401) {
+			throw error;
 		}
 
-		throw error;
+		try {
+			getSession(error.response);
+			res = error.response;
+		} catch {
+			await logout();
+			return;
+		}
 	}
+
+	// user_link is null on first login, this is the best we can do with the current info
+	setSession(getSession(res));
 }
 
 /**
  * Disable authorized requests to the API
  */
 export async function logout() {
-	user_link = null;
-	tokens.session = null;
-	tokens.refresh = null;
+	account.link = null;
+	account.session = null;
+	account.refresh = null;
 	expiration = null;
 
 	if (browser) {
@@ -246,7 +258,8 @@ export async function verify(user: string, token: string, fetch = window.fetch) 
 		fetch
 	);
 
-	setSession(getSession(response), response.headers.get('Location') as ResourceLink<'users'>);
+	// TODO: this doesn't work (yet)
+	setSession(getSession(response));
 }
 
 /**
@@ -261,12 +274,17 @@ export function getSession(response: Response): Session {
 		throw new TypeError('Missing session token');
 	}
 
-	const refresh = response.headers.get('X-Refresh-Token') ?? tokens.refresh;
+	const refresh = response.headers.get('X-Refresh-Token') ?? account.refresh;
 	if (!refresh) {
 		throw new TypeError('Missing refresh token');
 	}
 
-	return { session, refresh };
+	const link = response.headers.get('X-User-Link') as ResourceLink<'users'> | null;
+	if (!link) {
+		throw new TypeError('Missing refresh token');
+	}
+
+	return { session, refresh, link };
 }
 
 /**
@@ -275,16 +293,15 @@ export function getSession(response: Response): Session {
  * @param data The session data
  * @param link The user's resource link
  */
-export function setSession(data: Session, link: ResourceLink<'users'>) {
-	tokens = data;
-	user_link = link;
+export function setSession(data: Session) {
+	account = data;
 
 	expiration = new SvelteDate(new SvelteDate().getTime() + 2 * 60 * 1000);
 
 	if (browser) {
-		localStorage.user_link = user_link;
-		localStorage.session = tokens.session;
-		localStorage.refresh = tokens.refresh;
+		localStorage.user_link = account.link;
+		localStorage.session = account.session;
+		localStorage.refresh = account.refresh;
 	}
 }
 
@@ -552,7 +569,7 @@ export async function current_user(revalidate = false, fetch = window.fetch) {
 	if (!is_logged()) return null;
 
 	const user = await request.auth<User>(
-		user_link,
+		account.link,
 		{ type: 'user' },
 		{ cache: revalidate ? 'no-cache' : undefined },
 		fetch
@@ -569,5 +586,6 @@ export async function current_user(revalidate = false, fetch = window.fetch) {
 }
 
 export function is_logged(): boolean {
-	return !!tokens.session && !!user_link;
+	// Check all the account details are not null
+	return Object.entries(account).every((e) => !!e);
 }

@@ -27,6 +27,7 @@ export type Paginated<T> = {
 export type Session = {
 	session: string;
 	refresh: string;
+	link: ResourceLink<'users'>;
 };
 
 export type Entity<T extends Resources> = {
