@@ -120,9 +120,7 @@ export async function send(path: string | URL, options?: RequestInit, fetch = wi
  * @throws An {@link ApiError} if the request fails
  */
 send.auth = async function (path: string | URL, options?: RequestInit, fetch = window.fetch) {
-	if (!expiration || expiration < new Date()) {
-		await login(undefined, fetch);
-	}
+	await refresh_if_expired(fetch);
 
 	return send(
 		path,
@@ -568,8 +566,10 @@ export async function exists(resource: ResourceLink | URL | null, fetch = window
  */
 export async function current_user(revalidate = false, fetch = window.fetch) {
 	if (!is_logged()) return null;
+	await refresh_if_expired(fetch);
 
-	const user = await request.auth<User>(
+	// Avoid using request.auth, so blocked users can still log in
+	const user = await request<User>(
 		account.link,
 		{ type: 'user' },
 		{ cache: revalidate ? 'no-cache' : undefined },
@@ -589,4 +589,10 @@ export async function current_user(revalidate = false, fetch = window.fetch) {
 export function is_logged(): boolean {
 	// Check all the account details are not null
 	return Object.entries(account).every((e) => !!e);
+}
+
+function refresh_if_expired(fetch = window.fetch) {
+	if (!expiration || expiration < new Date()) {
+		return login(undefined, fetch);
+	}
 }
