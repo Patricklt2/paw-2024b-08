@@ -9,7 +9,6 @@ import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.User;
@@ -67,12 +66,8 @@ public class JwtTokenUtil {
         log.debug("Got user: {}", content.getSubject());
         final var refresh = (Boolean) content.getOrDefault("refresh", false);
 
-        try {
-            final var user = (WebUserDetails) uds.loadUserByUsername(content.getSubject());
-            return new Parse(user.getUser().getId(), user, expired, refresh);
-        } catch (UsernameNotFoundException e) {
-            return null;
-        }
+        final var user = (WebUserDetails) uds.loadUserByUsername(content.getSubject());
+        return new Parse(user.getUser().getId(), user, expired, refresh);
     }
 
     public Create create(final User user) {

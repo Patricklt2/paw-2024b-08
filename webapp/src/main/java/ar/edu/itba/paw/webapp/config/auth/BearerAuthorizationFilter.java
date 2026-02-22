@@ -10,9 +10,13 @@ import javax.ws.rs.core.HttpHeaders;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.CredentialsExpiredException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -23,6 +27,12 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 public class BearerAuthorizationFilter extends OncePerRequestFilter {
     @Autowired
+    private AuthenticationManager am;
+
+    @Autowired
+    private AuthenticationEntryPoint aep;
+
+    @Autowired
     private JwtTokenUtil jwt;
 
     @Override
@@ -30,87 +40,132 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             @NonNull HttpServletRequest request,
             @NonNull HttpServletResponse response,
             @NonNull FilterChain chain) throws ServletException, IOException {
-        final var header = request.getHeader(HttpHeaders.AUTHORIZATION);
-        final var refreshHeader = request.getHeader(Globals.REFRESH_TOKEN_HEADER);
-
-        log.debug("Got header: {}", header);
-
-        if (header == null || !header.startsWith("Bearer ")) {
-            log.debug("No bearer token found");
+        // If already logged with something else on the chain, don't overwrite
+        if (SecurityContextHolder.getContext().getAuthentication() != null) {
             chain.doFilter(request, response);
             return;
         }
 
-        final var token = header.split(" ")[1].trim();
-        log.debug("Got token: {}", token);
+        try {
+            final var sessionHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
+            final var refreshHeader = request.getHeader(Globals.REFRESH_TOKEN_HEADER);
 
-        if (token.isEmpty()) {
-            log.debug("Empty token");
-            chain.doFilter(request, response);
-            return;
-        }
+            log.debug("Got header: {}", sessionHeader);
 
-        final var parsed = jwt.parse(token);
-        log.debug("Got user details: {}", parsed);
-
-        if (parsed == null || parsed.refresh() || SecurityContextHolder.getContext().getAuthentication() != null) {
-            log.debug("Invalid user details");
-            chain.doFilter(request, response);
-            return;
-        }
-
-        if (parsed.expired() && refreshHeader == null) {
-            log.debug("Session expired with no refresh token");
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
-        }
-
-        if (refreshHeader != null) {
-            log.debug("Got refresh header: {}", refreshHeader);
-
-            if (!refreshHeader.startsWith("Bearer ")) {
+            if (sessionHeader == null || !sessionHeader.startsWith("Bearer ")) {
                 log.debug("No bearer token found");
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                chain.doFilter(request, response);
                 return;
             }
 
-            final var refreshToken = refreshHeader.split(" ")[1].trim();
-            log.debug("Got refresh token: {}", refreshToken);
+            final var sessionToken = sessionHeader.split(" ")[1].trim();
+            log.debug("Got token: {}", sessionToken);
 
-            if (refreshToken.isEmpty()) {
-                log.debug("Empty refresh token");
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            if (sessionToken.isEmpty()) {
+                log.debug("Empty token");
+                chain.doFilter(request, response);
                 return;
             }
 
-            final var refreshParsed = jwt.parse(refreshToken);
-            if (refreshParsed == null || !refreshParsed.refresh() || refreshParsed.expired()) {
-                log.debug("Invalid or expired refresh token");
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                return;
+            final var sessionParsed = jwt.parse(sessionToken);
+            log.debug("Got user details: {}", sessionParsed);
+
+            if (sessionParsed == null || sessionParsed.refresh()) {
+                log.debug("Invalid user details");
+                // Technically the wrong exception, as it wasn't yet
+                // verified that the account isn't locked nor disabled
+                throw new BadCredentialsException("Invalid session token");
             }
 
-            if (!refreshParsed.match(parsed)) {
-                log.debug("Refresh token user does not match session user");
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                return;
+            if (sessionParsed.expired() && refreshHeader == null) {
+                log.debug("Session expired with no refresh token");
+                throw new CredentialsExpiredException("Expired session token");
             }
 
-            log.debug("Accepted refresh token");
+            // Even if the session token isn't exipired, allow getting a new one
+            if (refreshHeader != null) {
+                log.debug("Got refresh header: {}", refreshHeader);
 
-            final var new_tokens = jwt.create(parsed.user().getUser());
-            response.setHeader(Globals.SESSION_TOKEN_HEADER, new_tokens.session());
-            response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+                if (!refreshHeader.startsWith("Bearer ")) {
+                    log.debug("No bearer token found");
+                    throw new CredentialsExpiredException("Expired session token");
+                }
+
+                final var refreshToken = refreshHeader.split(" ")[1].trim();
+                log.debug("Got refresh token: {}", refreshToken);
+
+                if (refreshToken.isEmpty()) {
+                    log.debug("Empty refresh token");
+                    throw new CredentialsExpiredException("Expired session token");
+                }
+
+                final var refreshParsed = jwt.parse(refreshToken);
+                if (refreshParsed == null || !refreshParsed.refresh() || refreshParsed.expired()) {
+                    log.debug("Invalid or expired refresh token");
+                    // Technically the wrong exception, as it wasn't yet
+                    // verified that the account isn't locked nor disabled
+                    throw new BadCredentialsException("Invalid refresh token");
+                }
+
+                if (!refreshParsed.match(sessionParsed)) {
+                    log.debug("Refresh token user does not match session user");
+                    // Technically the wrong exception, as it wasn't yet
+                    // verified that the account isn't locked nor disabled
+                    throw new BadCredentialsException("Invalid tokens");
+                }
+
+                log.debug("Accepted refresh token");
+                // The login can be reached by anyone, even if locked or not enabled.
+                // This last one is not a big deal, since for reaching this state,
+                // the user must have logged in via Basic to get the tokens, so the
+                // account status validation is always asserted there.
+                login(refreshParsed.user(), response);
+            }
+
+            log.debug("Setting authentication");
+            final var authentication = new UsernamePasswordAuthenticationToken(
+                    sessionParsed.user(),
+                    sessionParsed.user().getPassword(),
+                    sessionParsed.user().getAuthorities());
+
+            // Even if we already know the tokens are valid, calling authenticate
+            // ensures the user status is verified (enabled and not locked, as
+            // defined in our WebUserDetails)
+            am.authenticate(authentication);
+
+            // Set the global auth variable with the authenticated data
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+        } catch (final AuthenticationException e) {
+            fail(request, response, e);
+            return;
         }
 
-        log.debug("Setting authentication");
-        final var authentication = new UsernamePasswordAuthenticationToken(
-                parsed.user(),
-                parsed.user().getPassword(),
-                parsed.user().getAuthorities());
-        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-
-        SecurityContextHolder.getContext().setAuthentication(authentication);
         chain.doFilter(request, response);
+    }
+
+    /**
+     * Sets the required headers to commit a login
+     *
+     * @param user     The user details
+     * @param response The HTTP response object
+     */
+    private void login(final WebUserDetails user, final HttpServletResponse response) {
+        final var token = jwt.create(user.getUser());
+
+        response.setHeader(Globals.SESSION_TOKEN_HEADER, token.session());
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+    }
+
+    /**
+     * Handle a failed authentication
+     *
+     * @param request  The HTTP request object
+     * @param response The HTTP response object
+     * @param e        The authentication exception that failed
+     */
+    private void fail(final HttpServletRequest request, final HttpServletResponse response,
+            final AuthenticationException e) throws IOException, ServletException {
+        SecurityContextHolder.clearContext();
+        aep.commence(request, response, e);
     }
 }
