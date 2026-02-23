@@ -84,6 +84,17 @@
 				>
 					{article.title}
 				</h3>
+				{#await comm then community}
+					{#if community}
+						<a  href="{base}/community/{community.name}"  class="mb-1 flex items-center text-sm size-5 font-semibold text-slate-500 dark:text-slate-400">
+							<span
+								class="transition-colors hover:text-sky-600 hover:underline dark:hover:text-sky-400"
+							>
+								{m.community_in_thread_prefix()}{community.name}
+							</span>
+						</a>
+					{/if}
+				{/await}
 			{/if}
 		</div>
 		<div class="col-start-3 flex justify-end">
@@ -168,7 +179,7 @@
 					{#await Promise.all([user, comm])}
 						<UserBox {subtitle} />
 					{:then [user, community]}
-						<UserBox {user} {community} {subtitle} />
+						<UserBox {user} {subtitle} />
 					{:catch error}
 						<UserBox subtitle={`${m.error()} ${error}`} />
 					{/await}
@@ -182,10 +193,5 @@
 	.article {
 		grid-template-columns: 1fr auto 3rem;
 		grid-template-rows: auto var(--body-size) 3.5rem;
-	}
-
-	.blurrer > * {
-		backdrop-filter: blur(var(--blur));
-		margin-left: -5%;
 	}
 </style>
