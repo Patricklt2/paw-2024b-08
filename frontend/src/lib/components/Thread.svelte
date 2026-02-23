@@ -215,7 +215,7 @@
 					<img
 						src="{base}/cached/ticks/{thread.links.correct ? 'solved' : 'pending'}.png?v={version}"
 						alt={thread.links.correct ? 'Solved' : 'Pending'}
-						class="size-8"
+						class="size-8 {thread.links.correct ? '' : 'dark:brightness-0 dark:invert dark:opacity-60'}"
 					/>
 					{#await meta then data}
 						<div class="flex items-center gap-1.5 mr-2 text-sky-900 dark:text-sky-300" title="Responses">
