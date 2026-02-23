@@ -143,15 +143,16 @@
 			<button
 				type="submit"
 				class="flex h-fit w-12 cursor-pointer items-center justify-center rounded-full
-					bg-sky-950 px-10 py-0.5 font-bold text-white
-					transition-colors hover:bg-blue-500">{m.admin_search_button()}</button
+					bg-sky-950 dark:bg-sky-800 px-10 py-0.5 font-bold text-white dark:text-gray-300
+					transition-colors hover:bg-blue-500 dark:hover:bg-sky-900">{m.admin_search_button()}</button
 			>
 			{#if searchName}
 				<button
 					type="button"
 					onclick={() => (reset(), goto(page.url.pathname))}
 					class="flex h-fit w-fit cursor-pointer items-center justify-center rounded-full
-						bg-sky-950 px-5 py-0.5 font-bold text-white transition-colors hover:bg-blue-500"
+						bg-sky-950 dark:bg-sky-800 px-5 py-0.5 font-bold text-white dark:text-gray-300 
+						transition-colors hover:bg-blue-500 dark:hover:bg-sky-900"
 				>
 					{m.admin_reset_button()}
 				</button>

@@ -3,7 +3,7 @@
 	import * as m from '$lib/paraglide/messages';
 </script>
 
-<div class="flex w-full flex-col items-center py-6 dark:text-gray-200">
+<div class="flex w-full flex-col items-center py-6 dark:text-gray-300">
 	<div class="flex w-2/3 flex-col items-center gap-4">
 		{#snippet err(txt: string, src: string)}
 			<h1 class="text-4xl font-bold">{txt}</h1>
