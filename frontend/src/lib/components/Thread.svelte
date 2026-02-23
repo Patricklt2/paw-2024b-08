@@ -185,11 +185,7 @@
 						{/each}
 					</p>
 					{#if thread.body.length > 256 || lines.length > 2}
-						<div class="blurrer absolute bottom-0 w-full">
-							{#each { length: 20 }, i}
-								<div class="h-1 w-[110%]" style:--blur="{(i + 1) * 0.1}px"></div>
-							{/each}
-						</div>
+						<div class="pointer-events-none absolute bottom-0 left-0 h-32 w-full bg-gradient-to-b from-transparent to-white dark:to-slate-800"></div>
 					{/if}
 				</div>
 			{:else}
@@ -253,10 +249,5 @@
 	.thread {
 		grid-template-columns: 1fr auto minmax(3rem, auto);
         grid-template-rows: auto var(--body-size) 3.5rem;
-	}
-
-	.blurrer > * {
-		backdrop-filter: blur(var(--blur));
-		margin-left: -5%;
 	}
 </style>
