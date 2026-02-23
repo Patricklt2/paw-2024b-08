@@ -129,7 +129,15 @@
 						{/each}
 					</p>
 					{#if article.body.length > 256 || lines.length > 2}
-						<div class="pointer-events-none absolute bottom-0 left-0 h-32 w-full bg-gradient-to-b from-transparent to-white dark:to-slate-800"></div>
+						<div class="pointer-events-none absolute bottom-0 left-0 h-24 w-full">
+							<div class="absolute inset-0 z-10 bg-gradient-to-t from-white/90 to-transparent dark:from-slate-800/90"></div>
+							
+							<div class="absolute inset-0 backdrop-blur-[1px] [mask-image:linear-gradient(to_bottom,transparent_0%,black_30%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_30%)]"></div>
+							
+							<div class="absolute inset-0 backdrop-blur-[2px] [mask-image:linear-gradient(to_bottom,transparent_30%,black_60%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_30%,black_60%)]"></div>
+							
+							<div class="absolute inset-0 backdrop-blur-[4px] [mask-image:linear-gradient(to_bottom,transparent_60%,black_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_60%,black_100%)]"></div>
+						</div>
 					{/if}
 				</div>
 			{:else}
