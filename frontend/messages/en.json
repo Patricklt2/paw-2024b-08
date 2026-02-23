@@ -164,6 +164,8 @@
 	"so_apology": "We are sorry for the inconvenience",
 	"so_apology_2": "If you think this was a mistake, please contact us",
 
+	"community_in_thread_prefix": "c/",
+
 	"report_title": "Create Report",
 	"report_label": "Description",
 	"report_placeholder": "Report reason...",

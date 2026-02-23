@@ -198,6 +198,8 @@
 	"so_apology": "Lamentamos las molestias",
 	"so_apology_2": "Si crees que esto fue un error, por favor contáctanos",
 
+	"community_in_thread_prefix": "c/",
+
 	"tags": [
 		{
 			"match": {

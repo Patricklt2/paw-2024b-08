@@ -115,16 +115,20 @@
 					<div class="h-3 w-3/5 rounded-full bg-gray-200 dark:bg-gray-700"></div>
 				</div>
 			{:else}
-				<div class="flex gap-4">
-					<img
-						src="{base}/cached/ticks/{thread.links.correct ? 'solved' : 'pending'}.png?v={version}"
-						alt={thread.links.correct ? 'Solved' : 'Pending'}
-						class="mt-2 size-8"
-					/>
-					<h3 class="overflow-hidden pt-2 text-2xl font-bold wrap-break-word text-sky-800 dark:text-sky-300">
-						{thread.title}
-					</h3>
-				</div>
+				<h3 class="overflow-hidden pt-2 text-2xl font-bold wrap-break-word text-sky-800 dark:text-sky-300">
+					{thread.title}
+				</h3>
+				{#await comm then community}
+					{#if community}
+						<a  href="{base}/community/{community.name}"  class="mb-1 flex items-center text-sm size-5 font-semibold text-slate-500 dark:text-slate-400">
+							<span
+								class="transition-colors hover:text-sky-600 hover:underline dark:hover:text-sky-400"
+							>
+								{m.community_in_thread_prefix()}{community.name}
+							</span>
+						</a>
+					{/if}
+				{/await}
 			{/if}
 		</div>
 		<div class="flex col-start-3 items-start justify-end gap-1 self-start">
@@ -208,6 +212,11 @@
 						<Tag />
 					{/each}
 				{:else}
+					<img
+						src="{base}/cached/ticks/{thread.links.correct ? 'solved' : 'pending'}.png?v={version}"
+						alt={thread.links.correct ? 'Solved' : 'Pending'}
+						class="size-8"
+					/>
 					{#await meta then data}
 						<div class="flex items-center gap-1.5 mr-2 text-sky-900 dark:text-sky-300" title="Responses">
 							<svg 
@@ -243,7 +252,7 @@
 					{#await Promise.all([user, comm])}
 						<UserBox {subtitle} />
 					{:then [user, community]}
-						<UserBox {user} {community} {subtitle} />
+						<UserBox {user} {subtitle} />
 					{:catch error}
 						<UserBox subtitle={`${m.error()} ${error}`} />
 					{/await}
