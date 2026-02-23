@@ -29,13 +29,13 @@
 				</a>
 				<a
 					href="{base}/admin/reports/threads"
-					class={currentPath.split('/')[0] === 'reports' ? 'selected' : 'not-selected'}
+					class={(currentPath === '/reports/threads' || currentPath === '/reports/answers' || currentPath === '/reports/articles') ? 'selected' : 'not-selected'}
 				>
 					{m.admin_reports()}
 				</a>
 				<a
 					href="{base}/admin/blocked/threads"
-					class={currentPath.split('/')[0] === 'blocked' ? 'selected' : 'not-selected'}
+					class={(currentPath === '/blocked/threads' || currentPath === '/blocked/answers' || currentPath === '/blocked/articles') ? 'selected' : 'not-selected'}
 				>
 					{m.admin_blocked_TAA()}
 				</a>
