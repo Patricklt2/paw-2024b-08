@@ -32,7 +32,7 @@ describe('Article Component', () => {
 		render(Article, { props: { article: PREEXISTING.mockArticle } });
 
 		expect(
-			await screen.findByRole('link', { name: '@' + PREEXISTING.mockCommunity.name })
+			await screen.findByText("c/" + PREEXISTING.mockCommunity.name)
 		).toBeInTheDocument();
 	});
 
