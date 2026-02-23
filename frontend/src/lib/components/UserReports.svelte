@@ -125,17 +125,17 @@
 				>
 					<button
 						onclick={() => handleAccept(report)}
-						class="bg-green-600 hover:bg-green-700"
+						class="bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 dark:hover:bg-emerald-500/50 dark:hover:text-white"
 						data-testid="test-accept">{m.reports_accept_button()}</button
 					>
 					<button
 						onclick={() => handleAcceptAndBlock(report)}
-						class="bg-yellow-600 hover:bg-yellow-700"
+						class="bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-500/20 dark:text-amber-400 dark:hover:bg-amber-500/50 dark:hover:text-white"
 						data-testid="test-block&accept">{m.reports_accept_block_button()}</button
 					>
 					<button
 						onclick={() => handleReject(report)}
-						class="bg-red-700 hover:bg-red-800"
+						class="bg-red-600 text-white hover:bg-red-700 dark:bg-rose-500/20 dark:text-rose-400 dark:hover:bg-rose-500/50 dark:hover:text-white"
 						data-testid="reject-test">{m.reports_reject_button()}</button
 					>
 				</div>

@@ -101,7 +101,8 @@
 			<button
 				type="button"
 				onclick={() => toggleBlock(user)}
-				class={user.blocked ? 'bg-green-600 hover:bg-green-700' : 'bg-red-700 hover:bg-red-800'}
+				class={user.blocked ? 'bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 dark:hover:bg-emerald-500/50 dark:hover:text-white' 
+            : 'bg-red-600 text-white hover:bg-red-700 dark:bg-rose-500/20 dark:text-rose-400 dark:hover:bg-rose-500/50 dark:hover:text-white'}
 			>
 				{user.blocked ? m.admin_unblock_button() : m.admin_block_button()}
 			</button>
@@ -109,7 +110,8 @@
 				<button
 					type="button"
 					onclick={() => toggleAdmin(user)}
-					class={user.admin ? 'bg-amber-600 hover:bg-amber-700' : 'bg-blue-600 hover:bg-blue-700'}
+					class={user.admin ? 'bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-500/20 dark:text-amber-400 dark:hover:bg-amber-500/50 dark:hover:text-white' 
+                : 'bg-blue-600 text-white hover:bg-blue-700 dark:bg-sky-500/20 dark:text-sky-400 dark:hover:bg-sky-500/50 dark:hover:text-white'}
 				>
 					{user.admin ? m.admin_unadmin_button() : m.admin_admin_button()}
 				</button>

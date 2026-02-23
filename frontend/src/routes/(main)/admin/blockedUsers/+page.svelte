@@ -56,8 +56,8 @@
 							type="button"
 							onclick={() => toggleBlock(user)}
 							class={{
-								'bg-green-600 hover:bg-green-700': user.blocked,
-								'bg-red-600 hover:bg-red-700': !user.blocked
+								'bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 dark:hover:bg-emerald-500/50 dark:hover:text-white' : user.blocked,
+								'bg-red-600 text-white hover:bg-red-700 dark:bg-rose-500/20 dark:text-rose-400 dark:hover:bg-rose-500/50 dark:hover:text-white': !user.blocked
 							}}
 						>
 							{user.blocked ? m.admin_unblock_button() : m.admin_block_button()}
