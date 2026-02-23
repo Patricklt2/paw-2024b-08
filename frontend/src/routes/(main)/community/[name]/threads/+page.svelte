@@ -26,22 +26,44 @@
 <div class="flex size-full dark:text-gray-200">
 	<div class="flex w-1/5 justify-center px-8">
 		<fieldset
-			class="flex h-fit w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg dark:shadow-black/20 *:w-full"
-		>
-			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white dark:bg-sky-900">
-				{m.landing_order()}
-			</h3>
-			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4 dark:bg-slate-800">
-				{#each orders as [value, text], id (id)}
-					<a href="{page.url.pathname}?order={value}" class="*:cursor-pointer dark:text-gray-300 dark:hover:text-white transition-colors">
-						<label for="r{id}">
-							<input type="radio" {value} id="r{id}" name="order" bind:group={order} />
-							{text}
-						</label>
-					</a>
-				{/each}
-			</div>
-		</fieldset>
+            class="flex h-fit w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg dark:shadow-black/20"
+        >
+            <h3 class="bg-sky-800 py-3 text-center text-lg font-bold text-white dark:bg-sky-900">
+                {m.landing_order()}
+            </h3>
+            
+            <div class="flex flex-col bg-white p-2 dark:bg-slate-800">
+                {#each orders as [value, text], id (id)}
+                    <a 
+                        href="{page.url.pathname}?order={value}" 
+                        class="group relative w-full"
+                    >
+                        <input 
+                            type="radio" 
+                            {value} 
+                            id="r{id}" 
+                            name="order" 
+                            bind:group={order} 
+                            class="sr-only" 
+                        />
+                        
+                        <label 
+                            for="r{id}" 
+                            class="flex cursor-pointer items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold transition-all
+                                {order === value 
+                                    ? 'bg-sky-50 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300' 
+                                    : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-slate-200'}"
+                        >
+                            {text}
+                            
+                            {#if order === value}
+                                <div class="size-2 rounded-full bg-sky-600 dark:bg-sky-400"></div>
+                            {/if}
+                        </label>
+                    </a>
+                {/each}
+            </div>
+        </fieldset>
 	</div>
 	<div class="flex w-3/5 flex-col gap-4 *:h-auto">
 		<Pagination href={data.community.links.threads} type="thread" params={{ order }} preserved>
