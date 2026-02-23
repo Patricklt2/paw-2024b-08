@@ -124,26 +124,24 @@
 			{/await}
 		{/if}
 	</div>
-	<div>
-		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<!-- svelte-ignore a11y_click_events_have_key_events -->
-		<svg
-			data-testid="options-button"
-			xmlns="http://www.w3.org/2000/svg"
-			fill="none"
-			viewBox="0 0 24 24"
-			stroke-width="1.5"
-			stroke="currentColor"
-			class="size-8 cursor-pointer rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
-			onclick={() => (showOptions = true)}
-		>
-			<path
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"
-			/>
-		</svg>
-	</div>
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<!-- svelte-ignore a11y_click_events_have_key_events -->
+	<svg
+		data-testid="options-button"
+		xmlns="http://www.w3.org/2000/svg"
+		fill="none"
+		viewBox="0 0 24 24"
+		stroke-width="1.5"
+		stroke="currentColor"
+		class="size-9 cursor-pointer rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-700"
+		onclick={() => (showOptions = true)}
+	>
+		<path
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"
+		/>
+	</svg>
 	<div class="row-start-2 pl-4">
 		{#if !answer}
 			<div

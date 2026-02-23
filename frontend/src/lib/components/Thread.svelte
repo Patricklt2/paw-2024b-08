@@ -154,7 +154,7 @@
 				viewBox="0 0 24 24"
 				stroke-width="1.5"
 				stroke="currentColor"
-				class="size-7 cursor-pointer mt-1 rounded-full transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
+				class="size-7 cursor-pointer mt-1 rounded-full transition-colors hover:bg-slate-300 dark:hover:bg-gray-700"
 				onclick={(e) => {
 					e.preventDefault();
 					e.stopPropagation();
