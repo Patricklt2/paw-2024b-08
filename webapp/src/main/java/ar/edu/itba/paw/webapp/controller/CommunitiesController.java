@@ -57,10 +57,6 @@ public class CommunitiesController {
     public Response get(@PathParam("name") final String name) {
         final var community = cs.getByName(name);
 
-        if (community.isClosed()) {
-            throw new NotFoundException("Community");
-        }
-
         return Response.ok(new JsonCommunityDto(community, uriInfo)).cacheControl(new Cache().day()).build();
     }
 
