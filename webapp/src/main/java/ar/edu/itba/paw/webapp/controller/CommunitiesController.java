@@ -19,7 +19,6 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Community;
-import ar.edu.itba.paw.models.exceptions.CommunityExistsException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.CommunityService;
 import ar.edu.itba.paw.services.UserService;
@@ -119,11 +118,7 @@ public class CommunitiesController {
     @PUT
     @Path("/{name}/subscriptions")
     public Response subscribe(@PathParam("name") final String name) {
-        final Community community = cs.findByName(name);
-
-        if (community == null) {
-            throw new NotFoundException("Community");
-        }
+        final Community community = cs.getByName(name);
 
         us.subscribe(us.getCurrentUser(), community);
 
@@ -133,11 +128,7 @@ public class CommunitiesController {
     @DELETE
     @Path("/{name}/subscriptions")
     public Response unsubscribe(@PathParam("name") final String name) {
-        final Community community = cs.findByName(name);
-
-        if (community == null) {
-            throw new NotFoundException("Community");
-        }
+        final Community community = cs.getByName(name);
 
         us.unsubscribe(us.getCurrentUser(), community);
 
