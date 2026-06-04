@@ -426,4 +426,37 @@ public interface UserReportsService {
      * @throws IllegalArgumentException If the status isn't approve/reject.
      */
     void changeStatus(final UserArticleReport report, final String status);
+
+    /**
+     * Report a thread by its id in the service, resolving the thread internally.
+     *
+     * @param user     The user that is reporting the thread.
+     * @param threadId The id of the thread to report.
+     * @param reason   The reason for the report.
+     * @return The newly created report.
+     * @throws NotFoundException If the thread doesn't exist.
+     */
+    UserThreadReport reportThreadById(final User user, final long threadId, final String reason);
+
+    /**
+     * Report an answer by its id in the service, resolving the answer internally.
+     *
+     * @param user     The user that is reporting the answer.
+     * @param answerId The id of the answer to report.
+     * @param reason   The reason for the report.
+     * @return The newly created report.
+     * @throws NotFoundException If the answer doesn't exist.
+     */
+    UserAnswerReport reportAnswerById(final User user, final long answerId, final String reason);
+
+    /**
+     * Report an article by its id in the service, resolving the article internally.
+     *
+     * @param user      The user that is reporting the article.
+     * @param articleId The id of the article to report.
+     * @param reason    The reason for the report.
+     * @return The newly created report.
+     * @throws NotFoundException If the article doesn't exist.
+     */
+    UserArticleReport reportArticleById(final User user, final long articleId, final String reason);
 }
