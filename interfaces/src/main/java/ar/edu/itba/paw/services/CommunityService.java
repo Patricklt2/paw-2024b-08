@@ -48,6 +48,16 @@ public interface CommunityService {
     Community getByName(String community);
 
     /**
+     * Finds an open (non-closed) community by its name, or fail.
+     *
+     * @param community The name of the community to search for.
+     * @return The found, open Community instance.
+     * @throws NotFoundException If no community exists with the given name, or it
+     *                           is closed.
+     */
+    Community getOpenByName(String community);
+
+    /**
      * Checks if the specified user is in the specified community in the service.
      * 
      * @param user      The user to check.

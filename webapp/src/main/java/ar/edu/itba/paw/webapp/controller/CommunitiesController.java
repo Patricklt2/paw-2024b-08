@@ -19,7 +19,6 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Community;
-import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.CommunityService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
@@ -55,7 +54,7 @@ public class CommunitiesController {
     @Path("/{name}")
     @Produces(JsonCommunityDto.TYPE)
     public Response get(@PathParam("name") final String name) {
-        final var community = cs.getByName(name);
+        final var community = cs.getOpenByName(name);
 
         return Response.ok(new JsonCommunityDto(community, uriInfo)).cacheControl(new Cache().day()).build();
     }

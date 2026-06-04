@@ -72,7 +72,17 @@ public class CommunityServiceImpl implements CommunityService {
     @Transactional(readOnly = true)
     public Community getByName(String community) {
         final Community c = findByName(community);
-        if (c == null || c.getIsClosed()) {
+        if (c == null) {
+            throw new NotFoundException("Community");
+        }
+        return c;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Community getOpenByName(String community) {
+        final Community c = getByName(community);
+        if (c.isClosed()) {
             throw new NotFoundException("Community");
         }
         return c;
