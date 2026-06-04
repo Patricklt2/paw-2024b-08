@@ -106,6 +106,7 @@ public class UserThreadServiceImplTest {
     public void testCreateInvalidTag() {
         final List<String> tags = List.of("AAA");
         Mockito.when(tagServiceMock.getTags(Mockito.eq(tags))).thenReturn(List.of());
+        Mockito.when(communityServiceMock.findByName(TITLE)).thenReturn(COMMUNITY);
 
         userThreadService.create(USER, TITLE, BODY, tags, BYTES_LIST, TITLE);
     }
