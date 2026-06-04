@@ -55,6 +55,12 @@ public class TagServiceImpl implements TagService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<Tag> list(final boolean trending) {
+        return trending ? getTrending() : getAll();
+    }
+
+    @Override
     @Transactional
     public Tag create(String tag) {
         try {

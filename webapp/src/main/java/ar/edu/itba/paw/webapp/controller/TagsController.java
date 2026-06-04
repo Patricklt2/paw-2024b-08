@@ -24,7 +24,7 @@ public class TagsController {
     @Path("/")
     @Produces("application/vnd.tag.list+json")
     public Response tags(@DefaultValue("") @QueryParam("trending") String trending) {
-        final var tags = (trending.isEmpty() ? ts.getAll() : ts.getTrending())
+        final var tags = ts.list(!trending.isEmpty())
                 .stream().map(Tag::getTag).toArray(String[]::new);
         return Response.ok(tags).cacheControl(new Cache().week()).build();
     }

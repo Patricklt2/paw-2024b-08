@@ -37,6 +37,14 @@ public interface TagService {
     List<Tag> getTrending();
 
     /**
+     * Retrieve either the trending tags or all tags in the service.
+     *
+     * @param trending Whether to retrieve only the trending tags.
+     * @return A list of tags.
+     */
+    List<Tag> list(final boolean trending);
+
+    /**
      * Create a tag in the Service.
      *
      * @param tag Tag of the tag that will be created.
