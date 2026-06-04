@@ -31,4 +31,13 @@ public interface ImageService {
      * @throws NotFoundException If the image does not exist.
      */
     void delete(final long id);
+
+    /**
+     * Downscale an image's bytes in the service. Animated GIFs are returned
+     * unchanged so the animation isn't lost.
+     *
+     * @param image The original image bytes.
+     * @return The downscaled image bytes (PNG), or the original bytes for GIFs.
+     */
+    byte[] downscale(final byte[] image);
 }
