@@ -125,6 +125,7 @@ public class UsersController {
     public Response update(@BeanParam @Valid UserSettingsDto form) {
         final var user = us.getCurrentUser();
 
+        // Inevitable check here
         if (user == null) {
             throw new NotFoundException("User");
         }
