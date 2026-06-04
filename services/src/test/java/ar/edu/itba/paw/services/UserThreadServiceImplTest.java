@@ -59,6 +59,9 @@ public class UserThreadServiceImplTest {
     @Mock
     private CommunityService communityServiceMock;
 
+    @Mock
+    private UserService userServiceMock;
+
     @Test
     public void testCreate() {
         final List<String> tags = List.of(TAG.getTag());
