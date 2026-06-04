@@ -33,11 +33,20 @@ public interface UserArticleService {
 
     /**
      * Retrieve a UserArticle by its ID in the service.
-     * 
+     *
      * @param id The ID to search for.
      * @return The article if found.
      */
     UserArticle find(final long id);
+
+    /**
+     * Retrieve a visible UserArticle by its ID in the service, or fail.
+     *
+     * @param id The ID to search for.
+     * @return The article if found and visible.
+     * @throws NotFoundException If the article doesn't exist or is hidden.
+     */
+    UserArticle getVisibleById(final long id);
 
     /**
      * Hide an article in the service.

@@ -46,6 +46,15 @@ public interface UserAnswerService {
     UserAnswer findById(final long id);
 
     /**
+     * Get a visible UserAnswer by id in the service, or fail.
+     *
+     * @param id The answer's id to search for.
+     * @return The answer if found and visible.
+     * @throws NotFoundException If the answer doesn't exist or is hidden.
+     */
+    UserAnswer getVisibleById(final long id);
+
+    /**
      * Upvote an answer in the service.
      *
      * @param user   User that upvote the answer.

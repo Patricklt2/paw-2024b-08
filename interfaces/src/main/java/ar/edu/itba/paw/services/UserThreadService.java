@@ -37,6 +37,24 @@ public interface UserThreadService {
     UserThread findById(final long id);
 
     /**
+     * Get a UserThread by id in the service, or fail.
+     *
+     * @param id The thread's id to search for.
+     * @return The thread if found.
+     * @throws NotFoundException If the thread doesn't exist.
+     */
+    UserThread getById(final long id);
+
+    /**
+     * Get a visible UserThread by id in the service, or fail.
+     *
+     * @param id The thread's id to search for.
+     * @return The thread if found and visible.
+     * @throws NotFoundException If the thread doesn't exist or is hidden.
+     */
+    UserThread getVisibleById(final long id);
+
+    /**
      * Search the threads by text in the service.
      *
      * @param requireAllTerms Indicates whether search will be inclusive or
