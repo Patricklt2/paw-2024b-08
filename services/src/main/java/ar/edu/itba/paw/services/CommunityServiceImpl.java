@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.CommunityExistsException;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.persistence.CommunityDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,6 +66,16 @@ public class CommunityServiceImpl implements CommunityService {
     public Community findByName(String community) {
         LOGGER.debug("Searching for community {}", community);
         return communityDao.findByName(community);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Community getByName(String community) {
+        final Community c = findByName(community);
+        if (c == null) {
+            throw new NotFoundException("Community");
+        }
+        return c;
     }
 
     @Override

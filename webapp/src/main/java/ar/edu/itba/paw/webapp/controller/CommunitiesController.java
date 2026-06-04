@@ -56,9 +56,9 @@ public class CommunitiesController {
     @Path("/{name}")
     @Produces(JsonCommunityDto.TYPE)
     public Response get(@PathParam("name") final String name) {
-        final var community = cs.findByName(name);
+        final var community = cs.getByName(name);
 
-        if (community == null || community.isClosed()) {
+        if (community.isClosed()) {
             throw new NotFoundException("Community");
         }
 
@@ -70,10 +70,6 @@ public class CommunitiesController {
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     @Produces(JsonCommunityDto.TYPE)
     public Response create(@BeanParam @Valid final CommunityDto form) {
-        if (cs.findByName(form.getName()) != null) {
-            throw new CommunityExistsException(null);
-        }
-
         final var community = cs.create(
                 us.getCurrentUser(),
                 form.getName(),
@@ -89,11 +85,7 @@ public class CommunitiesController {
     @DELETE
     @Path("/{name}")
     public Response delete(@PathParam("name") final String name) {
-        final var community = cs.findByName(name);
-
-        if (community == null) {
-            throw new NotFoundException("Community");
-        }
+        final var community = cs.getByName(name);
 
         cs.closeCommunity(community);
 
@@ -104,11 +96,7 @@ public class CommunitiesController {
     @Path("/{name}/metadata")
     @Produces(JsonCommunityMetaDto.TYPE)
     public Response meta(@PathParam("name") final String name) {
-        final var community = cs.findByName(name);
-
-        if (community == null) {
-            throw new NotFoundException("Community");
-        }
+        final var community = cs.getByName(name);
 
         return Response.ok(new JsonCommunityMetaDto(community)).cacheControl(new Cache().minute()).build();
     }
@@ -116,11 +104,7 @@ public class CommunitiesController {
     @GET
     @Path("/{name}/subscriptions")
     public Response subscribed(@PathParam("name") final String name) {
-        final var community = cs.findByName(name);
-
-        if (community == null) {
-            throw new NotFoundException("Community");
-        }
+        final var community = cs.getByName(name);
 
         final var subscribed = cs.userIsInCommunity(us.getCurrentUser(), community);
 
