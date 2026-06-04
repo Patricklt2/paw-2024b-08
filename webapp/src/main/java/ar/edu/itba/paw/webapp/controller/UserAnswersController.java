@@ -76,12 +76,7 @@ public class UserAnswersController {
 
         final var thread = ts.getVisibleById(id);
 
-        final var answers = switch (order) {
-            case "newer" -> as.findByThreadPaginatedCreatedAtDesc(thread, page.getStart(), page.getLimit());
-            case "older" -> as.findByThreadPaginatedCreatedAtAsc(thread, page.getStart(), page.getLimit());
-            case "least_votes" -> as.findByThreadPaginatedVotesAsc(thread, page.getStart(), page.getLimit());
-            default -> as.findByThreadPaginatedVotesDesc(thread, page.getStart(), page.getLimit());
-        };
+        final var answers = as.findByThreadPaginated(thread, page.getStart(), page.getLimit(), order);
 
         return PaginatedResponse.ok(JsonUserAnswerDto.page(answers, uriInfo), answers, uriInfo).build();
     }

@@ -62,10 +62,7 @@ public class UserArticlesController {
             throw new NotFoundException("Community");
         }
 
-        final var articles = switch (order) {
-            case "older" -> as.getByCommunityPaginatedCreatedAtAsc(community, page.getStart(), page.getLimit());
-            default -> as.getByCommunityPaginatedCreatedAtDesc(community, page.getStart(), page.getLimit());
-        };
+        final var articles = as.getByCommunityPaginated(community, page.getStart(), page.getLimit(), order);
 
         return PaginatedResponse.ok(JsonUserArticleDto.page(articles, uriInfo), articles, uriInfo).build();
     }

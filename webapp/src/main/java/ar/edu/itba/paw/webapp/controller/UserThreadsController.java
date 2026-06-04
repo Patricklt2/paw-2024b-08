@@ -82,15 +82,7 @@ public class UserThreadsController {
                 throw new NotFoundException("Community");
             }
 
-            threads = switch (order) {
-                case "newer" -> ts.getByCommunityPaginatedCreatedAtDesc(page.getStart(), page.getLimit(), community);
-                case "older" -> ts.getByCommunityPaginatedCreatedAtAsc(page.getStart(), page.getLimit(), community);
-                case "most_answers" ->
-                    ts.getByCommunityPaginatedAnswerCountDesc(page.getStart(), page.getLimit(), community);
-                case "least_answers" ->
-                    ts.getByCommunityPaginatedAnswerCountAsc(page.getStart(), page.getLimit(), community);
-                default -> ts.getByCommunityPaginatedTrending(page.getStart(), page.getLimit(), community);
-            };
+            threads = ts.getByCommunityPaginated(page.getStart(), page.getLimit(), community, order);
         } else if (search.isEmpty() && tags.isEmpty()) {
             if (username != null) {
                 final var user = us.findByUsername(username);
@@ -99,25 +91,9 @@ public class UserThreadsController {
                     throw new NotFoundException("User");
                 }
 
-                threads = switch (order) {
-                    case "newer" -> ts.findByUserPaginatedCreatedAtDesc(user, page.getStart(), page.getLimit());
-                    case "older" -> ts.findByUserPaginatedCreatedAtAsc(user, page.getStart(), page.getLimit());
-                    case "most_answers" ->
-                        ts.findByUserPaginatedAnswerCountDesc(user, page.getStart(), page.getLimit());
-                    case "least_answers" ->
-                        ts.findByUserPaginatedAnswerCountAsc(user, page.getStart(), page.getLimit());
-                    default -> ts.findByUserPaginatedTrending(user, page.getStart(), page.getLimit());
-                };
+                threads = ts.findByUserPaginated(user, page.getStart(), page.getLimit(), order);
             } else {
-                threads = switch (order) {
-                    case "newer" -> ts.getPaginatedCreatedAtDesc(page.getStart(), page.getLimit());
-                    case "older" -> ts.getPaginatedCreatedAtAsc(page.getStart(), page.getLimit());
-                    case "most_answers" ->
-                        ts.getPaginatedAnswerCountDesc(page.getStart(), page.getLimit());
-                    case "least_answers" ->
-                        ts.getPaginatedAnswerCountAsc(page.getStart(), page.getLimit());
-                    default -> ts.getPaginatedTrending(page.getStart(), page.getLimit());
-                };
+                threads = ts.getPaginated(page.getStart(), page.getLimit(), order);
             }
         } else if (search.isEmpty()) {
             threads = ts.findByTagsPaginatedCreatedAtDesc(tags, page.getStart(), page.getLimit());
