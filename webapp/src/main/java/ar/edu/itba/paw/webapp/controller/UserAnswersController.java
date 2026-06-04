@@ -28,7 +28,6 @@ import org.springframework.stereotype.Component;
 import ar.edu.itba.paw.models.UserAnswer;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
-import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
@@ -41,9 +40,6 @@ import ar.edu.itba.paw.webapp.dto.output.JsonUserAnswerMetaDto;
 public class UserAnswersController {
     @Autowired
     private UserService us;
-
-    @Autowired
-    private UserThreadService ts;
 
     @Autowired
     private UserAnswerService as;
@@ -74,9 +70,7 @@ public class UserAnswersController {
             return PaginatedResponse.ok(JsonUserAnswerDto.page(answers, uriInfo), answers, uriInfo).build();
         }
 
-        final var thread = ts.getVisibleById(id);
-
-        final var answers = as.findByThreadPaginated(thread, page.getStart(), page.getLimit(), order);
+        final var answers = as.findByThreadIdPaginated(id, page.getStart(), page.getLimit(), order);
 
         return PaginatedResponse.ok(JsonUserAnswerDto.page(answers, uriInfo), answers, uriInfo).build();
     }
@@ -105,15 +99,9 @@ public class UserAnswersController {
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     @Produces(JsonUserAnswerDto.TYPE)
     public Response create(@BeanParam @Valid UserAnswerDto form) {
-        final UserAnswer reply;
-
-        if (form.getType().equals("thread")) {
-            final var thread = ts.getVisibleById(form.getId());
-            reply = as.create(us.getCurrentUser(), thread, form.getBody(), List.of());
-        } else {
-            final var answer = as.getVisibleById(form.getId());
-            reply = as.create(us.getCurrentUser(), answer, form.getBody(), List.of());
-        }
+        final UserAnswer reply = form.getType().equals("thread")
+                ? as.createReplyToThread(us.getCurrentUser(), form.getId(), form.getBody(), List.of())
+                : as.createReplyToAnswer(us.getCurrentUser(), form.getId(), form.getBody(), List.of());
 
         final var uri = uriInfo.getAbsolutePathBuilder().path(reply.getId().toString()).build();
         return Response.created(uri).entity(new JsonUserAnswerDto(reply, uriInfo)).build();

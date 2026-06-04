@@ -38,6 +38,32 @@ public interface UserAnswerService {
     UserAnswer create(final User user, final UserAnswer answer, final String body, final List<byte[]> attachments);
 
     /**
+     * Adds a new answer to a thread, resolving the (visible) thread by id.
+     *
+     * @param user        The user that is answering.
+     * @param threadId    The id of the thread to reply to.
+     * @param body        The answer body.
+     * @param attachments The answer's attachments.
+     * @return The newly created answer.
+     * @throws NotFoundException If the thread doesn't exist or is hidden.
+     */
+    UserAnswer createReplyToThread(final User user, final long threadId, final String body,
+            final List<byte[]> attachments);
+
+    /**
+     * Adds a new answer to another answer, resolving the (visible) answer by id.
+     *
+     * @param user        The user that is answering.
+     * @param answerId    The id of the answer to reply to.
+     * @param body        The answer body.
+     * @param attachments The answer's attachments.
+     * @return The newly created answer.
+     * @throws NotFoundException If the answer doesn't exist or is hidden.
+     */
+    UserAnswer createReplyToAnswer(final User user, final long answerId, final String body,
+            final List<byte[]> attachments);
+
+    /**
      * Get the UserAnswer by id in the service
      *
      * @param id The answer's id to search for.
@@ -135,6 +161,20 @@ public interface UserAnswerService {
      * @return The Paginated thread if found.
      */
     Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int start, final int limit,
+            final String order);
+
+    /**
+     * Get the answers to a thread in the Service, resolving the (visible) thread by
+     * id, in the given order.
+     *
+     * @param threadId The id of the thread to search answers from.
+     * @param start    The first index to retrieve.
+     * @param limit    The upper limit of answers to retrieve.
+     * @param order    The ordering key (see {@link #findByThreadPaginated}).
+     * @return The paginated answers.
+     * @throws NotFoundException If the thread doesn't exist or is hidden.
+     */
+    Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int start, final int limit,
             final String order);
 
     /**

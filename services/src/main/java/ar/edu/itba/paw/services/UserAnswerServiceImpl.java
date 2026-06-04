@@ -21,14 +21,17 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     private final ImageService imageService;
     private final EmailService emailService;
+    private final UserThreadService userThreadService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(UserAnswerServiceImpl.class);
 
-    public UserAnswerServiceImpl(UserAnswerDao userAnswerDao, ImageService imageService, EmailService emailService) {
+    public UserAnswerServiceImpl(UserAnswerDao userAnswerDao, ImageService imageService, EmailService emailService,
+            UserThreadService userThreadService) {
         this.userAnswerDao = userAnswerDao;
 
         this.imageService = imageService;
         this.emailService = emailService;
+        this.userThreadService = userThreadService;
     }
 
     @Override
@@ -91,6 +94,20 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
         LOGGER.info("Created answer with id {}", ua.getId());
         return ua;
+    }
+
+    @Override
+    @Transactional
+    public UserAnswer createReplyToThread(final User user, final long threadId, final String body,
+            final List<byte[]> attachments) {
+        return create(user, userThreadService.getVisibleById(threadId), body, attachments);
+    }
+
+    @Override
+    @Transactional
+    public UserAnswer createReplyToAnswer(final User user, final long answerId, final String body,
+            final List<byte[]> attachments) {
+        return create(user, getVisibleById(answerId), body, attachments);
     }
 
     @Override
@@ -198,6 +215,13 @@ public class UserAnswerServiceImpl implements UserAnswerService {
             case "least_votes" -> findByThreadPaginatedVotesAsc(thread, start, limit);
             default -> findByThreadPaginatedVotesDesc(thread, start, limit);
         };
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int start, final int limit,
+            final String order) {
+        return findByThreadPaginated(userThreadService.getVisibleById(threadId), start, limit, order);
     }
 
     @Override
