@@ -94,6 +94,16 @@ public class UserArticleServiceImpl implements UserArticleService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public UserArticle getVisibleById(final long id) {
+        final UserArticle article = find(id);
+        if (article == null || article.isHidden()) {
+            throw new NotFoundException("Article");
+        }
+        return article;
+    }
+
+    @Override
     @Transactional
     public void hide(final UserArticle article) {
         LOGGER.debug("Hiding article {}", article);

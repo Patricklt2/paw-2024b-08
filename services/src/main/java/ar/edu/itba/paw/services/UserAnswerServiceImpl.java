@@ -101,6 +101,24 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public UserAnswer getVisibleById(final long id) {
+        return requireVisible(findById(id));
+    }
+
+    /**
+     * @param answer The answer to check.
+     * @return The answer if present and visible.
+     * @throws NotFoundException If the answer is {@code null} or hidden.
+     */
+    private UserAnswer requireVisible(final UserAnswer answer) {
+        if (answer == null || answer.isHidden()) {
+            throw new NotFoundException("Answer");
+        }
+        return answer;
+    }
+
+    @Override
     @Transactional
     public void upVote(final User user, final UserAnswer answer) {
         try {

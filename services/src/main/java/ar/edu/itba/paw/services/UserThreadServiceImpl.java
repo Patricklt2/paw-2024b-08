@@ -78,6 +78,26 @@ public class UserThreadServiceImpl implements UserThreadService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public UserThread getById(final long id) {
+        final UserThread thread = findById(id);
+        if (thread == null) {
+            throw new NotFoundException("Thread");
+        }
+        return thread;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserThread getVisibleById(final long id) {
+        final UserThread thread = findById(id);
+        if (thread == null || thread.isHidden()) {
+            throw new NotFoundException("Thread");
+        }
+        return thread;
+    }
+
+    @Override
     @Transactional
     public void markCorrect(UserThread thread, UserAnswer answer) {
         if (!thread.equals(answer.getThread())) {
