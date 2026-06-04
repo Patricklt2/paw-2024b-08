@@ -163,11 +163,7 @@ public class UserThreadsController {
         }
 
         if (form.getClosed() != null) {
-            if (form.getClosed().equals("0") && thread.isClosed()) {
-                ts.openThread(thread);
-            } else if (!thread.isClosed()) {
-                ts.closeThread(thread);
-            }
+            ts.setClosed(thread, !form.getClosed().equals("0"));
         }
 
         return Response.noContent().build();

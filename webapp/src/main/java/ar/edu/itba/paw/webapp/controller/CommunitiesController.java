@@ -141,9 +141,7 @@ public class CommunitiesController {
             throw new NotFoundException("Community");
         }
 
-        if (!cs.userIsInCommunity(us.getCurrentUser(), community)) {
-            us.followCommunity(us.getCurrentUser(), community);
-        }
+        us.subscribe(us.getCurrentUser(), community);
 
         return Response.created(uriInfo.getAbsolutePath()).build();
     }
@@ -157,9 +155,7 @@ public class CommunitiesController {
             throw new NotFoundException("Community");
         }
 
-        if (cs.userIsInCommunity(us.getCurrentUser(), community)) {
-            us.unfollowCommunity(us.getCurrentUser(), community);
-        }
+        us.unsubscribe(us.getCurrentUser(), community);
 
         return Response.noContent().build();
     }

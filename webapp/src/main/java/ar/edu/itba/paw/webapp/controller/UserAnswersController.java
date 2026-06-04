@@ -156,11 +156,8 @@ public class UserAnswersController {
     @Path("/{id}/upvote")
     public Response upvote(@PathParam("id") long id) {
         final var answer = as.getVisibleById(id);
-        final var user = us.getCurrentUser();
 
-        if (!as.hasVoted(answer, user)) {
-            as.upVote(user, answer);
-        }
+        as.setUpvoted(us.getCurrentUser(), answer, true);
 
         return Response.created(uriInfo.getAbsolutePath()).build();
     }
@@ -169,11 +166,8 @@ public class UserAnswersController {
     @Path("/{id}/upvote")
     public Response removeUpvote(@PathParam("id") long id) {
         final var answer = as.getVisibleById(id);
-        final var user = us.getCurrentUser();
 
-        if (as.hasVoted(answer, user)) {
-            as.removeVote(user, answer);
-        }
+        as.setUpvoted(us.getCurrentUser(), answer, false);
 
         return Response.noContent().build();
     }

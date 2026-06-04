@@ -178,19 +178,11 @@ public class UsersController {
         }
 
         if (form.getAdmin() != null) {
-            if (form.getAdmin() && !user.isAdmin()) {
-                us.makeAdmin(user);
-            } else if (!form.getAdmin() && user.isAdmin()) {
-                us.removeAdmin(user);
-            }
+            us.setAdmin(user, form.getAdmin());
         }
 
         if (form.getBlocked() != null) {
-            if (form.getBlocked() && !user.isBlocked()) {
-                us.blockUser(user);
-            } else if (!form.getBlocked() && user.isBlocked()) {
-                us.unblockUser(user);
-            }
+            us.setBlocked(user, form.getBlocked());
         }
 
         return Response.noContent().build();
