@@ -180,6 +180,18 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional(readOnly = true)
+    public Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int start, final int limit,
+            final String order) {
+        return switch (order) {
+            case "newer" -> findByThreadPaginatedCreatedAtDesc(thread, start, limit);
+            case "older" -> findByThreadPaginatedCreatedAtAsc(thread, start, limit);
+            case "least_votes" -> findByThreadPaginatedVotesAsc(thread, start, limit);
+            default -> findByThreadPaginatedVotesDesc(thread, start, limit);
+        };
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Pagination<UserAnswer> findByThreadPaginatedCreatedAtAsc(final UserThread thread, final int start,
             final int limit) {
         LOGGER.debug("Searching for answers of thread {} > order createdAt ASC", thread);

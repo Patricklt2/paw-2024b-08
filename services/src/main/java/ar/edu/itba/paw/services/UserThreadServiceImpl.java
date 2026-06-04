@@ -172,6 +172,44 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional(readOnly = true)
+    public Pagination<UserThread> getPaginated(final int start, final int limit, final String order) {
+        return switch (order) {
+            case "newer" -> getPaginatedCreatedAtDesc(start, limit);
+            case "older" -> getPaginatedCreatedAtAsc(start, limit);
+            case "most_answers" -> getPaginatedAnswerCountDesc(start, limit);
+            case "least_answers" -> getPaginatedAnswerCountAsc(start, limit);
+            default -> getPaginatedTrending(start, limit);
+        };
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThread> getByCommunityPaginated(final int start, final int limit,
+            final Community community, final String order) {
+        return switch (order) {
+            case "newer" -> getByCommunityPaginatedCreatedAtDesc(start, limit, community);
+            case "older" -> getByCommunityPaginatedCreatedAtAsc(start, limit, community);
+            case "most_answers" -> getByCommunityPaginatedAnswerCountDesc(start, limit, community);
+            case "least_answers" -> getByCommunityPaginatedAnswerCountAsc(start, limit, community);
+            default -> getByCommunityPaginatedTrending(start, limit, community);
+        };
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThread> findByUserPaginated(final User user, final int start, final int limit,
+            final String order) {
+        return switch (order) {
+            case "newer" -> findByUserPaginatedCreatedAtDesc(user, start, limit);
+            case "older" -> findByUserPaginatedCreatedAtAsc(user, start, limit);
+            case "most_answers" -> findByUserPaginatedAnswerCountDesc(user, start, limit);
+            case "least_answers" -> findByUserPaginatedAnswerCountAsc(user, start, limit);
+            default -> findByUserPaginatedTrending(user, start, limit);
+        };
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Pagination<UserThread> getPaginatedCreatedAtAsc(final int start, final int limit) {
         LOGGER.debug("Getting all threads paginated > order createdAt ASC");
         return userThreadDao.getPaginatedCreatedAtAsc(start, limit);

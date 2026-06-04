@@ -131,6 +131,16 @@ public class UserArticleServiceImpl implements UserArticleService {
 
     @Override
     @Transactional(readOnly = true)
+    public Pagination<UserArticle> getByCommunityPaginated(final Community community, final int start,
+            final int limit, final String order) {
+        return switch (order) {
+            case "older" -> getByCommunityPaginatedCreatedAtAsc(community, start, limit);
+            default -> getByCommunityPaginatedCreatedAtDesc(community, start, limit);
+        };
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Pagination<UserArticle> getByCommunityPaginatedCreatedAtAsc(final Community community, final int start,
             final int limit) {
         LOGGER.debug("Getting articles for community {} in index {} > order created at asc", community, start);
