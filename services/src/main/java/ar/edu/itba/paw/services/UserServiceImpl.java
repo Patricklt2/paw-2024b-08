@@ -196,6 +196,15 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
+    public Pagination<User> getUsersByRolePaginated(final String role, final int start, final int limit) {
+        return switch (role) {
+            case "blocked" -> getAllBlockedUsersPaginated(start, limit);
+            default -> getAllUsersPaginated(start, limit);
+        };
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Pagination<User> getAllUsersPaginatedScore(final int start, final int limit) {
         LOGGER.debug("Searching for users with start {} and limit {} > ordering by score", start, limit);
         return userDao.getAllUsersPaginatedScore(start, limit);
@@ -223,6 +232,16 @@ public class UserServiceImpl implements UserService {
         final String email = String.format("%s@itba.edu.ar", user);
 
         return userDao.findByEmail(email);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public User getByUsername(String user) {
+        final User u = findByUsername(user);
+        if (u == null) {
+            throw new NotFoundException("User");
+        }
+        return u;
     }
 
     @Override

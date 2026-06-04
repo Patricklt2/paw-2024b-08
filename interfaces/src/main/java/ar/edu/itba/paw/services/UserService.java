@@ -147,6 +147,16 @@ public interface UserService {
     Pagination<User> getAllBlockedUsersPaginated(final int start, final int limit);
 
     /**
+     * Get a page of users in the Service filtered by role.
+     *
+     * @param role  The role to filter by ({@code blocked}; defaults to all users).
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of users to retrieve.
+     * @return A List of users in the Service for the given role.
+     */
+    Pagination<User> getUsersByRolePaginated(final String role, final int start, final int limit);
+
+    /**
      * Get all the users in the Service ordered by their score.
      *
      * @param start The first index to retrieve.
@@ -172,6 +182,15 @@ public interface UserService {
      * @return A User if found in the Service.
      */
     User findByUsername(String user);
+
+    /**
+     * Retrieve a user by its username in the Service, or fail.
+     *
+     * @param user The user to search for.
+     * @return A User if found in the Service.
+     * @throws NotFoundException If the user doesn't exist.
+     */
+    User getByUsername(String user);
 
     /**
      * Returns a list of partial matches on users by email in the Service

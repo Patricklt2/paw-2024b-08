@@ -67,10 +67,7 @@ public class UsersController {
         }
 
         if (search.isBlank()) {
-            final var users = switch (role) {
-                case "blocked" -> us.getAllBlockedUsersPaginated(page.getStart(), page.getLimit());
-                default -> us.getAllUsersPaginated(page.getStart(), page.getLimit());
-            };
+            final var users = us.getUsersByRolePaginated(role, page.getStart(), page.getLimit());
 
             return PaginatedResponse.ok(JsonUserDto.page(users, uriInfo), users, uriInfo).build();
         }
@@ -86,11 +83,7 @@ public class UsersController {
             @Context Request req,
             @PathParam("username") String username,
             @QueryParam("b") final String bust) {
-        final var user = us.findByUsername(username);
-
-        if (user == null) {
-            throw new NotFoundException("User");
-        }
+        final var user = us.getByUsername(username);
 
         final var tag = new EntityTag(user.tag());
         final var res = req.evaluatePreconditions(tag);
@@ -140,7 +133,6 @@ public class UsersController {
             us.setPreferredLanguage(user, form.getLanguage());
         }
 
-        // TODO: ...
         final var image_api_path = uriInfo.getBaseUriBuilder().path("images").build().toString();
         if (form.getImage() != null && form.getImage().startsWith(image_api_path)) {
             us.setUserPicture(user, Long.parseLong(form.getImage().substring(image_api_path.length() + 1)));
@@ -155,11 +147,7 @@ public class UsersController {
     public Response updateRoles(
             @PathParam("username") String username,
             @BeanParam @Valid final RoleDto form) {
-        final var user = us.findByUsername(username);
-
-        if (user == null) {
-            throw new NotFoundException("User");
-        }
+        final var user = us.getByUsername(username);
 
         if (form.getAdmin() != null) {
             us.setAdmin(user, form.getAdmin());
