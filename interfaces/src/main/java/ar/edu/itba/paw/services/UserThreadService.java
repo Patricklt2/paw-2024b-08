@@ -122,6 +122,46 @@ public interface UserThreadService {
     void markCorrect(final UserThread thread, final UserAnswer answer);
 
     /**
+     * Retrieves a page of threads in the Service, in the given order.
+     *
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of threads to retrieve.
+     * @param order The ordering key ({@code newer}, {@code older},
+     *              {@code most_answers}, {@code least_answers}; defaults to
+     *              trending).
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getPaginated(final int start, final int limit, final String order);
+
+    /**
+     * Retrieves a page of community threads in the Service, in the given order.
+     *
+     * @param start     The first index to retrieve.
+     * @param limit     The upper limit of threads to retrieve.
+     * @param community The community to search for.
+     * @param order     The ordering key ({@code newer}, {@code older},
+     *                  {@code most_answers}, {@code least_answers}; defaults to
+     *                  trending).
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginated(final int start, final int limit, final Community community,
+            final String order);
+
+    /**
+     * Retrieve the threads by a user in the Service, in the given order.
+     *
+     * @param user  The user to search for.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of threads to retrieve.
+     * @param order The ordering key ({@code newer}, {@code older},
+     *              {@code most_answers}, {@code least_answers}; defaults to
+     *              trending).
+     * @return A list of paginated threads that the user has created.
+     */
+    Pagination<UserThread> findByUserPaginated(final User user, final int start, final int limit,
+            final String order);
+
+    /**
      * Retrieves a page of threads in the Service, ordered by creation date
      * ascending.
      *

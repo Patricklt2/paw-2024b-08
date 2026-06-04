@@ -115,6 +115,19 @@ public interface UserAnswerService {
     void unhideAnswer(final UserAnswer answer);
 
     /**
+     * Get the answers to a thread by a thread in the Service, in the given order.
+     *
+     * @param thread The thread to search answers from.
+     * @param start  The first index to retrieve.
+     * @param limit  The upper limit of answers to retrieve.
+     * @param order  The ordering key ({@code newer}, {@code older},
+     *               {@code least_votes}; defaults to most votes).
+     * @return The Paginated thread if found.
+     */
+    Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int start, final int limit,
+            final String order);
+
+    /**
      * Get the answers to a thread by a thread in the Service, ordered by
      * creation date ascending.
      *

@@ -65,6 +65,18 @@ public interface UserArticleService {
     void unhide(final UserArticle article);
 
     /**
+     * Retrieves a page of community articles in the service, in the given order.
+     *
+     * @param community The community to search for.
+     * @param start     The first index to retrieve.
+     * @param limit     The upper limit of articles to retrieve.
+     * @param order     The ordering key ({@code older}; defaults to newest first).
+     * @return A list of paginated articles in the specified page.
+     */
+    Pagination<UserArticle> getByCommunityPaginated(final Community community, final int start, final int limit,
+            final String order);
+
+    /**
      * Retrieves a page of community articles in the service, ordered by creation
      * date ascending.
      *
