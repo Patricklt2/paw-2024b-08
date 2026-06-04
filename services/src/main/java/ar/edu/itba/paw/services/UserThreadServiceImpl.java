@@ -20,16 +20,18 @@ public class UserThreadServiceImpl implements UserThreadService {
     private final TagService tagService;
     private final ImageService imageService;
     private final CommunityService communityService;
+    private final UserService userService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(UserThreadServiceImpl.class);
 
     public UserThreadServiceImpl(UserThreadDao userThreadDao, TagService tagService, ImageService imageService,
-            CommunityService communityService) {
+            CommunityService communityService, UserService userService) {
         this.userThreadDao = userThreadDao;
 
         this.tagService = tagService;
         this.imageService = imageService;
         this.communityService = communityService;
+        this.userService = userService;
     }
 
     @Override
@@ -178,6 +180,43 @@ public class UserThreadServiceImpl implements UserThreadService {
     public void unhideThread(final UserThread thread) {
         userThreadDao.unhide(thread);
         LOGGER.info("Unhid thread with id {}", thread.getId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThread> list(final int start, final int limit, final String search,
+            final List<String> tags, final String username, final String communityName, final String order) {
+        final List<Tag> t = tagService.getTags(tags);
+
+        if (communityName != null) {
+            final Community community = communityService.findByName(communityName);
+
+            if (community == null) {
+                throw new NotFoundException("Community");
+            }
+
+            return getByCommunityPaginated(start, limit, community, order);
+        } else if (search.isEmpty() && t.isEmpty()) {
+            if (username != null) {
+                final User user = userService.findByUsername(username);
+
+                if (user == null) {
+                    throw new NotFoundException("User");
+                }
+
+                return findByUserPaginated(user, start, limit, order);
+            }
+
+            return getPaginated(start, limit, order);
+        } else if (search.isEmpty()) {
+            return findByTagsPaginatedCreatedAtDesc(t, start, limit);
+        }
+
+        final List<UserThread> results = t.isEmpty()
+                ? searchByText(search, false)
+                : searchByTextAndTags(search, t, false);
+
+        return new Pagination<>(results, 0, results.size() + 1, results.size());
     }
 
     @Override

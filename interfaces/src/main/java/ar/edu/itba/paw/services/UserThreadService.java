@@ -131,6 +131,23 @@ public interface UserThreadService {
     void markCorrect(final UserThread thread, final UserAnswer answer);
 
     /**
+     * Retrieves a page of threads in the Service for a listing request, routing
+     * between community / user / tag / full-text searches as appropriate.
+     *
+     * @param start         The first index to retrieve.
+     * @param limit         The upper limit of threads to retrieve.
+     * @param search        The full-text search query (may be empty).
+     * @param tags          The tag names to filter by (may be empty).
+     * @param username      The author to filter by, or {@code null}.
+     * @param communityName The community to filter by, or {@code null}.
+     * @param order         The ordering key (see {@link #getPaginated}).
+     * @return A list of paginated threads matching the request.
+     * @throws NotFoundException If the requested community or user doesn't exist.
+     */
+    Pagination<UserThread> list(final int start, final int limit, final String search, final List<String> tags,
+            final String username, final String communityName, final String order);
+
+    /**
      * Retrieves a page of threads in the Service, in the given order.
      *
      * @param start The first index to retrieve.

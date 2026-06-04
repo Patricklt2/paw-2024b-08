@@ -24,11 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
-import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
-import ar.edu.itba.paw.services.CommunityService;
-import ar.edu.itba.paw.services.TagService;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
@@ -50,13 +46,7 @@ public class UserThreadsController {
     private UserAnswerService as;
 
     @Autowired
-    private CommunityService cs;
-
-    @Autowired
     private UserService us;
-
-    @Autowired
-    private TagService tas;
 
     @Context
     private UriInfo uriInfo;
@@ -71,39 +61,7 @@ public class UserThreadsController {
             @QueryParam("user") final String username,
             @QueryParam("community") final String communityName,
             @DefaultValue("_") @QueryParam("order") final String order) {
-        final Pagination<UserThread> threads;
-
-        final var tags = tas.getTags(tl);
-
-        if (communityName != null) {
-            final var community = cs.findByName(communityName);
-
-            if (community == null) {
-                throw new NotFoundException("Community");
-            }
-
-            threads = ts.getByCommunityPaginated(page.getStart(), page.getLimit(), community, order);
-        } else if (search.isEmpty() && tags.isEmpty()) {
-            if (username != null) {
-                final var user = us.findByUsername(username);
-
-                if (user == null) {
-                    throw new NotFoundException("User");
-                }
-
-                threads = ts.findByUserPaginated(user, page.getStart(), page.getLimit(), order);
-            } else {
-                threads = ts.getPaginated(page.getStart(), page.getLimit(), order);
-            }
-        } else if (search.isEmpty()) {
-            threads = ts.findByTagsPaginatedCreatedAtDesc(tags, page.getStart(), page.getLimit());
-        } else {
-            final var results = tags.isEmpty()
-                    ? ts.searchByText(search, false)
-                    : ts.searchByTextAndTags(search, tags, false);
-
-            threads = new Pagination<>(results, 0, results.size() + 1, results.size());
-        }
+        final var threads = ts.list(page.getStart(), page.getLimit(), search, tl, username, communityName, order);
 
         return PaginatedResponse.ok(JsonUserThreadDto.page(threads, uriInfo), threads, uriInfo).build();
     }
