@@ -25,6 +25,15 @@ public interface ImageService {
     Image findById(final long id);
 
     /**
+     * Get an image by id in the service, or fail.
+     *
+     * @param id The image's id to search for.
+     * @return The image if found.
+     * @throws NotFoundException If the image doesn't exist.
+     */
+    Image getById(final long id);
+
+    /**
      * Delete an image by id in the service
      *
      * @param id The image's id to delete.

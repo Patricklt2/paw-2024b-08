@@ -64,6 +64,16 @@ public class ImageServiceImpl implements ImageService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Image getById(final long id) {
+        final Image image = findById(id);
+        if (image == null) {
+            throw new NotFoundException("Image");
+        }
+        return image;
+    }
+
+    @Override
     @Transactional
     public void delete(final long id) {
         final Image image = findById(id);

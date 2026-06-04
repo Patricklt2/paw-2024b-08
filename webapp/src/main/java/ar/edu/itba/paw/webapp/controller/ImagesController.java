@@ -24,7 +24,6 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.ImageService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.dto.input.ImageDto;
@@ -45,11 +44,7 @@ public class ImagesController {
             @HeaderParam("If-Modified-Since") final String modified,
             @PathParam("id") final long id,
             @DefaultValue("") @QueryParam("s") final String size) {
-        final Image image = imageService.findById(id);
-
-        if (image == null) {
-            throw new NotFoundException("Image not found");
-        }
+        final Image image = imageService.getById(id);
 
         // Hopefully this fixes the heap overflow
         if (modified != null) {
