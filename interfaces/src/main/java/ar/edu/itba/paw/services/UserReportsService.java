@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
 public interface UserReportsService {
     /**
@@ -335,4 +336,94 @@ public interface UserReportsService {
      * @param report The report to reject.
      */
     void reject(final UserArticleReport report);
+
+    /**
+     * Retrieve a page of thread reports filtered by status in the service.
+     *
+     * @param status The status to filter by ({@code OPEN}, {@code APPROVED},
+     *               {@code REJECTED}; defaults to all). Case-insensitive.
+     * @param start  The first index to retrieve.
+     * @param limit  The upper limit of reports to retrieve.
+     * @return A list of paginated thread reports.
+     */
+    Pagination<UserThreadReport> getThreadReportsPaginated(final String status, final int start, final int limit);
+
+    /**
+     * Retrieve a page of answer reports filtered by status in the service.
+     *
+     * @param status The status to filter by ({@code OPEN}, {@code APPROVED},
+     *               {@code REJECTED}; defaults to all). Case-insensitive.
+     * @param start  The first index to retrieve.
+     * @param limit  The upper limit of reports to retrieve.
+     * @return A list of paginated answer reports.
+     */
+    Pagination<UserAnswerReport> getAnswerReportsPaginated(final String status, final int start, final int limit);
+
+    /**
+     * Retrieve a page of article reports filtered by status in the service.
+     *
+     * @param status The status to filter by ({@code OPEN}, {@code APPROVED},
+     *               {@code REJECTED}; defaults to all). Case-insensitive.
+     * @param start  The first index to retrieve.
+     * @param limit  The upper limit of reports to retrieve.
+     * @return A list of paginated article reports.
+     */
+    Pagination<UserArticleReport> getArticleReportsPaginated(final String status, final int start, final int limit);
+
+    /**
+     * Get a thread report by id in the service, or fail.
+     *
+     * @param id The report's id to search for.
+     * @return The report if found.
+     * @throws NotFoundException If the report doesn't exist.
+     */
+    UserThreadReport getThreadReportByIdOrThrow(final long id);
+
+    /**
+     * Get an answer report by id in the service, or fail.
+     *
+     * @param id The report's id to search for.
+     * @return The report if found.
+     * @throws NotFoundException If the report doesn't exist.
+     */
+    UserAnswerReport getAnswerReportByIdOrThrow(final long id);
+
+    /**
+     * Get an article report by id in the service, or fail.
+     *
+     * @param id The report's id to search for.
+     * @return The report if found.
+     * @throws NotFoundException If the report doesn't exist.
+     */
+    UserArticleReport getArticleReportByIdOrThrow(final long id);
+
+    /**
+     * Change a thread report's status in the service.
+     *
+     * @param report The report to update.
+     * @param status The target status ({@code APPROVED} or {@code REJECTED}).
+     *               Case-insensitive.
+     * @throws IllegalArgumentException If the status isn't approve/reject.
+     */
+    void changeStatus(final UserThreadReport report, final String status);
+
+    /**
+     * Change an answer report's status in the service.
+     *
+     * @param report The report to update.
+     * @param status The target status ({@code APPROVED} or {@code REJECTED}).
+     *               Case-insensitive.
+     * @throws IllegalArgumentException If the status isn't approve/reject.
+     */
+    void changeStatus(final UserAnswerReport report, final String status);
+
+    /**
+     * Change an article report's status in the service.
+     *
+     * @param report The report to update.
+     * @param status The target status ({@code APPROVED} or {@code REJECTED}).
+     *               Case-insensitive.
+     * @throws IllegalArgumentException If the status isn't approve/reject.
+     */
+    void changeStatus(final UserArticleReport report, final String status);
 }
