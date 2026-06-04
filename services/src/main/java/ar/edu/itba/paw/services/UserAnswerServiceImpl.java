@@ -119,6 +119,16 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional(readOnly = true)
+    public UserAnswer getById(final long id) {
+        final UserAnswer answer = findById(id);
+        if (answer == null) {
+            throw new NotFoundException("Answer");
+        }
+        return answer;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public UserAnswer getVisibleById(final long id) {
         return requireVisible(findById(id));
     }

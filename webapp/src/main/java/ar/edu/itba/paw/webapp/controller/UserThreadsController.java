@@ -24,7 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
-import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
@@ -111,13 +110,7 @@ public class UserThreadsController {
         final var thread = ts.getById(id);
 
         if (form.getCorrect() != null) {
-            final var answer = as.findById(form.getCorrect());
-
-            if (answer == null) {
-                throw new NotFoundException("Answer");
-            }
-
-            ts.markCorrect(thread, answer);
+            ts.markCorrect(thread, as.getById(form.getCorrect()));
         }
 
         if (form.getClosed() != null) {

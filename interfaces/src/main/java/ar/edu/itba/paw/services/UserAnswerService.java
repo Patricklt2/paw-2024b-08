@@ -72,6 +72,15 @@ public interface UserAnswerService {
     UserAnswer findById(final long id);
 
     /**
+     * Get a UserAnswer by id in the service, or fail.
+     *
+     * @param id The answer's id to search for.
+     * @return The answer if found.
+     * @throws NotFoundException If the answer doesn't exist.
+     */
+    UserAnswer getById(final long id);
+
+    /**
      * Get a visible UserAnswer by id in the service, or fail.
      *
      * @param id The answer's id to search for.
