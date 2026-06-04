@@ -19,6 +19,10 @@ import javax.ws.rs.core.Request;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
+import ar.edu.itba.paw.models.Languages;
+import ar.edu.itba.paw.webapp.Globals;
+import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
+import ar.edu.itba.paw.webapp.dto.input.ValidationDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -120,27 +124,6 @@ public class UsersController {
                             @BeanParam @Valid UserSettingsDto form) {
         final var user = us.getByUsername(username);
 
-        if (form.getLanguage() != null) {
-            us.setPreferredLanguage(user, form.getLanguage());
-        }
-
-        final var image_api_path = uriInfo.getBaseUriBuilder().path("images").build().toString();
-        if (form.getImage() != null && form.getImage().startsWith(image_api_path)) {
-            us.setUserPicture(user, Long.parseLong(form.getImage().substring(image_api_path.length() + 1)));
-        }
-
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{username}")
-    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("(#form.admin != null or #form.blocked != null) ? hasAuthority(#form.admin != null ? 'ROOT_ADMIN' : 'ADMIN') : #username == authentication.principal.user.username")
-    public Response updateRoles(
-            @PathParam("username") String username,
-            @BeanParam @Valid final RoleDto form) {
-        final var user = us.getByUsername(username);
-
         if (form.getAdmin() != null) {
             us.setAdmin(user, form.getAdmin());
         }
@@ -153,7 +136,6 @@ public class UsersController {
             us.setPreferredLanguage(user, form.getLanguage());
         }
 
-        // TODO: ...
         final var image_api_path = uriInfo.getBaseUriBuilder().path("images").build().toString();
         if (form.getImage() != null && form.getImage().startsWith(image_api_path)) {
             us.setUserPicture(user, Long.parseLong(form.getImage().substring(image_api_path.length() + 1)));
