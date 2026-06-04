@@ -53,6 +53,9 @@ public class UserServiceImplTest {
     @Mock
     private ImageService imageServiceMock;
 
+    @Mock
+    private CommunityService communityServiceMock;
+
     @Test
     public void testCreate() {
         Mockito.when(encoderMock.encode(Mockito.eq(PASSWORD))).thenReturn(HASHED);
