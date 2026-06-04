@@ -98,6 +98,15 @@ public interface UserThreadService {
     void openThread(final UserThread thread);
 
     /**
+     * Set whether a thread is closed in the service. No-op if the thread is already
+     * in the target state.
+     *
+     * @param thread The thread to update.
+     * @param closed Whether the thread should be closed.
+     */
+    void setClosed(final UserThread thread, final boolean closed);
+
+    /**
      * Hide a thread in the service.
      *
      * @param thread The thread to be hidden.

@@ -72,6 +72,16 @@ public interface UserAnswerService {
     void removeVote(final User user, final UserAnswer answer);
 
     /**
+     * Set whether a user has upvoted an answer in the service. No-op if the user is
+     * already in the target state.
+     *
+     * @param user     User whose vote is being set.
+     * @param answer   Answer to set the vote on.
+     * @param upvoted  Whether the user should have the answer upvoted.
+     */
+    void setUpvoted(final User user, final UserAnswer answer, final boolean upvoted);
+
+    /**
      * Get the existence of a user's answer to a thread exists in the Service.
      *
      * @param thread The thread to check.

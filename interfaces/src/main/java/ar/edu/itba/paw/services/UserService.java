@@ -66,6 +66,26 @@ public interface UserService {
     void unblockUser(User user);
 
     /**
+     * Set whether a user is an admin in the service. No-op if the user is already
+     * in the target state.
+     *
+     * @param user  The user to update.
+     * @param admin Whether the user should be an admin.
+     * @throws NotFoundException If the user doesn't exist.
+     */
+    void setAdmin(User user, boolean admin);
+
+    /**
+     * Set whether a user is blocked in the service. No-op if the user is already
+     * in the target state.
+     *
+     * @param user    The user to update.
+     * @param blocked Whether the user should be blocked.
+     * @throws NotFoundException If the user doesn't exist.
+     */
+    void setBlocked(User user, boolean blocked);
+
+    /**
      * Retrieve a user by its ID in the service
      *
      * @param id The ID to search for.
@@ -190,6 +210,24 @@ public interface UserService {
      * @param community The community to be assigned to the user.
      */
     void unfollowCommunity(final User user, final Community community);
+
+    /**
+     * Subscribe a user to a community in the service. No-op if the user is already
+     * subscribed.
+     *
+     * @param user      The user to subscribe.
+     * @param community The community to subscribe to.
+     */
+    void subscribe(final User user, final Community community);
+
+    /**
+     * Unsubscribe a user from a community in the service. No-op if the user is not
+     * subscribed.
+     *
+     * @param user      The user to unsubscribe.
+     * @param community The community to unsubscribe from.
+     */
+    void unsubscribe(final User user, final Community community);
 
     /**
      * Get all the users in a community in the Service.
