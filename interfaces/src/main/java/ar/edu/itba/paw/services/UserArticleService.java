@@ -77,6 +77,21 @@ public interface UserArticleService {
             final String order);
 
     /**
+     * Retrieves a page of community articles in the service, resolving the
+     * community by name, in the given order.
+     *
+     * @param communityName The name of the community to search for.
+     * @param start         The first index to retrieve.
+     * @param limit         The upper limit of articles to retrieve.
+     * @param order         The ordering key ({@code older}; defaults to newest
+     *                      first).
+     * @return A list of paginated articles in the specified page.
+     * @throws NotFoundException If the community doesn't exist.
+     */
+    Pagination<UserArticle> getByCommunityNamePaginated(final String communityName, final int start, final int limit,
+            final String order);
+
+    /**
      * Retrieves a page of community articles in the service, ordered by creation
      * date ascending.
      *
