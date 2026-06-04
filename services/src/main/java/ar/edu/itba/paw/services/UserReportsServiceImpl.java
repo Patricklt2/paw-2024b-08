@@ -461,4 +461,34 @@ public class UserReportsServiceImpl implements UserReportsService {
             default -> throw new IllegalArgumentException("Invalid status");
         }
     }
+
+    @Override
+    @Transactional
+    public UserThreadReport reportThreadById(final User user, final long threadId, final String reason) {
+        final UserThread thread = userThreadService.findById(threadId);
+        if (thread == null) {
+            throw new NotFoundException("Thread");
+        }
+        return reportUserThread(user, thread, reason);
+    }
+
+    @Override
+    @Transactional
+    public UserAnswerReport reportAnswerById(final User user, final long answerId, final String reason) {
+        final UserAnswer answer = userAnswerService.findById(answerId);
+        if (answer == null) {
+            throw new NotFoundException("Answer");
+        }
+        return reportUserAnswer(user, answer, reason);
+    }
+
+    @Override
+    @Transactional
+    public UserArticleReport reportArticleById(final User user, final long articleId, final String reason) {
+        final UserArticle article = userArticleService.find(articleId);
+        if (article == null) {
+            throw new NotFoundException("Article");
+        }
+        return report(user, article, reason);
+    }
 }
