@@ -2,6 +2,13 @@
 	import { renderKeyOnLanguage } from '$lib/modules/i18n.svelte';
 
 	import '../app.css';
+	import { afterNavigate } from '$app/navigation';
+
+	afterNavigate(({ type }) => {
+		if (type === 'popstate') {
+			window.scrollTo(0, 0);
+		}
+	});
 
 	let { children } = $props();
 </script>
@@ -9,3 +16,20 @@
 {#key renderKeyOnLanguage()}
 	{@render children()}
 {/key}
+
+<style>
+    :global(html) {
+        color-scheme: light dark; 
+    }
+
+    :global(body) {
+        background-color: #f5f5f5;
+        margin: 0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :global(body) {
+            background-color: #0f172a;
+        }
+    }
+</style>

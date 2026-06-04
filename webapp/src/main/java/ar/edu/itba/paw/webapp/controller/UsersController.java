@@ -24,18 +24,12 @@ import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
-import ar.edu.itba.paw.models.Languages;
-import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserService;
-import ar.edu.itba.paw.webapp.Globals;
-import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
-import ar.edu.itba.paw.webapp.dto.input.RoleDto;
 import ar.edu.itba.paw.webapp.dto.input.UserDto;
 import ar.edu.itba.paw.webapp.dto.input.UserSettingsDto;
-import ar.edu.itba.paw.webapp.dto.input.ValidationDto;
 import ar.edu.itba.paw.webapp.dto.output.JsonUserDto;
 
 @Component
@@ -81,15 +75,14 @@ public class UsersController {
     @Produces(JsonUserDto.TYPE)
     public Response get(
             @Context Request req,
-            @PathParam("username") String username,
-            @QueryParam("b") final String bust) {
+            @PathParam("username") String username) {
         final var user = us.getByUsername(username);
 
         final var tag = new EntityTag(user.tag());
         final var res = req.evaluatePreconditions(tag);
 
         return (res != null ? res : Response.ok(new JsonUserDto(user, uriInfo)))
-                .cacheControl(bust == null ? new Cache().hour() : null)
+                .cacheControl(new Cache().hour())
                 .tag(tag)
                 .build();
     }
@@ -120,15 +113,12 @@ public class UsersController {
     }
 
     @PATCH
-    @Path("/")
+    @Path("/{username}")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Response update(@BeanParam @Valid UserSettingsDto form) {
-        final var user = us.getCurrentUser();
-
-        // Inevitable check here
-        if (user == null) {
-            throw new NotFoundException("User");
-        }
+    @PreAuthorize("(#form.admin != null or #form.blocked != null) ? hasAuthority(#form.admin != null ? 'ROOT_ADMIN' : 'ADMIN') : #username == authentication.principal.user.username")
+    public Response update(@PathParam("username") final String username,
+                            @BeanParam @Valid UserSettingsDto form) {
+        final var user = us.getByUsername(username);
 
         if (form.getLanguage() != null) {
             us.setPreferredLanguage(user, form.getLanguage());
@@ -145,6 +135,7 @@ public class UsersController {
     @PATCH
     @Path("/{username}")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("(#form.admin != null or #form.blocked != null) ? hasAuthority(#form.admin != null ? 'ROOT_ADMIN' : 'ADMIN') : #username == authentication.principal.user.username")
     public Response updateRoles(
             @PathParam("username") String username,
             @BeanParam @Valid final RoleDto form) {
@@ -156,6 +147,16 @@ public class UsersController {
 
         if (form.getBlocked() != null) {
             us.setBlocked(user, form.getBlocked());
+        }
+
+        if (form.getLanguage() != null) {
+            us.setPreferredLanguage(user, form.getLanguage());
+        }
+
+        // TODO: ...
+        final var image_api_path = uriInfo.getBaseUriBuilder().path("images").build().toString();
+        if (form.getImage() != null && form.getImage().startsWith(image_api_path)) {
+            us.setUserPicture(user, Long.parseLong(form.getImage().substring(image_api_path.length() + 1)));
         }
 
         return Response.noContent().build();

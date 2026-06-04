@@ -9,6 +9,7 @@ export const load = (async ({ params, fetch }) => {
 		const article = await request<Article>(
 			`/api/articles/${params.id}`,
 			{ type: 'article' },
+			undefined,
 			fetch
 		);
 

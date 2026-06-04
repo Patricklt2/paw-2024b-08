@@ -83,6 +83,7 @@
 	],
 
 	"profile_title": "Mi perfil",
+	"profile_title_alt": "Perfil de ",
 	"profile_content": "Contenido",
 	"profile_info": "Información",
 	"profile_email": "Email",
@@ -137,11 +138,29 @@
 	"blocked_articles": "Articulos Bloqueados",
 	"blocked_answers": "Respuestas Bloqueadas",
 
+	"create_answer_title": "Crear Respuesta",
+	"create_answer_content": "Tu Respuesta",
+
+	"create_community_title": "Crear Comunidad",
 	"create_title": "Título",
 	"create_community_name": "Nombre de comunidad",
 	"create_description": "Descripción",
 	"create_image": "Foto",
 	"create_button": "Crear",
+
+	"create_thread_title": "Crear Pregunta",
+	
+	"create_tags": "Etiquetas",
+	"create_content": "Contenido",
+
+	"create_article": "Crear Artículo",
+	
+	"select_english": "English",
+	"select_spanish": "Español",
+
+	"options_close_thread": "Cerrar Pregunta",
+
+	"upload_image": "Click para subir imagen...",
 
 	"languages": [
 		{
@@ -168,6 +187,18 @@
 	"report_title": "Crear Reporte",
 	"report_label": "Descripción",
 	"report_placeholder": "Motivo del reporte...",
+
+	"report_status": "Estado del reporte:",
+	"report_accept_status": "Reporte Aceptado",
+	"report_reject_status": "Reporte Rechazado",
+	"report_block_status": "Reporte Aceptado & Usuario Bloqueado",
+
+	"so_blocked_title": "Fuiste bloqueado",
+	"so_blocked_message": "Parece que un administrador restringió tu acceso a algunas funciones",
+	"so_apology": "Lamentamos las molestias",
+	"so_apology_2": "Si crees que esto fue un error, por favor contáctanos",
+
+	"community_in_thread_prefix": "c/",
 
 	"tags": [
 		{

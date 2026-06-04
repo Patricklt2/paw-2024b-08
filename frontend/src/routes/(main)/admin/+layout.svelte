@@ -11,8 +11,8 @@
 	let currentPath = $derived(page.url.pathname.split('/admin')[1]);
 </script>
 
-<div class="flex size-full flex-col pt-4 pr-4 pl-4">
-	<h1 class="text-3xl font-bold">{m.admin_title()}</h1>
+<div class="flex size-full flex-col pt-4 pr-4 pl-4 dark:text-gray-200">
+	<h1 class="text-3xl font-bold dark:text-gray-100">{m.admin_title()}</h1>
 	<div class="admin-panel grid size-full items-center justify-center gap-x-16">
 		<div class="admin-panel grid size-full gap-x-6">
 			<div
@@ -29,18 +29,18 @@
 				</a>
 				<a
 					href="{base}/admin/reports/threads"
-					class={currentPath.split('/')[0] === 'reports' ? 'selected' : 'not-selected'}
+					class={(currentPath === '/reports/threads' || currentPath === '/reports/answers' || currentPath === '/reports/articles') ? 'selected' : 'not-selected'}
 				>
 					{m.admin_reports()}
 				</a>
 				<a
 					href="{base}/admin/blocked/threads"
-					class={currentPath.split('/')[0] === 'blocked' ? 'selected' : 'not-selected'}
+					class={(currentPath === '/blocked/threads' || currentPath === '/blocked/answers' || currentPath === '/blocked/articles') ? 'selected' : 'not-selected'}
 				>
 					{m.admin_blocked_TAA()}
 				</a>
 			</div>
-			<hr class="h-full w-px border-0 bg-neutral-300" />
+			<hr class="separator h-full w-px border-0 bg-neutral-300" />
 		</div>
 		<div class="size-full py-10">
 			{@render children()}
@@ -69,4 +69,23 @@
 	.not-selected:hover {
 		background-color: #e0e0e0;
 	}
+
+	@media (prefers-color-scheme: dark) {
+        .selected {
+            background-color: #0ea5e9; /* sky-500 */
+        }
+
+        .not-selected {
+            color: #9ca3af; /* gray-400 */
+        }
+
+        .not-selected:hover {
+            background-color: #334155; /* slate-700 */
+            color: #f3f4f6; /* gray-100 */
+        }
+
+        .separator {
+            background-color: #475569 !important; /* slate-600 */
+        }
+    }
 </style>

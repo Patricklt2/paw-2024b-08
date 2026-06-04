@@ -2,24 +2,34 @@ import type { Paginated, ResourceLink, Resources, Roles, Session, User } from '$
 
 import { resolve } from '$app/paths';
 import { browser } from '$app/environment';
+import { refreshAll } from '$app/navigation';
 import { PUBLIC_API_ORIGIN } from '$env/static/public';
 import { SvelteDate, SvelteURL } from 'svelte/reactivity';
 
 import LinkHeader from 'http-link-header';
 import { jwtDecode } from 'jwt-decode';
 
-let tokens = $state({
+let account = $state({
 	session: browser ? (localStorage.session as string) : null,
-	refresh: browser ? (localStorage.refresh as string) : null
+	refresh: browser ? (localStorage.refresh as string) : null,
+	link: browser ? (localStorage.user_link as ResourceLink<'users'>) : null
 });
 
-let username = $state(browser ? (localStorage.username as string) : null);
+const token_data = $derived(
+	account.session ? jwtDecode<{ roles?: Roles[] }>(account.session) : null
+);
 
 let expiration = $state(null) as Date | null;
 
 export class ApiError extends Error {
-	constructor(readonly status: number) {
-		super(`API request failed with status ${status}`);
+	constructor(
+		readonly response: Response,
+		/**
+		 * @deprecated Prefer reading from the response object directly
+		 */
+		readonly status: number
+	) {
+		super(`API request failed with status ${response.status}`);
 	}
 }
 
@@ -91,7 +101,7 @@ export async function send(path: string | URL, options?: RequestInit, fetch = wi
 
 	if (!response.ok) {
 		console.error(response);
-		throw new ApiError(response.status);
+		throw new ApiError(response, response.status);
 	}
 
 	return response;
@@ -110,9 +120,7 @@ export async function send(path: string | URL, options?: RequestInit, fetch = wi
  * @throws An {@link ApiError} if the request fails
  */
 send.auth = async function (path: string | URL, options?: RequestInit, fetch = window.fetch) {
-	if (!expiration || expiration < new Date()) {
-		await login(undefined, fetch);
-	}
+	await refresh_if_expired(fetch);
 
 	return send(
 		path,
@@ -120,7 +128,7 @@ send.auth = async function (path: string | URL, options?: RequestInit, fetch = w
 			...options,
 			headers: {
 				...options?.headers,
-				Authorization: `Bearer ${tokens.session}`
+				Authorization: `Bearer ${account.session}`
 			}
 		},
 		fetch
@@ -153,55 +161,63 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 
 		email = e;
 		pass = p;
+	} else if (!account.session || !account.refresh) {
+		throw new ReferenceError('Missing both form and tokens');
 	} else console.warn('Refreshing');
 
-	let data: Session;
+	let res: Response;
 	try {
 		// IMPORTANT! Never use send.auth here, as it will cause an infinite loop on revalidation
-		const res = await send(
-			'/api/threads/?limit=1',
+		res = await send(
+			'/api/threads?limit=1',
 			{
-				method: 'GET',
+				method: 'HEAD',
+				cache: 'no-cache', // Prevent cache hits
+				credentials: import.meta.env.DEV ? 'include' : undefined, // Allow logins via CORS on dev
 				headers: {
 					Authorization: form
 						? 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(`${email}:${pass}`)))
-						: `Bearer ${tokens.session}`,
-					'X-Refresh-Token': form ? '' : `Bearer ${tokens.refresh}`
+						: `Bearer ${account.session}`,
+					'X-Refresh-Token': form ? '' : `Bearer ${account.refresh}`
 				}
 			},
 			fetch
 		);
-
-		data = getSession(res);
 	} catch (error) {
-		if (error instanceof ApiError && error.status === 401) {
-			await logout();
+		if (!(error instanceof ApiError) || error.response.status !== 401) {
+			throw error;
 		}
 
-		throw error;
+		try {
+			// If login headers were provided anyways, use them.
+			// Most probably this was caused by a blocked user login.
+			getSession(error.response);
+			res = error.response;
+		} catch {
+			await logout();
+			throw error;
+		}
 	}
 
-	if (form) {
-		username = email.split('@')[0];
-		localStorage.username = username;
-	}
-
-	setSession(data);
+	// user_link is null on first login, this is the best we can do with the current info
+	setSession(getSession(res));
 }
 
 /**
  * Disable authorized requests to the API
  */
 export async function logout() {
-	tokens.session = null;
-	tokens.refresh = null;
-	username = null;
+	account.link = null;
+	account.session = null;
+	account.refresh = null;
 	expiration = null;
 
 	if (browser) {
+		localStorage.removeItem('user_link');
 		localStorage.removeItem('session');
 		localStorage.removeItem('refresh');
-		localStorage.removeItem('username');
+
+		await refreshAll();
 	}
 }
 
@@ -213,7 +229,7 @@ export async function logout() {
  * @returns The response and location of the created user
  * @throws An {@link ApiError} if the request fails
  */
-export async function register<R>(body: FormData, fetch = window.fetch) {
+export async function register(body: FormData, fetch = window.fetch) {
 	const response = await send(
 		'/api/users',
 		{
@@ -226,24 +242,27 @@ export async function register<R>(body: FormData, fetch = window.fetch) {
 		fetch
 	);
 
-	return [await response.json(), response.headers.get('Location')!] as [R, ResourceLink];
+	return [await response.json(), response.headers.get('Location')] as [User, ResourceLink<'users'>];
 }
 
 export async function verify(user: string, token: string, fetch = window.fetch) {
-	const body = new FormData();
-	body.append('token', token);
-
 	const response = await send(
-		`/api/users/${user}`,
+		// Don't use user_link here, always read from the url params
+		// Ensures data consistency and prevents edge case scenarios
+		'/api/threads?limit=1',
 		{
-			method: 'POST',
-			body
+			method: 'HEAD',
+			cache: 'no-cache', // Prevent cache hits
+			credentials: import.meta.env.DEV ? 'include' : undefined, // Allow logins via CORS on dev
+			headers: {
+				// https://datatracker.ietf.org/doc/html/rfc9577
+				Authorization: `PrivateToken ${token}`,
+				'X-Username': user
+			}
 		},
 		fetch
 	);
 
-	username = user;
-	localStorage.username = username;
 	setSession(getSession(response));
 }
 
@@ -259,19 +278,35 @@ export function getSession(response: Response): Session {
 		throw new TypeError('Missing session token');
 	}
 
-	const refresh = response.headers.get('X-Refresh-Token') ?? tokens.refresh;
+	const refresh = response.headers.get('X-Refresh-Token') ?? account.refresh;
 	if (!refresh) {
 		throw new TypeError('Missing refresh token');
 	}
 
-	return { session, refresh };
+	const link = response.headers.get('X-User-Link') as ResourceLink<'users'> | null;
+	if (!link) {
+		throw new TypeError('Missing refresh token');
+	}
+
+	return { session, refresh, link };
 }
 
+/**
+ * Sets a user's session
+ *
+ * @param data The session data
+ * @param link The user's resource link
+ */
 export function setSession(data: Session) {
-	tokens = data;
-	localStorage.session = tokens.session;
-	localStorage.refresh = tokens.refresh;
+	account = data;
+
 	expiration = new SvelteDate(new SvelteDate().getTime() + 2 * 60 * 1000);
+
+	if (browser) {
+		localStorage.user_link = account.link;
+		localStorage.session = account.session;
+		localStorage.refresh = account.refresh;
+	}
 }
 
 /**
@@ -312,6 +347,7 @@ async function parsed(response: Awaited<ReturnType<typeof send>>) {
  * @param content The content type of the resource to create, null for a hanging promise
  * @param content.type The content type of the resource
  * @param content.subtype The content subtype of the resource, defaults to 'item'
+ * @param options The fetch options
  * @param fetch The fetch function to use
  * @returns The resource from the API
  * @throws TypeError if the content type is invalid
@@ -324,6 +360,7 @@ export async function request<Resource = unknown>(
 		type: keyof typeof ContentTypes;
 		subtype?: keyof (typeof ContentTypes)[keyof typeof ContentTypes];
 	} | null = null,
+	options?: RequestInit,
 	fetch = window.fetch
 ) {
 	if (path === null) return new Promise<Resource>(() => {});
@@ -337,7 +374,12 @@ export async function request<Resource = unknown>(
 		throw new TypeError(`Invalid content type: ${content?.type} ${content?.subtype ?? 'item'}`);
 	}
 
-	const response = await send(path, { headers: { Accept } }, fetch);
+	const response = await send(
+		path,
+		{ ...options, headers: { ...options?.headers, Accept } },
+		fetch
+	);
+
 	return parsed(response) as Promise<Resource>;
 }
 
@@ -354,6 +396,7 @@ export async function request<Resource = unknown>(
  * @param content The content type of the resource to create, null for a hanging promise
  * @param content.type The content type of the resource
  * @param content.subtype The content subtype of the resource, defaults to 'item'
+ * @param options The fetch options
  * @param fetch The fetch function to use
  * @returns The resource from the API
  * @throws TypeError if the content type is invalid
@@ -366,6 +409,7 @@ request.auth = async function <Resource = unknown>(
 		type: keyof typeof ContentTypes;
 		subtype?: keyof (typeof ContentTypes)[keyof typeof ContentTypes];
 	} | null = null,
+	options?: RequestInit,
 	fetch = window.fetch
 ) {
 	if (path === null) return new Promise<Resource>(() => {});
@@ -379,7 +423,12 @@ request.auth = async function <Resource = unknown>(
 		throw new TypeError(`Invalid content type: ${content?.type} ${content?.subtype ?? 'item'}`);
 	}
 
-	const response = await send.auth(path, { headers: { Accept } }, fetch);
+	const response = await send.auth(
+		path,
+		{ ...options, headers: { ...options?.headers, Accept } },
+		fetch
+	);
+
 	return parsed(response) as Promise<Resource>;
 };
 
@@ -407,6 +456,7 @@ export async function create<R>(
 	}
 
 	const response = await send.auth(
+		// As we aren't using HATEOAS, we don't know the creations urls "dynamically"
 		`/api/${resource}`,
 		{
 			method: 'POST',
@@ -491,15 +541,17 @@ export async function del(resource: ResourceLink | URL, fetch = window.fetch) {
 }
 
 /**
- * Check if a resource is available for the current user
+ * Check if a resource is available for the current user (HEAD with Authorization)
  *
- * @param resource The path to the resource to check
+ * @param resource The path to the resource to check, null for a hanging promise
  * @param fetch The fetch function to use
  * @returns True if the resource exists for the current user, false otherwise
  */
-export async function exists(resource: ResourceLink | URL, fetch = window.fetch) {
+export async function exists(resource: ResourceLink | URL | null, fetch = window.fetch) {
+	if (resource === null) return new Promise<boolean>(() => {});
+
 	try {
-		await send.auth(resource, undefined, fetch);
+		await send.auth(resource, { method: 'HEAD' }, fetch);
 		return true;
 	} catch (e) {
 		if (e instanceof ApiError && e.status === 404) return false;
@@ -508,35 +560,46 @@ export async function exists(resource: ResourceLink | URL, fetch = window.fetch)
 }
 
 /**
- * Retrieve the current user data, or null if not logged in
+ * Get the current user data, or null if not logged in.
+ * If revalidate, the resource is force-fetched with cache busting.
  *
+ * @param revalidate Wether to force a resource update
  * @param fetch The fetch function to use
  * @returns The current user data
  * @throws TypeError if the path is not a valid URL
  * @throws TypeError if the token is not a valid JWT
  * @throws An {@link ApiError} if the request fails
  */
-export async function current_user(fetch = window.fetch) {
-	if (!username || !tokens.session) return null;
+export async function current_user(revalidate = false, fetch = window.fetch) {
+	if (!is_logged()) return null;
+	await refresh_if_expired(fetch);
 
-	const user = await request<User>(`/api/users/${username}?b=1`, { type: 'user' }, fetch);
-	const { roles } = jwtDecode<{ roles?: Roles[] }>(tokens.session);
+	// Avoid using request.auth, so blocked users can still log in
+	const user = await request<User>(
+		account.link,
+		{ type: 'user' },
+		{ cache: revalidate ? 'no-cache' : undefined },
+		fetch
+	);
 
-	if (!roles) {
-		throw new TypeError('Token does not contain roles');
+	if (!token_data?.roles) {
+		throw new TypeError('Token does not contain roles, invalid state');
 	}
 
 	return {
 		...user,
-		roles
+		roles: token_data.roles
 	};
 }
 
-/**
- * Get the currently logged in username
- *
- * @returns The current username
- */
-export function current_username() {
-	return username;
+export function is_logged(): boolean {
+	// Check all the account details are not null
+	const values = Object.values(account);
+	return values.length === 3 && values.every((e) => !!e);
+}
+
+function refresh_if_expired(fetch = window.fetch) {
+	if (!expiration || expiration < new Date()) {
+		return login(undefined, fetch);
+	}
 }

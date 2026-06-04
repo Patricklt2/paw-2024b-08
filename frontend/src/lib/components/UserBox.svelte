@@ -21,7 +21,7 @@
 </script>
 
 <div
-	class="flex size-full items-center {position === 'left' ? 'justify-end' : 'justify-start'} gap-4"
+	class="flex size-full items-center {position === 'left' ? 'justify-end' : 'justify-start'} gap-4 dark:text-gray-200"
 	data-testid="user-skeleton"
 >
 	{#if !user}
@@ -121,24 +121,35 @@
 {#snippet title(username?: string, href_or_css?: string, subtitle?: string)}
 	{#if username}
 		<div class="flex flex-col {position === 'left' ? 'items-end' : 'items-start'} justify-center">
-			<div class="flex items-center">
+			<div class="flex items-center gap-0.5">
 				<a href={href_or_css} class="font-bold">
 					{username}
 				</a>
+				{#if user?.admin}
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4 text-amber-500">
+                        <path fill-rule="evenodd" d="M12.516 2.17a.75.75 0 0 0-1.032 0 11.209 11.209 0 0 1-7.877 3.08.75.75 0 0 0-.722.515A12.74 12.74 0 0 0 2.25 9.75c0 5.942 4.064 10.933 9.568 12.318a.75.75 0 0 0 .364 0c5.504-1.385 9.568-6.376 9.568-12.318 0-1.35-.26-2.65-.735-3.86a.75.75 0 0 0-.722-.515 11.209 11.209 0 0 1-7.877-3.08ZM7.28 9.04a.75.75 0 0 0-1.06 1.06l3 3a.75.75 0 0 0 1.06 0l5.5-5.5a.75.75 0 0 0-1.06-1.06l-4.97 4.97-2.47-2.47Z" clip-rule="evenodd" />
+                    </svg>
+                {/if}
+
+                {#if user?.blocked}
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4 text-red-500">
+                        <path fill-rule="evenodd" d="M12 1.5a5.25 5.25 0 0 0-5.25 5.25v3a3 3 0 0 0-3 3v6.75a3 3 0 0 0 3 3h10.5a3 3 0 0 0 3-3v-6.75a3 3 0 0 0-3-3v-3c0-2.9-2.35-5.25-5.25-5.25Zm3.75 8.25v-3a3.75 3.75 0 1 0-7.5 0v3h7.5Z" clip-rule="evenodd" />
+                    </svg>
+                {/if}
 				{#if community}
-					<a href="{base}/community/{community.name}" class="text-sm text-blue-400 underline">
+					<a href="{base}/community/{community.name}" class="text-sm text-blue-600 underline dark:text-blue-400">
 						@{community.name}
 					</a>
 				{/if}
 			</div>
 			{#if subtitle}
-				<span>
+				<span class="text-sm text-slate-600 dark:text-slate-400">
 					{subtitle}
 				</span>
 			{/if}
 		</div>
 	{:else}
-		<div class="flex size-full w-24 flex-col items-end justify-center text-neutral-400">
+		<div class="flex size-full w-24 flex-col items-end justify-center text-neutral-400 dark:text-neutral-500">
 			<div class="h-3 w-full {href_or_css}"></div>
 			{#if subtitle}
 				<span>

@@ -47,6 +47,11 @@ public class UserThreadServiceImpl implements UserThreadService {
         if (community != null && !community.isBlank()) {
             LOGGER.debug("Validating community for thread");
             c = communityService.findByName(community);
+
+            if (c == null || c.isClosed()) {
+                LOGGER.warn("Community not found");
+                throw new NotFoundException("Community", null);
+            }
         }
 
         if (t.size() != tags.size()) {

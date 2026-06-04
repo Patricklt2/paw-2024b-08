@@ -20,89 +20,89 @@
 		})
 	);
 
+	let actionTaken = $state<'accepted' | 'blocked' | 'rejected' | null>(null);
+
 	async function handleAccept(report: API.Report) {
 		const status = new FormData();
-		status.append('status', 'approved');
+		status.set('status', 'approved');
 
 		try {
-			await Promise.all([
-				patch(`/api/reports/${report.type}/${report.id}`, status),
-				del(`/api/${report.type}/${(await resourceData).id}`)
-			]);
-
-			return {};
+			await Promise.all([patch(report.links.self, status), del(report.links.resource)]);
+			actionTaken = 'accepted';
 		} catch (e) {
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
 			}
+
 			return fail(500, { status: 500 });
 		}
 	}
 
 	async function handleAcceptAndBlock(report: API.Report) {
 		const status = new FormData();
-		status.append('status', 'approved');
+		status.set('status', 'approved');
 
 		const role = new FormData();
-		role.append('role', 'block');
+		role.append('blocked', 'true');
 
 		try {
 			await Promise.all([
-				patch(`/api/reports/${report.type}/${report.id}`, status),
-				del(`/api/${report.type}/${(await resourceData).id}`),
+				patch(report.links.self, status),
+				del(report.links.resource),
 				patch((await resourceData).links.user, role)
 			]);
-
-			return {};
+			actionTaken = 'blocked';
 		} catch (e) {
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
 			}
+
 			return fail(500, { status: 500 });
 		}
 	}
 
 	async function handleReject(report: API.Report) {
 		const status = new FormData();
-		status.append('status', 'rejected');
+		status.set('status', 'rejected');
 
 		try {
-			await patch(`/api/reports/${report.type}/${report.id}`, status);
-			return {};
+			await patch(report.links.self, status);
+			actionTaken = 'rejected';
 		} catch (e) {
 			if (e instanceof ApiError) {
 				return fail(e.status, { status: e.status });
 			}
+
 			return fail(500, { status: 500 });
 		}
 	}
 </script>
 
-<div class="justify-top flex size-full flex-col gap-y-2 pl-4">
+<div class="justify-top flex size-full flex-col gap-y-2 pl-4 dark:text-gray-200">
 	{#if !report}
 		<h1 data-testid="loading-test">{m.loading()}</h1>
 	{:else}
 		{#await Promise.all([userData, resourceData])}
 			<h1>{m.loading()}</h1>
 		{:then [userData, resourceData]}
-			<hr class="h-0.5 w-[90%] border-0 bg-gray-300" />
+			<hr class="h-0.5 w-[90%] border-0 bg-gray-300 dark:bg-gray-700" />
 			<div class=":*text-md flex gap-x-1">
 				{#if report.type === 'threads'}
 					<a
 						href="{base}/thread/{(resourceData as API.Thread)?.id}"
-						class="cursor-pointer font-bold text-blue-700">{m.reports_report_title()}:</a
+						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400">{m.reports_report_title()}:</a
 					>
 					<h1>{(resourceData as API.Thread)?.title}</h1>
 				{:else if report.type === 'answers'}
 					<a
 						href="{base}/answer/{(resourceData as API.Answer)?.id}"
-						class="cursor-pointer font-bold text-blue-700">{m.reports_report_answer()}:</a
+						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400">{m.reports_report_answer()}:</a
 					>
 					<h1>{(resourceData as API.Answer)?.body}</h1>
 				{:else if report.type === 'articles'}
 					<a
 						href="{base}/article/{(resourceData as API.Article)?.id}"
-						class="cursor-pointer font-bold text-blue-700">{m.reports_report_title()}:</a
+						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400">{m.reports_report_title()}:</a
 					>
 					<h1>{(resourceData as API.Article)?.title}</h1>
 				{/if}
@@ -110,34 +110,49 @@
 			<div class=":*text-md flex gap-x-1">
 				<a
 					href="{base}/user/{(userData as API.User)?.username}"
-					class="cursor-pointer font-bold text-blue-700">{m.reports_report_user()}:</a
+					class="cursor-pointer font-bold text-blue-700 dark:text-blue-400">{m.reports_report_user()}:</a
 				>
 				<h1>{(userData as API.User)?.username}</h1>
 			</div>
 
 			<div class=":*text-md flex gap-x-1">
-				<h1 class="font-bold text-blue-700">{m.reports_report_reason()}:</h1>
+				<h1 class="font-bold text-blue-700 dark:text-blue-400">{m.reports_report_reason()}:</h1>
 				<h1>{report.body}</h1>
 			</div>
-			<div
-				class="button-grid grid h-fit w-fit gap-x-3 *:h-fit *:w-fit *:cursor-pointer *:rounded-md *:px-12 *:py-0.5 *:text-sm *:text-white *:transition-colors"
-			>
-				<button
-					onclick={() => handleAccept(report)}
-					class="bg-green-600 hover:bg-green-700"
-					data-testid="test-accept">{m.reports_accept_button()}</button
+			{#if !actionTaken}
+				<div
+					class="button-grid grid h-fit w-fit gap-x-3 *:h-fit *:w-fit *:cursor-pointer *:rounded-md *:px-12 *:py-0.5 *:text-sm *:text-white *:transition-colors"
 				>
-				<button
-					onclick={() => handleAcceptAndBlock(report)}
-					class="bg-yellow-600 hover:bg-yellow-700"
-					data-testid="test-block&accept">{m.reports_accept_block_button()}</button
-				>
-				<button
-					onclick={() => handleReject(report)}
-					class="bg-red-700 hover:bg-red-800"
-					data-testid="reject-test">{m.reports_reject_button()}</button
-				>
-			</div>
+					<button
+						onclick={() => handleAccept(report)}
+						class="bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 dark:hover:bg-emerald-500/50 dark:hover:text-white"
+						data-testid="test-accept">{m.reports_accept_button()}</button
+					>
+					<button
+						onclick={() => handleAcceptAndBlock(report)}
+						class="bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-500/20 dark:text-amber-400 dark:hover:bg-amber-500/50 dark:hover:text-white"
+						data-testid="test-block&accept">{m.reports_accept_block_button()}</button
+					>
+					<button
+						onclick={() => handleReject(report)}
+						class="bg-red-600 text-white hover:bg-red-700 dark:bg-rose-500/20 dark:text-rose-400 dark:hover:bg-rose-500/50 dark:hover:text-white"
+						data-testid="reject-test">{m.reports_reject_button()}</button
+					>
+				</div>
+			{:else}
+				<div class=":*text-md flex gap-x-1">
+					<h1 class="font-bold text-blue-700 dark:text-blue-400">{m.report_status()}</h1>
+					<h1>
+						{#if actionTaken === 'accepted'}
+							{m.report_accept_status()}
+						{:else if actionTaken === 'blocked'}
+							{m.report_block_status()}
+						{:else if actionTaken === 'rejected'}
+							{m.report_reject_status()}
+						{/if}
+					</h1>
+				</div>
+			{/if}
 		{:catch error}
 			<Toast message={error.message} --bg-color="red" --color="black" />
 		{/await}

@@ -92,7 +92,7 @@ public class CommunitiesController {
     public Response meta(@PathParam("name") final String name) {
         final var community = cs.getByName(name);
 
-        return Response.ok(new JsonCommunityMetaDto(community)).cacheControl(new Cache().minute()).build();
+        return Response.ok(new JsonCommunityMetaDto(community)).cacheControl(new Cache().metadata()).build();
     }
 
     @GET

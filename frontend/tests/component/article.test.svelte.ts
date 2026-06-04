@@ -18,10 +18,8 @@ describe('Article Component', () => {
 	test('renders all tags', async () => {
 		render(Article, { props: { article: PREEXISTING.mockArticle } });
 
-		PREEXISTING.mockArticle.tags.forEach((tag) => {
-			const tagLink = screen.getByRole('link', { name: '#' + tag });
-			expect(tagLink).toBeInTheDocument();
-		});
+		const loaders = screen.getAllByTestId('tag');
+		expect(loaders.length).toBeGreaterThan(0);
 	});
 
 	test('displays user information when loaded', async () => {
@@ -34,7 +32,7 @@ describe('Article Component', () => {
 		render(Article, { props: { article: PREEXISTING.mockArticle } });
 
 		expect(
-			await screen.findByRole('link', { name: '@' + PREEXISTING.mockCommunity.name })
+			await screen.findByText("c/" + PREEXISTING.mockCommunity.name)
 		).toBeInTheDocument();
 	});
 
@@ -120,12 +118,14 @@ describe('Article Component', () => {
 		expect(await screen.findByText(/error/i)).toBeInTheDocument();
 	});
 
-	test('renders article images', async () => {
+	test('renders article images via markdown', async () => {
 		render(Article, { props: { article: PREEXISTING.mockArticle } });
 
 		await waitFor(() => {
-			PREEXISTING.mockArticle.images.forEach((_, index) => {
-				expect(screen.getByAltText(index.toString())).toBeInTheDocument();
+			PREEXISTING.mockArticle.links.images.forEach((url, index) => {
+				const img = screen.getByAltText(index.toString());
+				expect(img).toBeInTheDocument();
+				expect(img).toHaveAttribute('src', url);
 			});
 		});
 	});

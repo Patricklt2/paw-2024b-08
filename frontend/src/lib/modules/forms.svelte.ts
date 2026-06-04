@@ -28,6 +28,7 @@ export default function forms<T extends Action>(handler: T) {
 				form_state = isActionFailure(result) ? result.data : (result as typeof form_state);
 			} catch (error) {
 				if (isRedirect(error)) {
+					// eslint-disable-next-line svelte/no-navigation-without-resolve
 					goto(error.location);
 				}
 			}

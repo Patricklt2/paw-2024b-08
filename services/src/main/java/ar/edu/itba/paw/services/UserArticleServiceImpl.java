@@ -65,7 +65,7 @@ public class UserArticleServiceImpl implements UserArticleService {
         LOGGER.debug("Finding community {}", community);
         final Community c = communityService.findByName(community);
 
-        if (c == null) {
+        if (c == null || c.isClosed()) {
             LOGGER.warn("Community not found");
             throw new NotFoundException("Community", null);
         }

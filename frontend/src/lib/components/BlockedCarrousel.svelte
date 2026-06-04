@@ -13,7 +13,7 @@
 	let { contentType }: Props = $props();
 </script>
 
-<div class="mb-3 flex h-full w-full flex-col gap-y-2 pl-6">
+<div class="mb-3 flex h-full w-full flex-col gap-y-2 pl-6 dark:text-gray-200">
 	<Pagination
 		href="/api/reports/{contentType}"
 		type="report"
@@ -22,9 +22,7 @@
 		preserved
 	>
 		{#snippet loading()}
-			{#each { length: 5 }}
-				<h1>{m.loading()}</h1>
-			{/each}
+			<h1>{m.loading()}</h1>
 		{/snippet}
 
 		{#snippet children(report: API.Report)}

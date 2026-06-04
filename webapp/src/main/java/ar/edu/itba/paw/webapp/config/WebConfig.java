@@ -68,7 +68,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 
     @Bean
     public @NonNull MessageSource messageSource() {
-        final ReloadableResourceBundleMessageSource ms = new ReloadableResourceBundleMessageSource();
+        final var ms = new ReloadableResourceBundleMessageSource();
 
         // ms.setCacheMillis(5);
         ms.setDefaultEncoding(StandardCharsets.UTF_8.name());
@@ -80,16 +80,16 @@ public class WebConfig extends WebMvcConfigurerAdapter {
     @Bean
     @Override
     public LocalValidatorFactoryBean getValidator() {
-        final LocalValidatorFactoryBean lvfb = new LocalValidatorFactoryBean();
+        final var lvfb = new LocalValidatorFactoryBean();
         lvfb.setValidationMessageSource(messageSource());
         return lvfb;
     }
 
     @Bean
     public DataSource dataSource() {
-        final String url = env.getProperty("postgresql.db.url");
-        final String name = env.getProperty("postgresql.db.name");
-        final String pswd = env.getProperty("postgresql.db.pswd");
+        final var url = env.getProperty("postgresql.db.url");
+        final var name = env.getProperty("postgresql.db.name");
+        final var pswd = env.getProperty("postgresql.db.pswd");
 
         if (url == null || name == null || pswd == null) {
             throw new IllegalArgumentException("Database configuration is missing");
@@ -108,7 +108,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 
     @Bean
     public DataSourceInitializer dataSourceInitializer(final @NonNull DataSource ds) {
-        final DataSourceInitializer dsi = new DataSourceInitializer();
+        final var dsi = new DataSourceInitializer();
         dsi.setDataSource(ds);
         dsi.setDatabasePopulator(dbPopulator());
         return dsi;
@@ -116,7 +116,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 
     @SuppressWarnings("null")
     private @NonNull DatabasePopulator dbPopulator() {
-        final ResourceDatabasePopulator dbp = new ResourceDatabasePopulator();
+        final var dbp = new ResourceDatabasePopulator();
 
         dbp.addScript(schema);
         dbp.addScript(tags);
@@ -134,7 +134,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 
     @Bean
     public CommonsMultipartResolver multipartResolver() {
-        CommonsMultipartResolver mpr = new CommonsMultipartResolver();
+        final var mpr = new CommonsMultipartResolver();
         mpr.setMaxUploadSize(1024 * 1024 * 10);
         mpr.setMaxUploadSizePerFile(1024 * 1024 * 10);
         return mpr;
@@ -147,15 +147,15 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 
     @Bean
     public LocalContainerEntityManagerFactoryBean entityManagerBean(final DataSource ds) {
-        final LocalContainerEntityManagerFactoryBean emf = new LocalContainerEntityManagerFactoryBean();
+        final var emf = new LocalContainerEntityManagerFactoryBean();
 
         emf.setPackagesToScan("ar.edu.itba.paw.models");
         emf.setDataSource(ds);
 
-        final HibernateJpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
+        final var vendorAdapter = new HibernateJpaVendorAdapter();
         emf.setJpaVendorAdapter(vendorAdapter);
 
-        final Properties properties = new Properties();
+        final var properties = new Properties();
         properties.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQL92Dialect");
         properties.setProperty("hibernate.hbm2ddl.auto", "none");
 

@@ -8,13 +8,13 @@ export type Resources =
 	| 'reports'
 	| 'images';
 
-export type Roles = 'USER' | 'ADMIN' | 'ROOT-ADMIN' | 'BLOCKED';
+export type Roles = 'USER' | 'ADMIN' | 'ROOT_ADMIN' | 'BLOCKED';
 export type Languages = 'es' | 'en';
 
 export type ResourceLink<
 	Type extends Resources = Resources,
 	ID extends string = string
-> = `${`/${string}` | ''}/api/${Type}/${ID}`;
+> = `${`/${string}` | ''}/api/${Type}${`/${ID}` | `?${string}` | ''}`;
 
 export type Paginated<T> = {
 	_links?: {
@@ -27,6 +27,7 @@ export type Paginated<T> = {
 export type Session = {
 	session: string;
 	refresh: string;
+	link: ResourceLink<'users'>;
 };
 
 export type Entity<T extends Resources> = {
@@ -36,7 +37,7 @@ export type Entity<T extends Resources> = {
 export type UserLinks = Entity<'users'> & {
 	threads: ResourceLink<'threads'>;
 	image: ResourceLink<'images'>;
-}
+};
 
 export type User = {
 	username: string;
@@ -54,7 +55,7 @@ export type ThreadLinks = Entity<'threads'> & {
 	community?: ResourceLink<'communities'>;
 	correct?: ResourceLink<'answers'>;
 	images: ResourceLink<'images'>[];
-}
+};
 
 export type Thread = {
 	id: number;
@@ -74,9 +75,10 @@ export type AnswerLinks = Entity<'answers'> & {
 	meta: ResourceLink<'answers', `${Answer['id']}/metadata`>;
 	user: ResourceLink<'users'>;
 	parent: ResourceLink<'threads'>;
+	upvote: ResourceLink<'answers', `${Answer['id']}/upvote`>;
 	answers: ResourceLink<'answers'>;
 	images: ResourceLink<'images'>[];
-}
+};
 
 export type Answer = {
 	id: number;
@@ -94,7 +96,7 @@ export type ArticleLinks = Entity<'articles'> & {
 	user: ResourceLink<'users'>;
 	community: ResourceLink<'communities'>;
 	images: ResourceLink<'images'>[];
-}
+};
 
 export type Article = {
 	id: number;
@@ -111,6 +113,7 @@ export type CommunityLinks = Entity<'communities'> & {
 	image: ResourceLink<'images'>;
 	threads: ResourceLink<'threads'>;
 	articles: ResourceLink<'articles'>;
+	subscriptions: ResourceLink<'communities', `${Community['name']}/subscriptions`>;
 };
 
 export type Community = {
@@ -129,7 +132,7 @@ export type CommunityMetadata = {
 export type ReportLinks = Entity<'reports'> & {
 	resource: ResourceLink<Report['type']>;
 	user: ResourceLink<'users'>;
-}
+};
 
 export type Report = {
 	id: number;

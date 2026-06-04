@@ -6,37 +6,43 @@
 	import Answer from '$lib/components/Answer.svelte';
 	import Pagination from '$lib/components/Pagination.svelte';
 
-	import { current_username, patch, request } from '$lib/modules/api.svelte';
+	import { patch, request } from '$lib/modules/api.svelte';
 	import { base } from '$app/paths';
 
 	import * as m from '$lib/paraglide/messages.js';
 
 	let { data }: PageProps = $props();
-	let thread = $derived(data.thread);
-	let currentUser = current_username();
+	const thread = $derived(data.thread);
+	const owner = $derived(data.owner);
+	let correct = $derived(thread.links.correct);
 
 	let meta = $derived(
 		request<API.ThreadMetadata>(thread?.links.meta ?? null, { type: 'thread', subtype: 'meta' })
 	);
 
 	let show_more: Record<number, boolean> = $state({});
+	let optimisticClosed: boolean | null = $state(null);
 
-	async function markCorrect(id: number) {
+	async function markCorrect(answer: API.Answer) {
+		const form = new FormData();
+		form.append('correct', answer.id.toString());
+
+		const before = correct;
 		try {
-			const form = new FormData();
-			form.append('correct', id.toString());
-
-			await patch(`/api/threads/${thread.id}`, form);
+			correct = answer.links.self;
+			await patch(thread.links.self, form);
 		} catch (e) {
 			console.error('Failed to mark correct:', e);
+			correct = before;
 		}
 	}
 </script>
 
-<div class="thread-view mx-auto my-8 grid w-3/5 gap-6">
+<div class="thread-view mx-auto my-8 grid w-3/5 gap-6 dark:text-gray-200">
 	{#snippet reply_button(answer?: number)}
 		{#await meta then { closed }}
-			{#if !closed}
+		{@const isClosed = optimisticClosed ?? closed}
+			{#if !isClosed}
 				<a
 					href="{base}/create/answer?{answer === undefined
 						? `thread=${thread.id}`
@@ -50,7 +56,7 @@
 	{/snippet}
 
 	<div class="flex h-full flex-col items-end gap-4">
-		<Thread {thread} />
+		<Thread {thread} bind:optimisticClosed />
 		<div class="flex w-full justify-end">
 			{@render reply_button()}
 		</div>
@@ -74,20 +80,20 @@
 						<div class="w-full">
 							<Answer
 								{answer}
-								correct={thread.links.correct === answer.links.self}
-								owner={!!currentUser && thread.links.user.endsWith('/' + currentUser)}
+								correct={correct === answer.links.self}
+								{owner}
 								oncorrect={markCorrect}
 							/>
 						</div>
 
 						<div class="flex w-full justify-between">
-							{#await request<API.AnswerMetadata>(answer.links.meta, { type: 'answer', subtype: 'meta' })}
+							{#await request<API.AnswerMetadata>( answer.links.meta, { type: 'answer', subtype: 'meta' } )}
 								<div></div>
 							{:then data}
 								{#if data.answers && !show_more[answer.id]}
 									<button
 										onclick={() => (show_more[answer.id] = true)}
-										class="mx-4 flex h-full cursor-pointer items-center gap-2 hover:underline"
+										class="mx-4 flex h-full cursor-pointer items-center gap-2 text-slate-700 transition-colors hover:text-sky-800 hover:underline dark:text-slate-400 dark:hover:text-sky-300"
 									>
 										Show more
 										<svg

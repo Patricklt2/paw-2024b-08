@@ -14,4 +14,10 @@ public class UserSettingsDto {
 
     @FormDataParam("image")
     private String image;
+
+    @FormDataParam("admin")
+    private Boolean admin;
+
+    @FormDataParam("blocked")
+    private Boolean blocked;
 }

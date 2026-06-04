@@ -108,7 +108,7 @@ public class UserAnswersController {
     public Response meta(@PathParam("id") long id) {
         final var answer = as.getVisibleById(id);
 
-        return Response.ok(new JsonUserAnswerMetaDto(answer)).cacheControl(new Cache().minute()).build();
+        return Response.ok(new JsonUserAnswerMetaDto(answer)).cacheControl(new Cache().metadata()).build();
     }
 
     @GET

@@ -24,25 +24,47 @@
 	let order = $derived(page.url.searchParams.get('order') ?? orders[0][0]);
 </script>
 
-<div class="flex size-full justify-center py-8">
+<div class="flex size-full justify-center py-8 dark:text-gray-200">
 	<div class="flex w-1/5 justify-center px-8">
 		<fieldset
-			class="flex h-fit w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg *:w-full"
-		>
-			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white">
-				{m.landing_order()}
-			</h3>
-			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4">
-				{#each orders as [value, text], id (id)}
-					<a href="{page.url.pathname}?order={value}" class="*:cursor-pointer">
-						<label for="r{id}">
-							<input type="radio" {value} id="r{id}" name="order" bind:group={order} />
-							{text}
-						</label>
-					</a>
-				{/each}
-			</div>
-		</fieldset>
+            class="flex h-fit w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg dark:shadow-black/20"
+        >
+            <h3 class="bg-sky-800 py-3 text-center text-lg font-bold text-white dark:bg-sky-900">
+                {m.landing_order()}
+            </h3>
+            
+            <div class="flex flex-col bg-white p-2 dark:bg-slate-800">
+                {#each orders as [value, text], id (id)}
+                    <a 
+                        href="{page.url.pathname}?order={value}" 
+                        class="group relative"
+                    >
+                        <input 
+                            type="radio" 
+                            {value} 
+                            id="r{id}" 
+                            name="order" 
+                            bind:group={order} 
+                            class="sr-only" 
+                        />
+                        
+                        <label 
+                            for="r{id}" 
+                            class="flex cursor-pointer items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium transition-all
+                                {order === value 
+                                    ? 'bg-sky-50 text-sky-800 dark:bg-sky-900/30 dark:text-sky-300' 
+                                    : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-slate-200'}"
+                        >
+                            {text}
+                            
+                            {#if order === value}
+                                <div class="size-2 rounded-full bg-sky-600 dark:bg-sky-400"></div>
+                            {/if}
+                        </label>
+                    </a>
+                {/each}
+            </div>
+        </fieldset>
 	</div>
 	<div class="flex w-3/5 flex-col gap-4">
 		<Pagination href="/api/threads/" type="thread" params={{ order }} preserved>
@@ -66,12 +88,12 @@
 			{m.landing_ask()}
 		</a>
 		<div
-			class="flex h-1/3 w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg *:w-full"
+			class="flex h-1/3 w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg dark:shadow-black/20 *:w-full"
 		>
-			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white">
+			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white dark:bg-sky-900">
 				{m.landing_tags_trending()}
 			</h3>
-			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4">
+			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4 dark:bg-slate-800">
 				{#await request<API.Paginated<string>>( '/api/tags/?trending=1' as API.ResourceLink, { type: 'tag', subtype: 'list' } )}
 					{#each { length: 10 }}
 						<Tag />
@@ -88,16 +110,16 @@
 			</div>
 		</div>
 		<div
-			class="flex h-1/3 w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg *:w-full"
+			class="flex h-1/3 w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-lg dark:shadow-black/20 *:w-full"
 		>
-			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white">
+			<h3 class="w-fit bg-sky-800 py-2 text-center text-xl font-bold text-white dark:bg-sky-900">
 				{m.landing_users_top()}
 			</h3>
-			<div class="flex min-h-16 flex-col-reverse gap-px bg-slate-400">
+			<div class="flex min-h-16 flex-col-reverse gap-px bg-slate-400 dark:bg-slate-700">
 				{#snippet user(user?: API.User)}
 					<!-- This is a front-end URL, not an API request, hence can't use self -->
 					{@const href = user ? `${base}/user/${user.username}` : '#'}
-					<a {href} class="flex w-full justify-center bg-white py-2 *:w-fit">
+					<a {href} class="flex w-full justify-center bg-white py-2 transition-colors hover:bg-gray-50 dark:bg-slate-800 dark:hover:bg-slate-700 *:w-fit">
 						<UserBox {user} position="right" />
 					</a>
 				{/snippet}
@@ -107,7 +129,7 @@
 						{@render user()}
 					{/each}
 				{:then { results: users }}
-					{#each users as u (u.email)}
+					{#each users as u (u.username)}
 						{@render user(u)}
 					{/each}
 				{:catch}

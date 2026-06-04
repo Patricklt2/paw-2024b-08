@@ -33,14 +33,17 @@ public class JsonUserAnswerDto {
         private URI meta;
         private URI user;
         private URI parent;
+        private URI upvote;
         private URI answers;
         private List<URI> images;
 
-        public UserAnswerLinksDto(URI meta, URI user, URI parent, URI answers, List<URI> images, URI self) {
+        public UserAnswerLinksDto(final URI meta, final URI user, final URI parent, final URI upvote,
+                final URI answers, final List<URI> images, final URI self) {
             super(self);
             this.meta = meta;
             this.user = user;
             this.parent = parent;
+            this.upvote = upvote;
             this.answers = answers;
             this.images = images;
         }
@@ -52,16 +55,16 @@ public class JsonUserAnswerDto {
                 answer.getBody(),
                 answer.getCreatedAt().toString(),
                 new UserAnswerLinksDto(
-                uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).path("metadata").build(),
-                uri.getBaseUriBuilder().path("users").path(answer.getUser().getUsername()).build(),
-                uri.getBaseUriBuilder().path("threads").path(answer.getThread().getId().toString()).build(),
-                uri.getBaseUriBuilder().path("answers").queryParam("answer", answer.getId()).build(),
-                answer.getAttachments().stream()
-                        .map(image -> uri.getBaseUriBuilder().path("images").path(image.toString()).build())
-                        .toList(),
-                uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).build()
-                )
-        );
+                        uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).path("metadata")
+                                .build(),
+                        uri.getBaseUriBuilder().path("users").path(answer.getUser().getUsername()).build(),
+                        uri.getBaseUriBuilder().path("threads").path(answer.getThread().getId().toString()).build(),
+                        uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).path("upvote").build(),
+                        uri.getBaseUriBuilder().path("answers").queryParam("answer", answer.getId()).build(),
+                        answer.getAttachments().stream()
+                                .map(image -> uri.getBaseUriBuilder().path("images").path(image.toString()).build())
+                                .toList(),
+                        uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).build()));
     }
 
     public static JsonUserAnswerDto[] page(final Pagination<UserAnswer> pagination, final UriInfo uri) {

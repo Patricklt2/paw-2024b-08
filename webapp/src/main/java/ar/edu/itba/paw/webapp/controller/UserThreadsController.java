@@ -136,6 +136,6 @@ public class UserThreadsController {
     public Response meta(@PathParam("id") final long id) {
         final var thread = ts.getById(id);
 
-        return Response.ok(new JsonUserThreadMetaDto(thread)).cacheControl(new Cache().minute()).build();
+        return Response.ok(new JsonUserThreadMetaDto(thread)).cacheControl(new Cache().metadata()).build();
     }
 }

@@ -22,13 +22,17 @@
 	let { article, preview = false }: Params = $props();
 
 	let user = $derived(request<API.User>(article?.links.user ?? null, { type: 'user' }));
-	let comm = $derived(request<API.Community>(article?.links.community ?? null, { type: 'community' }));
+	let comm = $derived(
+		request<API.Community>(article?.links.community ?? null, { type: 'community' })
+	);
 
 	let showOptions: boolean = $state(false);
 
 	async function remove() {
+		if (!article) return;
+
 		try {
-			await del(`/api/articles/${article?.id}`);
+			await del(article.links.self);
 			await goto(`${base}?deleted`);
 		} catch (e) {
 			console.error(e);
@@ -61,7 +65,7 @@
 {/if}
 
 {#snippet inner()}
-	<article class="article grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg">
+	<article class="article grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg dark:bg-slate-800 dark:text-gray-200">
 		<div class="col-span-2 w-full pl-6">
 			{#if !article}
 				<div
@@ -74,12 +78,23 @@
 				</div>
 			{:else}
 				<h3
-					class="overflow-hidden pt-2 text-2xl font-bold wrap-break-word text-sky-800 {!preview
+					class="overflow-hidden pt-2 text-2xl font-bold wrap-break-word text-sky-800 dark:text-sky-300 {!preview
 						? 'text-center'
 						: ''}"
 				>
 					{article.title}
 				</h3>
+				{#await comm then community}
+					{#if community}
+						<a  href="{base}/community/{community.name}"  class="mb-1 flex items-center text-sm size-5 font-semibold text-slate-500 dark:text-slate-400">
+							<span
+								class="transition-colors hover:text-sky-600 hover:underline dark:hover:text-sky-400"
+							>
+								{m.community_in_thread_prefix()}{community.name}
+							</span>
+						</a>
+					{/if}
+				{/await}
 			{/if}
 		</div>
 		<div class="col-start-3 flex justify-end">
@@ -91,9 +106,13 @@
 				viewBox="0 0 24 24"
 				stroke-width="1.5"
 				stroke="currentColor"
-				class="size-8 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
+				class="size-9 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-700"
 				data-testid="options-test"
-				onclick={(e) => {e.preventDefault(); e.stopPropagation(); showOptions = true}}
+				onclick={(e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					showOptions = true;
+				}}
 			>
 				<path
 					stroke-linecap="round"
@@ -121,10 +140,14 @@
 						{/each}
 					</p>
 					{#if article.body.length > 256 || lines.length > 2}
-						<div class="blurrer absolute bottom-0 w-full">
-							{#each { length: 20 }, i}
-								<div class="h-1 w-[110%]" style:--blur="{(i + 1) * 0.1}px"></div>
-							{/each}
+						<div class="pointer-events-none absolute bottom-0 left-0 h-24 w-full">
+							<div class="absolute inset-0 z-10 bg-gradient-to-t from-white/90 to-transparent dark:from-slate-800/90"></div>
+							
+							<div class="absolute inset-0 backdrop-blur-[1px] [mask-image:linear-gradient(to_bottom,transparent_0%,black_30%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_30%)]"></div>
+							
+							<div class="absolute inset-0 backdrop-blur-[2px] [mask-image:linear-gradient(to_bottom,transparent_30%,black_60%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_30%,black_60%)]"></div>
+							
+							<div class="absolute inset-0 backdrop-blur-[4px] [mask-image:linear-gradient(to_bottom,transparent_60%,black_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_60%,black_100%)]"></div>
 						</div>
 					{/if}
 				</div>
@@ -156,7 +179,7 @@
 					{#await Promise.all([user, comm])}
 						<UserBox {subtitle} />
 					{:then [user, community]}
-						<UserBox {user} {community} {subtitle} />
+						<UserBox {user} {subtitle} />
 					{:catch error}
 						<UserBox subtitle={`${m.error()} ${error}`} />
 					{/await}
@@ -170,10 +193,5 @@
 	.article {
 		grid-template-columns: 1fr auto 3rem;
 		grid-template-rows: auto var(--body-size) 3.5rem;
-	}
-
-	.blurrer > * {
-		backdrop-filter: blur(var(--blur));
-		margin-left: -5%;
 	}
 </style>

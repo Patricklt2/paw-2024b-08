@@ -11,6 +11,7 @@ export const load = (async ({ fetch, url }) => {
 			await request<Paginated<string>>(
 				'/api/tags/' as ResourceLink,
 				{ type: 'tag', subtype: 'list' },
+				undefined,
 				fetch
 			)
 		).results;
