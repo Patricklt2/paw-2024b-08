@@ -23,16 +23,19 @@ public class UserServiceImpl implements UserService {
 
     private final EmailValidationService es;
     private final ImageService imageService;
+    private final CommunityService communityService;
     private final PasswordEncoder passwordEncoder;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
 
     public UserServiceImpl(final UserDao userDao, final EmailValidationService es,
-            final PasswordEncoder passwordEncoder, final ImageService imageService) {
+            final PasswordEncoder passwordEncoder, final ImageService imageService,
+            final CommunityService communityService) {
         this.userDao = userDao;
         this.es = es;
         this.passwordEncoder = passwordEncoder;
         this.imageService = imageService;
+        this.communityService = communityService;
     }
 
     @Override
@@ -143,6 +146,22 @@ public class UserServiceImpl implements UserService {
         } catch (InvalidEntryException e) {
             LOGGER.error("User not found", e);
             throw new NotFoundException("User", e);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void subscribe(final User user, final Community community) {
+        if (!communityService.userIsInCommunity(user, community)) {
+            followCommunity(user, community);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void unsubscribe(final User user, final Community community) {
+        if (communityService.userIsInCommunity(user, community)) {
+            unfollowCommunity(user, community);
         }
     }
 
@@ -352,6 +371,26 @@ public class UserServiceImpl implements UserService {
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
             throw new IllegalArgumentException("Invalid user role");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void setAdmin(final User user, final boolean admin) {
+        if (admin && !user.isAdmin()) {
+            makeAdmin(user);
+        } else if (!admin && user.isAdmin()) {
+            removeAdmin(user);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void setBlocked(final User user, final boolean blocked) {
+        if (blocked && !user.isBlocked()) {
+            blockUser(user);
+        } else if (!blocked && user.isBlocked()) {
+            unblockUser(user);
         }
     }
 

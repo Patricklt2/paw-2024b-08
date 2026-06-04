@@ -139,6 +139,16 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
+    @Transactional
+    public void setUpvoted(final User user, final UserAnswer answer, final boolean upvoted) {
+        if (upvoted && !hasVoted(answer, user)) {
+            upVote(user, answer);
+        } else if (!upvoted && hasVoted(answer, user)) {
+            removeVote(user, answer);
+        }
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public boolean hasReplied(final UserThread thread, final User user) {
         LOGGER.debug("Checking if user {} has replied to thread {}", user, thread);

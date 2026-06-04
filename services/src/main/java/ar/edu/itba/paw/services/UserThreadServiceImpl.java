@@ -153,6 +153,16 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional
+    public void setClosed(final UserThread thread, final boolean closed) {
+        if (closed && !thread.isClosed()) {
+            closeThread(thread);
+        } else if (!closed && thread.isClosed()) {
+            openThread(thread);
+        }
+    }
+
+    @Override
+    @Transactional
     public void hideThread(final UserThread thread) {
         try {
             userThreadDao.hide(thread);
