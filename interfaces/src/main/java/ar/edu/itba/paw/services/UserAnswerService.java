@@ -187,6 +187,25 @@ public interface UserAnswerService {
             final String order);
 
     /**
+     * List the replies for exactly one of a thread or an answer, resolving the
+     * (visible) target by id. Exactly one of {@code threadId} / {@code answerId}
+     * must be non-zero.
+     *
+     * @param threadId The thread id to list answers for, or {@code 0}.
+     * @param answerId The answer id to list replies for, or {@code 0}.
+     * @param start    The first index to retrieve.
+     * @param limit    The upper limit of answers to retrieve.
+     * @param order    The ordering key (applies to thread replies; see
+     *                 {@link #findByThreadPaginated}).
+     * @return The paginated replies.
+     * @throws IllegalArgumentException If both ids are set or both are missing.
+     * @throws NotFoundException        If the target thread/answer doesn't exist or
+     *                                  is hidden.
+     */
+    Pagination<UserAnswer> listReplies(final long threadId, final long answerId, final int start, final int limit,
+            final String order);
+
+    /**
      * Get the answers to a thread by a thread in the Service, ordered by
      * creation date ascending.
      *

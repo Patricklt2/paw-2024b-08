@@ -55,22 +55,7 @@ public class UserAnswersController {
             @DefaultValue("0") @Min(0) @QueryParam("thread") final long threadId,
             @DefaultValue("0") @Min(0) @QueryParam("answer") final long answerId,
             @DefaultValue("_") @QueryParam("order") final String order) {
-        // @kndtxt magic xor trick
-        if (!((threadId != 0) ^ (answerId != 0))) {
-            throw new IllegalArgumentException("Thread and answer IDs cannot be both set or both missing.");
-        }
-
-        // Sometimes math is cool
-        final var id = threadId + answerId;
-
-        if (answerId != 0) {
-            final var answer = as.getVisibleById(id);
-
-            final var answers = as.findByAnswerPaginated(answer, page.getStart(), page.getLimit());
-            return PaginatedResponse.ok(JsonUserAnswerDto.page(answers, uriInfo), answers, uriInfo).build();
-        }
-
-        final var answers = as.findByThreadIdPaginated(id, page.getStart(), page.getLimit(), order);
+        final var answers = as.listReplies(threadId, answerId, page.getStart(), page.getLimit(), order);
 
         return PaginatedResponse.ok(JsonUserAnswerDto.page(answers, uriInfo), answers, uriInfo).build();
     }

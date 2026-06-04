@@ -236,6 +236,22 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     @Override
     @Transactional(readOnly = true)
+    public Pagination<UserAnswer> listReplies(final long threadId, final long answerId, final int start,
+            final int limit, final String order) {
+        // Exactly one of threadId / answerId must be set.
+        if (!((threadId != 0) ^ (answerId != 0))) {
+            throw new IllegalArgumentException("Thread and answer IDs cannot be both set or both missing.");
+        }
+
+        final long id = threadId + answerId;
+
+        return answerId != 0
+                ? findByAnswerPaginated(getVisibleById(id), start, limit)
+                : findByThreadIdPaginated(id, start, limit, order);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Pagination<UserAnswer> findByThreadPaginatedCreatedAtAsc(final UserThread thread, final int start,
             final int limit) {
         LOGGER.debug("Searching for answers of thread {} > order createdAt ASC", thread);
