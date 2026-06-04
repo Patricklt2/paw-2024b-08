@@ -63,12 +63,8 @@ public class UserReportsController {
     public Response getThreadReportList(
             @BeanParam @Valid PaginationDto page,
             @DefaultValue("_") @QueryParam("status") String status) {
-        final Pagination<UserThreadReport> reports = switch (status.toUpperCase()) {
-            case "OPEN" -> rs.getOpenThreadReportsPaginated(page.getStart(), page.getLimit());
-            case "APPROVED" -> rs.getApprovedThreadReportsPaginated(page.getStart(), page.getLimit());
-            case "REJECTED" -> rs.getRejectedThreadReportsPaginated(page.getStart(), page.getLimit());
-            default -> rs.getAllThreadReportsPaginated(page.getStart(), page.getLimit());
-        };
+        final Pagination<UserThreadReport> reports = rs.getThreadReportsPaginated(status, page.getStart(),
+                page.getLimit());
 
         return PaginatedResponse.ok(JsonReportDto.page(reports, uriInfo), reports, uriInfo).build();
     }
@@ -77,11 +73,7 @@ public class UserReportsController {
     @Path("/threads/{id}")
     @Produces(JsonReportDto.TYPE)
     public Response getThreadReport(@PathParam("id") long id) {
-        final var report = rs.getThreadReportById(id);
-
-        if (report == null) {
-            throw new NotFoundException("Report not found");
-        }
+        final var report = rs.getThreadReportByIdOrThrow(id);
 
         return Response.ok(new JsonReportDto(report, uriInfo)).cacheControl(new Cache().minute()).build();
     }
@@ -111,17 +103,7 @@ public class UserReportsController {
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     public Response changeThreadReportStatus(@PathParam("id") long id,
             @NotEmpty @FormDataParam("status") String status) {
-        final var report = rs.getThreadReportById(id);
-
-        if (report == null) {
-            throw new NotFoundException("Report not found");
-        }
-
-        switch (status.toUpperCase()) {
-            case "APPROVED" -> rs.approve(report);
-            case "REJECTED" -> rs.reject(report);
-            default -> throw new IllegalArgumentException("Invalid status");
-        }
+        rs.changeStatus(rs.getThreadReportByIdOrThrow(id), status);
 
         return Response.noContent().build();
     }
@@ -132,12 +114,8 @@ public class UserReportsController {
     public Response getAnswersReportList(
             @BeanParam @Valid PaginationDto page,
             @DefaultValue("_") @QueryParam("status") String status) {
-        final Pagination<UserAnswerReport> reports = switch (status.toUpperCase()) {
-            case "OPEN" -> rs.getOpenAnswerReportsPaginated(page.getStart(), page.getLimit());
-            case "APPROVED" -> rs.getApprovedAnswerReportsPaginated(page.getStart(), page.getLimit());
-            case "REJECTED" -> rs.getRejectedAnswerReportsPaginated(page.getStart(), page.getLimit());
-            default -> rs.getAllAnswerReportsPaginated(page.getStart(), page.getLimit());
-        };
+        final Pagination<UserAnswerReport> reports = rs.getAnswerReportsPaginated(status, page.getStart(),
+                page.getLimit());
 
         return PaginatedResponse.ok(JsonReportDto.page(reports, uriInfo), reports, uriInfo).build();
     }
@@ -146,11 +124,7 @@ public class UserReportsController {
     @Path("/answers/{id}")
     @Produces(JsonReportDto.TYPE)
     public Response getAnswerReport(@PathParam("id") long id) {
-        final var report = rs.getAnswerReportById(id);
-
-        if (report == null) {
-            throw new NotFoundException("Report not found");
-        }
+        final var report = rs.getAnswerReportByIdOrThrow(id);
 
         return Response.ok(new JsonReportDto(report, uriInfo)).cacheControl(new Cache().minute()).build();
     }
@@ -180,17 +154,7 @@ public class UserReportsController {
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     public Response changeAnswerReportStatus(@PathParam("id") long id,
             @NotEmpty @FormDataParam("status") String status) {
-        final var report = rs.getAnswerReportById(id);
-
-        if (report == null) {
-            throw new NotFoundException("Report not found");
-        }
-
-        switch (status.toUpperCase()) {
-            case "APPROVED" -> rs.approve(report);
-            case "REJECTED" -> rs.reject(report);
-            default -> throw new IllegalArgumentException("Invalid status");
-        }
+        rs.changeStatus(rs.getAnswerReportByIdOrThrow(id), status);
 
         return Response.noContent().build();
     }
@@ -201,12 +165,7 @@ public class UserReportsController {
     public Response getArticlesReportList(
             @BeanParam @Valid PaginationDto page,
             @DefaultValue("_") @QueryParam("status") String status) {
-        final var reports = switch (status.toUpperCase()) {
-            case "OPEN" -> rs.getOpenArticleReportsPaginated(page.getStart(), page.getLimit());
-            case "APPROVED" -> rs.getApprovedArticleReportsPaginated(page.getStart(), page.getLimit());
-            case "REJECTED" -> rs.getRejectedArticleReportsPaginated(page.getStart(), page.getLimit());
-            default -> rs.getAllArticleReportsPaginated(page.getStart(), page.getLimit());
-        };
+        final var reports = rs.getArticleReportsPaginated(status, page.getStart(), page.getLimit());
 
         return PaginatedResponse.ok(JsonReportDto.page(reports, uriInfo), reports, uriInfo).build();
     }
@@ -215,11 +174,7 @@ public class UserReportsController {
     @Path("/articles/{id}")
     @Produces(JsonReportDto.TYPE)
     public Response getArticleReport(@PathParam("id") long id) {
-        final var report = rs.getArticleReportById(id);
-
-        if (report == null) {
-            throw new NotFoundException("Report not found");
-        }
+        final var report = rs.getArticleReportByIdOrThrow(id);
 
         return Response.ok(new JsonReportDto(report, uriInfo)).cacheControl(new Cache().minute()).build();
     }
@@ -249,17 +204,7 @@ public class UserReportsController {
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     public Response changeArticleReportStatus(@PathParam("id") long id,
             @NotEmpty @FormDataParam("status") String status) {
-        final var report = rs.getArticleReportById(id);
-
-        if (report == null) {
-            throw new NotFoundException("Report not found");
-        }
-
-        switch (status.toUpperCase()) {
-            case "APPROVED" -> rs.approve(report);
-            case "REJECTED" -> rs.reject(report);
-            default -> throw new IllegalArgumentException("Invalid status");
-        }
+        rs.changeStatus(rs.getArticleReportByIdOrThrow(id), status);
 
         return Response.noContent().build();
     }
