@@ -74,11 +74,7 @@ public class UserArticlesController {
     @Path("/{id}")
     @Produces(JsonUserArticleDto.TYPE)
     public Response get(@Context Request req, @PathParam("id") long id) {
-        final var article = as.find(id);
-
-        if (article == null || article.isHidden()) {
-            throw new NotFoundException("Article");
-        }
+        final var article = as.getVisibleById(id);
 
         final var tag = new EntityTag(String.valueOf(article.getVersion()));
         final var res = req.evaluatePreconditions(tag);
@@ -113,11 +109,7 @@ public class UserArticlesController {
     @DELETE
     @Path("/{id}")
     public Response delete(@PathParam("id") long id) {
-        final var article = as.find(id);
-
-        if (article == null || article.isHidden()) {
-            throw new NotFoundException("Article not found");
-        }
+        final var article = as.getVisibleById(id);
 
         as.hide(article);
 

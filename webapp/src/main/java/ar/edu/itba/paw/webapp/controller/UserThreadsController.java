@@ -136,11 +136,7 @@ public class UserThreadsController {
     @Path("/{id}")
     @Produces(JsonUserThreadDto.TYPE)
     public Response get(@Context Request req, @PathParam("id") final long id) {
-        final var thread = ts.findById(id);
-
-        if (thread == null || thread.isHidden()) {
-            throw new NotFoundException("Thread");
-        }
+        final var thread = ts.getVisibleById(id);
 
         final var tag = new EntityTag(String.valueOf(thread.getVersion()));
         final var res = req.evaluatePreconditions(tag);
@@ -178,11 +174,7 @@ public class UserThreadsController {
     public Response update(
             @PathParam("id") final long id,
             @BeanParam @Valid final UserThreadSettingsDto form) {
-        final var thread = ts.findById(id);
-
-        if (thread == null) {
-            throw new NotFoundException("Thread");
-        }
+        final var thread = ts.getById(id);
 
         if (form.getCorrect() != null) {
             final var answer = as.findById(form.getCorrect());
@@ -208,11 +200,7 @@ public class UserThreadsController {
     @DELETE
     @Path("/{id}")
     public Response delete(@PathParam("id") final long id) {
-        final var thread = ts.findById(id);
-
-        if (thread == null) {
-            throw new NotFoundException("Thread");
-        }
+        final var thread = ts.getById(id);
 
         ts.hideThread(thread);
 
@@ -223,11 +211,7 @@ public class UserThreadsController {
     @Path("/{id}/metadata")
     @Produces(JsonUserThreadMetaDto.TYPE)
     public Response meta(@PathParam("id") final long id) {
-        final var thread = ts.findById(id);
-
-        if (thread == null) {
-            throw new NotFoundException("Thread");
-        }
+        final var thread = ts.getById(id);
 
         return Response.ok(new JsonUserThreadMetaDto(thread)).cacheControl(new Cache().minute()).build();
     }
