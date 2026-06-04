@@ -26,7 +26,6 @@ import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Languages;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
-import ar.edu.itba.paw.services.EmailValidationService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.Globals;
 import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
@@ -44,9 +43,6 @@ import ar.edu.itba.paw.webapp.dto.output.JsonUserDto;
 public class UsersController {
     @Autowired
     private UserService us;
-
-    @Autowired
-    private EmailValidationService evs;
 
     @Autowired
     private JwtTokenUtil jwt;
@@ -121,19 +117,7 @@ public class UsersController {
     @Path("/{username}")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     public Response validate(@PathParam("username") String username, @BeanParam @Valid ValidationDto form) {
-        final var ev = evs.findByToken(form.getToken());
-
-        if (ev == null) {
-            throw new NotFoundException("Token");
-        }
-
-        final var user = ev.getUser();
-
-        if (!username.equals(user.getUsername())) {
-            throw new NotFoundException("Token");
-        }
-
-        us.verifyUser(user);
+        final var user = us.verifyByToken(username, form.getToken());
 
         final var tokens = jwt.create(user);
         return Response.noContent()

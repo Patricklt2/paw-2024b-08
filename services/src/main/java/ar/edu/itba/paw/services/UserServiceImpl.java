@@ -324,6 +324,25 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    public User verifyByToken(final String username, final String token) {
+        final EmailValidation ev = es.findByToken(token);
+
+        if (ev == null) {
+            throw new NotFoundException("Token");
+        }
+
+        final User user = ev.getUser();
+
+        if (!username.equals(user.getUsername())) {
+            throw new NotFoundException("Token");
+        }
+
+        verifyUser(user);
+        return user;
+    }
+
+    @Override
+    @Transactional
     public void blockUser(final User user) {
         try {
             LOGGER.debug("Blocking user {}", user);
