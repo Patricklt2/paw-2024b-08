@@ -29,3 +29,5 @@ public class TagsController {
         return Response.ok(tags).cacheControl(new Cache().week()).build();
     }
 }
+
+// TODO should respond with [{"tag":"tag_x"},...,{..}] instead of ["tag_x",...]
