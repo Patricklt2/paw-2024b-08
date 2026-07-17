@@ -571,7 +571,7 @@ export async function current_user(revalidate = false, fetch = window.fetch) {
 	const user = await request<User>(
 		account.link,
 		{ type: 'user' },
-		{ cache: revalidate ? 'no-cache' : undefined, ...handle_expired() },
+		{ cache: revalidate ? 'no-cache' : undefined, headers: handle_expired() },
 		fetch
 	);
 
@@ -594,5 +594,5 @@ export function is_logged(): boolean {
 function handle_expired() {
 	return !expiration || expiration < new Date()
 		? { 'X-Refresh-Token': `Bearer ${account.refresh}` }
-		: null;
+		: undefined;
 }
