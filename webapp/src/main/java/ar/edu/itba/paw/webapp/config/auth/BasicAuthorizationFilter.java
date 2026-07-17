@@ -124,7 +124,7 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
             throw new BadCredentialsException("Failed to decode basic authentication token");
         }
 
-        final String[] values = token.split(":");
+        final String[] values = token.split(":", 2);
 
         if (values.length != 2) {
             throw new BadCredentialsException("Invalid basic authentication token");
