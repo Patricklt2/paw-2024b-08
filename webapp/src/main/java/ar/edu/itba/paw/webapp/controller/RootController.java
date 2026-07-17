@@ -7,9 +7,9 @@ import javax.ws.rs.core.Response;
 import org.springframework.stereotype.Component;
 
 @Component
+@Path("/")
 public class RootController {
     @GET
-    @Path("/")
     public Response root() {
         return Response.noContent().build();
     }
