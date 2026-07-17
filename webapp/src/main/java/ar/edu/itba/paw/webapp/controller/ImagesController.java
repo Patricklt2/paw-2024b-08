@@ -41,25 +41,17 @@ public class ImagesController {
     @Path("/{id}")
     @Produces(MediaType.IMAGE_JPEG_VALUE)
     public Response getImage(
-            @HeaderParam("If-Modified-Since") final String modified,
             @PathParam("id") final long id,
             @DefaultValue("") @QueryParam("s") final String size) {
         final Image image = imageService.getById(id);
-
-        // Hopefully this fixes the heap overflow
-        if (modified != null) {
-            return Response.notModified().build();
-        }
 
         byte[] bytes = image.getContent();
         if (size.equals("smol")) {
             bytes = imageService.downscale(bytes);
         }
 
-        // Any value in lastModified will do, as long as it's not null
         return Response.ok(new ByteArrayInputStream(bytes))
-                .lastModified(new Date())
-                .cacheControl(new Cache().day())
+                .cacheControl(new Cache().week())
                 .build();
     }
 
