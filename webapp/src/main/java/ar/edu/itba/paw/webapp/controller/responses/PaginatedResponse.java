@@ -21,6 +21,16 @@ public abstract class PaginatedResponse {
     public static <T> ResponseBuilder ok(final T[] data, final Pagination<?> page, final UriInfo uri) {
         final var response = Response.ok(data);
 
+        final URI first = uri.getRequestUriBuilder()
+                .replaceQueryParam("start", 0)
+                .replaceQueryParam("limit", page.getLimit())
+                .build();
+
+        final URI last = uri.getRequestUriBuilder()
+                .replaceQueryParam("start", Math.max(page.getTotal() - (page.getTotal() % page.getLimit()), 0))
+                .replaceQueryParam("limit", page.getLimit())
+                .build();
+
         final URI prev = uri.getRequestUriBuilder()
                 .replaceQueryParam("start", Math.max(0, page.getStart() - page.getLimit()))
                 .replaceQueryParam("limit", page.getLimit())
@@ -34,13 +44,13 @@ public abstract class PaginatedResponse {
         final boolean has_prev = page.getStart() > 0; // page.getStart() != 0
         final boolean has_next = page.getStart() + page.getLimit() < page.getTotal();
 
-        if (has_prev) {
-            response.link(prev, "prev");
-        }
+        response.link(first, "first");
+        response.link(last, "last");
 
-        if (has_next) {
+        if (has_prev)
+            response.link(prev, "prev");
+        if (has_next)
             response.link(next, "next");
-        }
 
         return response;
     }
