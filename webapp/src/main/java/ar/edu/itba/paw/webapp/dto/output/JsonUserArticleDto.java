@@ -53,7 +53,8 @@ public class JsonUserArticleDto {
                 article.getId(),
                 article.getTitle(),
                 article.getBody(),
-                article.getCreatedAt().toString(),
+                java.time.format.DateTimeFormatter.ISO_INSTANT
+                        .format(article.getCreatedAt().toInstant()),
                 article.getTags().stream().map(Tag::getTag).toList(),
                 new UserArticleLinksDto(
                 uri.getBaseUriBuilder().path("users").path(article.getUser().getUsername()).build(),

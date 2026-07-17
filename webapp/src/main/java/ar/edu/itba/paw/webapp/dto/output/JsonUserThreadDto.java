@@ -54,7 +54,8 @@ public class JsonUserThreadDto {
         this.id = thread.getId();
         this.title = thread.getTitle();
         this.body = thread.getBody();
-        this.created_at = thread.getCreatedAt().toString();
+        this.created_at = java.time.format.DateTimeFormatter.ISO_INSTANT
+                .format(thread.getCreatedAt().toInstant());
         this.tags = thread.getTags().stream().map(Tag::getTag).toList();
 
         this.links = new UserThreadLinksDto(

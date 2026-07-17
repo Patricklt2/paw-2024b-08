@@ -53,7 +53,8 @@ public class JsonUserAnswerDto {
         this(
                 answer.getId(),
                 answer.getBody(),
-                answer.getCreatedAt().toString(),
+                java.time.format.DateTimeFormatter.ISO_INSTANT
+                        .format(answer.getCreatedAt().toInstant()),
                 new UserAnswerLinksDto(
                         uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).path("metadata")
                                 .build(),
