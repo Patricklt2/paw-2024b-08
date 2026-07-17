@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.dto.output;
 
 import java.net.URI;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import javax.ws.rs.core.UriInfo;
@@ -53,8 +54,7 @@ public class JsonUserAnswerDto {
         this(
                 answer.getId(),
                 answer.getBody(),
-                java.time.format.DateTimeFormatter.ISO_INSTANT
-                        .format(answer.getCreatedAt().toInstant()),
+                DateTimeFormatter.ISO_INSTANT.format(answer.getCreatedAt().toInstant()),
                 new UserAnswerLinksDto(
                         uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).path("metadata")
                                 .build(),

@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.dto.output;
 
 import java.net.URI;
 import java.util.List;
+import java.time.format.DateTimeFormatter;
 
 import javax.ws.rs.core.UriInfo;
 
@@ -53,8 +54,7 @@ public class JsonUserArticleDto {
                 article.getId(),
                 article.getTitle(),
                 article.getBody(),
-                java.time.format.DateTimeFormatter.ISO_INSTANT
-                        .format(article.getCreatedAt().toInstant()),
+                DateTimeFormatter.ISO_INSTANT.format(article.getCreatedAt().toInstant()),
                 article.getTags().stream().map(Tag::getTag).toList(),
                 new UserArticleLinksDto(
                 uri.getBaseUriBuilder().path("users").path(article.getUser().getUsername()).build(),
