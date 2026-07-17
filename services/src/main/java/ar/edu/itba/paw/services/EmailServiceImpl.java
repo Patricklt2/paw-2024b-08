@@ -91,7 +91,6 @@ public class EmailServiceImpl implements EmailService {
 
             LOGGER.info("Template email {} sent to {}", templateName, to);
         } catch (MessagingException e) {
-            // TODO: catch (or nah)
             LOGGER.error("Error sending template email", e);
         }
     }
