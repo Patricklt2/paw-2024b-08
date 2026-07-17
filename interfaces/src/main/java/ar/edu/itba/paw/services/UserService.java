@@ -34,18 +34,6 @@ public interface UserService {
     void verifyUser(User user);
 
     /**
-     * Verify a user from a validation token in the service, ensuring it belongs to
-     * the given username.
-     *
-     * @param username The username the token must belong to.
-     * @param token    The validation token.
-     * @return The verified user.
-     * @throws NotFoundException If the token doesn't exist or doesn't belong to the
-     *                           username.
-     */
-    User verifyByToken(String username, String token);
-
-    /**
      * Make an admin by the user ID in the service
      *
      * @param user The user to make admin.

@@ -103,19 +103,6 @@ public class UsersController {
         return Response.created(uri).entity(new JsonUserDto(user, uriInfo)).build();
     }
 
-    @POST
-    @Path("/{username}")
-    @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Response validate(@PathParam("username") String username, @BeanParam @Valid ValidationDto form) {
-        final var user = us.verifyByToken(username, form.getToken());
-
-        final var tokens = jwt.create(user);
-        return Response.noContent()
-                .header(Globals.SESSION_TOKEN_HEADER, tokens.session())
-                .header(Globals.REFRESH_TOKEN_HEADER, tokens.refresh())
-                .build();
-    }
-
     @PATCH
     @Path("/{username}")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
