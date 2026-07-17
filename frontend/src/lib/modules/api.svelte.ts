@@ -120,14 +120,13 @@ export async function send(path: string | URL, options?: RequestInit, fetch = wi
  * @throws An {@link ApiError} if the request fails
  */
 send.auth = async function (path: string | URL, options?: RequestInit, fetch = window.fetch) {
-	await refresh_if_expired(fetch);
-
 	return send(
 		path,
 		{
 			...options,
 			headers: {
 				...options?.headers,
+				...handle_expired(),
 				Authorization: `Bearer ${account.session}`
 			}
 		},
@@ -147,27 +146,17 @@ send.auth = async function (path: string | URL, options?: RequestInit, fetch = w
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails, logging out the user if the status is 401
  */
-export async function login(form?: FormData, fetch = window.fetch): Promise<void> {
-	let email: string = '';
-	let pass: string = '';
+export async function login(form: FormData, fetch = window.fetch): Promise<void> {
+	const email = form.get('email');
+	const pass = form.get('password');
 
-	if (form) {
-		const e = form.get('email');
-		const p = form.get('password');
-
-		if (typeof e !== 'string' || typeof p !== 'string') {
-			throw new TypeError('Invalid form data');
-		}
-
-		email = e;
-		pass = p;
-	} else if (!account.session || !account.refresh) {
-		throw new ReferenceError('Missing both form and tokens');
-	} else console.warn('Refreshing');
+	if (typeof email !== 'string' || typeof pass !== 'string') {
+		throw new TypeError('Invalid form data');
+	}
 
 	let res: Response;
 	try {
-		// IMPORTANT! Never use send.auth here, as it will cause an infinite loop on revalidation
+		// IMPORTANT! Never use send.auth here, as the user isn't logged in yet
 		res = await send(
 			'/api/threads?limit=1',
 			{
@@ -175,10 +164,8 @@ export async function login(form?: FormData, fetch = window.fetch): Promise<void
 				cache: 'no-cache', // Prevent cache hits
 				credentials: import.meta.env.DEV ? 'include' : undefined, // Allow logins via CORS on dev
 				headers: {
-					Authorization: form
-						? 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(`${email}:${pass}`)))
-						: `Bearer ${account.session}`,
-					'X-Refresh-Token': form ? '' : `Bearer ${account.refresh}`
+					Authorization:
+						'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(`${email}:${pass}`)))
 				}
 			},
 			fetch
@@ -572,13 +559,12 @@ export async function exists(resource: ResourceLink | URL | null, fetch = window
  */
 export async function current_user(revalidate = false, fetch = window.fetch) {
 	if (!is_logged()) return null;
-	await refresh_if_expired(fetch);
 
 	// Avoid using request.auth, so blocked users can still log in
 	const user = await request<User>(
 		account.link,
 		{ type: 'user' },
-		{ cache: revalidate ? 'no-cache' : undefined },
+		{ cache: revalidate ? 'no-cache' : undefined, ...handle_expired() },
 		fetch
 	);
 
@@ -598,8 +584,8 @@ export function is_logged(): boolean {
 	return values.length === 3 && values.every((e) => !!e);
 }
 
-function refresh_if_expired(fetch = window.fetch) {
-	if (!expiration || expiration < new Date()) {
-		return login(undefined, fetch);
-	}
+function handle_expired() {
+	return !expiration || expiration < new Date()
+		? { 'X-Refresh-Token': `Bearer ${account.refresh}` }
+		: null;
 }
