@@ -106,6 +106,7 @@ export async function send(path: string | URL, options?: RequestInit, fetch = wi
 
 	try {
 		setSession(getSession(response));
+		console.log('Session data detected');
 	} catch {
 		console.log('No session data detected');
 	}
