@@ -104,6 +104,12 @@ export async function send(path: string | URL, options?: RequestInit, fetch = wi
 		throw new ApiError(response, response.status);
 	}
 
+	try {
+		setSession(getSession(response));
+	} catch {
+		console.log('No session data detected');
+	}
+
 	return response;
 }
 
