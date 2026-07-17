@@ -5,6 +5,7 @@ import java.io.IOException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import ar.edu.itba.paw.webapp.config.auth.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -30,10 +31,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Roles;
-import ar.edu.itba.paw.webapp.config.auth.BasicAuthorizationFilter;
-import ar.edu.itba.paw.webapp.config.auth.BearerAuthorizationFilter;
-import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
-import ar.edu.itba.paw.webapp.config.auth.WebUserAuthDecision;
 
 @EnableWebSecurity
 @ComponentScan({ "ar.edu.itba.paw.webapp.config.auth" })
@@ -53,6 +50,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     @Autowired
     private BearerAuthorizationFilter bearer;
+
+    @Autowired
+    private PrivateTokenAuthorizationFilter token;
 
     @Autowired
     private BasicAuthorizationFilter basic;
@@ -136,7 +136,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .cors(cors -> cors.disable())
                 .headers(h -> h.cacheControl().disable())
                 .addFilterBefore(basic, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(bearer, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(bearer, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(token, UsernamePasswordAuthenticationFilter.class);
     }
 
     @Component
