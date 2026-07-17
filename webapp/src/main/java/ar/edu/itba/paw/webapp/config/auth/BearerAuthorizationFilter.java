@@ -165,6 +165,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
 
         response.setHeader(Globals.USER_LINK_HEADER, link);
         response.setHeader(Globals.SESSION_TOKEN_HEADER, token.session());
+        response.setHeader(Globals.REFRESH_TOKEN_HEADER, token.refresh());
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
     }
 
