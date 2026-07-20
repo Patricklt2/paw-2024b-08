@@ -491,9 +491,9 @@ export async function upload(file: File) {
  *
  * @param resource The path to the resource to PUT
  * @param fetch The fetch function to use
+ * @returns The location of the updated resource
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails
- * @returns The location of the updated resource
  */
 export async function put(resource: ResourceLink | URL, fetch = window.fetch) {
 	const response = await send.auth(resource, { method: 'PUT' }, fetch);
