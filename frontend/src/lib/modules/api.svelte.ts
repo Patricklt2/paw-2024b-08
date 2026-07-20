@@ -165,7 +165,7 @@ export async function login(form: FormData, fetch = window.fetch): Promise<void>
 	try {
 		// IMPORTANT! Never use send.auth here, as the user isn't logged in yet
 		res = await send(
-			'/api/threads?limit=1',
+			'/api/',
 			{
 				method: 'HEAD',
 				cache: 'no-cache', // Prevent cache hits
@@ -243,7 +243,7 @@ export async function verify(user: string, token: string, fetch = window.fetch) 
 	const response = await send(
 		// Don't use user_link here, always read from the url params
 		// Ensures data consistency and prevents edge case scenarios
-		'/api/threads?limit=1',
+		'/api/',
 		{
 			method: 'HEAD',
 			cache: 'no-cache', // Prevent cache hits
