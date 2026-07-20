@@ -82,7 +82,9 @@ public class JsonUserAnswerDto {
     }
 
     private static UriBuilder upvotes(final UserAnswer answer, final UriInfo uri) {
-        return JsonUserAnswerDto.self(answer, uri).path("upvote");// .queryParam("user", "{user}");
+        return JsonUserAnswerDto.self(answer, uri)
+                .path("upvote")
+                .queryParam("username", "{username}");
     }
 
     private static UriBuilder answers(final UserAnswer answer, final UriInfo uri) {

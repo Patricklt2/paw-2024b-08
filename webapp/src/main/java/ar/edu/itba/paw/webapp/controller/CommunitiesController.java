@@ -10,15 +10,17 @@ import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
-import ar.edu.itba.paw.models.Community;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.CommunityService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
@@ -97,10 +99,21 @@ public class CommunitiesController {
 
     @GET
     @Path("/{name}/subscriptions")
-    public Response subscribed(@PathParam("name") final String name) {
+    @PreAuthorize("#username == authentication.principal.user.username")
+    public Response subscribed(
+            @QueryParam("username") String username,
+            @PathParam("name") final String name) {
+        final var user = us.getByUsername(username);
+
+        if (user == null)
+            throw new NotFoundException("user");
+
         final var community = cs.getByName(name);
 
-        final var subscribed = cs.userIsInCommunity(us.getCurrentUser(), community);
+        if (community == null)
+            throw new NotFoundException("community");
+
+        final var subscribed = cs.userIsInCommunity(user, community);
 
         if (subscribed) {
             return Response.noContent().build();
@@ -112,20 +125,42 @@ public class CommunitiesController {
 
     @PUT
     @Path("/{name}/subscriptions")
-    public Response subscribe(@PathParam("name") final String name) {
-        final Community community = cs.getByName(name);
+    @PreAuthorize("#username == authentication.principal.user.username")
+    public Response subscribe(
+            @QueryParam("username") String username,
+            @PathParam("name") final String name) {
+        final var user = us.getByUsername(username);
 
-        us.subscribe(us.getCurrentUser(), community);
+        if (user == null)
+            throw new NotFoundException("user");
 
-        return Response.created(uriInfo.getAbsolutePath()).build();
+        final var community = cs.getByName(name);
+
+        if (community == null)
+            throw new NotFoundException("community");
+
+        us.subscribe(user, community);
+
+        return Response.created(uriInfo.getRequestUri()).build();
     }
 
     @DELETE
     @Path("/{name}/subscriptions")
-    public Response unsubscribe(@PathParam("name") final String name) {
-        final Community community = cs.getByName(name);
+    @PreAuthorize("#username == authentication.principal.user.username")
+    public Response unsubscribe(
+            @QueryParam("username") String username,
+            @PathParam("name") final String name) {
+        final var user = us.getByUsername(username);
 
-        us.unsubscribe(us.getCurrentUser(), community);
+        if (user == null)
+            throw new NotFoundException("user");
+
+        final var community = cs.getByName(name);
+
+        if (community == null)
+            throw new NotFoundException("community");
+
+        us.unsubscribe(user, community);
 
         return Response.noContent().build();
     }

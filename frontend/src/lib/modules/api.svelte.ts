@@ -6,6 +6,7 @@ import { refreshAll } from '$app/navigation';
 import { PUBLIC_API_ORIGIN } from '$env/static/public';
 import { SvelteDate, SvelteURL } from 'svelte/reactivity';
 
+import { parseTemplate } from 'url-template';
 import LinkHeader from 'http-link-header';
 import { jwtDecode } from 'jwt-decode';
 
@@ -537,15 +538,26 @@ export async function del(resource: ResourceLink | URL, fetch = window.fetch) {
 /**
  * Check if a resource is available for the current user (HEAD with Authorization)
  *
+ * @note It treats the resource as UriTemplate using the current_user object.
+ *
  * @param resource The path to the resource to check, null for a hanging promise
  * @param fetch The fetch function to use
  * @returns True if the resource exists for the current user, false otherwise
+ * @throws TypeError if the path is not a valid URL
+ * @throws TypeError if the path is not a valid URL
+ * @throws An {@link ApiError} if the request fails
  */
 export async function exists(resource: ResourceLink | URL | null, fetch = window.fetch) {
 	if (resource === null) return new Promise<boolean>(() => {});
 
 	try {
-		await send.auth(resource, { method: 'HEAD' }, fetch);
+		const user = await current_user(false, fetch);
+		if (!user) throw new TypeError('User is not logged in');
+
+		const template = parseTemplate(resource.toString());
+		const url = template.expand({ username: user.username, language: user.language });
+
+		await send.auth(url, { method: 'HEAD' }, fetch);
 		return true;
 	} catch (e) {
 		if (e instanceof ApiError && e.response.status === 404) return false;
@@ -559,7 +571,7 @@ export async function exists(resource: ResourceLink | URL | null, fetch = window
  *
  * @param revalidate Wether to force a resource update
  * @param fetch The fetch function to use
- * @returns The current user data
+ * @returns The current user data, null if not logged in
  * @throws TypeError if the path is not a valid URL
  * @throws TypeError if the token is not a valid JWT
  * @throws An {@link ApiError} if the request fails

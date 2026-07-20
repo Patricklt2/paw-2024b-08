@@ -23,9 +23,11 @@ import javax.ws.rs.core.UriInfo;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.UserAnswer;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
@@ -113,9 +115,19 @@ public class UserAnswersController {
 
     @GET
     @Path("/{id}/upvote")
-    public Response getUpvote(@PathParam("id") long id) {
+    @PreAuthorize("#username == authentication.principal.user.username")
+    public Response getUpvote(
+            @QueryParam("username") String username,
+            @PathParam("id") long id) {
+        final var user = us.getByUsername(username);
+
+        if (user == null)
+            throw new NotFoundException("user");
+
         final var answer = as.getVisibleById(id);
-        final var user = us.getCurrentUser();
+
+        if (answer == null)
+            throw new NotFoundException("answer");
 
         if (as.hasVoted(answer, user)) {
             return Response.noContent().build();
@@ -127,20 +139,42 @@ public class UserAnswersController {
 
     @PUT
     @Path("/{id}/upvote")
-    public Response upvote(@PathParam("id") long id) {
+    @PreAuthorize("#username == authentication.principal.user.username")
+    public Response upvote(
+            @QueryParam("username") String username,
+            @PathParam("id") long id) {
+        final var user = us.getByUsername(username);
+
+        if (user == null)
+            throw new NotFoundException("user");
+
         final var answer = as.getVisibleById(id);
 
-        as.setUpvoted(us.getCurrentUser(), answer, true);
+        if (answer == null)
+            throw new NotFoundException("answer");
 
-        return Response.created(uriInfo.getAbsolutePath()).build();
+        as.setUpvoted(user, answer, true);
+
+        return Response.created(uriInfo.getRequestUri()).build();
     }
 
     @DELETE
     @Path("/{id}/upvote")
-    public Response removeUpvote(@PathParam("id") long id) {
+    @PreAuthorize("#username == authentication.principal.user.username")
+    public Response removeUpvote(
+            @QueryParam("username") String username,
+            @PathParam("id") long id) {
+        final var user = us.getByUsername(username);
+
+        if (user == null)
+            throw new NotFoundException("user");
+
         final var answer = as.getVisibleById(id);
 
-        as.setUpvoted(us.getCurrentUser(), answer, false);
+        if (answer == null)
+            throw new NotFoundException("answer");
+
+        as.setUpvoted(user, answer, false);
 
         return Response.noContent().build();
     }

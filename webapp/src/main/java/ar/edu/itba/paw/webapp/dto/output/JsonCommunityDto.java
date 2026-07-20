@@ -87,6 +87,8 @@ public class JsonCommunityDto {
     }
 
     private static UriBuilder subscriptions(final Community community, final UriInfo uri) {
-        return JsonCommunityDto.self(community, uri).path("subscriptions");// .queryParam("user", "{user}");
+        return JsonCommunityDto.self(community, uri)
+                .path("subscriptions")
+                .queryParam("username", "{username}");
     }
 }
