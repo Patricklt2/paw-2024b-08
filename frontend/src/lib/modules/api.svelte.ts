@@ -555,7 +555,7 @@ export async function exists(resource: ResourceLink | URL | null, fetch = window
 		if (!user) throw new TypeError('User is not logged in');
 
 		const template = parseTemplate(resource.toString());
-		const url = template.expand({ username: user.username, language: user.language });
+		const url = template.expand(user);
 
 		await send.auth(url, { method: 'HEAD' }, fetch);
 		return true;
