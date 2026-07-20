@@ -37,6 +37,7 @@ export type Entity<T extends Resources> = {
 export type UserLinks = Entity<'users'> & {
 	threads: ResourceLink<'threads'>;
 	image: ResourceLink<'images'>;
+	pfp: ResourceLink<'images'>;
 };
 
 export type User = {

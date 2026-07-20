@@ -33,11 +33,13 @@ public class JsonUserDto {
     private static class UserLinksDto extends BaseLinksDto {
         private URI threads;
         private URI image;
+        private URI pfp;
 
-        public UserLinksDto(URI self, URI threads, URI image) {
+        public UserLinksDto(URI self, URI threads, URI image, final URI pfp) {
             super(self);
             this.threads = threads;
             this.image = image;
+            this.pfp = pfp;
         }
     }
 
@@ -53,8 +55,11 @@ public class JsonUserDto {
         final var image = user.getProfilePicture() != null
                 ? JsonImageDto.self(user.getProfilePicture(), uri).build()
                 : null;
+        final var pfp = user.getProfilePicture() != null
+                ? JsonImageDto.smol(user.getProfilePicture(), uri).build()
+                : null;
 
-        this.links = new UserLinksDto(self, threads, image);
+        this.links = new UserLinksDto(self, threads, image, pfp);
     }
 
     public static JsonUserDto[] page(final Pagination<User> pagination, final UriInfo uri) {

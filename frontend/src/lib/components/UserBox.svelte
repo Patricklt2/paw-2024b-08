@@ -50,7 +50,7 @@
 			<div class="col-start-1 row-start-1 flex size-full justify-center">
 				{#if user.links.image}
 					<img
-						src="{user.links.image}?s={full ? 'full' : 'smol'}"
+						src="{full ? user.links.image : user.links.pfp}"
 						alt={username}
 						class="size-5/6 rounded-full object-cover"
 					/>
