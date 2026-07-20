@@ -1,5 +1,8 @@
 package ar.edu.itba.paw.webapp.dto.output;
 
+import javax.ws.rs.core.UriBuilder;
+import javax.ws.rs.core.UriInfo;
+
 import ar.edu.itba.paw.models.UserThread;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -18,5 +21,9 @@ public class JsonUserThreadMetaDto {
     public JsonUserThreadMetaDto(final UserThread thread) {
         this.answers = thread.getAnswerCount();
         this.closed = thread.isClosed();
+    }
+
+    static UriBuilder self(final UserThread thread, final UriInfo uri) {
+        return JsonUserThreadDto.self(thread, uri).path("metadata");
     }
 }

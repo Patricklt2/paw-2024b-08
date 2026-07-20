@@ -1,9 +1,10 @@
 package ar.edu.itba.paw.webapp.dto.output;
 
 import java.net.URI;
-import java.util.List;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
+import javax.ws.rs.core.UriBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Pagination;
@@ -57,17 +58,24 @@ public class JsonUserArticleDto {
                 DateTimeFormatter.ISO_INSTANT.format(article.getCreatedAt().toInstant()),
                 article.getTags().stream().map(Tag::getTag).toList(),
                 new UserArticleLinksDto(
-                uri.getBaseUriBuilder().path("users").path(article.getUser().getUsername()).build(),
-                uri.getBaseUriBuilder().path("communities").path(article.getCommunity().getCommunity()).build(),
-                article.getAttachments().stream()
-                        .map(i -> uri.getBaseUriBuilder().path("images").path(i.toString()).build()).toList(),
-                uri.getBaseUriBuilder().path("articles").path(article.getId().toString()).build()
-                )
-        );
+                        JsonUserDto.self(article.getUser(), uri).build(),
+                        JsonCommunityDto.self(article.getCommunity(), uri).build(),
+                        article.getAttachments().stream()
+                                .map(image -> JsonImageDto.self(image, uri).build())
+                                .toList(),
+                        JsonUserArticleDto.self(article, uri).build()));
     }
 
     public static JsonUserArticleDto[] page(final Pagination<UserArticle> pagination, final UriInfo uri) {
         return pagination.getContent().stream().map(e -> new JsonUserArticleDto(e, uri))
                 .toArray(JsonUserArticleDto[]::new);
+    }
+
+    static UriBuilder base(final UriInfo uri) {
+        return uri.getBaseUriBuilder().path("articles");
+    }
+
+    static UriBuilder self(final UserArticle article, final UriInfo uri) {
+        return JsonUserArticleDto.base(uri).path(article.getId().toString());
     }
 }

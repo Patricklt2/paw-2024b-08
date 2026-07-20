@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.dto.output;
 import java.net.URI;
 import java.util.List;
 
+import javax.ws.rs.core.UriBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Community;
@@ -53,20 +54,39 @@ public class JsonCommunityDto {
         this.description = community.getDescription();
         this.tags = community.getTags().stream().map(Tag::getTag).toList();
         this.links = new CommunityLinksDto(
-                uri.getBaseUriBuilder().path("communities").path(this.name).build(),
-                uri.getBaseUriBuilder().path("threads").queryParam("community", this.name).build(),
+                JsonCommunityDto.self(community, uri).build(),
+                JsonCommunityDto.threads(community, uri).build(),
                 community.getCommunityPicture() != null
-                        ? uri.getBaseUriBuilder().path("images").path(community.getCommunityPicture().toString())
-                                .build()
+                        ? JsonImageDto.self(community.getCommunityPicture(), uri).build()
                         : null,
-                uri.getBaseUriBuilder().path("articles").queryParam("community", this.name).build(),
-                uri.getBaseUriBuilder().path("communities").path(this.name).path("metadata").build(),
-                uri.getBaseUriBuilder().path("users").path(community.getCreator().getUsername()).build(),
-                uri.getBaseUriBuilder().path("communities").path(this.name).path("subscriptions").build());
+                JsonCommunityDto.articles(community, uri).build(),
+                JsonCommunityMetaDto.self(community, uri).build(),
+                JsonUserDto.self(community.getCreator(), uri).build(),
+                JsonCommunityDto.subscriptions(community, uri).build());
     }
 
     public static JsonCommunityDto[] page(final Pagination<Community> pagination, final UriInfo uri) {
         return pagination.getContent().stream().map(e -> new JsonCommunityDto(e, uri))
                 .toArray(JsonCommunityDto[]::new);
+    }
+
+    static UriBuilder base(final UriInfo uri) {
+        return uri.getBaseUriBuilder().path("communities");
+    }
+
+    static UriBuilder self(final Community community, final UriInfo uri) {
+        return JsonCommunityDto.base(uri).path(community.getCommunity());
+    }
+
+    private static UriBuilder threads(final Community community, final UriInfo uri) {
+        return JsonUserThreadDto.base(uri).queryParam("community", community.getCommunity());
+    }
+
+    private static UriBuilder articles(final Community community, final UriInfo uri) {
+        return JsonUserArticleDto.base(uri).queryParam("community", community.getCommunity());
+    }
+
+    private static UriBuilder subscriptions(final Community community, final UriInfo uri) {
+        return JsonCommunityDto.self(community, uri).path("subscriptions");// .queryParam("user", "{user}");
     }
 }

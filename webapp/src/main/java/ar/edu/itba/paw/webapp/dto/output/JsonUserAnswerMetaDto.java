@@ -1,5 +1,8 @@
 package ar.edu.itba.paw.webapp.dto.output;
 
+import javax.ws.rs.core.UriBuilder;
+import javax.ws.rs.core.UriInfo;
+
 import ar.edu.itba.paw.models.UserAnswer;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -18,5 +21,9 @@ public class JsonUserAnswerMetaDto {
     public JsonUserAnswerMetaDto(final UserAnswer answer) {
         this.upvotes = answer.getVotesCount();
         this.answers = answer.getReplyCount();
+    }
+
+    static UriBuilder self(final UserAnswer answer, final UriInfo uri) {
+        return JsonUserAnswerDto.self(answer, uri).path("metadata");
     }
 }

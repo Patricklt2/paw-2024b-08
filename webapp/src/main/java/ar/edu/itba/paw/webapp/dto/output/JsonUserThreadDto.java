@@ -4,6 +4,7 @@ import java.net.URI;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import javax.ws.rs.core.UriBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Pagination;
@@ -60,23 +61,35 @@ public class JsonUserThreadDto {
         this.tags = thread.getTags().stream().map(Tag::getTag).toList();
 
         this.links = new UserThreadLinksDto(
-                uri.getBaseUriBuilder().path("threads").path(thread.getId().toString()).path("metadata").build(),
-                uri.getBaseUriBuilder().path("users").path(thread.getUser().getUsername()).build(),
-                uri.getBaseUriBuilder().path("answers").queryParam("thread", thread.getId()).build(),
+                JsonUserThreadMetaDto.self(thread, uri).build(),
+                JsonUserDto.self(thread.getUser(), uri).build(),
+                JsonUserThreadDto.answers(thread, uri).build(),
                 thread.getCommunity() != null
-                        ? uri.getBaseUriBuilder().path("communities").path(thread.getCommunity().getCommunity()).build()
+                        ? JsonCommunityDto.self(thread.getCommunity(), uri).build()
                         : null,
                 thread.getCorrect() != null
-                        ? uri.getBaseUriBuilder().path("answers").path(thread.getCorrect().getId().toString()).build()
+                        ? JsonUserAnswerDto.self(thread.getCorrect(), uri).build()
                         : null,
                 thread.getAttachments().stream()
-                        .map(i -> uri.getBaseUriBuilder().path("images").path(i.toString()).build())
+                        .map(image -> JsonImageDto.self(image, uri).build())
                         .toList(),
-                uri.getBaseUriBuilder().path("threads").path(thread.getId().toString()).build());
+                JsonUserThreadDto.self(thread, uri).build());
     }
 
     public static JsonUserThreadDto[] page(final Pagination<UserThread> pagination, final UriInfo uri) {
         return pagination.getContent().stream().map(e -> new JsonUserThreadDto(e, uri))
                 .toArray(JsonUserThreadDto[]::new);
+    }
+
+    static UriBuilder base(final UriInfo uri) {
+        return uri.getBaseUriBuilder().path("threads");
+    }
+
+    static UriBuilder self(final UserThread thread, final UriInfo uri) {
+        return JsonUserThreadDto.base(uri).path(thread.getId().toString());
+    }
+
+    private static UriBuilder answers(final UserThread thread, final UriInfo uri) {
+        return JsonUserAnswerDto.base(uri).queryParam("thread", thread.getId());
     }
 }

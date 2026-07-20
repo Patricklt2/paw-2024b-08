@@ -4,6 +4,7 @@ import java.net.URI;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import javax.ws.rs.core.UriBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Pagination;
@@ -56,20 +57,35 @@ public class JsonUserAnswerDto {
                 answer.getBody(),
                 DateTimeFormatter.ISO_INSTANT.format(answer.getCreatedAt().toInstant()),
                 new UserAnswerLinksDto(
-                        uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).path("metadata")
-                                .build(),
-                        uri.getBaseUriBuilder().path("users").path(answer.getUser().getUsername()).build(),
-                        uri.getBaseUriBuilder().path("threads").path(answer.getThread().getId().toString()).build(),
-                        uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).path("upvote").build(),
-                        uri.getBaseUriBuilder().path("answers").queryParam("answer", answer.getId()).build(),
+                        JsonUserAnswerMetaDto.self(answer, uri).build(),
+                        JsonUserDto.self(answer.getUser(), uri).build(),
+                        JsonUserThreadDto.self(answer.getThread(), uri).build(),
+                        JsonUserAnswerDto.upvotes(answer, uri).build(),
+                        JsonUserAnswerDto.answers(answer, uri).build(),
                         answer.getAttachments().stream()
-                                .map(image -> uri.getBaseUriBuilder().path("images").path(image.toString()).build())
+                                .map(image -> JsonImageDto.self(image, uri).build())
                                 .toList(),
-                        uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).build()));
+                        JsonUserAnswerDto.self(answer, uri).build()));
     }
 
     public static JsonUserAnswerDto[] page(final Pagination<UserAnswer> pagination, final UriInfo uri) {
         return pagination.getContent().stream().map(e -> new JsonUserAnswerDto(e, uri))
                 .toArray(JsonUserAnswerDto[]::new);
+    }
+
+    static UriBuilder base(final UriInfo uri) {
+        return uri.getBaseUriBuilder().path("answers");
+    }
+
+    static UriBuilder self(final UserAnswer answer, final UriInfo uri) {
+        return JsonUserAnswerDto.base(uri).path(answer.getId().toString());
+    }
+
+    private static UriBuilder upvotes(final UserAnswer answer, final UriInfo uri) {
+        return JsonUserAnswerDto.self(answer, uri).path("upvote");// .queryParam("user", "{user}");
+    }
+
+    private static UriBuilder answers(final UserAnswer answer, final UriInfo uri) {
+        return JsonUserAnswerDto.base(uri).queryParam("answer", answer.getId());
     }
 }

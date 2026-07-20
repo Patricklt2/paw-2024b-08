@@ -1,5 +1,8 @@
 package ar.edu.itba.paw.webapp.dto.output;
 
+import javax.ws.rs.core.UriBuilder;
+import javax.ws.rs.core.UriInfo;
+
 import ar.edu.itba.paw.models.Community;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -20,5 +23,9 @@ public class JsonCommunityMetaDto {
         this.followers = community.getFollowerCount();
         this.threads = community.getPostsCount();
         this.articles = community.getArticleCount();
+    }
+
+    static UriBuilder self(final Community community, final UriInfo uri) {
+        return JsonCommunityDto.self(community, uri).path("metadata");
     }
 }

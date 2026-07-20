@@ -3,11 +3,15 @@ package ar.edu.itba.paw.webapp.dto.output;
 import java.net.URI;
 import java.util.List;
 
+import javax.ws.rs.core.UriBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.User;
-import lombok.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Setter
@@ -44,10 +48,10 @@ public class JsonUserDto {
         this.admin = user.isAdmin() || user.isRootAdmin();
         this.blocked = user.isBlocked();
 
-        URI self = uri.getBaseUriBuilder().path("users").path(this.username).build();
-        URI threads = uri.getBaseUriBuilder().path("threads").queryParam("user", this.username).build();
-        URI image = user.getProfilePicture() != null
-                ? uri.getBaseUriBuilder().path("images").path(user.getProfilePicture().toString()).build()
+        final var self = JsonUserDto.self(user, uri).build();
+        final var threads = JsonUserDto.threads(user, uri).build();
+        final var image = user.getProfilePicture() != null
+                ? JsonImageDto.self(user.getProfilePicture(), uri).build()
                 : null;
 
         this.links = new UserLinksDto(self, threads, image);
@@ -59,5 +63,17 @@ public class JsonUserDto {
 
     public static JsonUserDto[] page(final List<User> users, final UriInfo uri) {
         return users.stream().map(e -> new JsonUserDto(e, uri)).toArray(JsonUserDto[]::new);
+    }
+
+    private static UriBuilder base(final UriInfo uri) {
+        return uri.getBaseUriBuilder().path("users");
+    }
+
+    static UriBuilder self(final User user, final UriInfo uri) {
+        return JsonUserDto.base(uri).path(user.getUsername());
+    }
+
+    private static UriBuilder threads(final User user, final UriInfo uri) {
+        return JsonUserThreadDto.base(uri).queryParam("user", user.getUsername());
     }
 }

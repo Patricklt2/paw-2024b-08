@@ -53,11 +53,9 @@ public class JsonReportDto {
                 report.getReportReason(),
                 report.getReportDate().toString(),
                 new ReportLinksDto(
-                uri.getBaseUriBuilder().path(type).path(content.getId().toString()).build(),
-                uri.getBaseUriBuilder().path("users").path(report.getUser().getUsername()).build(),
-                uri.getBaseUriBuilder().path("reports").path(type).path(report.getId().toString()).build()
-                )
-        );
+                        uri.getBaseUriBuilder().path(type).path(content.getId().toString()).build(),
+                        JsonUserDto.self(report.getUser(), uri).build(),
+                        uri.getBaseUriBuilder().path("reports").path(type).path(report.getId().toString()).build()));
     }
 
     /**
