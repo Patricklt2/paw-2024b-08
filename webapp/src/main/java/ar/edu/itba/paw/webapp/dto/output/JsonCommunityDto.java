@@ -28,7 +28,6 @@ public class JsonCommunityDto {
 
     @Getter
     @Setter
-    @NoArgsConstructor
     private static class CommunityLinksDto extends BaseLinksDto {
         private URI meta;
         private URI admin;

@@ -29,7 +29,6 @@ public class JsonUserDto {
 
     @Getter
     @Setter
-    @NoArgsConstructor
     private static class UserLinksDto extends BaseLinksDto {
         private URI threads;
         private URI image;
