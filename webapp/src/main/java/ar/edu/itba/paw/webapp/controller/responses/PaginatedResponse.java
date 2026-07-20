@@ -26,8 +26,12 @@ public abstract class PaginatedResponse {
                 .replaceQueryParam("limit", page.getLimit())
                 .build();
 
+        final long lastStart = page.getTotal() == 0
+                ? 0
+                : (long) ((page.getTotal() - 1) / page.getLimit()) * page.getLimit();
+
         final URI last = uri.getRequestUriBuilder()
-                .replaceQueryParam("start", Math.max(page.getTotal() - (page.getTotal() % page.getLimit()), 0))
+                .replaceQueryParam("start", lastStart)
                 .replaceQueryParam("limit", page.getLimit())
                 .build();
 
