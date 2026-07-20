@@ -34,6 +34,7 @@ public class JsonReportDto {
 
     @Getter
     @Setter
+    @NoArgsConstructor
     private static class ReportLinksDto extends BaseLinksDto {
         private URI resource;
         private URI user;

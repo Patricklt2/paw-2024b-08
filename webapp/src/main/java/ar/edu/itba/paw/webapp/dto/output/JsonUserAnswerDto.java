@@ -30,6 +30,7 @@ public class JsonUserAnswerDto {
 
     @Getter
     @Setter
+    @NoArgsConstructor
     private static class UserAnswerLinksDto extends BaseLinksDto {
         private URI meta;
         private URI user;

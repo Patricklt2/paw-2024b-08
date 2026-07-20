@@ -32,6 +32,7 @@ public class JsonUserArticleDto {
 
     @Getter
     @Setter
+    @NoArgsConstructor
     private static class UserArticleLinksDto extends BaseLinksDto {
         private URI user;
         private URI community;

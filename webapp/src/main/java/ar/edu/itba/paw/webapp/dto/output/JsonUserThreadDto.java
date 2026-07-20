@@ -30,6 +30,7 @@ public class JsonUserThreadDto {
 
     @Getter
     @Setter
+    @NoArgsConstructor
     private static class UserThreadLinksDto extends BaseLinksDto {
         private URI meta;
         private URI user;
