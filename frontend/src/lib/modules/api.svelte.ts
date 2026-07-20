@@ -585,6 +585,11 @@ export async function current_user(revalidate = false, fetch = window.fetch) {
 	};
 }
 
+/**
+ * Check if the user is logged in
+ *
+ * @returns If the user is correctly logged in
+ */
 export function is_logged(): boolean {
 	// Check all the account details are not null
 	const values = Object.values(account);
