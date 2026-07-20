@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.dto.output;
 
 import java.net.URI;
+import java.time.format.DateTimeFormatter;
 
 import javax.ws.rs.core.UriInfo;
 
@@ -51,7 +52,7 @@ public class JsonReportDto {
                 type,
                 report.getReportStatus().toString(),
                 report.getReportReason(),
-                report.getReportDate().toString(),
+                DateTimeFormatter.ISO_INSTANT.format(report.getReportDate().toInstant()),
                 new ReportLinksDto(
                         uri.getBaseUriBuilder().path(type).path(content.getId().toString()).build(),
                         JsonUserDto.self(report.getUser(), uri).build(),
