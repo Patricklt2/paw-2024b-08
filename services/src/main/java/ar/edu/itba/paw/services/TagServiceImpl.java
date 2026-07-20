@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.models.Tag;
-import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
-import ar.edu.itba.paw.models.exceptions.TagExistsException;
-import ar.edu.itba.paw.persistence.TagDao;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,7 +8,11 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import ar.edu.itba.paw.models.Tag;
+import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
+import ar.edu.itba.paw.models.exceptions.TagExistsException;
+import ar.edu.itba.paw.persistence.TagDao;
 
 @Service
 public class TagServiceImpl implements TagService {
@@ -37,6 +38,17 @@ public class TagServiceImpl implements TagService {
     public Tag findByName(String name) {
         LOGGER.debug("Retrieving tag with name {}", name);
         return tagDao.findByName(name);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Tag getByName(String name) {
+        final Tag tag = findByName(name);
+        if (tag == null) {
+            throw new NotFoundException("Tag");
+        }
+
+        return tag;
     }
 
     @Override

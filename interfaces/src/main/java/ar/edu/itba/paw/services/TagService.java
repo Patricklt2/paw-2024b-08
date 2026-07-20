@@ -23,6 +23,15 @@ public interface TagService {
     Tag findByName(String name);
 
     /**
+     * Get a tag by its name in the service
+     *
+     * @param name The name to search for.
+     * @return A Tag if found.
+     * @throws NotFoundException if tag is missing.
+     */
+    Tag getByName(String name);
+
+    /**
      * Retrieve all tags in the service
      *
      * @return A list of all tags.
