@@ -8,7 +8,6 @@ import javax.ws.rs.core.UriBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.UserThread;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -26,7 +25,7 @@ public class JsonUserThreadDto {
     private String title;
     private String body;
     private String created_at;
-    private List<String> tags;
+    private List<JsonTagDto> tags;
     private UserThreadLinksDto links;
 
     @Getter
@@ -57,7 +56,7 @@ public class JsonUserThreadDto {
         this.body = thread.getBody();
         this.created_at = DateTimeFormatter.ISO_INSTANT
                 .format(thread.getCreatedAt().toInstant());
-        this.tags = thread.getTags().stream().map(Tag::getTag).toList();
+        this.tags = thread.getTags().stream().map(t -> new JsonTagDto(t, uri)).toList();
 
         this.links = new UserThreadLinksDto(
                 JsonUserThreadMetaDto.self(thread, uri).build(),

@@ -94,7 +94,7 @@
 				{m.landing_tags_trending()}
 			</h3>
 			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4 dark:bg-slate-800">
-				{#await request<API.Paginated<string>>( '/api/tags/?trending=1' as API.ResourceLink, { type: 'tag', subtype: 'list' } )}
+				{#await request<API.Paginated<API.Tag>>( '/api/tags/?trending=1' as API.ResourceLink, { type: 'tag', subtype: 'list' } )}
 					{#each { length: 10 }}
 						<Tag />
 					{/each}

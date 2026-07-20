@@ -8,7 +8,6 @@ import javax.ws.rs.core.UriBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.UserArticle;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -28,7 +27,7 @@ public class JsonUserArticleDto {
     private String title;
     private String body;
     private String created_at;
-    private List<String> tags;
+    private List<JsonTagDto> tags;
     private UserArticleLinksDto links;
 
     @Getter
@@ -55,7 +54,7 @@ public class JsonUserArticleDto {
                 article.getTitle(),
                 article.getBody(),
                 DateTimeFormatter.ISO_INSTANT.format(article.getCreatedAt().toInstant()),
-                article.getTags().stream().map(Tag::getTag).toList(),
+                article.getTags().stream().map(t -> new JsonTagDto(t, uri)).toList(),
                 new UserArticleLinksDto(
                         JsonUserDto.self(article.getUser(), uri).build(),
                         JsonCommunityDto.self(article.getCommunity(), uri).build(),

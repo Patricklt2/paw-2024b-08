@@ -1,0 +1,59 @@
+package ar.edu.itba.paw.webapp.dto.output;
+
+import java.net.URI;
+import java.util.List;
+
+import javax.ws.rs.core.UriBuilder;
+import javax.ws.rs.core.UriInfo;
+
+import ar.edu.itba.paw.models.Tag;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@AllArgsConstructor(access = AccessLevel.PACKAGE)
+public class JsonTagDto {
+    public static final String TYPE = "application/vnd.tag+json";
+    public static final String LIST_TYPE = "application/vnd.tag.list+json";
+
+    private String tag;
+    private TagLinksDto links;
+
+    @Getter
+    @Setter
+    private static class TagLinksDto extends BaseLinksDto {
+        private URI threads;
+
+        public TagLinksDto(URI threads, URI self) {
+            super(self);
+            this.threads = threads;
+        }
+    }
+
+    public JsonTagDto(final Tag tag, final UriInfo uri) {
+        this(
+                tag.getTag(),
+                new TagLinksDto(
+                        JsonTagDto.threads(tag, uri).build(),
+                        JsonTagDto.self(tag, uri).build()));
+    }
+
+    public static JsonTagDto[] page(final List<Tag> tags, final UriInfo uri) {
+        return tags.stream().map(e -> new JsonTagDto(e, uri)).toArray(JsonTagDto[]::new);
+    }
+
+    static UriBuilder base(final UriInfo uri) {
+        return uri.getBaseUriBuilder().path("tags");
+    }
+
+    static UriBuilder self(final Tag tag, final UriInfo uri) {
+        return JsonTagDto.base(uri).path(tag.getTag());
+    }
+
+    private static UriBuilder threads(final Tag tag, final UriInfo uri) {
+        return JsonUserThreadDto.base(uri).queryParam("filter", tag.getTag());
+    }
+}

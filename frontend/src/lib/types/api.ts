@@ -6,7 +6,8 @@ export type Resources =
 	| 'articles'
 	| 'communities'
 	| 'reports'
-	| 'images';
+	| 'images'
+	| 'tags';
 
 export type Roles = 'USER' | 'ADMIN' | 'ROOT_ADMIN' | 'BLOCKED';
 export type Languages = 'es' | 'en';
@@ -49,6 +50,15 @@ export type User = {
 	links: UserLinks;
 };
 
+export type TagLinks = Entity<'tags'> & {
+	threads: ResourceLink<'threads'>;
+};
+
+export type Tag = {
+	tag: string;
+	links: TagLinks;
+};
+
 export type ThreadLinks = Entity<'threads'> & {
 	meta: ResourceLink<'threads', `${Thread['id']}/metadata`>;
 	user: ResourceLink<'users'>;
@@ -63,7 +73,7 @@ export type Thread = {
 	title: string;
 	body: string;
 	created_at: string;
-	tags: string[];
+	tags: Tag[];
 	links: ThreadLinks;
 };
 
@@ -104,7 +114,7 @@ export type Article = {
 	title: string;
 	body: string;
 	created_at: string;
-	tags: string[];
+	tags: Tag[];
 	links: ArticleLinks;
 };
 
@@ -120,7 +130,7 @@ export type CommunityLinks = Entity<'communities'> & {
 export type Community = {
 	name: string;
 	description: string;
-	tags: string[];
+	tags: Tag[];
 	links: CommunityLinks;
 };
 

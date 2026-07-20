@@ -8,7 +8,6 @@ import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Community;
 import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.Tag;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,7 +22,7 @@ public class JsonCommunityDto {
 
     private String name;
     private String description;
-    private List<String> tags;
+    private List<JsonTagDto> tags;
     private CommunityLinksDto links;
 
     @Getter
@@ -51,7 +50,7 @@ public class JsonCommunityDto {
     public JsonCommunityDto(final Community community, final UriInfo uri) {
         this.name = community.getCommunity();
         this.description = community.getDescription();
-        this.tags = community.getTags().stream().map(Tag::getTag).toList();
+        this.tags = community.getTags().stream().map(t -> new JsonTagDto(t, uri)).toList();
         this.links = new CommunityLinksDto(
                 JsonCommunityDto.self(community, uri).build(),
                 JsonCommunityDto.threads(community, uri).build(),
