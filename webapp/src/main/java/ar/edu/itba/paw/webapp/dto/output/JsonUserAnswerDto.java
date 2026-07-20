@@ -35,11 +35,11 @@ public class JsonUserAnswerDto {
         private URI meta;
         private URI user;
         private URI parent;
-        private URI upvote;
+        private String upvote;
         private URI answers;
         private List<URI> images;
 
-        public UserAnswerLinksDto(final URI meta, final URI user, final URI parent, final URI upvote,
+        public UserAnswerLinksDto(final URI meta, final URI user, final URI parent, final String upvote,
                 final URI answers, final List<URI> images, final URI self) {
             super(self);
             this.meta = meta;
@@ -60,7 +60,7 @@ public class JsonUserAnswerDto {
                         JsonUserAnswerMetaDto.self(answer, uri).build(),
                         JsonUserDto.self(answer.getUser(), uri).build(),
                         JsonUserThreadDto.self(answer.getThread(), uri).build(),
-                        JsonUserAnswerDto.upvotes(answer, uri).build(),
+                        JsonUserAnswerDto.upvotes(answer, uri).toTemplate(),
                         JsonUserAnswerDto.answers(answer, uri).build(),
                         answer.getAttachments().stream()
                                 .map(image -> JsonImageDto.self(image, uri).build())

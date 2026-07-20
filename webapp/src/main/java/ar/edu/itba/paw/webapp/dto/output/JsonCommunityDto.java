@@ -35,10 +35,10 @@ public class JsonCommunityDto {
         private URI image;
         private URI threads;
         private URI articles;
-        private URI subscriptions;
+        private String subscriptions;
 
         public CommunityLinksDto(final URI self, final URI threads, final URI image, final URI articles, final URI meta,
-                final URI admin, final URI subscriptions) {
+                final URI admin, final String subscriptions) {
             super(self);
             this.threads = threads;
             this.image = image;
@@ -62,7 +62,7 @@ public class JsonCommunityDto {
                 JsonCommunityDto.articles(community, uri).build(),
                 JsonCommunityMetaDto.self(community, uri).build(),
                 JsonUserDto.self(community.getCreator(), uri).build(),
-                JsonCommunityDto.subscriptions(community, uri).build());
+                JsonCommunityDto.subscriptions(community, uri).toTemplate());
     }
 
     public static JsonCommunityDto[] page(final Pagination<Community> pagination, final UriInfo uri) {
