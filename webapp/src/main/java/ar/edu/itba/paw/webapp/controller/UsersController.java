@@ -19,15 +19,12 @@ import javax.ws.rs.core.Request;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
-import ar.edu.itba.paw.models.Languages;
-import ar.edu.itba.paw.webapp.Globals;
-import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
-import ar.edu.itba.paw.webapp.dto.input.ValidationDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
+import ar.edu.itba.paw.models.Languages;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
@@ -41,9 +38,6 @@ import ar.edu.itba.paw.webapp.dto.output.JsonUserDto;
 public class UsersController {
     @Autowired
     private UserService us;
-
-    @Autowired
-    private JwtTokenUtil jwt;
 
     @Context
     private UriInfo uriInfo;
@@ -107,8 +101,9 @@ public class UsersController {
     @Path("/{username}")
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("(#form.admin != null or #form.blocked != null) ? hasAuthority(#form.admin != null ? 'ROOT_ADMIN' : 'ADMIN') : #username == authentication.principal.user.username")
-    public Response update(@PathParam("username") final String username,
-                            @BeanParam @Valid UserSettingsDto form) {
+    public Response update(
+            @PathParam("username") final String username,
+            @BeanParam @Valid UserSettingsDto form) {
         final var user = us.getByUsername(username);
 
         if (form.getAdmin() != null) {
