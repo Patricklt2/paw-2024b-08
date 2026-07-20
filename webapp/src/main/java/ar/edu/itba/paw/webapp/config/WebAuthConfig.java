@@ -5,7 +5,6 @@ import java.io.IOException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import ar.edu.itba.paw.webapp.config.auth.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -31,6 +30,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Roles;
+import ar.edu.itba.paw.webapp.config.auth.BasicAuthorizationFilter;
+import ar.edu.itba.paw.webapp.config.auth.BearerAuthorizationFilter;
+import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
+import ar.edu.itba.paw.webapp.config.auth.PrivateTokenAuthorizationFilter;
+import ar.edu.itba.paw.webapp.config.auth.WebUserAuthDecision;
 
 @EnableWebSecurity
 @ComponentScan({ "ar.edu.itba.paw.webapp.config.auth" })
@@ -75,12 +79,12 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     @Bean
     public JwtTokenUtil jwtTokenUtil() throws IOException {
-        final var token = this.env.getProperty("security.hs512.key");
-        if (token == null) {
+        final var key = this.env.getProperty("security.hs512.key");
+        if (key == null) {
             throw new IOException("Missing JWT secret key");
         }
 
-        return new JwtTokenUtil(token);
+        return new JwtTokenUtil(key);
     }
 
     @Override
