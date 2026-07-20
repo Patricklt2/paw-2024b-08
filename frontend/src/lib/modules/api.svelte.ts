@@ -120,14 +120,27 @@ export async function send(path: string | URL, options?: RequestInit, fetch = wi
  *
  * @note If revalidation is deemed necessary, it will attempt to refresh the token
  *
+ * @note If path is a string, it will treat it as an UriTemplate,
+ * using the current_user() response to populate the variables.
+ *
  * @param path The path to the endpoint
  * @param options The fetch options
  * @param fetch The fetch function to use
  * @returns The fetch response
  * @throws TypeError if the path is not a valid URL
+ * @throws TypeError if failed to fetch the current_user to populate the template
  * @throws An {@link ApiError} if the request fails
  */
 send.auth = async function (path: string | URL, options?: RequestInit, fetch = window.fetch) {
+	if (typeof path === 'string') {
+		const template = parseTemplate(path);
+
+		const user = await current_user(false, fetch);
+		if (!user) throw new TypeError('Failed to fetch user data');
+
+		path = template.expand(user);
+	}
+
 	return send(
 		path,
 		{
@@ -538,12 +551,9 @@ export async function del(resource: ResourceLink | URL, fetch = window.fetch) {
 /**
  * Check if a resource is available for the current user (HEAD with Authorization)
  *
- * @note It treats the resource as UriTemplate using the current_user object.
- *
  * @param resource The path to the resource to check, null for a hanging promise
  * @param fetch The fetch function to use
  * @returns True if the resource exists for the current user, false otherwise
- * @throws TypeError if the path is not a valid URL
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails
  */
@@ -551,13 +561,7 @@ export async function exists(resource: ResourceLink | URL | null, fetch = window
 	if (resource === null) return new Promise<boolean>(() => {});
 
 	try {
-		const user = await current_user(false, fetch);
-		if (!user) throw new TypeError('User is not logged in');
-
-		const template = parseTemplate(resource.toString());
-		const url = template.expand(user);
-
-		await send.auth(url, { method: 'HEAD' }, fetch);
+		await send.auth(resource, { method: 'HEAD' }, fetch);
 		return true;
 	} catch (e) {
 		if (e instanceof ApiError && e.response.status === 404) return false;
