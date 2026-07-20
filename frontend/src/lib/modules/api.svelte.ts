@@ -548,7 +548,7 @@ export async function exists(resource: ResourceLink | URL | null, fetch = window
 		await send.auth(resource, { method: 'HEAD' }, fetch);
 		return true;
 	} catch (e) {
-		if (e instanceof ApiError && e.status === 404) return false;
+		if (e instanceof ApiError && e.response.status === 404) return false;
 		throw e;
 	}
 }
