@@ -120,14 +120,7 @@ public class UserAnswersController {
             @QueryParam("username") String username,
             @PathParam("id") long id) {
         final var user = us.getByUsername(username);
-
-        if (user == null)
-            throw new NotFoundException("user");
-
         final var answer = as.getVisibleById(id);
-
-        if (answer == null)
-            throw new NotFoundException("answer");
 
         if (as.hasVoted(answer, user)) {
             return Response.noContent().build();
@@ -144,14 +137,7 @@ public class UserAnswersController {
             @QueryParam("username") String username,
             @PathParam("id") long id) {
         final var user = us.getByUsername(username);
-
-        if (user == null)
-            throw new NotFoundException("user");
-
         final var answer = as.getVisibleById(id);
-
-        if (answer == null)
-            throw new NotFoundException("answer");
 
         as.setUpvoted(user, answer, true);
 
@@ -165,14 +151,7 @@ public class UserAnswersController {
             @QueryParam("username") String username,
             @PathParam("id") long id) {
         final var user = us.getByUsername(username);
-
-        if (user == null)
-            throw new NotFoundException("user");
-
         final var answer = as.getVisibleById(id);
-
-        if (answer == null)
-            throw new NotFoundException("answer");
 
         as.setUpvoted(user, answer, false);
 
