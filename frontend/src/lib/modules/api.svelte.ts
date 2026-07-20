@@ -597,7 +597,7 @@ export function is_logged(): boolean {
 }
 
 function handle_expired() {
-	return !expiration || expiration < new Date()
+	return (!expiration || expiration < new Date()) && account.refresh
 		? { 'X-Refresh-Token': `Bearer ${account.refresh}` }
 		: undefined;
 }
