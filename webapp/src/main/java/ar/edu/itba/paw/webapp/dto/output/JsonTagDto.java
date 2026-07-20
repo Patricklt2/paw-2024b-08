@@ -26,6 +26,7 @@ public class JsonTagDto {
 
     @Getter
     @Setter
+    @NoArgsConstructor
     private static class TagLinksDto extends BaseLinksDto {
         private URI threads;
 
