@@ -12,7 +12,6 @@
 	let { data }: PageProps = $props();
 
 	const orders = [
-		['trending', m.landing_order_trending()],
 		['newer', m.landing_order_latest()],
 		['older', m.landing_order_oldest()],
 		['most_answers', m.landing_order_most_answers()],
