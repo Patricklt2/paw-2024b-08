@@ -104,14 +104,7 @@ public class CommunitiesController {
             @QueryParam("username") String username,
             @PathParam("name") final String name) {
         final var user = us.getByUsername(username);
-
-        if (user == null)
-            throw new NotFoundException("user");
-
         final var community = cs.getByName(name);
-
-        if (community == null)
-            throw new NotFoundException("community");
 
         final var subscribed = cs.userIsInCommunity(user, community);
 
@@ -130,14 +123,7 @@ public class CommunitiesController {
             @QueryParam("username") String username,
             @PathParam("name") final String name) {
         final var user = us.getByUsername(username);
-
-        if (user == null)
-            throw new NotFoundException("user");
-
         final var community = cs.getByName(name);
-
-        if (community == null)
-            throw new NotFoundException("community");
 
         us.subscribe(user, community);
 
@@ -151,14 +137,7 @@ public class CommunitiesController {
             @QueryParam("username") String username,
             @PathParam("name") final String name) {
         final var user = us.getByUsername(username);
-
-        if (user == null)
-            throw new NotFoundException("user");
-
         final var community = cs.getByName(name);
-
-        if (community == null)
-            throw new NotFoundException("community");
 
         us.unsubscribe(user, community);
 
