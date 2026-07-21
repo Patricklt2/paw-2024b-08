@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { fade, scale } from 'svelte/transition';
 	import * as m from '$lib/paraglide/messages.js';
 
@@ -50,7 +50,7 @@
 		</h3>
 
 		<a
-			href="{base}/create/report/{resource}"
+			href={resolve(`/create/report/${resource}`)}
 			class="flex w-full items-center justify-center gap-2 rounded-xl
 				bg-sky-800 px-4 py-2.5 font-semibold text-white shadow-sm transition-all
 				hover:bg-sky-700 hover:shadow-md active:scale-95 dark:text-gray-300"

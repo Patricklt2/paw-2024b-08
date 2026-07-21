@@ -3,7 +3,7 @@
 
 	import * as m from '$lib/paraglide/messages.js';
 	import { exists, request } from '$lib/modules/api.svelte';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 
 	interface Params {
 		/** Whether to link to the community (auto-disabled while loading) */
@@ -34,7 +34,7 @@
 </script>
 
 {#if linked}
-	<a href={community ? `${base}/community/${community.name}` : '#'} class="size-full">
+	<a href={resolve(community ? `/community/${community.name}` : '/#')} class="size-full">
 		{@render inner()}
 	</a>
 {:else}

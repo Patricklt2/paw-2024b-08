@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { version } from '$app/environment';
 
 	import type * as API from '$lib/types/api';
@@ -38,7 +38,7 @@
 		{/if}
 	{:else}
 		{@const username = user.username}
-		{@const href = position !== 'hidden' ? `${base}/user/${username}` : '#'}
+		{@const href = resolve(position !== 'hidden' ? `/user/${username}` : '/#')}
 
 		{#if position === 'left'}
 			{@render title(username, href, subtitle)}
@@ -99,7 +99,7 @@
 
 			{#snippet laurel(rank: 'gold' | 'silver' | 'bronze')}
 				<img
-					src="{base}/cached/laurels/{rank}.png?v={version}"
+					src={resolve(`/cached/laurels/${rank}.png?v=${version}`)}
 					alt="{rank} user"
 					class="z-10 col-start-1 row-start-1 size-[110%] overflow-visible object-cover"
 				/>
@@ -124,6 +124,7 @@
 	{#if username}
 		<div class="flex flex-col {position === 'left' ? 'items-end' : 'items-start'} justify-center">
 			<div class="flex items-center gap-0.5">
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 				<a href={href_or_css} class="font-bold">
 					{username}
 				</a>
@@ -158,7 +159,7 @@
 				{/if}
 				{#if community}
 					<a
-						href="{base}/community/{community.name}"
+						href={resolve(`/community/${community.name}`)}
 						class="text-sm text-blue-600 underline dark:text-blue-400"
 					>
 						@{community.name}

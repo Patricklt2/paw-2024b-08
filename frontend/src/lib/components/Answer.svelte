@@ -7,7 +7,7 @@
 	import Options from './Options.svelte';
 
 	import { del, exists, put, request } from '$lib/modules/api.svelte';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { version } from '$app/environment';
 
@@ -73,7 +73,7 @@
 
 		try {
 			await del(answer.links.self);
-			await goto(`${base}?deleted`);
+			await goto(resolve('/?deleted'));
 		} catch (e) {
 			console.error(e);
 		}
@@ -101,14 +101,14 @@
 				<div class="w-full">
 					{#if correct}
 						<img
-							src="{base}/cached/ticks/solved.png?v={version}"
+							src={resolve(`/cached/ticks/solved.png?v=${version}`)}
 							alt="Solved"
 							class="mt-2 size-8"
 						/>
 					{:else if owner}
 						<button onclick={() => oncorrect?.(answer)} title="Mark as correct">
 							<img
-								src="{base}/cached/ticks/pending.png?v={version}"
+								src={resolve(`/cached/ticks/pending.png?v=${version}`)}
 								alt="Pending"
 								class="mt-2 size-8 cursor-pointer"
 							/>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { ApiError, del, patch, request } from '$lib/modules/api.svelte';
 	import * as API from '$lib/types/api';
 	import { fail } from '@sveltejs/kit';
@@ -89,7 +89,7 @@
 			<div class=":*text-md flex gap-x-1">
 				{#if report.type === 'threads'}
 					<a
-						href="{base}/thread/{(resourceData as API.Thread)?.id}"
+						href={resolve(`/thread/${(resourceData as API.Thread)?.id}`)}
 						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400"
 					>
 						{m.reports_report_title()}:
@@ -97,7 +97,7 @@
 					<h1>{(resourceData as API.Thread)?.title}</h1>
 				{:else if report.type === 'answers'}
 					<a
-						href="{base}/answer/{(resourceData as API.Answer)?.id}"
+						href={resolve(`/answer/${(resourceData as API.Answer)?.id}`)}
 						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400"
 					>
 						{m.reports_report_answer()}:
@@ -105,7 +105,7 @@
 					<h1>{(resourceData as API.Answer)?.body}</h1>
 				{:else if report.type === 'articles'}
 					<a
-						href="{base}/article/{(resourceData as API.Article)?.id}"
+						href={resolve(`/article/${(resourceData as API.Article)?.id}`)}
 						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400"
 					>
 						{m.reports_report_title()}:
@@ -115,7 +115,7 @@
 			</div>
 			<div class=":*text-md flex gap-x-1">
 				<a
-					href="{base}/user/{(userData as API.User)?.username}"
+					href={resolve(`/user/${(userData as API.User)?.username}`)}
 					class="cursor-pointer font-bold text-blue-700 dark:text-blue-400"
 					>{m.reports_report_user()}:</a
 				>

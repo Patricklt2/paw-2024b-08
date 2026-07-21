@@ -8,7 +8,7 @@
 
 	import * as m from '$lib/paraglide/messages.js';
 	import { del, request, patch } from '$lib/modules/api.svelte';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { version } from '$app/environment';
 	import { page } from '$app/state';
@@ -52,7 +52,7 @@
 
 		try {
 			await del(thread.links.self);
-			await goto(`${base}?deleted`);
+			await goto(resolve(`/?deleted`));
 		} catch (e) {
 			console.error(e);
 		}
@@ -92,7 +92,7 @@
 
 {#if preview}
 	<a
-		href={thread ? `${base}/thread/${thread.id}` : '#'}
+		href={resolve(thread ? `/thread/${thread.id}` : '/#')}
 		class="size-full"
 		style:--body-size="clamp(auto, auto, 6rem)"
 		aria-disabled={!thread}
@@ -128,7 +128,7 @@
 				{#await comm then community}
 					{#if community}
 						<a
-							href="{base}/community/{community.name}"
+							href={resolve(`/community/${community.name}`)}
 							class="mb-1 flex size-5 items-center text-sm font-semibold text-slate-500 dark:text-slate-400"
 						>
 							<span
@@ -231,7 +231,9 @@
 					{/each}
 				{:else}
 					<img
-						src="{base}/cached/ticks/{thread.links.correct ? 'solved' : 'pending'}.png?v={version}"
+						src={resolve(
+							`/cached/ticks/${thread.links.correct ? 'solved' : 'pending'}.png?v=${version}`
+						)}
 						alt={thread.links.correct ? 'Solved' : 'Pending'}
 						class="size-8 {thread.links.correct
 							? ''

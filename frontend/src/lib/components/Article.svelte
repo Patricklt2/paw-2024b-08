@@ -6,7 +6,7 @@
 	import Markdown from './Markdown.svelte';
 
 	import { del, request } from '$lib/modules/api.svelte';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 
 	import * as m from '$lib/paraglide/messages.js';
 	import Options from './Options.svelte';
@@ -36,7 +36,7 @@
 
 		try {
 			await del(article.links.self);
-			await goto(`${base}?deleted`);
+			await goto(resolve('/?deleted'));
 		} catch (e) {
 			console.error(e);
 		}
@@ -53,7 +53,7 @@
 
 {#if preview}
 	<a
-		href={article ? `${base}/article/${article.id}` : '#'}
+		href={resolve(article ? `/article/${article.id}` : '/#')}
 		class="size-full"
 		style:--body-size="clamp(auto, auto, 6rem)"
 		aria-disabled={!article}
@@ -92,7 +92,7 @@
 				{#await comm then community}
 					{#if community}
 						<a
-							href="{base}/community/{community.name}"
+							href={resolve(`/community/${community.name}`)}
 							class="mb-1 flex size-5 items-center text-sm font-semibold text-slate-500 dark:text-slate-400"
 						>
 							<span
