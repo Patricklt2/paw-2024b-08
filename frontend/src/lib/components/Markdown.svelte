@@ -50,46 +50,45 @@
 	<Markdown {carta} {value} />
 {/if}
 
-
 <style>
-    @media (prefers-color-scheme: dark) {
-        :global(.carta-theme__default) {
-            --carta-bg: transparent;
-            background-color: transparent !important;
-            color: var(--color-gray-200) !important;
-            border-color: transparent !important;
-        }
+	@media (prefers-color-scheme: dark) {
+		:global(.carta-theme__default) {
+			--carta-bg: transparent;
+			background-color: transparent !important;
+			color: var(--color-gray-200) !important;
+			border-color: transparent !important;
+		}
 
-        :global(.carta-theme__default .carta-toolbar) {
-            background-color: var(--color-slate-800) !important;
-            border-bottom: 1px solid var(--color-slate-600) !important;
-            color: var(--color-gray-300) !important;
-        }
+		:global(.carta-theme__default .carta-toolbar) {
+			background-color: var(--color-slate-800) !important;
+			border-bottom: 1px solid var(--color-slate-600) !important;
+			color: var(--color-gray-300) !important;
+		}
 
-        :global(.carta-theme__default .carta-toolbar button) {
-            color: var(--color-gray-300) !important;
-            transition: background-color 0.2s;
-        }
+		:global(.carta-theme__default .carta-toolbar button) {
+			color: var(--color-gray-300) !important;
+			transition: background-color 0.2s;
+		}
 
-        :global(.carta-theme__default .carta-toolbar button:hover) {
-            background-color: var(--color-slate-600) !important;
-            color: var(--color-white) !important;
-        }
+		:global(.carta-theme__default .carta-toolbar button:hover) {
+			background-color: var(--color-slate-600) !important;
+			color: var(--color-white) !important;
+		}
 
-        :global(.carta-theme__default textarea),
-        :global(.carta-theme__default .carta-viewer) {
-            color: var(--color-gray-200) !important;
-        }
+		:global(.carta-theme__default textarea),
+		:global(.carta-theme__default .carta-viewer) {
+			color: var(--color-gray-200) !important;
+		}
 
-        :global(.carta-theme__default textarea::-webkit-scrollbar) {
-            width: 8px;
-        }
-        :global(.carta-theme__default textarea::-webkit-scrollbar-track) {
-            background: var(--color-slate-800);
-        }
-        :global(.carta-theme__default textarea::-webkit-scrollbar-thumb) {
-            background-color: var(--color-slate-500);
-            border-radius: 4px;
-        }
-    }
+		:global(.carta-theme__default textarea::-webkit-scrollbar) {
+			width: 8px;
+		}
+		:global(.carta-theme__default textarea::-webkit-scrollbar-track) {
+			background: var(--color-slate-800);
+		}
+		:global(.carta-theme__default textarea::-webkit-scrollbar-thumb) {
+			background-color: var(--color-slate-500);
+			border-radius: 4px;
+		}
+	}
 </style>

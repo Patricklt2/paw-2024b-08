@@ -23,7 +23,7 @@
 		transition:scale
 		bind:this={toast}
 		class="fixed bottom-[2%] left-[99%] z-50 flex w-[30vw] -translate-x-full justify-between gap-4 rounded-2xl
-            border-0 bg-(--bg-color) p-4 text-(--color) shadow-2xl border border-transparent 
+            border-0 border-transparent bg-(--bg-color) p-4 text-(--color) shadow-2xl
 			dark:border-white/20 dark:shadow-black/50"
 		data-testid="toast-test"
 	>

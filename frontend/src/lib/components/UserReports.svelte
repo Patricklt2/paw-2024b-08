@@ -90,27 +90,34 @@
 				{#if report.type === 'threads'}
 					<a
 						href="{base}/thread/{(resourceData as API.Thread)?.id}"
-						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400">{m.reports_report_title()}:</a
+						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400"
 					>
+						{m.reports_report_title()}:
+					</a>
 					<h1>{(resourceData as API.Thread)?.title}</h1>
 				{:else if report.type === 'answers'}
 					<a
 						href="{base}/answer/{(resourceData as API.Answer)?.id}"
-						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400">{m.reports_report_answer()}:</a
+						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400"
 					>
+						{m.reports_report_answer()}:
+					</a>
 					<h1>{(resourceData as API.Answer)?.body}</h1>
 				{:else if report.type === 'articles'}
 					<a
 						href="{base}/article/{(resourceData as API.Article)?.id}"
-						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400">{m.reports_report_title()}:</a
+						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400"
 					>
+						{m.reports_report_title()}:
+					</a>
 					<h1>{(resourceData as API.Article)?.title}</h1>
 				{/if}
 			</div>
 			<div class=":*text-md flex gap-x-1">
 				<a
 					href="{base}/user/{(userData as API.User)?.username}"
-					class="cursor-pointer font-bold text-blue-700 dark:text-blue-400">{m.reports_report_user()}:</a
+					class="cursor-pointer font-bold text-blue-700 dark:text-blue-400"
+					>{m.reports_report_user()}:</a
 				>
 				<h1>{(userData as API.User)?.username}</h1>
 			</div>

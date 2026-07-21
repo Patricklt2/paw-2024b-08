@@ -22,7 +22,7 @@
 	let { article, preview = false }: Params = $props();
 
 	let tags = $derived(
-		article?.links.tags.map(tl => request<API.Tag>(tl, { type: 'tag' })) ?? null
+		article?.links.tags.map((tl) => request<API.Tag>(tl, { type: 'tag' })) ?? null
 	);
 	let user = $derived(request<API.User>(article?.links.user ?? null, { type: 'user' }));
 	let comm = $derived(
@@ -68,7 +68,9 @@
 {/if}
 
 {#snippet inner()}
-	<article class="article grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg dark:bg-slate-800 dark:text-gray-200">
+	<article
+		class="article grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg dark:bg-slate-800 dark:text-gray-200"
+	>
 		<div class="col-span-2 w-full pl-6">
 			{#if !article}
 				<div
@@ -89,7 +91,10 @@
 				</h3>
 				{#await comm then community}
 					{#if community}
-						<a  href="{base}/community/{community.name}"  class="mb-1 flex items-center text-sm size-5 font-semibold text-slate-500 dark:text-slate-400">
+						<a
+							href="{base}/community/{community.name}"
+							class="mb-1 flex size-5 items-center text-sm font-semibold text-slate-500 dark:text-slate-400"
+						>
 							<span
 								class="transition-colors hover:text-sky-600 hover:underline dark:hover:text-sky-400"
 							>
@@ -144,13 +149,21 @@
 					</p>
 					{#if article.body.length > 256 || lines.length > 2}
 						<div class="pointer-events-none absolute bottom-0 left-0 h-24 w-full">
-							<div class="absolute inset-0 z-10 bg-gradient-to-t from-white/90 to-transparent dark:from-slate-800/90"></div>
-							
-							<div class="absolute inset-0 backdrop-blur-[1px] [mask-image:linear-gradient(to_bottom,transparent_0%,black_30%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_30%)]"></div>
-							
-							<div class="absolute inset-0 backdrop-blur-[2px] [mask-image:linear-gradient(to_bottom,transparent_30%,black_60%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_30%,black_60%)]"></div>
-							
-							<div class="absolute inset-0 backdrop-blur-[4px] [mask-image:linear-gradient(to_bottom,transparent_60%,black_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_60%,black_100%)]"></div>
+							<div
+								class="absolute inset-0 z-10 bg-linear-to-t from-white/90 to-transparent dark:from-slate-800/90"
+							></div>
+
+							<div
+								class="absolute inset-0 mask-[linear-gradient(to_bottom,transparent_0%,black_30%)] backdrop-blur-[1px] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_30%)]"
+							></div>
+
+							<div
+								class="absolute inset-0 mask-[linear-gradient(to_bottom,transparent_30%,black_60%)] backdrop-blur-[2px] [-webkit-mask-image:linear-gradient(to_bottom,transparent_30%,black_60%)]"
+							></div>
+
+							<div
+								class="absolute inset-0 mask-[linear-gradient(to_bottom,transparent_60%,black_100%)] backdrop-blur-xs [-webkit-mask-image:linear-gradient(to_bottom,transparent_60%,black_100%)]"
+							></div>
 						</div>
 					{/if}
 				</div>
@@ -183,9 +196,9 @@
 				{:else}
 					{@const subtitle = new Date(article.created_at).toLocaleDateString()}
 
-					{#await Promise.all([user, comm])}
+					{#await user}
 						<UserBox {subtitle} />
-					{:then [user, community]}
+					{:then user}
 						<UserBox {user} {subtitle} />
 					{:catch error}
 						<UserBox subtitle={`${m.error()} ${error}`} />

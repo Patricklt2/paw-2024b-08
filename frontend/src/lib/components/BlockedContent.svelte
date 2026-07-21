@@ -26,7 +26,9 @@
 			<div class=":*text-md flex gap-x-1">
 				<a
 					href="{base}/user/{(userData as API.User)?.username}"
-					class="cursor-pointer font-bold text-blue-700 dark:text-blue-400">{m.reports_report_user()}:</a
+					class="cursor-pointer font-bold text-blue-700 dark:text-blue-400"
+				>
+					{m.reports_report_user()}:</a
 				>
 				<h1>{(userData as API.User)?.username}</h1>
 			</div>

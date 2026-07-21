@@ -47,7 +47,9 @@
 	<div
 		class="community grid size-full gap-x-2 rounded-lg bg-linear-to-b from-sky-800 from-50% to-white to-50% p-4 dark:to-slate-800 dark:text-gray-200"
 	>
-		<div class="row-span-2 flex size-full items-center justify-center rounded-lg bg-white dark:bg-slate-700 p-1.5">
+		<div
+			class="row-span-2 flex size-full items-center justify-center rounded-lg bg-white p-1.5 dark:bg-slate-700"
+		>
 			{#if community}
 				<img
 					class="aspect-square size-full rounded-lg object-cover"
@@ -74,7 +76,8 @@
 		</div>
 		<div class="col-start-3 row-start-1 flex items-end gap-2 py-4">
 			{#snippet pill(data?: string, onclick?: () => void)}
-				{@const css = 'rounded-full bg-white px-2 font-bold text-nowrap text-clip dark:bg-slate-700 dark:text-gray-200'}
+				{@const css =
+					'rounded-full bg-white px-2 font-bold text-nowrap text-clip dark:bg-slate-700 dark:text-gray-200'}
 
 				{#if onclick}
 					<button
