@@ -13,7 +13,7 @@ describe('OptionsMenu Component', () => {
 
 	test('renders menu with report option', () => {
 		render(Options, {
-			props: { resource: 'threads/123', close: mockClose }
+			props: { resource: 'threads/123', onclose: mockClose }
 		});
 
 		expect(screen.getByTestId('options-menu')).toBeInTheDocument();
@@ -33,7 +33,7 @@ describe('OptionsMenu Component', () => {
 
 	test('does not render delete button without onclick prop', () => {
 		render(Options, {
-			props: { resource: 'threads/123', close: mockClose }
+			props: { resource: 'threads/123', onclose: mockClose }
 		});
 
 		expect(screen.queryByTestId('options-delete')).not.toBeInTheDocument();
@@ -53,7 +53,7 @@ describe('OptionsMenu Component', () => {
 	//TODO needs the modal to be working first
 	test('clicking report triggers report', async () => {
 		render(Options, {
-			props: { resource: 'threads/123', close: mockClose }
+			props: { resource: 'threads/123', onclose: mockClose }
 		});
 
 		const reportButton = screen.getByTestId('options-report');

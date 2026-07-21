@@ -4,6 +4,7 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/svelte';
 import Thread from '../../src/lib/components/Thread.svelte';
 import '@testing-library/jest-dom/vitest';
 import { describe, test, expect, vi } from 'vitest';
+import type * as API from '../../src/lib/types/api';
 import * as PREEXISTING from './utils';
 import { base } from '$app/paths';
 import * as api from '../../src/lib/modules/api.svelte';
@@ -76,11 +77,11 @@ describe('Thread Component', () => {
 	});
 
 	test('shows solved icon for correct threads', async () => {
-		const solvedThread = {
+		const solvedThread: API.Thread = {
 			...PREEXISTING.mockThread,
 			links: {
 				...PREEXISTING.mockThread.links,
-				correct: '/api/answers/1' 
+				correct: '/api/answers/1'
 			}
 		};
 

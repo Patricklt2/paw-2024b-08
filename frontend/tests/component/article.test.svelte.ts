@@ -111,7 +111,14 @@ describe('Article Component', () => {
 	});
 
 	test('shows error when user fetch fails', async () => {
-		vi.mocked(api.request).mockRejectedValueOnce(new Error('Failed to fetch user'));
+		// Reject only the user request; tags/community keep the default mock
+		const base = vi.mocked(api.request).getMockImplementation()!;
+		vi.mocked(api.request).mockImplementation(async (url, content, options, f) => {
+			if (url === PREEXISTING.mockArticle.links.user) {
+				throw new Error('Failed to fetch user');
+			}
+			return base(url, content, options, f);
+		});
 
 		render(Article, { props: { article: PREEXISTING.mockArticle } });
 

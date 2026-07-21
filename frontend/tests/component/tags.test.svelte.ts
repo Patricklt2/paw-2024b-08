@@ -6,6 +6,7 @@ import '@testing-library/jest-dom/vitest';
 import { describe, vi, test, expect } from 'vitest';
 import { base } from '$app/paths';
 import * as m from '$lib/paraglide/messages.js';
+import * as PREEXISTING from './utils';
 
 vi.mock('$lib/paraglide/messages.js', () => ({
 	tags: vi.fn()
@@ -14,7 +15,7 @@ vi.mock('$lib/paraglide/messages.js', () => ({
 describe('Tags Component', () => {
 	test('renders tag with correct link and styling', () => {
 		render(Tag, {
-			props: { tag: 'svelte' }
+			props: { tag: PREEXISTING.mockTag }
 		});
 
 		const link = screen.getByRole('link');
@@ -36,7 +37,7 @@ describe('Tags Component', () => {
 
 	test('uses message function when available', () => {
 		render(Tag, {
-			props: { tag: 'svelte' }
+			props: { tag: PREEXISTING.mockTag }
 		});
 
 		expect(m.tags).toHaveBeenCalledWith({ tag: 'svelte' });
@@ -49,7 +50,7 @@ describe('Tags Component', () => {
 		vi.mocked(m.tags).mockReturnValueOnce(undefined);
 
 		render(Tag, {
-			props: { tag: 'svelte' }
+			props: { tag: PREEXISTING.mockTag }
 		});
 
 		expect(screen.getByText('#svelte')).toBeInTheDocument();

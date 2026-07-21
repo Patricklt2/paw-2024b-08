@@ -28,7 +28,19 @@ export const mockUser: API.User = {
 	links: {
 		self: '/api/users/testuser',
 		threads: '/api/threads/testuser',
-		image: '/api/images/user-avatar-123'
+		image: '/api/images/user-avatar-123',
+		pfp: '/api/images/user-avatar-123'
+	}
+};
+
+/**
+ * Mock Tag object
+ */
+export const mockTag: API.Tag = {
+	tag: 'svelte',
+	links: {
+		self: '/api/tags/svelte',
+		threads: '/api/threads?filter=svelte'
 	}
 };
 
@@ -47,15 +59,15 @@ export const mockThread: API.Thread = {
 	id: 1,
 	title: 'Test Thread',
 	body: 'Thread content',
-	tags: ['test1'],
 	created_at: '2024-01-01',
 	links: {
 		self: '/api/threads/1',
 		user: '/api/users/1',
 		community: '/api/communities/1',
-		answers: '/api/answers/thread/1', 
+		answers: '/api/answers/thread/1',
 		meta: '/api/threads/1/metadata',
-		images: ['/api/images/article-1-img1', '/api/images/article-1-img2']
+		images: ['/api/images/article-1-img1', '/api/images/article-1-img2'],
+		tags: ['/api/tags/test1']
 	}
 };
 
@@ -67,12 +79,12 @@ export const mockArticle: API.Article = {
 	title: 'test article',
 	body: 'test body for article',
 	created_at: '2024-04-02',
-	tags: ['test1', 'test2'],
 	links: {
 		self: '/api/articles/1',
 		user: '/api/users/user-123',
 		community: '/api/communities/1',
-		images: ['/api/images/article-1-img1', '/api/images/article-1-img2']
+		images: ['/api/images/article-1-img1', '/api/images/article-1-img2'],
+		tags: ['/api/tags/test1', '/api/tags/test2']
 	}
 };
 
@@ -82,7 +94,6 @@ export const mockArticle: API.Article = {
 export const mockCommunity: API.Community = {
 	name: 'test community',
 	description: 'testers Haven',
-	tags: ['testing', 'vibetesting'],
 	links: {
 		self: '/api/communities/test community',
 		admin: '/api/users/user-123',
@@ -90,6 +101,7 @@ export const mockCommunity: API.Community = {
 		meta: '/api/communities/test community/metadata',
 		threads: '/api/threads/community/test community',
 		articles: '/api/articles/community/test community',
+		tags: ['/api/tags/testing', '/api/tags/vibetesting'],
 		subscriptions: '/api/communities/test community/subscriptions'
 	}
 };

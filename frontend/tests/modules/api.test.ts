@@ -53,13 +53,18 @@ afterEach(async () => {
 
 describe('API Functions', () => {
 	const setupAuthenticatedSession = () => {
-		setSession(
-			{
-				session: 'mock_session_token',
-				refresh: 'mock_refresh_token'
-			},
-			'/api/users/testuser'
-		);
+		setSession({
+			session: 'mock_session_token',
+			refresh: 'mock_refresh_token',
+			link: '/api/users/testuser'
+		});
+	};
+
+	// send.auth expands string paths as URI templates, fetching the current user first
+	const mockUserLinkFetch = () => {
+		client
+			.intercept({ path: '/paw-2024b-08/api/users/testuser', method: 'GET' })
+			.reply(200, { username: 'testuser', links: { self: '/api/users/testuser' } });
 	};
 
 	describe('send', () => {
@@ -118,6 +123,7 @@ describe('API Functions', () => {
 		beforeEach(() => {
 			setupAuthenticatedSession();
 			vi.mocked(jwtDecode).mockReturnValue({ roles: ['USER'] });
+			mockUserLinkFetch();
 		});
 
 		it('should send an authorized GET request', async () => {
@@ -173,19 +179,16 @@ describe('API Functions', () => {
 
 			client
 				.intercept({
-					path: '/paw-2024b-08/api/users/testuser',
-					method: 'GET'
+					path: '/paw-2024b-08/api/',
+					method: 'HEAD'
 				})
-				.reply(
-					200,
-					{ links: { self: '/api/users/testuser' } },
-					{
-						headers: {
-							'X-Session-Token': 'new_session_token',
-							'X-Refresh-Token': 'new_refresh_token'
-						}
+				.reply(200, '', {
+					headers: {
+						'X-Session-Token': 'new_session_token',
+						'X-Refresh-Token': 'new_refresh_token',
+						'X-User-Link': '/api/users/testuser'
 					}
-				);
+				});
 
 			await login(formData);
 
@@ -194,17 +197,13 @@ describe('API Functions', () => {
 			expect(localStorage.getItem('user_link')).toBe('/api/users/testuser');
 		});
 
-		it('should refresh token if no form data is provided', async () => {
+		it('should store a refreshed token pair from response headers', async () => {
 			setupAuthenticatedSession();
 
 			client
 				.intercept({
 					path: '/paw-2024b-08/api/users/testuser',
-					method: 'GET',
-					headers: {
-						Authorization: 'Bearer mock_session_token',
-						'X-Refresh-Token': 'Bearer mock_refresh_token'
-					}
+					method: 'GET'
 				})
 				.reply(
 					200,
@@ -212,12 +211,13 @@ describe('API Functions', () => {
 					{
 						headers: {
 							'X-Session-Token': 'refreshed_session',
-							'X-Refresh-Token': 'refreshed_refresh'
+							'X-Refresh-Token': 'refreshed_refresh',
+							'X-User-Link': '/api/users/testuser'
 						}
 					}
 				);
 
-			await login();
+			await send('/api/users/testuser', { method: 'GET' });
 
 			expect(localStorage.getItem('session')).toBe('refreshed_session');
 			expect(localStorage.getItem('refresh')).toBe('refreshed_refresh');
@@ -277,20 +277,20 @@ describe('API Functions', () => {
 
 			client
 				.intercept({
-					path: `/paw-2024b-08/api/users/${user}`,
-					method: 'POST'
-				})
-				.reply(
-					200,
-					{},
-					{
-						headers: {
-							'X-Session-Token': 'verified_session',
-							'X-Refresh-Token': 'verified_refresh',
-							Location: `/api/users/${user}`
-						}
+					path: '/paw-2024b-08/api/',
+					method: 'HEAD',
+					headers: {
+						Authorization: `PrivateToken ${token}`,
+						'X-Username': user
 					}
-				);
+				})
+				.reply(200, '', {
+					headers: {
+						'X-Session-Token': 'verified_session',
+						'X-Refresh-Token': 'verified_refresh',
+						'X-User-Link': `/api/users/${user}`
+					}
+				});
 
 			await verify(user, token);
 
@@ -354,6 +354,7 @@ describe('API Functions', () => {
 		beforeEach(() => {
 			setupAuthenticatedSession();
 			vi.mocked(jwtDecode).mockReturnValue({ roles: ['USER'] });
+			mockUserLinkFetch();
 		});
 
 		it('should fetch an authorized resource and parse Link headers', async () => {
@@ -394,6 +395,7 @@ describe('API Functions', () => {
 		beforeEach(() => {
 			setupAuthenticatedSession();
 			vi.mocked(jwtDecode).mockReturnValue({ roles: ['USER'] });
+			mockUserLinkFetch();
 		});
 
 		it('should create a resource via POST with authorization', async () => {
@@ -433,6 +435,7 @@ describe('API Functions', () => {
 		beforeEach(() => {
 			setupAuthenticatedSession();
 			vi.mocked(jwtDecode).mockReturnValue({ roles: ['USER'] });
+			mockUserLinkFetch();
 		});
 
 		it('should upload an image and return its location', async () => {
@@ -488,6 +491,7 @@ describe('API Functions', () => {
 		beforeEach(() => {
 			setupAuthenticatedSession();
 			vi.mocked(jwtDecode).mockReturnValue({ roles: ['USER'] });
+			mockUserLinkFetch();
 		});
 
 		it('should send a PUT request with authorization and return Location header', async () => {
@@ -520,6 +524,7 @@ describe('API Functions', () => {
 		beforeEach(() => {
 			setupAuthenticatedSession();
 			vi.mocked(jwtDecode).mockReturnValue({ roles: ['USER'] });
+			mockUserLinkFetch();
 		});
 
 		it('should send a PATCH request with authorization and payload', async () => {
@@ -562,6 +567,7 @@ describe('API Functions', () => {
 		beforeEach(() => {
 			setupAuthenticatedSession();
 			vi.mocked(jwtDecode).mockReturnValue({ roles: ['USER'] });
+			mockUserLinkFetch();
 		});
 
 		it('should send a DELETE request with authorization', async () => {
@@ -585,6 +591,7 @@ describe('API Functions', () => {
 		beforeEach(() => {
 			setupAuthenticatedSession();
 			vi.mocked(jwtDecode).mockReturnValue({ roles: ['USER'] });
+			mockUserLinkFetch();
 		});
 
 		it('should return true if resource exists', async () => {
@@ -647,10 +654,7 @@ describe('API Functions', () => {
 			client
 				.intercept({
 					path: `/paw-2024b-08/api/users/testuser`,
-					method: 'GET',
-					headers: {
-						Authorization: `Bearer mock_session_token`
-					}
+					method: 'GET'
 				})
 				.reply(200, {
 					id: 1,
@@ -659,8 +663,9 @@ describe('API Functions', () => {
 				});
 
 			const user = await current_user();
-			expect(user.email).toEqual('testuser@example.com');
-			expect(user.roles).toContain('ADMIN');
+
+			expect(user).toMatchObject({ email: 'testuser@example.com' });
+			expect(user?.roles).toContain('ADMIN');
 		});
 
 		it('should throw TypeError if token does not contain roles', async () => {
@@ -669,10 +674,7 @@ describe('API Functions', () => {
 			client
 				.intercept({
 					path: `/paw-2024b-08/api/users/testuser`,
-					method: 'GET',
-					headers: {
-						Authorization: `Bearer mock_session_token`
-					}
+					method: 'GET'
 				})
 				.reply(200, {
 					id: 1,

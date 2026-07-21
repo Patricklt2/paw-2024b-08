@@ -25,8 +25,8 @@ describe('Report Interface Component', () => {
     });
 
     test('handles accept action successfully', async () => {
-        vi.mocked(api.patch).mockResolvedValue({});
-        vi.mocked(api.del).mockResolvedValue({});
+        vi.mocked(api.patch).mockResolvedValue(undefined);
+        vi.mocked(api.del).mockResolvedValue(undefined);
 
         render(UserReports, { props: { report: PREEXISTING.mockReport } });
 
@@ -48,8 +48,8 @@ describe('Report Interface Component', () => {
     });
 
     test('handles accept and block action successfully', async () => {
-        vi.mocked(api.patch).mockResolvedValue({});
-        vi.mocked(api.del).mockResolvedValue({});
+        vi.mocked(api.patch).mockResolvedValue(undefined);
+        vi.mocked(api.del).mockResolvedValue(undefined);
 
         render(UserReports, { props: { report: PREEXISTING.mockReport } });
 
@@ -76,7 +76,7 @@ describe('Report Interface Component', () => {
     });
 
     test('handles reject action successfully', async () => {
-        vi.mocked(api.patch).mockResolvedValue({});
+        vi.mocked(api.patch).mockResolvedValue(undefined);
 
         render(UserReports, { props: { report: PREEXISTING.mockReport } });
 

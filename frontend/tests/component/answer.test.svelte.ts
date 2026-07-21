@@ -4,6 +4,7 @@ import { render, fireEvent, screen, waitFor } from '@testing-library/svelte';
 import Answer from '../../src/lib/components/Answer.svelte';
 import '@testing-library/jest-dom/vitest';
 import { describe, test, expect, vi } from 'vitest';
+import type * as API from '../../src/lib/types/api';
 import * as api from '../../src/lib/modules/api.svelte';
 import { goto } from '$app/navigation';
 import { tick } from 'svelte';
@@ -33,7 +34,7 @@ describe('Answer Component', () => {
 	});
 
 	test('handles upvote interaction', async () => {
-		vi.mocked(api.put).mockResolvedValue({});
+		vi.mocked(api.put).mockResolvedValue(null);
 		// Ensure exists returns false so the component shows the "Upvote" state
 		vi.mocked(api.exists).mockResolvedValue(false);
 
@@ -56,7 +57,7 @@ describe('Answer Component', () => {
 	});
 
 	test('handles del vote interaction', async () => {
-		vi.mocked(api.del).mockResolvedValue({});
+		vi.mocked(api.del).mockResolvedValue(undefined);
 		// Ensure exists returns true so the component shows the "Remove upvote" state
 		vi.mocked(api.exists).mockResolvedValue(true);
 
@@ -136,7 +137,7 @@ describe('Answer Component', () => {
 	});
 
 	test('handles delete action from options', async () => {
-		vi.mocked(api.del).mockResolvedValue({});
+		vi.mocked(api.del).mockResolvedValue(undefined);
 		
 		render(Answer, { props: { answer: PREEXISTING.mockAnswer } });
 
@@ -154,7 +155,7 @@ describe('Answer Component', () => {
 	});
 
 	test('renders markdown content correctly', async () => {
-		const answerWithMarkdown = {
+		const answerWithMarkdown: API.Answer = {
 			...PREEXISTING.mockAnswer,
 			body: '**Bold text**',
 			links: {

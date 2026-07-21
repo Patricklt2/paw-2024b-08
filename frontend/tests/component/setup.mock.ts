@@ -71,6 +71,11 @@ beforeEach(() => {
 			if (PREEXISTING.mockReport.type === 'answers') return PREEXISTING.mockAnswer;
 		}
 
+		if (urlString.includes('/api/tags/')) {
+			const name = decodeURIComponent(urlString.split('/').pop() ?? '');
+			return { tag: name, links: { self: urlString, threads: `/api/threads?filter=${name}` } };
+		}
+
 		if (pattern.test(urlString)) {
 			if (urlString.includes('/api/threads/')) return PREEXISTING.mockThread;
 			if (urlString.includes('/api/answers/')) return PREEXISTING.mockAnswer;
