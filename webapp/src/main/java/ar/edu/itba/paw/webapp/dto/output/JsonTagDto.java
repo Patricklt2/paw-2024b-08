@@ -61,7 +61,7 @@ public class JsonTagDto {
     }
 
     private static String threads(final Tag tag, final UriInfo uri) {
-        return JsonUserThreadDto.base(uri).queryParam("filter", tag.getTag()).toTemplate()
+        return JsonUserThreadDto.base(uri).queryParam("filter", "{filter}").build(tag.getTag())
                 + "{&start,limit}";
     }
 }

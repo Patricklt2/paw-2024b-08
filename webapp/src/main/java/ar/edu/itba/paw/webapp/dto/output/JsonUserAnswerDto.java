@@ -86,11 +86,11 @@ public class JsonUserAnswerDto {
     }
 
     private static String upvotes(final UserAnswer answer, final UriInfo uri) {
-        return JsonUserAnswerDto.self(answer, uri).path("upvote").toTemplate() + "{?username}";
+        return JsonUserAnswerDto.self(answer, uri).path("upvote").build() + "{?username}";
     }
 
     private static String answers(final UserAnswer answer, final UriInfo uri) {
-        return JsonUserAnswerDto.base(uri).queryParam("answer", answer.getId()).toTemplate()
+        return JsonUserAnswerDto.base(uri).queryParam("answer", "{answer}").build(answer.getId())
                 + "{&start,limit}";
     }
 }

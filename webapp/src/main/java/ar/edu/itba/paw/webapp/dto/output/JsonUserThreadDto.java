@@ -97,7 +97,7 @@ public class JsonUserThreadDto {
     }
 
     private static String answers(final UserThread thread, final UriInfo uri) {
-        return JsonUserAnswerDto.base(uri).queryParam("thread", thread.getId()).toTemplate()
+        return JsonUserAnswerDto.base(uri).queryParam("thread", "{thread}").build(thread.getId())
                 + "{&start,limit,order}";
     }
 }

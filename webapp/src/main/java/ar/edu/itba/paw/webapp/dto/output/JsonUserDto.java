@@ -83,7 +83,7 @@ public class JsonUserDto {
     }
 
     private static String threads(final User user, final UriInfo uri) {
-        return JsonUserThreadDto.base(uri).queryParam("user", user.getUsername()).toTemplate()
+        return JsonUserThreadDto.base(uri).queryParam("user", "{user}").build(user.getUsername())
                 + "{&start,limit,order}";
     }
 }

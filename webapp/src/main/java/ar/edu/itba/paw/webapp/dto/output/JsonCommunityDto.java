@@ -85,16 +85,17 @@ public class JsonCommunityDto {
     }
 
     private static String threads(final Community community, final UriInfo uri) {
-        return JsonUserThreadDto.base(uri).queryParam("community", community.getCommunity()).toTemplate()
+        return JsonUserThreadDto.base(uri).queryParam("community", "{community}").build(community.getCommunity())
                 + "{&start,limit,order}";
     }
 
     private static String articles(final Community community, final UriInfo uri) {
-        return JsonUserArticleDto.base(uri).queryParam("community", community.getCommunity()).toTemplate()
+        return JsonUserArticleDto.base(uri).queryParam("community", "{community}").build(community.getCommunity())
                 + "{&start,limit,order}";
     }
 
     private static String subscriptions(final Community community, final UriInfo uri) {
-        return JsonCommunityDto.self(community, uri).path("subscriptions").toTemplate() + "{?username}";
+        return JsonCommunityDto.base(uri).path("{name}").path("subscriptions").build(community.getCommunity())
+                + "{?username}";
     }
 }
