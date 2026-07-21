@@ -88,7 +88,9 @@
 	/>
 {/if}
 
-<div class="answer grid size-full gap-4 rounded-2xl bg-slate-200 p-4 dark:bg-slate-800 dark:text-gray-200">
+<div
+	class="answer grid size-full gap-4 rounded-2xl bg-slate-200 p-4 dark:bg-slate-800 dark:text-gray-200"
+>
 	<div class="ml-4 flex w-fit gap-4">
 		{#if !answer}
 			<UserBox position="right" />

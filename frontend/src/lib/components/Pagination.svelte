@@ -149,8 +149,6 @@
 		}
 	}
 
-	let scrollY: number = $state(0);
-
 	type State = {
 		next: string | undefined;
 		load: boolean;
