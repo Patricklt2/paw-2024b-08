@@ -11,7 +11,7 @@
 	heading={m.create_thread_title()}
 	showTitle={true}
 	showTags={true}
-	tagsData={data.tags}
+	tagsData={data.tags.map((t) => t.tag)}
 	showMarkdown={true}
 	formState={form}
 	{onsubmit}

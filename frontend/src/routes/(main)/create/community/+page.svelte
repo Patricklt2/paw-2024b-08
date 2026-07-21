@@ -13,7 +13,7 @@
 	titleLabel={m.create_community_name()}
 	titleName="name"
 	showTags={true}
-	tagsData={data.tags}
+	tagsData={data.tags.map((t) => t.tag)}
 	showDescription={true}
 	showImage={true}
 	formState={form}
