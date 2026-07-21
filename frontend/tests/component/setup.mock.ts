@@ -3,18 +3,18 @@ import * as api from '$lib/modules/api.svelte.js';
 import * as PREEXISTING from './utils';
 
 if (typeof Element !== 'undefined' && !Element.prototype.animate) {
-    Element.prototype.animate = vi.fn().mockReturnValue({
-        finished: Promise.resolve(),
-        cancel: vi.fn(),
-        pause: vi.fn(),
-        play: vi.fn(),
-        reverse: vi.fn(),
-        finish: vi.fn(),
-        currentTime: 0,
-        startTime: 0,
-        onfinish: null,
-        oncancel: null,
-    });
+	Element.prototype.animate = vi.fn().mockReturnValue({
+		finished: Promise.resolve(),
+		cancel: vi.fn(),
+		pause: vi.fn(),
+		play: vi.fn(),
+		reverse: vi.fn(),
+		finish: vi.fn(),
+		currentTime: 0,
+		startTime: 0,
+		onfinish: null,
+		oncancel: null
+	});
 }
 
 vi.mock('$lib/modules/api.svelte', () => ({
@@ -29,7 +29,10 @@ vi.mock('$lib/modules/api.svelte', () => ({
 	auth: vi.fn(),
 	request: vi.fn(),
 	ApiError: class MockApiError extends Error {
-		constructor(public status: number, message?: string) {
+		constructor(
+			public status: number,
+			message?: string
+		) {
 			super(message);
 			this.name = 'ApiError';
 		}
@@ -53,17 +56,18 @@ beforeEach(() => {
 		if (urlString === PREEXISTING.mockAnswer.links.meta) return PREEXISTING.mockAnswerMetadata;
 		if (urlString === PREEXISTING.mockAnswer.links.user) return PREEXISTING.mockUser;
 		if (urlString === PREEXISTING.mockAnswer.links.upvote) return {};
-		
+
 		if (urlString === PREEXISTING.mockThread.links.meta) return PREEXISTING.threadMetadata;
 		if (urlString === PREEXISTING.mockThread.links.user) return PREEXISTING.mockUser;
-		if (urlString === PREEXISTING.mockThread.links.answers) return { results: [PREEXISTING.mockAnswer] };
+		if (urlString === PREEXISTING.mockThread.links.answers)
+			return { results: [PREEXISTING.mockAnswer] };
 
 		if (urlString === PREEXISTING.mockArticle.links.user) return PREEXISTING.mockUser;
 		if (urlString === PREEXISTING.mockArticle.links.community) return PREEXISTING.mockCommunity;
-		
+
 		if (urlString === PREEXISTING.mockCommunity.links.meta) return PREEXISTING.communityMetadata;
 		if (urlString === PREEXISTING.mockCommunity.links.admin) return PREEXISTING.mockUser;
-		
+
 		if (urlString === PREEXISTING.mockReport.links.user) return PREEXISTING.mockUser;
 		if (urlString === PREEXISTING.mockReport.links.resource) {
 			if (PREEXISTING.mockReport.type === 'threads') return PREEXISTING.mockThread;

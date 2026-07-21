@@ -31,9 +31,7 @@ describe('Article Component', () => {
 	test('displays community information when loaded', async () => {
 		render(Article, { props: { article: PREEXISTING.mockArticle } });
 
-		expect(
-			await screen.findByText("c/" + PREEXISTING.mockCommunity.name)
-		).toBeInTheDocument();
+		expect(await screen.findByText('c/' + PREEXISTING.mockCommunity.name)).toBeInTheDocument();
 	});
 
 	test('in preview mode, renders as a link to full article', async () => {

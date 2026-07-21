@@ -240,7 +240,7 @@ describe('API Functions', () => {
 			client
 				.intercept({
 					path: '/paw-2024b-08/api/users/wrong',
-					method: 'GET',
+					method: 'GET'
 				})
 				.reply(401, {
 					message: 'unauthorized'
@@ -404,10 +404,9 @@ describe('API Functions', () => {
 
 			client
 				.intercept({
-				path: '/paw-2024b-08/api/articles',
-				method: 'POST',
-				headers: (headers) =>
-					headers.authorization === 'Bearer mock_session_token'
+					path: '/paw-2024b-08/api/articles',
+					method: 'POST',
+					headers: (headers) => headers.authorization === 'Bearer mock_session_token'
 				})
 				.reply(
 					201,

@@ -64,7 +64,7 @@ describe('Community Component', () => {
 
 		test('calls unfollow when clicked', async () => {
 			vi.mocked(api.exists).mockResolvedValue(true);
-			
+
 			const mockFollow = vi.fn();
 			render(Community, {
 				props: {

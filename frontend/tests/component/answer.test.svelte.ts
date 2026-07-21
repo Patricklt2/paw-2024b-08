@@ -117,14 +117,12 @@ describe('Answer Component', () => {
 	});
 
 	test('handles user loading states', async () => {
-		vi.mocked(api.request).mockImplementation(
-			(link) => {
-				if (link === PREEXISTING.mockAnswer.links.user) {
-					return new Promise((resolve) => setTimeout(() => resolve(PREEXISTING.mockUser), 100));
-				}
-				return Promise.resolve({});
+		vi.mocked(api.request).mockImplementation((link) => {
+			if (link === PREEXISTING.mockAnswer.links.user) {
+				return new Promise((resolve) => setTimeout(() => resolve(PREEXISTING.mockUser), 100));
 			}
-		);
+			return Promise.resolve({});
+		});
 
 		render(Answer, { props: { answer: PREEXISTING.mockAnswer } });
 
@@ -138,7 +136,7 @@ describe('Answer Component', () => {
 
 	test('handles delete action from options', async () => {
 		vi.mocked(api.del).mockResolvedValue(undefined);
-		
+
 		render(Answer, { props: { answer: PREEXISTING.mockAnswer } });
 
 		const optionsButton = screen.getByTestId('options-button');
@@ -167,7 +165,7 @@ describe('Answer Component', () => {
 		render(Answer, { props: { answer: answerWithMarkdown } });
 
 		expect(await screen.findByText('Bold text')).toBeInTheDocument();
-		
+
 		// Markdown component receives the body and formatted images
 		// It renders images with alt tags [0], [1], etc.
 		expect(screen.getByAltText('0')).toHaveAttribute('src', '/api/images/1');
