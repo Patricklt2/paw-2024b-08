@@ -12,7 +12,7 @@ info:
     email: support@itba.edu.ar
 
 servers:
-  - url: /api
+  - url: http://pawserver.it.itba.edu.ar/paw-2024b-08/api
     description: Base path for the Jersey REST servlet.
 
 tags:
