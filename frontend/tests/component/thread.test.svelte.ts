@@ -117,8 +117,8 @@ describe('Thread Component', () => {
 		await fireEvent.click(deleteButton);
 
 		await waitFor(() => {
-			expect(api.del).toHaveBeenCalledWith(`/api/threads/${PREEXISTING.mockThread.id}`);
-			expect(goto).toHaveBeenCalledWith(`${base}?deleted`);
+			expect(api.del).toHaveBeenCalledWith(PREEXISTING.mockThread.links.self);
+			expect(goto).toHaveBeenCalledWith(`${base}/?deleted`);
 		});
 	});
 

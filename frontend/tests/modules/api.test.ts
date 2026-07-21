@@ -2,7 +2,41 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MockAgent, fetch, setGlobalDispatcher, type Interceptable } from 'undici';
 import { jwtDecode } from 'jwt-decode';
 
-import {
+import { localStorageMock } from './localStorage.mock';
+
+import { PUBLIC_API_ORIGIN } from '$env/static/public';
+
+vi.stubGlobal('localStorage', localStorageMock);
+vi.stubGlobal('window', { fetch });
+
+// Mock jwt-decode globally so we can control its return value per test
+vi.mock('jwt-decode', () => ({
+	jwtDecode: vi.fn()
+}));
+
+// api.svelte.ts fetches the root catalog with a top-level await on import,
+// so a mock dispatcher serving the catalog must be in place BEFORE importing it
+const boot = new MockAgent();
+boot.disableNetConnect();
+setGlobalDispatcher(boot);
+boot
+	.get(PUBLIC_API_ORIGIN)
+	.intercept({ path: '/paw-2024b-08/api/', method: 'GET' })
+	.reply(200, {
+		links: {
+			self: '/api/',
+			thread: '/api/threads{/id}{?start,limit,search,filter*,user,community,order}',
+			answer: '/api/answers{/id}{?start,limit,thread,answer,order}',
+			article: '/api/articles{/id}{?start,limit,community,order}',
+			user: '/api/users{/username}{?start,limit,top,filter,search}',
+			community: '/api/communities{/name}{?start,limit}',
+			report: '/api/reports{/type}{/id}{?start,limit,status}',
+			tag: '/api/tags{/tag}{?trending}',
+			image: '/api/images{/id}{?s}'
+		}
+	});
+
+const {
 	ApiError,
 	current_user,
 	login,
@@ -17,20 +51,9 @@ import {
 	del,
 	exists,
 	setSession
-} from '$lib/modules/api.svelte';
+} = await import('$lib/modules/api.svelte');
 
-import { localStorageMock } from './localStorage.mock';
-
-import { PUBLIC_API_ORIGIN } from '$env/static/public';
-
-import { SvelteURL } from 'svelte/reactivity';
-
-vi.stubGlobal('localStorage', localStorageMock);
-
-// Mock jwt-decode globally so we can control its return value per test
-vi.mock('jwt-decode', () => ({
-	jwtDecode: vi.fn()
-}));
+await boot.close();
 
 let agent: MockAgent;
 let client: Interceptable;
@@ -217,7 +240,7 @@ describe('API Functions', () => {
 					}
 				);
 
-			await send('/api/users/testuser', { method: 'GET' });
+			await send('/api/users/testuser', null, { method: 'GET' });
 
 			expect(localStorage.getItem('session')).toBe('refreshed_session');
 			expect(localStorage.getItem('refresh')).toBe('refreshed_refresh');
@@ -316,12 +339,12 @@ describe('API Functions', () => {
 					}
 				});
 
-			const data: any = await request('/api/threads/', { type: 'thread', subtype: 'list' });
+			const data: any = await request({ type: 'thread', subtype: 'list', link: '/api/threads/' });
 			expect(data).toEqual({
 				results: ['resource data'],
 				_links: {
-					prev: new SvelteURL('http://localhost/api/threads?start=1&limit=4'),
-					next: new SvelteURL('http://localhost/api/threads?start=3&limit=4')
+					prev: 'http://localhost/api/threads?start=1&limit=4',
+					next: 'http://localhost/api/threads?start=3&limit=4'
 				}
 			});
 		});
@@ -336,7 +359,7 @@ describe('API Functions', () => {
 					data: 'no link'
 				});
 
-			const data = await request('/api/threads/1', { type: 'thread' });
+			const data = await request({ type: 'thread', link: '/api/threads/1' });
 			expect(data).toEqual({
 				data: 'no link'
 			});
@@ -373,11 +396,11 @@ describe('API Functions', () => {
 					}
 				});
 
-			const data: any = await request.auth('/api/users/', { type: 'user', subtype: 'list' });
+			const data: any = await request.auth({ type: 'user', subtype: 'list', link: '/api/users/' });
 			expect(data).toEqual({
 				results: ['authorized resource data'],
 				_links: {
-					prev: new SvelteURL('http://localhost/api/users?start=0&limit=4'),
+					prev: 'http://localhost/api/users?start=0&limit=4',
 					next: undefined
 				}
 			});
@@ -421,7 +444,7 @@ describe('API Functions', () => {
 					}
 				);
 
-			const [data, location] = await create('articles', payload, 'article');
+			const [data, location] = await create('article', payload);
 			expect(data).toEqual({
 				id: 1,
 				name: 'new_article'

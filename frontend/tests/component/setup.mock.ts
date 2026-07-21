@@ -48,10 +48,10 @@ const pattern = /\/api\/(threads|answers|articles|reports|users|communities)\/[^
 beforeEach(() => {
 	vi.clearAllMocks();
 
-	vi.mocked(api.request).mockImplementation(async (url) => {
-		if (!url) return new Promise(() => {});
+	vi.mocked(api.request).mockImplementation(async (content) => {
+		if (!content) return new Promise(() => {});
 
-		const urlString = url.toString();
+		const urlString = String(content.link ?? '');
 
 		if (urlString === PREEXISTING.mockAnswer.links.meta) return PREEXISTING.mockAnswerMetadata;
 		if (urlString === PREEXISTING.mockAnswer.links.user) return PREEXISTING.mockUser;

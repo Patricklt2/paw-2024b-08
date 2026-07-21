@@ -117,8 +117,8 @@ describe('Answer Component', () => {
 	});
 
 	test('handles user loading states', async () => {
-		vi.mocked(api.request).mockImplementation((link) => {
-			if (link === PREEXISTING.mockAnswer.links.user) {
+		vi.mocked(api.request).mockImplementation((content) => {
+			if (content?.link === PREEXISTING.mockAnswer.links.user) {
 				return new Promise((resolve) => setTimeout(() => resolve(PREEXISTING.mockUser), 100));
 			}
 			return Promise.resolve({});
