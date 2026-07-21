@@ -70,7 +70,7 @@ public class JsonUserDto {
         return users.stream().map(e -> new JsonUserDto(e, uri)).toArray(JsonUserDto[]::new);
     }
 
-    private static UriBuilder base(final UriInfo uri) {
+    static UriBuilder base(final UriInfo uri) {
         return uri.getBaseUriBuilder().path("users");
     }
 
