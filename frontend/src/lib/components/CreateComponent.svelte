@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { EventHandler } from 'svelte/elements';
 	import type { Snippet } from 'svelte';
+	import type { TagsInputs } from '$lib/paraglide/messages';
 	import MultiSelect from 'svelte-multiselect';
 	import Markdown from '$lib/components/Markdown.svelte';
 	import * as m from '$lib/paraglide/messages';
@@ -65,7 +66,9 @@
 	let body = $state('');
 	let image = $state(null as string | null);
 
-	let options = $derived(tagsData.map((tag) => ({ label: m.tags({ tag }), value: tag })));
+	let options = $derived(
+		tagsData.map((tag) => ({ label: m.tags({ tag: tag as TagsInputs['tag'] }), value: tag }))
+	);
 	let selected = $state([] as typeof options);
 </script>
 
