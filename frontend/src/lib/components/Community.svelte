@@ -33,7 +33,7 @@
 </script>
 
 {#if linked}
-	<a href={resolve(community ? `/community/${community.name}` : '/#')} class="size-full">
+	<a href={community ? resolve('/(main)/community/[name]', community) : '#'} class="size-full">
 		{@render inner()}
 	</a>
 {:else}

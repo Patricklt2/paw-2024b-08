@@ -7,7 +7,7 @@
 	import Pagination from '$lib/components/Pagination.svelte';
 
 	import { patch, request } from '$lib/modules/api.svelte';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 
 	import * as m from '$lib/paraglide/messages.js';
 
@@ -46,9 +46,9 @@
 			{@const isClosed = optimisticClosed ?? closed}
 			{#if !isClosed}
 				<a
-					href="{base}/create/answer?{answer === undefined
-						? `thread=${thread.id}`
-						: `answer=${answer}`}"
+					href={resolve(
+						`/create/answer?${answer === undefined ? `thread=${thread.id}` : `answer=${answer}`}`
+					)}
 					class="w-fit cursor-pointer rounded-full bg-sky-800 px-4 py-2 font-bold text-white hover:bg-sky-700"
 				>
 					{m.thread_reply()}

@@ -96,7 +96,7 @@
 			<div class=":*text-md flex gap-x-1">
 				{#if report.type === 'threads'}
 					<a
-						href={resolve(`/thread/${(resourceData as API.Thread)?.id}`)}
+						href={resolve('/(main)/thread/[id]', { id: resourceData.id.toString() })}
 						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400"
 					>
 						{m.reports_report_title()}:
@@ -104,7 +104,7 @@
 					<h1>{(resourceData as API.Thread)?.title}</h1>
 				{:else if report.type === 'answers'}
 					<a
-						href={resolve(`/answer/${(resourceData as API.Answer)?.id}`)}
+						href={resolve('/(main)/answer/[id]', { id: resourceData.id.toString() })}
 						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400"
 					>
 						{m.reports_report_answer()}:
@@ -112,7 +112,7 @@
 					<h1>{(resourceData as API.Answer)?.body}</h1>
 				{:else if report.type === 'articles'}
 					<a
-						href={resolve(`/article/${(resourceData as API.Article)?.id}`)}
+						href={resolve('/(main)/article/[id]', { id: resourceData.id.toString() })}
 						class="cursor-pointer font-bold text-blue-700 dark:text-blue-400"
 					>
 						{m.reports_report_title()}:
@@ -122,10 +122,11 @@
 			</div>
 			<div class=":*text-md flex gap-x-1">
 				<a
-					href={resolve(`/user/${(userData as API.User)?.username}`)}
+					href={resolve('/(main)/user/[username]', userData)}
 					class="cursor-pointer font-bold text-blue-700 dark:text-blue-400"
-					>{m.reports_report_user()}:</a
 				>
+					{m.reports_report_user()}:
+				</a>
 				<h1>{(userData as API.User)?.username}</h1>
 			</div>
 

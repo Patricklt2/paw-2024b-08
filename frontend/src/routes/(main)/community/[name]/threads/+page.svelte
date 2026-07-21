@@ -5,7 +5,7 @@
 	import Pagination from '$lib/components/Pagination.svelte';
 	import Thread from '$lib/components/Thread.svelte';
 
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 
 	import * as m from '$lib/paraglide/messages';
@@ -34,6 +34,7 @@
 
 			<div class="flex flex-col bg-white p-2 dark:bg-slate-800">
 				{#each orders as [value, text], id (id)}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 					<a href="{page.url.pathname}?order={value}" class="group relative w-full">
 						<input
 							type="radio"
@@ -78,7 +79,7 @@
 	</div>
 	<div class="flex h-fit w-1/5 flex-col items-center gap-4 px-8">
 		<a
-			href="{base}/create/thread?community={data.community.name}"
+			href={resolve(`/create/thread?community=${data.community.name}`)}
 			class="w-full cursor-pointer rounded-full bg-sky-800 px-4 py-2 text-xl font-extrabold text-white transition-colors hover:bg-sky-700 dark:bg-sky-700 dark:hover:bg-sky-600"
 		>
 			{m.landing_ask()}

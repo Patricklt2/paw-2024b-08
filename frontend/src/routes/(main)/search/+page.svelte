@@ -56,6 +56,7 @@
 		untrack(() => filter).forEach((tag) => params.append('filter', tag));
 
 		console.log('pushState', page.url.toString());
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		pushState(page.url, {});
 	});
 

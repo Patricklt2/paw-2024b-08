@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as m from '$lib/paraglide/messages.js';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { form, onsubmit } from './form.svelte';
 	import { version } from '$app/environment';
 </script>
@@ -11,8 +11,8 @@
 	{onsubmit}
 >
 	<div class="flex w-1/4 flex-col items-center gap-2.5">
-		<a href={base}>
-			<img src="{base}/cached/logos/blue.png?v={version}" alt="ITBA Exchange" />
+		<a href={resolve('/')}>
+			<img src={resolve(`/cached/logos/blue.png?v=${version}`)} alt="ITBA Exchange" />
 		</a>
 		<h2 class="text-3xl font-bold">
 			{m.login_title()}
@@ -74,7 +74,7 @@
 			{m.login_button()}
 		</button>
 		<a
-			href="{base}/signup"
+			href={resolve('/signup')}
 			class="text-blue-900 underline decoration-blue-900 dark:text-sky-400 dark:decoration-sky-400"
 		>
 			{m.login_incentive()}

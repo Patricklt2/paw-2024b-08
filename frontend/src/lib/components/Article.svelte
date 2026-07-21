@@ -55,7 +55,7 @@
 
 {#if preview}
 	<a
-		href={resolve(article ? `/article/${article.id}` : '/#')}
+		href={article ? resolve(`/(main)/article/[id]`, { id: article.id.toString() }) : '#'}
 		class="size-full"
 		style:--body-size="clamp(auto, auto, 6rem)"
 		aria-disabled={!article}
@@ -94,7 +94,7 @@
 				{#await comm then community}
 					{#if community}
 						<a
-							href={resolve(`/community/${community.name}`)}
+							href={resolve('/(main)/community/[name]', community)}
 							class="mb-1 flex size-5 items-center text-sm font-semibold text-slate-500 dark:text-slate-400"
 						>
 							<span

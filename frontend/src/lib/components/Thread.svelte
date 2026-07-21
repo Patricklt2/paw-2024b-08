@@ -54,7 +54,7 @@
 
 		try {
 			await del(thread.links.self);
-			await goto(resolve(`/?deleted`));
+			await goto(resolve('/?deleted'));
 		} catch (e) {
 			console.error(e);
 		}
@@ -94,7 +94,7 @@
 
 {#if preview}
 	<a
-		href={resolve(thread ? `/thread/${thread.id}` : '/#')}
+		href={thread ? resolve('/(main)/thread/[id]', { id: thread.id.toString() }) : '#'}
 		class="size-full"
 		style:--body-size="clamp(auto, auto, 6rem)"
 		aria-disabled={!thread}
@@ -130,7 +130,7 @@
 				{#await comm then community}
 					{#if community}
 						<a
-							href={resolve(`/community/${community.name}`)}
+							href={resolve('/(main)/community/[name]', community)}
 							class="mb-1 flex size-5 items-center text-sm font-semibold text-slate-500 dark:text-slate-400"
 						>
 							<span

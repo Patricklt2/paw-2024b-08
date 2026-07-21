@@ -2,7 +2,7 @@
 	import type { LayoutProps } from './$types';
 
 	import { page } from '$app/state';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 
 	import * as m from '$lib/paraglide/messages.js';
 
@@ -22,9 +22,9 @@
 	*:cursor-pointer *:rounded-full *:bg-blue-600 *:py-2 *:text-lg *:font-bold *:text-white *:transition-colors *:hover:bg-blue-700
 	dark:*:bg-sky-700 dark:*:hover:bg-sky-600"
 	>
-		<a href="{base}/admin/reports/threads">{m.reports_thread_reports()}</a>
-		<a href="{base}/admin/reports/answers">{m.reports_answer_reports()}</a>
-		<a href="{base}/admin/reports/articles">{m.reports_article_reports()}</a>
+		<a href={resolve('/admin/reports/threads')}>{m.reports_thread_reports()}</a>
+		<a href={resolve('/admin/reports/answers')}>{m.reports_answer_reports()}</a>
+		<a href={resolve('/admin/reports/articles')}>{m.reports_article_reports()}</a>
 	</div>
 	<div class="items-top flex h-fit w-full justify-start pl-6 text-xl font-bold">
 		{#if currentPath === '/threads'}

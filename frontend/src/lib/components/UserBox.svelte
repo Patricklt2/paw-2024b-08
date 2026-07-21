@@ -38,7 +38,7 @@
 		{/if}
 	{:else}
 		{@const username = user.username}
-		{@const href = resolve(position !== 'hidden' ? `/user/${username}` : '/#')}
+		{@const href = position !== 'hidden' ? resolve('/(main)/user/[username]', user) : '#'}
 
 		{#if position === 'left'}
 			{@render title(username, href, subtitle)}
@@ -159,7 +159,7 @@
 				{/if}
 				{#if community}
 					<a
-						href={resolve(`/community/${community.name}`)}
+						href={resolve('/(main)/community/[name]', community)}
 						class="text-sm text-blue-600 underline dark:text-blue-400"
 					>
 						@{community.name}

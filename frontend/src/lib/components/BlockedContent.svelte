@@ -27,7 +27,7 @@
 			<hr class="h-0.5 w-[90%] border-0 bg-gray-300 dark:bg-gray-700" />
 			<div class=":*text-md flex gap-x-1">
 				<a
-					href={resolve(`/user/${user.username}`)}
+					href={resolve('/(main)/user/[username]', user)}
 					class="cursor-pointer font-bold text-blue-700 dark:text-blue-400"
 				>
 					{m.reports_report_user()}:

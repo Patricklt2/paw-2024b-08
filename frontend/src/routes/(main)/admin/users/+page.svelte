@@ -58,7 +58,7 @@
 		}
 	}
 
-	const searchName = $derived(page.url.searchParams.get('search') ?? '');
+	const searchName = $derived(form()?.search ?? page.url.searchParams.get('search') ?? '');
 </script>
 
 {#snippet userRow(user: API.User)}
@@ -134,7 +134,6 @@
 	class="flex h-full w-[95%] flex-col items-center justify-center rounded-4xl bg-white shadow-lg dark:bg-slate-800 dark:shadow-black/20"
 >
 	<div class="flex size-full flex-col gap-y-3 p-4">
-		<!-- svelte-ignore component_name_lowercase -->
 		<form {onsubmit} class="flex items-center gap-x-2">
 			<input
 				type="text"

@@ -7,7 +7,7 @@
 
 	import { logout, patch, upload } from '$lib/modules/api.svelte';
 	import { changeLanguage } from '$lib/modules/i18n.svelte';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 
 	import * as m from '$lib/paraglide/messages.js';
@@ -72,7 +72,7 @@
 
 	async function bye() {
 		await logout();
-		await goto(base);
+		await goto(resolve('/'));
 	}
 </script>
 
@@ -192,7 +192,7 @@
 				<h1 class="text-2xl font-bold">{m.profile_content()}</h1>
 				<div class="flex gap-2 text-center">
 					<a
-						href="{base}/user/{user.username}/threads"
+						href={resolve('/(main)/user/[username]/threads', user)}
 						class="h-fit w-full cursor-pointer rounded-full bg-blue-950 py-2 text-xl font-bold text-white transition-colors hover:bg-sky-300 hover:text-blue-950
 						dark:bg-slate-700 dark:hover:bg-sky-600 dark:hover:text-white"
 					>

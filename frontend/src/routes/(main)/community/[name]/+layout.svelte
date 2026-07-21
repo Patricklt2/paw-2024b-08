@@ -7,7 +7,7 @@
 	import { ApiError, del, put } from '$lib/modules/api.svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 
 	import * as m from '$lib/paraglide/messages';
 
@@ -20,7 +20,7 @@
 			return s;
 		} catch (e) {
 			if (e instanceof ApiError && e.status === 401) {
-				await goto(`${base}/login`);
+				await goto(resolve('/login'));
 			}
 
 			error = m.error();

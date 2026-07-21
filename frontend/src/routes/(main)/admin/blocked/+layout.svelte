@@ -2,7 +2,7 @@
 	import type { LayoutProps } from './$types';
 
 	import { page } from '$app/state';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 
 	import * as m from '$lib/paraglide/messages.js';
 
@@ -21,9 +21,9 @@
 		class="button-grid grid h-fit w-6/7 justify-center gap-x-3 text-center *:h-fit *:w-full
 	*:cursor-pointer *:rounded-full *:bg-blue-600 *:py-2 *:text-lg *:font-bold *:text-white *:transition-colors *:hover:bg-blue-700 dark:*:bg-sky-700 dark:*:hover:bg-sky-600"
 	>
-		<a href="{base}/admin/blocked/threads">{m.blocked_threads()}</a>
-		<a href="{base}/admin/blocked/answers">{m.blocked_answers()}</a>
-		<a href="{base}/admin/blocked/articles">{m.blocked_articles()}</a>
+		<a href={resolve('/admin/blocked/threads')}>{m.blocked_threads()}</a>
+		<a href={resolve('/admin/blocked/answers')}>{m.blocked_answers()}</a>
+		<a href={resolve('/admin/blocked/articles')}>{m.blocked_articles()}</a>
 	</div>
 	<div class="items-top flex h-fit w-full justify-start pl-6 text-xl font-bold">
 		{#if currentPath === '/threads'}

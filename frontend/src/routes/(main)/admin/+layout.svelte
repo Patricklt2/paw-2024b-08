@@ -2,7 +2,7 @@
 	import type { LayoutProps } from './$types';
 
 	import { page } from '$app/state';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 
 	import * as m from '$lib/paraglide/messages.js';
 
@@ -18,17 +18,20 @@
 			<div
 				class="flex size-full min-w-64 flex-col gap-y-2 pt-12 text-left text-lg font-bold *:h-fit *:w-full *:rounded-lg *:px-2 *:py-1.5"
 			>
-				<a href="{base}/admin/users" class={currentPath === '/users' ? 'selected' : 'not-selected'}>
+				<a
+					href={resolve('/admin/users')}
+					class={currentPath === '/users' ? 'selected' : 'not-selected'}
+				>
 					{m.admin_users()}
 				</a>
 				<a
-					href="{base}/admin/blockedUsers"
+					href={resolve('/admin/blockedUsers')}
 					class={currentPath === '/blockedUsers' ? 'selected' : 'not-selected'}
 				>
 					{m.admin_blocked_U()}
 				</a>
 				<a
-					href="{base}/admin/reports/threads"
+					href={resolve('/admin/reports/threads')}
 					class={currentPath === '/reports/threads' ||
 					currentPath === '/reports/answers' ||
 					currentPath === '/reports/articles'
@@ -38,7 +41,7 @@
 					{m.admin_reports()}
 				</a>
 				<a
-					href="{base}/admin/blocked/threads"
+					href={resolve('/admin/blocked/threads')}
 					class={currentPath === '/blocked/threads' ||
 					currentPath === '/blocked/answers' ||
 					currentPath === '/blocked/articles'
