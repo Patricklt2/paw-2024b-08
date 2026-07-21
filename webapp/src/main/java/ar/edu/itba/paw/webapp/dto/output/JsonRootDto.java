@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.dto.output;
 
 import java.net.URI;
 
-import javax.ws.rs.core.UriBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import lombok.AccessLevel;
