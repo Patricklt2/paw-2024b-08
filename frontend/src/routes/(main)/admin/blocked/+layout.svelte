@@ -12,7 +12,7 @@
 </script>
 
 <div
-	class="flex h-full w-[95%] flex-col items-center justify-start gap-y-4 rounded-4xl bg-white shadow-lg dark:bg-slate-800 dark:shadow-black/20 dark:text-gray-200"
+	class="flex h-full w-[95%] flex-col items-center justify-start gap-y-4 rounded-4xl bg-white shadow-lg dark:bg-slate-800 dark:text-gray-200 dark:shadow-black/20"
 >
 	<div class="flex h-fit w-full items-center justify-start pt-4 pl-6">
 		<h1 class="text-3xl font-bold dark:text-gray-100">{m.blocked_title()}</h1>
@@ -44,8 +44,8 @@
 	}
 
 	@media (prefers-color-scheme: dark) {
-        :global(.separator) {
-            background-color: #334155 !important; /* slate-700 */
-        }
-    }
+		:global(.separator) {
+			background-color: #334155 !important; /* slate-700 */
+		}
+	}
 </style>

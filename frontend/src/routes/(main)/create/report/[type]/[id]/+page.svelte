@@ -11,7 +11,7 @@
 	heading={m.report_title()}
 	showDescription={true}
 	descriptionLabel={m.report_label()}
-	descriptionName="body" 
+	descriptionName="body"
 	formState={form}
 	{onsubmit}
 >

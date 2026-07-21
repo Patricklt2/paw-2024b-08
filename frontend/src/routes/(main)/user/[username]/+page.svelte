@@ -126,19 +126,39 @@
 				<div class="flex items-center gap-1">
 					<h1 class="text-3xl font-bold text-white">{user.username}</h1>
 					{#if user?.admin}
-						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-7 text-amber-500">
-							<path fill-rule="evenodd" d="M12.516 2.17a.75.75 0 0 0-1.032 0 11.209 11.209 0 0 1-7.877 3.08.75.75 0 0 0-.722.515A12.74 12.74 0 0 0 2.25 9.75c0 5.942 4.064 10.933 9.568 12.318a.75.75 0 0 0 .364 0c5.504-1.385 9.568-6.376 9.568-12.318 0-1.35-.26-2.65-.735-3.86a.75.75 0 0 0-.722-.515 11.209 11.209 0 0 1-7.877-3.08ZM7.28 9.04a.75.75 0 0 0-1.06 1.06l3 3a.75.75 0 0 0 1.06 0l5.5-5.5a.75.75 0 0 0-1.06-1.06l-4.97 4.97-2.47-2.47Z" clip-rule="evenodd" />
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 24 24"
+							fill="currentColor"
+							class="size-7 text-amber-500"
+						>
+							<path
+								fill-rule="evenodd"
+								d="M12.516 2.17a.75.75 0 0 0-1.032 0 11.209 11.209 0 0 1-7.877 3.08.75.75 0 0 0-.722.515A12.74 12.74 0 0 0 2.25 9.75c0 5.942 4.064 10.933 9.568 12.318a.75.75 0 0 0 .364 0c5.504-1.385 9.568-6.376 9.568-12.318 0-1.35-.26-2.65-.735-3.86a.75.75 0 0 0-.722-.515 11.209 11.209 0 0 1-7.877-3.08ZM7.28 9.04a.75.75 0 0 0-1.06 1.06l3 3a.75.75 0 0 0 1.06 0l5.5-5.5a.75.75 0 0 0-1.06-1.06l-4.97 4.97-2.47-2.47Z"
+								clip-rule="evenodd"
+							/>
 						</svg>
 					{/if}
 
 					{#if user?.blocked}
-						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-7 text-red-500">
-							<path fill-rule="evenodd" d="M12 1.5a5.25 5.25 0 0 0-5.25 5.25v3a3 3 0 0 0-3 3v6.75a3 3 0 0 0 3 3h10.5a3 3 0 0 0 3-3v-6.75a3 3 0 0 0-3-3v-3c0-2.9-2.35-5.25-5.25-5.25Zm3.75 8.25v-3a3.75 3.75 0 1 0-7.5 0v3h7.5Z" clip-rule="evenodd" />
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 24 24"
+							fill="currentColor"
+							class="size-7 text-red-500"
+						>
+							<path
+								fill-rule="evenodd"
+								d="M12 1.5a5.25 5.25 0 0 0-5.25 5.25v3a3 3 0 0 0-3 3v6.75a3 3 0 0 0 3 3h10.5a3 3 0 0 0 3-3v-6.75a3 3 0 0 0-3-3v-3c0-2.9-2.35-5.25-5.25-5.25Zm3.75 8.25v-3a3.75 3.75 0 1 0-7.5 0v3h7.5Z"
+								clip-rule="evenodd"
+							/>
 						</svg>
 					{/if}
 				</div>
 			</div>
-			<div class="flex size-full flex-col justify-center gap-2 rounded-3xl bg-white px-4 dark:bg-slate-800">
+			<div
+				class="flex size-full flex-col justify-center gap-2 rounded-3xl bg-white px-4 dark:bg-slate-800"
+			>
 				<h1 class="text-2xl font-bold">{m.profile_info()}</h1>
 				<hr class="h-px border-0 bg-sky-300 dark:bg-sky-700" />
 				<div class="flex">
@@ -149,8 +169,12 @@
 					<h1 class="text-2xl font-bold">{m.profile_lang()}:</h1>
 					{#if owner}
 						<form onchange={(e) => change_language(e.currentTarget)} class="flex gap-2">
-							<select name="language" class="border px-4 text-lg font-bold
-							dark:border-slate-600 dark:bg-slate-700 dark:text-gray-200" value={user.language}>
+							<select
+								name="language"
+								class="border px-4 text-lg font-bold
+							dark:border-slate-600 dark:bg-slate-700 dark:text-gray-200"
+								value={user.language}
+							>
 								<option value="en">{m.select_english()}</option>
 								<option value="es">{m.select_spanish()}</option>
 							</select>

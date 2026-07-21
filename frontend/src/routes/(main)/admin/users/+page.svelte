@@ -14,9 +14,7 @@
 
 	let { data } = $props();
 
-	const isRoot = $derived(
-		data.user?.roles.includes('ROOT_ADMIN')
-	);
+	const isRoot = $derived(data.user?.roles.includes('ROOT_ADMIN'));
 
 	async function toggleBlock(user: API.User) {
 		const blocked = user.blocked;
@@ -69,7 +67,9 @@
 
 		<div class="relative flex w-full items-center justify-center *:font-bold">
 			{#if user.blocked}
-				<h1 class="text-md absolute left-0 text-red-700 dark:text-red-400">{m.admin_status_blocked()}</h1>
+				<h1 class="text-md absolute left-0 text-red-700 dark:text-red-400">
+					{m.admin_status_blocked()}
+				</h1>
 			{/if}
 
 			{#if user.admin}
@@ -101,8 +101,9 @@
 			<button
 				type="button"
 				onclick={() => toggleBlock(user)}
-				class={user.blocked ? 'bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 dark:hover:bg-emerald-500/50 dark:hover:text-white' 
-            : 'bg-red-600 text-white hover:bg-red-700 dark:bg-rose-500/20 dark:text-rose-400 dark:hover:bg-rose-500/50 dark:hover:text-white'}
+				class={user.blocked
+					? 'bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 dark:hover:bg-emerald-500/50 dark:hover:text-white'
+					: 'bg-red-600 text-white hover:bg-red-700 dark:bg-rose-500/20 dark:text-rose-400 dark:hover:bg-rose-500/50 dark:hover:text-white'}
 			>
 				{user.blocked ? m.admin_unblock_button() : m.admin_block_button()}
 			</button>
@@ -110,8 +111,9 @@
 				<button
 					type="button"
 					onclick={() => toggleAdmin(user)}
-					class={user.admin ? 'bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-500/20 dark:text-amber-400 dark:hover:bg-amber-500/50 dark:hover:text-white' 
-                : 'bg-blue-600 text-white hover:bg-blue-700 dark:bg-sky-500/20 dark:text-sky-400 dark:hover:bg-sky-500/50 dark:hover:text-white'}
+					class={user.admin
+						? 'bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-500/20 dark:text-amber-400 dark:hover:bg-amber-500/50 dark:hover:text-white'
+						: 'bg-blue-600 text-white hover:bg-blue-700 dark:bg-sky-500/20 dark:text-sky-400 dark:hover:bg-sky-500/50 dark:hover:text-white'}
 				>
 					{user.admin ? m.admin_unadmin_button() : m.admin_admin_button()}
 				</button>
@@ -145,16 +147,16 @@
 			<button
 				type="submit"
 				class="flex h-fit w-12 cursor-pointer items-center justify-center rounded-full
-					bg-sky-950 dark:bg-sky-800 px-10 py-0.5 font-bold text-white dark:text-gray-300
-					transition-colors hover:bg-blue-500 dark:hover:bg-sky-900">{m.admin_search_button()}</button
+					bg-sky-950 px-10 py-0.5 font-bold text-white transition-colors hover:bg-blue-500
+					dark:bg-sky-800 dark:text-gray-300 dark:hover:bg-sky-900">{m.admin_search_button()}</button
 			>
 			{#if searchName}
 				<button
 					type="button"
 					onclick={() => (reset(), goto(page.url.pathname))}
 					class="flex h-fit w-fit cursor-pointer items-center justify-center rounded-full
-						bg-sky-950 dark:bg-sky-800 px-5 py-0.5 font-bold text-white dark:text-gray-300 
-						transition-colors hover:bg-blue-500 dark:hover:bg-sky-900"
+						bg-sky-950 px-5 py-0.5 font-bold text-white transition-colors hover:bg-blue-500
+						dark:bg-sky-800 dark:text-gray-300 dark:hover:bg-sky-900"
 				>
 					{m.admin_reset_button()}
 				</button>
@@ -181,12 +183,12 @@
 	}
 
 	@media (prefers-color-scheme: dark) {
-        .separator {
-            background-color: #334155; /* slate-700 */
-        }
+		.separator {
+			background-color: #334155; /* slate-700 */
+		}
 
-        .input-search {
-            border-color: #475569; /* slate-600 */
-        }
-    }
+		.input-search {
+			border-color: #475569; /* slate-600 */
+		}
+	}
 </style>

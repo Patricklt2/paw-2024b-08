@@ -32,7 +32,7 @@
 </script>
 
 <div
-	class="flex h-full w-[95%] flex-col items-center justify-center rounded-4xl bg-white shadow-lg dark:bg-slate-800 dark:shadow-black/20 dark:text-gray-200"
+	class="flex h-full w-[95%] flex-col items-center justify-center rounded-4xl bg-white shadow-lg dark:bg-slate-800 dark:text-gray-200 dark:shadow-black/20"
 >
 	<div class="flex w-full items-center justify-start p-4">
 		<h1 class="text-2xl font-bold text-black dark:text-white">{m.admin_blocked_U()}</h1>
@@ -56,8 +56,10 @@
 							type="button"
 							onclick={() => toggleBlock(user)}
 							class={{
-								'bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 dark:hover:bg-emerald-500/50 dark:hover:text-white' : user.blocked,
-								'bg-red-600 text-white hover:bg-red-700 dark:bg-rose-500/20 dark:text-rose-400 dark:hover:bg-rose-500/50 dark:hover:text-white': !user.blocked
+								'bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 dark:hover:bg-emerald-500/50 dark:hover:text-white':
+									user.blocked,
+								'bg-red-600 text-white hover:bg-red-700 dark:bg-rose-500/20 dark:text-rose-400 dark:hover:bg-rose-500/50 dark:hover:text-white':
+									!user.blocked
 							}}
 						>
 							{user.blocked ? m.admin_unblock_button() : m.admin_block_button()}
@@ -78,8 +80,8 @@
 	}
 
 	@media (prefers-color-scheme: dark) {
-        .separator {
-            background-color: #334155 !important; /* slate-700 */
-        }
-    }
+		.separator {
+			background-color: #334155 !important; /* slate-700 */
+		}
+	}
 </style>
