@@ -18,11 +18,9 @@
 	// svelte-ignore state_referenced_locally
 	const { tags } = data;
 
-    const tagList = tags.map((t) => t.tag) as TagsInputs['tag'][];
+	const tagList = tags.map((t) => t.tag) as TagsInputs['tag'][];
 
-	const options = $derived(
-		tagList.map((tag) => ({ label: m.tags({ tag }), value: tag }))
-	);
+	const options = $derived(tagList.map((tag) => ({ label: m.tags({ tag }), value: tag })));
 
 	let selected = $derived(
 		tagList
@@ -94,30 +92,30 @@
 </div>
 
 <style>
-    /* Light mode */
-    :global(.multiselect-wrapper) {
-        --sms-bg: var(--color-white);
-        --sms-border: 2px solid var(--color-gray-200);
-        --sms-border-radius: 1rem;
-        --sms-padding: 0.5rem;
-        --sms-focus-border: 2px solid var(--color-sky-600);
-        --sms-options-bg: var(--color-white);
-        --sms-options-border-radius: 0.5rem;
-        --sms-active-bg: var(--color-gray-100);
-    }
+	/* Light mode */
+	:global(.multiselect-wrapper) {
+		--sms-bg: var(--color-white);
+		--sms-border: 2px solid var(--color-gray-200);
+		--sms-border-radius: 1rem;
+		--sms-padding: 0.5rem;
+		--sms-focus-border: 2px solid var(--color-sky-600);
+		--sms-options-bg: var(--color-white);
+		--sms-options-border-radius: 0.5rem;
+		--sms-active-bg: var(--color-gray-100);
+	}
 
-    /* Dark mode */
-    @media (prefers-color-scheme: dark) {
-        :global(.multiselect-wrapper) {
-            --sms-bg: var(--color-slate-800);
-            --sms-border: 2px solid var(--color-slate-600);
-            --sms-text-color: var(--color-gray-200);
-            --sms-options-bg: var(--color-slate-800);
-            --sms-selected-bg: var(--color-slate-600);
-            --sms-selected-text-color: var(--color-gray-200);
-            --sms-active-bg: var(--color-slate-700);
-            --sms-focus-border: 2px solid var(--color-sky-400);
-            --sms-placeholder-color: var(--color-gray-400);
-        }
-    }
+	/* Dark mode */
+	@media (prefers-color-scheme: dark) {
+		:global(.multiselect-wrapper) {
+			--sms-bg: var(--color-slate-800);
+			--sms-border: 2px solid var(--color-slate-600);
+			--sms-text-color: var(--color-gray-200);
+			--sms-options-bg: var(--color-slate-800);
+			--sms-selected-bg: var(--color-slate-600);
+			--sms-selected-text-color: var(--color-gray-200);
+			--sms-active-bg: var(--color-slate-700);
+			--sms-focus-border: 2px solid var(--color-sky-400);
+			--sms-placeholder-color: var(--color-gray-400);
+		}
+	}
 </style>

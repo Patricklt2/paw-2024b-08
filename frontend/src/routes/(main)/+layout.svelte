@@ -29,8 +29,10 @@
 	<main class="w-full bg-neutral-100 dark:bg-slate-900 dark:text-gray-200">
 		{@render children()}
 	</main>
-	<footer class="w-full border-t border-neutral-300 bg-neutral-100 py-6 text-center
-	dark:border-slate-800 dark:bg-slate-900 dark:text-gray-400">
+	<footer
+		class="w-full border-t border-neutral-300 bg-neutral-100 py-6 text-center
+	dark:border-slate-800 dark:bg-slate-900 dark:text-gray-400"
+	>
 		{@render footer()}
 	</footer>
 </div>

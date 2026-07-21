@@ -33,7 +33,7 @@ const config = {
 			$components: 'src/lib/components',
 			$modules: 'src/lib/modules',
 			$styles: 'src/lib/styles',
-			$types: 'src/lib/types',
+			$types: 'src/lib/types'
 		},
 		paths: {
 			base: '/paw-2024b-08'

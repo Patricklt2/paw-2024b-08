@@ -29,13 +29,21 @@
 				</a>
 				<a
 					href="{base}/admin/reports/threads"
-					class={(currentPath === '/reports/threads' || currentPath === '/reports/answers' || currentPath === '/reports/articles') ? 'selected' : 'not-selected'}
+					class={currentPath === '/reports/threads' ||
+					currentPath === '/reports/answers' ||
+					currentPath === '/reports/articles'
+						? 'selected'
+						: 'not-selected'}
 				>
 					{m.admin_reports()}
 				</a>
 				<a
 					href="{base}/admin/blocked/threads"
-					class={(currentPath === '/blocked/threads' || currentPath === '/blocked/answers' || currentPath === '/blocked/articles') ? 'selected' : 'not-selected'}
+					class={currentPath === '/blocked/threads' ||
+					currentPath === '/blocked/answers' ||
+					currentPath === '/blocked/articles'
+						? 'selected'
+						: 'not-selected'}
 				>
 					{m.admin_blocked_TAA()}
 				</a>
@@ -71,21 +79,21 @@
 	}
 
 	@media (prefers-color-scheme: dark) {
-        .selected {
-            background-color: #0ea5e9; /* sky-500 */
-        }
+		.selected {
+			background-color: #0ea5e9; /* sky-500 */
+		}
 
-        .not-selected {
-            color: #9ca3af; /* gray-400 */
-        }
+		.not-selected {
+			color: #9ca3af; /* gray-400 */
+		}
 
-        .not-selected:hover {
-            background-color: #334155; /* slate-700 */
-            color: #f3f4f6; /* gray-100 */
-        }
+		.not-selected:hover {
+			background-color: #334155; /* slate-700 */
+			color: #f3f4f6; /* gray-100 */
+		}
 
-        .separator {
-            background-color: #475569 !important; /* slate-600 */
-        }
-    }
+		.separator {
+			background-color: #475569 !important; /* slate-600 */
+		}
+	}
 </style>

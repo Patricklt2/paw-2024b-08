@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { NavigationTarget } from '@sveltejs/kit';
-import { preserve, restore } from '../../src/lib/modules/statefull.svelte'; 
+import { preserve, restore } from '../../src/lib/modules/statefull.svelte';
 
 function createTarget(routeId: string | null, href: string): NavigationTarget {
 	return {
@@ -64,7 +64,7 @@ describe('History State Manager', () => {
 		preserve(targetA, targetC, { id: 'A to C' });
 
 		expect(restore(targetB, targetA)).toEqual({ id: 'A to B' });
-		
+
 		expect(restore(targetC, targetA)).toEqual({ id: 'A to C' });
 	});
 });

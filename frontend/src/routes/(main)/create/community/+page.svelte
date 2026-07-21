@@ -18,5 +18,5 @@
 	showImage={true}
 	formState={form}
 	{onsubmit}
-	oninput={reset} 
+	oninput={reset}
 />
