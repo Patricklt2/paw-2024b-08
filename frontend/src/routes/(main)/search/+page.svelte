@@ -18,12 +18,14 @@
 	// svelte-ignore state_referenced_locally
 	const { tags } = data;
 
+    const tagList = tags.map((t) => t.tag) as TagsInputs['tag'][];
+
 	const options = $derived(
-		(tags as TagsInputs['tag'][]).map((tag) => ({ label: m.tags({ tag }), value: tag }))
+		tagList.map((tag) => ({ label: m.tags({ tag }), value: tag }))
 	);
 
 	let selected = $derived(
-		(tags as TagsInputs['tag'][])
+		tagList
 			.filter((o) => page.url.searchParams.getAll('filter').includes(o))
 			.map((tag) => ({ label: m.tags({ tag }), value: tag }))
 	);
