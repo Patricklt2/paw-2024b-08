@@ -6,7 +6,6 @@ import '@testing-library/jest-dom/vitest';
 import { describe, test, expect, vi } from 'vitest';
 import type * as API from '../../src/lib/types/api';
 import * as PREEXISTING from './utils';
-import { base } from '$app/paths';
 import * as api from '../../src/lib/modules/api.svelte';
 import { goto } from '$app/navigation';
 
@@ -33,7 +32,7 @@ describe('Thread Component', () => {
 
 		expect(screen.getAllByRole('link')[0]).toHaveAttribute(
 			'href',
-			`${base}/thread/${PREEXISTING.mockThread.id}`
+			`/paw-2024b-08/thread/${PREEXISTING.mockThread.id}`
 		);
 	});
 
@@ -118,7 +117,7 @@ describe('Thread Component', () => {
 
 		await waitFor(() => {
 			expect(api.del).toHaveBeenCalledWith(PREEXISTING.mockThread.links.self);
-			expect(goto).toHaveBeenCalledWith(`${base}/?deleted`);
+			expect(goto).toHaveBeenCalledWith(`/paw-2024b-08/?deleted`);
 		});
 	});
 

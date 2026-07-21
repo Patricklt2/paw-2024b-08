@@ -4,7 +4,6 @@ import { render, screen } from '@testing-library/svelte';
 import Tag from '../../src/lib/components/Tag.svelte';
 import '@testing-library/jest-dom/vitest';
 import { describe, vi, test, expect } from 'vitest';
-import { base } from '$app/paths';
 import * as m from '$lib/paraglide/messages.js';
 import * as PREEXISTING from './utils';
 
@@ -19,7 +18,7 @@ describe('Tags Component', () => {
 		});
 
 		const link = screen.getByRole('link');
-		expect(link).toHaveAttribute('href', `${base}/search?filter=svelte`);
+		expect(link).toHaveAttribute('href', `/paw-2024b-08/search?filter=svelte`);
 		expect(link).toHaveTextContent('#svelte');
 		expect(link).toHaveClass('bg-sky-200');
 		expect(link).toHaveClass('hover:bg-cyan-600');
@@ -31,7 +30,7 @@ describe('Tags Component', () => {
 		});
 
 		const link = screen.getByRole('link');
-		expect(link).toHaveAttribute('href', `${base}/#`);
+		expect(link).toHaveAttribute('href', '#');
 		expect(link).toHaveTextContent('...');
 	});
 

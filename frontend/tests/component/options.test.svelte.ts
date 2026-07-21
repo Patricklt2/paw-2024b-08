@@ -3,9 +3,7 @@ import './setup.mock';
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import Options from '../../src/lib/components/Options.svelte';
 import { vi, describe, test, expect } from 'vitest';
-import { base } from '$app/paths';
 import '@testing-library/jest-dom/vitest';
-import { on } from 'svelte/events';
 
 describe('OptionsMenu Component', () => {
 	const mockClose = vi.fn();
@@ -19,7 +17,7 @@ describe('OptionsMenu Component', () => {
 		expect(screen.getByTestId('options-menu')).toBeInTheDocument();
 		expect(screen.getByTestId('options-report')).toHaveAttribute(
 			'href',
-			`${base}/create/report/threads/123`
+			`/paw-2024b-08/create/report/threads/123`
 		);
 	});
 

@@ -6,7 +6,6 @@ import { describe, test, expect, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import * as api from '$lib/modules/api.svelte';
 import * as PREEXISTING from './utils';
-import { base } from '$app/paths';
 import { tick } from 'svelte';
 
 describe('Community Component', () => {
@@ -35,7 +34,10 @@ describe('Community Component', () => {
 		});
 
 		const link = screen.getByRole('link');
-		expect(link).toHaveAttribute('href', `${base}/community/${PREEXISTING.mockCommunity.name}`);
+		expect(link).toHaveAttribute(
+			'href',
+			`/paw-2024b-08/community/${PREEXISTING.mockCommunity.name}`
+		);
 	});
 
 	test('displays community stats when meta loads', async () => {
