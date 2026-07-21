@@ -13,11 +13,18 @@
 
 	let { report }: Params = $props();
 
-	let userData = $derived(request<API.User>(report?.links.user ?? null, { type: 'user' }));
+	let userData = $derived(
+		request<API.User>(report ? { type: 'user', link: report.links.user } : null)
+	);
 	let resourceData = $derived(
-		request<API.Thread | API.Answer | API.Article>(report?.links.resource ?? null, {
-			type: report?.type.slice(0, -1) as 'thread' | 'answer' | 'article'
-		})
+		request<API.Thread | API.Answer | API.Article>(
+			report
+				? {
+						type: report?.type.slice(0, -1) as 'thread' | 'answer' | 'article',
+						link: report.links.resource
+					}
+				: null
+		)
 	);
 
 	let actionTaken = $state<'accepted' | 'blocked' | 'rejected' | null>(null);

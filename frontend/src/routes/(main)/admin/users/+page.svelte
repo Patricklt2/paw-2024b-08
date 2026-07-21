@@ -163,7 +163,6 @@
 
 		<div class="flex flex-col gap-y-2">
 			<Pagination
-				href="/api/users/"
 				type="user"
 				auth
 				preserved

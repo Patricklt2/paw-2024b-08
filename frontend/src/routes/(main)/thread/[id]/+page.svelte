@@ -17,7 +17,9 @@
 	let correct = $derived(thread.links.correct);
 
 	let meta = $derived(
-		request<API.ThreadMetadata>(thread?.links.meta ?? null, { type: 'thread', subtype: 'meta' })
+		request<API.ThreadMetadata>(
+			thread ? { type: 'thread', subtype: 'meta', link: thread.links.meta } : null
+		)
 	);
 
 	let show_more: Record<number, boolean> = $state({});
@@ -41,7 +43,7 @@
 <div class="thread-view mx-auto my-8 grid w-3/5 gap-6 dark:text-gray-200">
 	{#snippet reply_button(answer?: number)}
 		{#await meta then { closed }}
-		{@const isClosed = optimisticClosed ?? closed}
+			{@const isClosed = optimisticClosed ?? closed}
 			{#if !isClosed}
 				<a
 					href="{base}/create/answer?{answer === undefined
@@ -87,7 +89,7 @@
 						</div>
 
 						<div class="flex w-full justify-between">
-							{#await request<API.AnswerMetadata>( answer.links.meta, { type: 'answer', subtype: 'meta' } )}
+							{#await request<API.AnswerMetadata>( { type: 'answer', subtype: 'meta', link: answer.links.meta } )}
 								<div></div>
 							{:then data}
 								{#if data.answers && !show_more[answer.id]}

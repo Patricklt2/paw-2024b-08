@@ -6,12 +6,7 @@ import { ApiError, request } from '$lib/modules/api.svelte';
 
 export const load = (async ({ params, fetch }) => {
 	try {
-		const community = await request<Community>(
-			`/api/communities/${params.name}`,
-			{ type: 'community' },
-			undefined,
-			fetch
-		);
+		const community = await request<Community>({ type: 'community', params }, undefined, fetch);
 
 		return { community };
 	} catch (e) {

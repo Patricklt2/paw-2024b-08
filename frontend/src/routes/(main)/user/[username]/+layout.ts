@@ -14,12 +14,7 @@ export const load = (async ({ parent, fetch, params }) => {
 			return { user: (await current_user(true, fetch)) as User, owner: true };
 		}
 
-		const user = await request<User>(
-			`/api/users/${params.username}`,
-			{ type: 'user' },
-			undefined,
-			fetch
-		);
+		const user = await request<User>({ type: 'user', params }, undefined, fetch);
 
 		return { user, owner: false };
 	} catch (e) {

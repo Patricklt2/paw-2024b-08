@@ -25,17 +25,19 @@
 	let { thread, preview = false, optimisticClosed = $bindable(null) }: Params = $props();
 
 	let tags = $derived(
-		thread?.links.tags.map((tl) => request<API.Tag>(tl, { type: 'tag' })) ?? null
+		thread?.links.tags.map((link) => request<API.Tag>({ type: 'tag', link })) ?? null
 	);
-	let user = $derived(request<API.User>(thread?.links.user ?? null, { type: 'user' }));
+	let user = $derived(request<API.User>(thread ? { type: 'user', link: thread.links.user } : null));
 
 	let meta = $derived(
-		request<API.ThreadMetadata>(thread?.links.meta ?? null, { type: 'thread', subtype: 'meta' })
+		request<API.ThreadMetadata>(
+			thread ? { type: 'thread', subtype: 'meta', link: thread.links.meta } : null
+		)
 	);
 	let comm = $derived(
 		thread
 			? thread.links.community
-				? request<API.Community>(thread.links.community, { type: 'community' })
+				? request<API.Community>({ type: 'community', link: thread.links.community })
 				: Promise.resolve()
 			: request(null)
 	) as Promise<API.Community | undefined>;

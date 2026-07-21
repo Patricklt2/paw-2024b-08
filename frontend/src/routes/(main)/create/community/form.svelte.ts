@@ -9,7 +9,7 @@ import forms from '$lib/modules/forms.svelte';
 async function handler(form: FormData) {
 	let community;
 	try {
-		[community] = await create<Community>('communities', form, 'community');
+		[community] = await create<Community>('community', form);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			return fail(error.status, {

@@ -11,7 +11,7 @@ async function handler(form: FormData) {
 
 	let article;
 	try {
-		[article] = await create<Article>('articles', form, 'article');
+		[article] = await create<Article>('article', form);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			return fail(error.status, {

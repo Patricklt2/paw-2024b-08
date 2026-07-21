@@ -30,9 +30,11 @@
 
 	let { answer, correct = false, owner = false, oncorrect }: Params = $props();
 
-	let user = $derived(request<API.User>(answer?.links.user ?? null, { type: 'user' }));
+	let user = $derived(request<API.User>(answer ? { type: 'user', link: answer.links.user } : null));
 	let meta = $derived(
-		request<API.AnswerMetadata>(answer?.links.meta ?? null, { type: 'answer', subtype: 'meta' })
+		request<API.AnswerMetadata>(
+			answer ? { type: 'answer', subtype: 'meta', link: answer.links.meta } : null
+		)
 	);
 	let vote = $derived(exists(answer?.links.upvote ?? null));
 

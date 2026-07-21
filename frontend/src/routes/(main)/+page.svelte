@@ -67,7 +67,7 @@
         </fieldset>
 	</div>
 	<div class="flex w-3/5 flex-col gap-4">
-		<Pagination href="/api/threads/" type="thread" params={{ order }} preserved>
+		<Pagination type="thread" params={{ order }} preserved>
 			{#snippet loading()}
 				{#each { length: 5 }}
 					<Thread preview />
@@ -94,7 +94,7 @@
 				{m.landing_tags_trending()}
 			</h3>
 			<div class="flex min-h-16 flex-wrap gap-2 bg-white p-4 dark:bg-slate-800">
-				{#await request<API.Paginated<API.Tag>>( '/api/tags/?trending=1' as API.ResourceLink, { type: 'tag', subtype: 'list' } )}
+				{#await request<API.Paginated<API.Tag>>({ type: 'tag', subtype: 'list', params: { trending:1 }})}
 					{#each { length: 10 }}
 						<Tag />
 					{/each}
@@ -124,7 +124,7 @@
 					</a>
 				{/snippet}
 
-				{#await request<API.Paginated<API.User>>( '/api/users/?top=3', { type: 'user', subtype: 'list' } )}
+				{#await request<API.Paginated<API.User>>({ type: 'user', subtype: 'list' , params: { top: 3 }})}
 					{#each { length: 3 }}
 						{@render user()}
 					{/each}

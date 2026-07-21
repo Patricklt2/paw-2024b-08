@@ -38,7 +38,7 @@
 		<h1 class="text-2xl font-bold text-black dark:text-white">{m.admin_blocked_U()}</h1>
 	</div>
 	<div class="flex size-full flex-col gap-y-1 p-4">
-		<Pagination href="/api/users/" type="user" params={{ filter: 'blocked' }} auth preserved>
+		<Pagination type="user" params={{ filter: 'blocked' }} auth preserved>
 			{#snippet loading()}
 				{#each { length: 5 }}
 					<UserBox position="right" />

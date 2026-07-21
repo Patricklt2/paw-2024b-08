@@ -22,11 +22,13 @@
 	let { article, preview = false }: Params = $props();
 
 	let tags = $derived(
-		article?.links.tags.map((tl) => request<API.Tag>(tl, { type: 'tag' })) ?? null
+		article?.links.tags.map((link) => request<API.Tag>({ type: 'tag', link })) ?? null
 	);
-	let user = $derived(request<API.User>(article?.links.user ?? null, { type: 'user' }));
+	let user = $derived(
+		request<API.User>(article ? { type: 'user', link: article.links.user } : null)
+	);
 	let comm = $derived(
-		request<API.Community>(article?.links.community ?? null, { type: 'community' })
+		request<API.Community>(article ? { type: 'community', link: article.links.community } : null)
 	);
 
 	let showOptions: boolean = $state(false);

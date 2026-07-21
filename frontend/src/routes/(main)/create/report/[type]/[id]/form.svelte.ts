@@ -1,4 +1,4 @@
-import type { Report, Resources } from '$lib/types/api';
+import type { Report } from '$lib/types/api';
 
 import { ApiError, create } from '$lib/modules/api.svelte';
 import { fail, redirect } from '@sveltejs/kit';
@@ -7,12 +7,12 @@ import { base } from '$app/paths';
 import forms from '$lib/modules/forms.svelte';
 
 async function handler(form: FormData) {
-	const type = form.get('type');
+	const params = { type: form.get('type') as string };
 	form.delete('type');
 
 	let report;
 	try {
-		[report] = await create<Report>(`reports/${type}` as Resources, form, 'report');
+		[report] = await create<Report>({ type: 'report', params }, form);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			return fail(error.status, {

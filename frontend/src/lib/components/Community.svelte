@@ -26,10 +26,9 @@
 		| boolean;
 
 	let meta = $derived(
-		request<API.CommunityMetadata>(community?.links.meta ?? null, {
-			type: 'community',
-			subtype: 'meta'
-		})
+		request<API.CommunityMetadata>(
+			community ? { type: 'community', subtype: 'meta', link: community.links.meta } : null
+		)
 	);
 </script>
 

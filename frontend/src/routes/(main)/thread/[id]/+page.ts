@@ -6,14 +6,13 @@ import { error } from '@sveltejs/kit';
 
 export const load = (async ({ params, fetch, parent }) => {
 	try {
-		const thread = await request<Thread>(
-			`/api/threads/${params.id}`,
-			{ type: 'thread' },
-			undefined,
-			fetch
-		);
+		const r = request<Thread>({ type: 'thread', params }, undefined, fetch);
+		const p = parent();
 
-		const { user } = await parent();
+		Promise.all([r, p]);
+
+		const thread = await r;
+		const { user } = await p;
 
 		return { thread, owner: thread.links.user === user?.links.self };
 	} catch (e) {

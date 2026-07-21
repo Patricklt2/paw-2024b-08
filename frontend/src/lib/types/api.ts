@@ -1,4 +1,5 @@
 export type Resources =
+	| ''
 	| 'users'
 	| 'sessions'
 	| 'threads'
@@ -19,10 +20,23 @@ export type ResourceLink<
 
 export type Paginated<T> = {
 	_links?: {
-		prev?: URL;
-		next?: URL;
+		prev?: ResourceLink;
+		next?: ResourceLink;
 	};
 	results: T[];
+};
+
+export type Root = {
+	links: {
+		thread: ResourceLink<'threads'>;
+		answer: ResourceLink<'answers'>;
+		article: ResourceLink<'articles'>;
+		user: ResourceLink<'users'>;
+		community: ResourceLink<'communities'>;
+		report: ResourceLink<'reports'>;
+		image: ResourceLink<'images'>;
+		tag: ResourceLink<'tags'>;
+	};
 };
 
 export type Session = {

@@ -1,4 +1,4 @@
-import type { Paginated, ResourceLink, Resources, Roles, Session, User } from '$lib/types/api';
+import type { Paginated, ResourceLink, Roles, Root, Session, User } from '$lib/types/api';
 
 import { resolve } from '$app/paths';
 import { browser } from '$app/environment';
@@ -6,9 +6,11 @@ import { refreshAll } from '$app/navigation';
 import { PUBLIC_API_ORIGIN } from '$env/static/public';
 import { SvelteDate, SvelteURL } from 'svelte/reactivity';
 
-import { parseTemplate } from 'url-template';
+import { parseTemplate, type Template } from 'url-template';
 import LinkHeader from 'http-link-header';
 import { jwtDecode } from 'jwt-decode';
+
+type TemplateParams = Parameters<Template['expand']>[0];
 
 let account = $state({
 	session: browser ? (localStorage.session as string) : null,
@@ -21,6 +23,8 @@ const token_data = $derived(
 );
 
 let expiration = $state(null) as Date | null;
+
+const { links: Catalog } = await catalogize();
 
 export class ApiError extends Error {
 	constructor(
@@ -69,11 +73,18 @@ export const ContentTypes = {
 		item: 'application/vnd.tag+json',
 		list: 'application/vnd.tag.list+json',
 		meta: null
+	},
+	image: {
+		item: 'image/*',
+		list: null,
+		meta: null
 	}
 } as const;
 
 /**
  * Send a request to the API
+ *
+ * @note If path is a string, it will treat it as an UriTemplate
  *
  * @param path The path to the endpoint
  * @param options The fetch options
@@ -82,11 +93,19 @@ export const ContentTypes = {
  * @throws TypeError if the path is not a valid URL
  * @throws An {@link ApiError} if the request fails
  */
-export async function send(path: string | URL, options?: RequestInit, fetch = window.fetch) {
+export async function send(
+	path: string | URL,
+	params?: TemplateParams | null,
+	options?: RequestInit,
+	fetch = window.fetch
+) {
 	let url;
 	if (path instanceof URL) {
 		url = path;
 	} else {
+		const template = parseTemplate(path);
+		path = template.expand(params ?? {});
+
 		try {
 			// Check if the path is a valid URL
 			url = new SvelteURL(path);
@@ -118,12 +137,12 @@ export async function send(path: string | URL, options?: RequestInit, fetch = wi
 /**
  * Send an authorized request to the API
  *
+ * @note If path is a string, it will treat it as an UriTemplate
+ *
  * @note If revalidation is deemed necessary, it will attempt to refresh the token
  *
- * @note If path is a string, it will treat it as an UriTemplate,
- * using the current_user() response to populate the variables.
- *
  * @param path The path to the endpoint
+ * @param params The uri template params
  * @param options The fetch options
  * @param fetch The fetch function to use
  * @returns The fetch response
@@ -131,18 +150,15 @@ export async function send(path: string | URL, options?: RequestInit, fetch = wi
  * @throws TypeError if failed to fetch the current_user to populate the template
  * @throws An {@link ApiError} if the request fails
  */
-send.auth = async function (path: string | URL, options?: RequestInit, fetch = window.fetch) {
-	if (typeof path === 'string') {
-		const template = parseTemplate(path);
-
-		const user = await current_user(false, fetch);
-		if (!user) throw new TypeError('Failed to fetch user data');
-
-		path = template.expand(user);
-	}
-
+send.auth = async function (
+	path: string | URL,
+	params?: TemplateParams | null,
+	options?: RequestInit,
+	fetch = window.fetch
+) {
 	return send(
 		path,
+		params,
 		{
 			...options,
 			headers: {
@@ -155,11 +171,15 @@ send.auth = async function (path: string | URL, options?: RequestInit, fetch = w
 	);
 };
 
+async function catalogize(): Promise<Root> {
+	const response = await send('/api/', { headers: { Accept: 'application/vnd.root+json' } });
+	return response.json();
+}
+
 /**
  * Enable authorized requests to the API
  *
  * @param form The data to send to the API.
- * If undefined, it will attempt a token refresh.
  * 			   - email: string
  * 			   - password: string
  * @param fetch The fetch function to use
@@ -180,6 +200,7 @@ export async function login(form: FormData, fetch = window.fetch): Promise<void>
 		// IMPORTANT! Never use send.auth here, as the user isn't logged in yet
 		res = await send(
 			'/api/',
+			null,
 			{
 				method: 'HEAD',
 				cache: 'no-cache', // Prevent cache hits
@@ -239,7 +260,8 @@ export async function logout() {
  */
 export async function register(body: FormData, fetch = window.fetch) {
 	const response = await send(
-		'/api/users',
+		Catalog.user,
+		undefined,
 		{
 			method: 'POST',
 			headers: {
@@ -258,6 +280,7 @@ export async function verify(user: string, token: string, fetch = window.fetch) 
 		// Don't use user_link here, always read from the url params
 		// Ensures data consistency and prevents edge case scenarios
 		'/api/',
+		undefined,
 		{
 			method: 'HEAD',
 			cache: 'no-cache', // Prevent cache hits
@@ -336,8 +359,8 @@ async function parsed(response: Awaited<ReturnType<typeof send>>) {
 	return {
 		results,
 		_links: {
-			prev: prev ? new SvelteURL(prev) : undefined,
-			next: next ? new SvelteURL(next) : undefined
+			prev: prev ? prev : undefined,
+			next: next ? next : undefined
 		}
 	} as Paginated<unknown>;
 }
@@ -351,10 +374,11 @@ async function parsed(response: Awaited<ReturnType<typeof send>>) {
  * If the resource has a `Link` header, it will be parsed and added to the
  * response as `_links.prev` and `_links.next`.
  *
- * @param path The path to the resource, null for a hanging promise
  * @param content The content type of the resource to create, null for a hanging promise
- * @param content.type The content type of the resource
+ * @param content.type The content type of the resource, used to get the link from the catalog
  * @param content.subtype The content subtype of the resource, defaults to 'item'
+ * @param content.params The content params to populate the template, if needed
+ * @param content.link The link to request, bypassing the catalog and template expansion
  * @param options The fetch options
  * @param fetch The fetch function to use
  * @returns The resource from the API
@@ -363,27 +387,28 @@ async function parsed(response: Awaited<ReturnType<typeof send>>) {
  * @throws An {@link ApiError} if the request fails
  */
 export async function request<Resource = unknown>(
-	path: ResourceLink | URL | null,
 	content: {
 		type: keyof typeof ContentTypes;
 		subtype?: keyof (typeof ContentTypes)[keyof typeof ContentTypes];
+		params?: TemplateParams;
+		link?: ResourceLink | string;
 	} | null = null,
 	options?: RequestInit,
 	fetch = window.fetch
 ) {
-	if (path === null) return new Promise<Resource>(() => {});
+	if (content === null) return new Promise<Resource>(() => {});
 
-	if (!content) {
-		throw new TypeError('Content type is required');
-	}
+	content.subtype ??= 'item';
+	content.link ??= Catalog[content.type];
 
-	const Accept = ContentTypes[content.type][content.subtype ?? 'item'];
+	const Accept = ContentTypes[content.type][content.subtype];
 	if (!Accept) {
-		throw new TypeError(`Invalid content type: ${content?.type} ${content?.subtype ?? 'item'}`);
+		throw new TypeError(`Invalid content type: ${content?.type} ${content?.subtype}`);
 	}
 
 	const response = await send(
-		path,
+		content.link,
+		content.params,
 		{ ...options, headers: { ...options?.headers, Accept } },
 		fetch
 	);
@@ -412,19 +437,19 @@ export async function request<Resource = unknown>(
  * @throws An {@link ApiError} if the request fails
  */
 request.auth = async function <Resource = unknown>(
-	path: ResourceLink | URL | null,
 	content: {
 		type: keyof typeof ContentTypes;
 		subtype?: keyof (typeof ContentTypes)[keyof typeof ContentTypes];
+		params?: TemplateParams;
+		link?: ResourceLink | string;
 	} | null = null,
 	options?: RequestInit,
 	fetch = window.fetch
 ) {
-	if (path === null) return new Promise<Resource>(() => {});
+	if (content === null) return new Promise<Resource>(() => {});
 
-	if (!content) {
-		throw new TypeError('Content type is required');
-	}
+	content.subtype ??= 'item';
+	content.link ??= Catalog[content.type];
 
 	const Accept = ContentTypes[content.type][content.subtype ?? 'item'];
 	if (!Accept) {
@@ -432,7 +457,8 @@ request.auth = async function <Resource = unknown>(
 	}
 
 	const response = await send.auth(
-		path,
+		content.link,
+		content.params,
 		{ ...options, headers: { ...options?.headers, Accept } },
 		fetch
 	);
@@ -445,7 +471,6 @@ request.auth = async function <Resource = unknown>(
  *
  * @param resource The type of resource to create
  * @param payload The data to send to the API
- * @param type The content type of the resource to create, or null if not applicable
  * @param fetch The fetch function to use
  * @returns The response and location of the created resource
  * @throws TypeError if the content type is invalid
@@ -453,24 +478,30 @@ request.auth = async function <Resource = unknown>(
  * @throws An {@link ApiError} if the request fails
  */
 export async function create<R>(
-	resource: Resources,
+	resource:
+		| keyof typeof ContentTypes
+		| {
+				type: keyof typeof ContentTypes;
+				params: TemplateParams;
+		  },
 	payload: FormData,
-	type: keyof typeof ContentTypes | null,
 	fetch = window.fetch
 ) {
-	let Accept: string | null = null;
-	if (type && !(Accept = ContentTypes[type]['item'])) {
-		throw new TypeError(`Invalid content type: ${type} item`);
+	const type = typeof resource === 'string' ? resource : resource.type;
+	const params = typeof resource === 'string' ? {} : resource.params;
+
+	const Accept = ContentTypes[type]['item'];
+	if (!Accept) {
+		throw new TypeError(`Invalid content type: ${resource} item`);
 	}
 
 	const response = await send.auth(
-		// As we aren't using HATEOAS, we don't know the creations urls "dynamically"
-		`/api/${resource}`,
+		Catalog[type],
+		{ ...params, ...(await current_user()) },
 		{
 			method: 'POST',
 			body: payload,
-			// Cheesy
-			headers: Accept ? { Accept } : undefined
+			headers: { Accept }
 		},
 		fetch
 	);
@@ -492,7 +523,7 @@ export async function upload(file: File) {
 	payload.append('image', file);
 
 	try {
-		const [, url] = await create('images', payload, null);
+		const [, url] = await create('image', payload);
 		return url;
 	} catch (e) {
 		console.error('Ups', e);
@@ -510,7 +541,7 @@ export async function upload(file: File) {
  * @throws An {@link ApiError} if the request fails
  */
 export async function put(resource: ResourceLink | URL, fetch = window.fetch) {
-	const response = await send.auth(resource, { method: 'PUT' }, fetch);
+	const response = await send.auth(resource, await current_user(), { method: 'PUT' }, fetch);
 	return response.headers.get('Location');
 }
 
@@ -528,6 +559,7 @@ export async function patch(
 ) {
 	await send.auth(
 		resource,
+		await current_user(),
 		{
 			method: 'PATCH',
 			body: payload
@@ -545,7 +577,7 @@ export async function patch(
  * @throws An {@link ApiError} if the request fails
  */
 export async function del(resource: ResourceLink | URL, fetch = window.fetch) {
-	await send.auth(resource, { method: 'DELETE' }, fetch);
+	await send.auth(resource, await current_user(), { method: 'DELETE' }, fetch);
 }
 
 /**
@@ -561,7 +593,7 @@ export async function exists(resource: ResourceLink | URL | null, fetch = window
 	if (resource === null) return new Promise<boolean>(() => {});
 
 	try {
-		await send.auth(resource, { method: 'HEAD' }, fetch);
+		await send.auth(resource, await current_user(), { method: 'HEAD' }, fetch);
 		return true;
 	} catch (e) {
 		if (e instanceof ApiError && e.response.status === 404) return false;
@@ -585,8 +617,7 @@ export async function current_user(revalidate = false, fetch = window.fetch) {
 
 	// Avoid using request.auth, so blocked users can still log in
 	const user = await request<User>(
-		account.link,
-		{ type: 'user' },
+		{ type: 'user', link: account.link! },
 		{ cache: revalidate ? 'no-cache' : undefined },
 		fetch
 	);
