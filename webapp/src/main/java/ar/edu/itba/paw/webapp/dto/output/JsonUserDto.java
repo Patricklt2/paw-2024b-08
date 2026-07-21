@@ -31,15 +31,15 @@ public class JsonUserDto {
     @Setter
     @NoArgsConstructor
     private static class UserLinksDto extends BaseLinksDto {
-        private URI threads;
         private URI image;
         private URI pfp;
+        private String threads;
 
-        public UserLinksDto(URI self, URI threads, URI image, final URI pfp) {
+        public UserLinksDto(URI self, URI image, final URI pfp, String threads) {
             super(self);
-            this.threads = threads;
             this.image = image;
             this.pfp = pfp;
+            this.threads = threads;
         }
     }
 
@@ -51,7 +51,7 @@ public class JsonUserDto {
         this.blocked = user.isBlocked();
 
         final var self = JsonUserDto.self(user, uri).build();
-        final var threads = JsonUserDto.threads(user, uri).build();
+        final var threads = JsonUserDto.threads(user, uri).toTemplate();
         final var image = user.getProfilePicture() != null
                 ? JsonImageDto.self(user.getProfilePicture(), uri).build()
                 : null;
@@ -59,7 +59,7 @@ public class JsonUserDto {
                 ? JsonImageDto.smol(user.getProfilePicture(), uri).build()
                 : null;
 
-        this.links = new UserLinksDto(self, threads, image, pfp);
+        this.links = new UserLinksDto(self, image, pfp, threads);
     }
 
     public static JsonUserDto[] page(final Pagination<User> pagination, final UriInfo uri) {
@@ -79,6 +79,7 @@ public class JsonUserDto {
     }
 
     private static UriBuilder threads(final User user, final UriInfo uri) {
-        return JsonUserThreadDto.base(uri).queryParam("user", user.getUsername());
+        return JsonUserThreadDto.base(uri).queryParam("user", user.getUsername())
+                .queryParam("order", "{order}");
     }
 }
