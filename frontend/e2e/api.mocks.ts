@@ -10,6 +10,33 @@ import type {
 	User
 } from '../src/lib/types/api';
 
+export async function mockRoot(page: Page) {
+	await page.route('*/**/api/', async (route) => {
+		if (route.request().method() !== 'GET') {
+			throw new Error('Unexpected request method');
+		}
+
+		await route.fulfill({
+			json: {
+				links: {
+					self: 'http://localhost:8080/paw-2024b-08/api/',
+					answer:
+						'http://localhost:8080/paw-2024b-08/api/answers{/id}{?start,limit,thread,answer,order}',
+					article:
+						'http://localhost:8080/paw-2024b-08/api/articles{/id}{?start,limit,community,order}',
+					community: 'http://localhost:8080/paw-2024b-08/api/communities{/name}{?start,limit}',
+					image: 'http://localhost:8080/paw-2024b-08/api/images{/id}{?s}',
+					report: 'http://localhost:8080/paw-2024b-08/api/reports{/type}{/id}{?start,limit,status}',
+					tag: 'http://localhost:8080/paw-2024b-08/api/tags{/tag}{?trending}',
+					thread:
+						'http://localhost:8080/paw-2024b-08/api/threads{/id}{?start,limit,search,filter*,user,community,order}',
+					user: 'http://localhost:8080/paw-2024b-08/api/users{/username}{?start,limit,top,filter,search}'
+				}
+			}
+		});
+	});
+}
+
 export async function mockImages(page: Page) {
 	await page.route('*/**/api/images/*', async (route) => {
 		if (route.request().method() !== 'GET') {
@@ -58,7 +85,8 @@ export async function mockUsers(page: Page) {
 			links: {
 				self: `/api/users/${username}`,
 				threads: `/api/threads?user=${username}`,
-				image: '/api/images/1'
+				image: '/api/images/1',
+				pfp: '/api/images/1?s=smol'
 			}
 		};
 
@@ -109,13 +137,13 @@ export async function mockThreads(page: Page) {
 			title: `Thread ${id}`,
 			body: `Body ${id}`,
 			created_at: new Date().toISOString(),
-			tags: [],
 			links: {
 				self: `/api/threads/${id}`,
 				meta: `/api/threads/${id}/metadata`,
 				user: '/api/users/user',
 				answers: `/api/answers?thread=${id}`,
 				correct: '/api/answers/1',
+				tags: [],
 				images: []
 			}
 		};
@@ -254,11 +282,11 @@ export async function mockArticles(page: Page) {
 			title: `Article ${id}`,
 			body: `Body ${id}`,
 			created_at: new Date().toISOString(),
-			tags: [],
 			links: {
 				self: `/api/articles/${id}`,
 				user: '/api/users/user',
 				community: '/api/communities/itba',
+				tags: [],
 				images: []
 			}
 		};
@@ -308,10 +336,10 @@ export async function mockCommunities(page: Page) {
 		const json: Community = {
 			name,
 			description: `Description ${name}`,
-			tags: [],
 			links: {
 				self: `/api/communities/${name}`,
 				meta: `/api/communities/${name}/metadata`,
+				tags: [],
 				admin: '/api/users/admin',
 				image: '/api/images/1',
 				threads: `/api/threads?community=${name}`,
@@ -353,12 +381,6 @@ export async function mockCommunityThreadList(page: Page) {
 		if (start < 0) throw new Error('Invalid start parameter');
 		if (Number.isNaN(limit) || limit < 1) throw new Error('Invalid limit parameter');
 
-		const nameMatch = route
-			.request()
-			.url()
-			.match(/\/communities\/([^/]+)\//);
-		const name = nameMatch ? nameMatch[1] : 'unknown';
-
 		const results = new Array(limit).fill(null).map((_, i) => `/api/threads/${start + i + 1}`);
 
 		const links = [];
@@ -388,12 +410,6 @@ export async function mockCommunityArticleList(page: Page) {
 
 		if (start < 0) throw new Error('Invalid start parameter');
 		if (Number.isNaN(limit) || limit < 1) throw new Error('Invalid limit parameter');
-
-		const nameMatch = route
-			.request()
-			.url()
-			.match(/\/communities\/([^/]+)\//);
-		const name = nameMatch ? nameMatch[1] : 'unknown';
 
 		const results = new Array(limit).fill(null).map((_, i) => `/api/articles/${start + i + 1}`);
 
