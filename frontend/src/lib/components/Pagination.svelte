@@ -103,7 +103,7 @@
 		next = href;
 		entries = [];
 
-		load = true;
+		load = false;
 		done = false;
 		erro = false;
 
