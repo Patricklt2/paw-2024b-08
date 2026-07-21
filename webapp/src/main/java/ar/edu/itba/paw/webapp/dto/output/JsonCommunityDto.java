@@ -81,7 +81,8 @@ public class JsonCommunityDto {
     }
 
     private static UriBuilder threads(final Community community, final UriInfo uri) {
-        return JsonUserThreadDto.base(uri).queryParam("community", community.getCommunity());
+        return JsonUserThreadDto.base(uri).queryParam("community", community.getCommunity())
+                .queryParam("order", "{order}");
     }
 
     private static UriBuilder articles(final Community community, final UriInfo uri) {
