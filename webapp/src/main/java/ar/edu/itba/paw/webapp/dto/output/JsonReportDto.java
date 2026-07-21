@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.dto.output;
 import java.net.URI;
 import java.time.format.DateTimeFormatter;
 
+import javax.ws.rs.core.UriBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Pagination;
@@ -56,7 +57,7 @@ public class JsonReportDto {
                 new ReportLinksDto(
                         uri.getBaseUriBuilder().path(type).path(content.getId().toString()).build(),
                         JsonUserDto.self(report.getUser(), uri).build(),
-                        uri.getBaseUriBuilder().path("reports").path(type).path(report.getId().toString()).build()));
+                        JsonReportDto.base(uri).path(type).path(report.getId().toString()).build()));
     }
 
     /**
@@ -102,5 +103,9 @@ public class JsonReportDto {
     public static <T extends Report> JsonReportDto[] page(final Pagination<T> pagination, final UriInfo uri) {
         return pagination.getContent().stream().map(e -> JsonReportDto.constructor(e, uri))
                 .toArray(JsonReportDto[]::new);
+    }
+
+    static UriBuilder base(final UriInfo uri) {
+        return uri.getBaseUriBuilder().path("reports");
     }
 }

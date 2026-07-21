@@ -55,12 +55,8 @@ public class JsonRootDto {
                 JsonUserArticleDto.base(uri).toTemplate() + "{/id}{?start,limit,community,order}",
                 JsonUserDto.base(uri).toTemplate() + "{/username}{?start,limit,top,filter,search}",
                 JsonCommunityDto.base(uri).toTemplate() + "{/name}{?start,limit}",
-                JsonRootDto.reports(uri).toTemplate() + "{/type,id}{?start,limit}",
+                JsonReportDto.base(uri).toTemplate() + "{/type,id}{?start,limit}",
                 JsonTagDto.base(uri).toTemplate() + "{/tag}{?trending}",
                 JsonImageDto.base(uri).toTemplate() + "{/id}{?s}");
-    }
-
-    private static UriBuilder reports(final UriInfo uri) {
-        return uri.getBaseUriBuilder().path("reports");
     }
 }
