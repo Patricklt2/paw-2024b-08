@@ -66,7 +66,7 @@ export const ContentTypes = {
 		meta: null
 	},
 	tag: {
-		item: null,
+		item: 'application/vnd.tag+json',
 		list: 'application/vnd.tag.list+json',
 		meta: null
 	}

@@ -24,6 +24,9 @@
 
 	let { thread, preview = false, optimisticClosed = $bindable(null) }: Params = $props();
 
+	let tags = $derived(
+		thread?.links.tags.map(tl => request<API.Tag>(tl, { type: 'tag' })) ?? null
+	);
 	let user = $derived(request<API.User>(thread?.links.user ?? null, { type: 'user' }));
 
 	let meta = $derived(
@@ -236,8 +239,12 @@
 							<span class="font-bold text-md/none">{data.answers}</span>
 						</div>
 					{/await}
-					{#each thread.tags as tag (tag)}
-						<Tag {tag} />
+					{#each tags as tp (tp)}
+						{#await tp}
+							<Tag />
+						{:then tag}
+							<Tag {tag} />
+						{/await}
 					{/each}
 				{/if}
 			</div>

@@ -21,6 +21,9 @@
 
 	let { article, preview = false }: Params = $props();
 
+	let tags = $derived(
+		article?.links.tags.map(tl => request<API.Tag>(tl, { type: 'tag' })) ?? null
+	);
 	let user = $derived(request<API.User>(article?.links.user ?? null, { type: 'user' }));
 	let comm = $derived(
 		request<API.Community>(article?.links.community ?? null, { type: 'community' })
@@ -158,13 +161,17 @@
 		</div>
 		<div class="row-start-3">
 			<div class="flex size-full flex-wrap items-center gap-2 pl-4">
-				{#if !article}
+				{#if tags === null}
 					{#each { length: 3 }}
 						<Tag />
 					{/each}
 				{:else}
-					{#each article.tags as tag (tag)}
-						<Tag {tag} />
+					{#each tags as tp (tp)}
+						{#await tp}
+							<Tag />
+						{:then tag}
+							<Tag {tag} />
+						{/await}
 					{/each}
 				{/if}
 			</div>
