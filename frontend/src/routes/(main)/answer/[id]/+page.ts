@@ -3,7 +3,7 @@ import type { Answer, Thread } from '$lib/types/api';
 
 import { error, redirect } from '@sveltejs/kit';
 import { ApiError, request } from '$lib/modules/api.svelte';
-import { base } from '$app/paths';
+import { resolve } from '$app/paths';
 
 export const load = (async ({ fetch, params }) => {
 	let id: number;
@@ -25,5 +25,5 @@ export const load = (async ({ fetch, params }) => {
 		error(500);
 	}
 
-	redirect(303, `${base}/thread/${id}?focus=${params.id}`);
+	redirect(303, resolve(`/thread/${id}?focus=${params.id}`));
 }) satisfies PageLoad;

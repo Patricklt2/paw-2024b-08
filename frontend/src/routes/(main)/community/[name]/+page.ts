@@ -1,8 +1,8 @@
 import type { PageLoad } from './$types';
 
 import { redirect } from '@sveltejs/kit';
-import { base } from '$app/paths';
+import { resolve } from '$app/paths';
 
 export const load = (async ({ params }) => {
-	redirect(301, `${base}/community/${params.name}/threads`);
+	redirect(301, resolve('/(main)/community/[name]/threads', params));
 }) satisfies PageLoad;

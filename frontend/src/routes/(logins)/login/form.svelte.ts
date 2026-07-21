@@ -1,6 +1,6 @@
 import { ApiError, login } from '$lib/modules/api.svelte';
 import { fail, redirect } from '@sveltejs/kit';
-import { base } from '$app/paths';
+import { resolve } from '$app/paths';
 
 import forms from '$lib/modules/forms.svelte';
 
@@ -27,7 +27,7 @@ async function handler(form: FormData) {
 		});
 	}
 
-	redirect(303, base);
+	redirect(303, resolve('/'));
 }
 
 export const { onsubmit, form } = forms<typeof handler>(handler);

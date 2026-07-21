@@ -2,7 +2,7 @@ import type { Answer } from '$lib/types/api';
 
 import { ApiError, create } from '$lib/modules/api.svelte';
 import { fail, redirect } from '@sveltejs/kit';
-import { base } from '$app/paths';
+import { resolve } from '$app/paths';
 
 import forms from '$lib/modules/forms.svelte';
 
@@ -38,7 +38,7 @@ async function handler(form: FormData) {
 		});
 	}
 
-	redirect(303, `${base}/answer/${answer.id}`);
+	redirect(303, resolve('/(main)/answer/[id]', { id: answer.id.toString() }));
 }
 
 export const { onsubmit, form } = forms<typeof handler>(handler);
