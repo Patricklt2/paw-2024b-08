@@ -25,7 +25,6 @@ public class JsonUserThreadDto {
     private String title;
     private String body;
     private String created_at;
-    private List<JsonTagDto> tags;
     private UserThreadLinksDto links;
 
     @Getter
@@ -38,9 +37,10 @@ public class JsonUserThreadDto {
         private URI community;
         private URI correct;
         private List<URI> images;
+        private List<URI> tags;
 
         public UserThreadLinksDto(URI meta, URI user, URI answers, URI community, URI correct, List<URI> images,
-                URI self) {
+                List<URI> tags, URI self) {
             super(self);
             this.meta = meta;
             this.user = user;
@@ -48,6 +48,7 @@ public class JsonUserThreadDto {
             this.community = community;
             this.correct = correct;
             this.images = images;
+            this.tags = tags;
         }
     }
 
@@ -57,7 +58,6 @@ public class JsonUserThreadDto {
         this.body = thread.getBody();
         this.created_at = DateTimeFormatter.ISO_INSTANT
                 .format(thread.getCreatedAt().toInstant());
-        this.tags = thread.getTags().stream().map(t -> new JsonTagDto(t, uri)).toList();
 
         this.links = new UserThreadLinksDto(
                 JsonUserThreadMetaDto.self(thread, uri).build(),
@@ -71,6 +71,9 @@ public class JsonUserThreadDto {
                         : null,
                 thread.getAttachments().stream()
                         .map(image -> JsonImageDto.self(image, uri).build())
+                        .toList(),
+                thread.getTags().stream()
+                        .map(tag -> JsonTagDto.self(tag, uri).build())
                         .toList(),
                 JsonUserThreadDto.self(thread, uri).build());
     }

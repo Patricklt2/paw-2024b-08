@@ -27,7 +27,6 @@ public class JsonUserArticleDto {
     private String title;
     private String body;
     private String created_at;
-    private List<JsonTagDto> tags;
     private UserArticleLinksDto links;
 
     @Getter
@@ -37,12 +36,14 @@ public class JsonUserArticleDto {
         private URI user;
         private URI community;
         private List<URI> images;
+        private List<URI> tags;
 
-        public UserArticleLinksDto(URI user, URI community, List<URI> images, URI self) {
+        public UserArticleLinksDto(URI user, URI community, List<URI> images, List<URI> tags, URI self) {
             super(self);
             this.user = user;
             this.community = community;
             this.images = images;
+            this.tags = tags;
         }
     }
 
@@ -55,12 +56,14 @@ public class JsonUserArticleDto {
                 article.getTitle(),
                 article.getBody(),
                 DateTimeFormatter.ISO_INSTANT.format(article.getCreatedAt().toInstant()),
-                article.getTags().stream().map(t -> new JsonTagDto(t, uri)).toList(),
                 new UserArticleLinksDto(
                         JsonUserDto.self(article.getUser(), uri).build(),
                         JsonCommunityDto.self(article.getCommunity(), uri).build(),
                         article.getAttachments().stream()
                                 .map(image -> JsonImageDto.self(image, uri).build())
+                                .toList(),
+                        article.getTags().stream()
+                                .map(tag -> JsonTagDto.self(tag, uri).build())
                                 .toList(),
                         JsonUserArticleDto.self(article, uri).build()));
     }

@@ -66,6 +66,7 @@ export type ThreadLinks = Entity<'threads'> & {
 	community?: ResourceLink<'communities'>;
 	correct?: ResourceLink<'answers'>;
 	images: ResourceLink<'images'>[];
+	tags: ResourceLink<'tags'>[];
 };
 
 export type Thread = {
@@ -73,7 +74,6 @@ export type Thread = {
 	title: string;
 	body: string;
 	created_at: string;
-	tags: Tag[];
 	links: ThreadLinks;
 };
 
@@ -107,6 +107,7 @@ export type ArticleLinks = Entity<'articles'> & {
 	user: ResourceLink<'users'>;
 	community: ResourceLink<'communities'>;
 	images: ResourceLink<'images'>[];
+	tags: ResourceLink<'tags'>[];
 };
 
 export type Article = {
@@ -114,7 +115,6 @@ export type Article = {
 	title: string;
 	body: string;
 	created_at: string;
-	tags: Tag[];
 	links: ArticleLinks;
 };
 
@@ -124,13 +124,13 @@ export type CommunityLinks = Entity<'communities'> & {
 	image: ResourceLink<'images'>;
 	threads: ResourceLink<'threads'>;
 	articles: ResourceLink<'articles'>;
+	tags: ResourceLink<'tags'>[];
 	subscriptions: ResourceLink<'communities', `${Community['name']}/subscriptions`>;
 };
 
 export type Community = {
 	name: string;
 	description: string;
-	tags: Tag[];
 	links: CommunityLinks;
 };
 
