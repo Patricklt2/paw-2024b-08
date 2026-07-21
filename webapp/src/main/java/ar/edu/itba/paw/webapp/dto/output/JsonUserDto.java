@@ -51,7 +51,7 @@ public class JsonUserDto {
         this.blocked = user.isBlocked();
 
         final var self = JsonUserDto.self(user, uri).build();
-        final var threads = JsonUserDto.threads(user, uri).toTemplate();
+        final var threads = JsonUserDto.threads(user, uri);
         final var image = user.getProfilePicture() != null
                 ? JsonImageDto.self(user.getProfilePicture(), uri).build()
                 : null;
@@ -82,8 +82,8 @@ public class JsonUserDto {
         return JsonUserDto.base(uri).path(user.getUsername());
     }
 
-    private static UriBuilder threads(final User user, final UriInfo uri) {
-        return JsonUserThreadDto.base(uri).queryParam("user", user.getUsername())
-                .queryParam("order", "{order}");
+    private static String threads(final User user, final UriInfo uri) {
+        return JsonUserThreadDto.base(uri).queryParam("user", user.getUsername()).toTemplate()
+                + "{&start,limit,order}";
     }
 }

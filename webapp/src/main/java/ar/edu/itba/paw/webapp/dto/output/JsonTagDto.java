@@ -28,9 +28,9 @@ public class JsonTagDto {
     @Setter
     @NoArgsConstructor
     private static class TagLinksDto extends BaseLinksDto {
-        private URI threads;
+        private String threads;
 
-        public TagLinksDto(URI threads, URI self) {
+        public TagLinksDto(String threads, URI self) {
             super(self);
             this.threads = threads;
         }
@@ -40,7 +40,7 @@ public class JsonTagDto {
         this(
                 tag.getTag(),
                 new TagLinksDto(
-                        JsonTagDto.threads(tag, uri).build(),
+                        JsonTagDto.threads(tag, uri),
                         JsonTagDto.self(tag, uri).build()));
     }
 
@@ -60,7 +60,8 @@ public class JsonTagDto {
         return JsonTagDto.base(uri).path(tag.getTag());
     }
 
-    private static UriBuilder threads(final Tag tag, final UriInfo uri) {
-        return JsonUserThreadDto.base(uri).queryParam("filter", tag.getTag());
+    private static String threads(final Tag tag, final UriInfo uri) {
+        return JsonUserThreadDto.base(uri).queryParam("filter", tag.getTag()).toTemplate()
+                + "{&start,limit}";
     }
 }

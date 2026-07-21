@@ -33,13 +33,13 @@ public class JsonUserThreadDto {
     private static class UserThreadLinksDto extends BaseLinksDto {
         private URI meta;
         private URI user;
-        private URI answers;
+        private String answers;
         private URI community;
         private URI correct;
         private List<URI> images;
         private List<URI> tags;
 
-        public UserThreadLinksDto(URI meta, URI user, URI answers, URI community, URI correct, List<URI> images,
+        public UserThreadLinksDto(URI meta, URI user, String answers, URI community, URI correct, List<URI> images,
                 List<URI> tags, URI self) {
             super(self);
             this.meta = meta;
@@ -62,7 +62,7 @@ public class JsonUserThreadDto {
         this.links = new UserThreadLinksDto(
                 JsonUserThreadMetaDto.self(thread, uri).build(),
                 JsonUserDto.self(thread.getUser(), uri).build(),
-                JsonUserThreadDto.answers(thread, uri).build(),
+                JsonUserThreadDto.answers(thread, uri),
                 thread.getCommunity() != null
                         ? JsonCommunityDto.self(thread.getCommunity(), uri).build()
                         : null,
@@ -96,7 +96,8 @@ public class JsonUserThreadDto {
         return JsonUserThreadDto.base(uri).path(thread.getId().toString());
     }
 
-    private static UriBuilder answers(final UserThread thread, final UriInfo uri) {
-        return JsonUserAnswerDto.base(uri).queryParam("thread", thread.getId());
+    private static String answers(final UserThread thread, final UriInfo uri) {
+        return JsonUserAnswerDto.base(uri).queryParam("thread", thread.getId()).toTemplate()
+                + "{&start,limit,order}";
     }
 }

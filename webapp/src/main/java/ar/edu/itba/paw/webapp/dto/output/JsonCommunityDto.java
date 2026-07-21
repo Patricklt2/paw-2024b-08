@@ -31,13 +31,13 @@ public class JsonCommunityDto {
         private URI meta;
         private URI admin;
         private URI image;
-        private URI articles;
         private List<URI> tags;
         private String subscriptions;
         private String threads;
+        private String articles;
 
-        public CommunityLinksDto(final URI self, final URI image, final URI articles, final URI meta,
-                final URI admin, final List<URI> tags, final String subscriptions, final String threads) {
+        public CommunityLinksDto(final URI self, final URI image, final URI meta,
+                final URI admin, final List<URI> tags, final String subscriptions, final String threads, final String articles) {
             super(self);
             this.threads = threads;
             this.image = image;
@@ -57,14 +57,14 @@ public class JsonCommunityDto {
                 community.getCommunityPicture() != null
                         ? JsonImageDto.self(community.getCommunityPicture(), uri).build()
                         : null,
-                JsonCommunityDto.articles(community, uri).build(),
                 JsonCommunityMetaDto.self(community, uri).build(),
                 JsonUserDto.self(community.getCreator(), uri).build(),
                 community.getTags().stream()
                         .map(tag -> JsonTagDto.self(tag, uri).build())
                         .toList(),
-                JsonCommunityDto.subscriptions(community, uri).toTemplate(),
-                JsonCommunityDto.threads(community, uri).toTemplate());
+                JsonCommunityDto.subscriptions(community, uri),
+                JsonCommunityDto.threads(community, uri),
+                JsonCommunityDto.articles(community, uri));
     }
 
     public static JsonCommunityDto[] page(final Pagination<Community> pagination, final UriInfo uri) {
@@ -84,18 +84,17 @@ public class JsonCommunityDto {
         return JsonCommunityDto.base(uri).path(community.getCommunity());
     }
 
-    private static UriBuilder threads(final Community community, final UriInfo uri) {
-        return JsonUserThreadDto.base(uri).queryParam("community", community.getCommunity())
-                .queryParam("order", "{order}");
+    private static String threads(final Community community, final UriInfo uri) {
+        return JsonUserThreadDto.base(uri).queryParam("community", community.getCommunity()).toTemplate()
+                + "{&start,limit,order}";
     }
 
-    private static UriBuilder articles(final Community community, final UriInfo uri) {
-        return JsonUserArticleDto.base(uri).queryParam("community", community.getCommunity());
+    private static String articles(final Community community, final UriInfo uri) {
+        return JsonUserArticleDto.base(uri).queryParam("community", community.getCommunity()).toTemplate()
+                + "{&start,limit,order}";
     }
 
-    private static UriBuilder subscriptions(final Community community, final UriInfo uri) {
-        return JsonCommunityDto.self(community, uri)
-                .path("subscriptions")
-                .queryParam("username", "{username}");
+    private static String subscriptions(final Community community, final UriInfo uri) {
+        return JsonCommunityDto.self(community, uri).path("subscriptions").toTemplate() + "{?username}";
     }
 }

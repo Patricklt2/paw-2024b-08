@@ -36,11 +36,11 @@ public class JsonUserAnswerDto {
         private URI user;
         private URI parent;
         private String upvote;
-        private URI answers;
+        private String answers;
         private List<URI> images;
 
         public UserAnswerLinksDto(final URI meta, final URI user, final URI parent, final String upvote,
-                final URI answers, final List<URI> images, final URI self) {
+                final String answers, final List<URI> images, final URI self) {
             super(self);
             this.meta = meta;
             this.user = user;
@@ -60,8 +60,8 @@ public class JsonUserAnswerDto {
                         JsonUserAnswerMetaDto.self(answer, uri).build(),
                         JsonUserDto.self(answer.getUser(), uri).build(),
                         JsonUserThreadDto.self(answer.getThread(), uri).build(),
-                        JsonUserAnswerDto.upvotes(answer, uri).toTemplate(),
-                        JsonUserAnswerDto.answers(answer, uri).build(),
+                        JsonUserAnswerDto.upvotes(answer, uri),
+                        JsonUserAnswerDto.answers(answer, uri),
                         answer.getAttachments().stream()
                                 .map(image -> JsonImageDto.self(image, uri).build())
                                 .toList(),
@@ -85,13 +85,12 @@ public class JsonUserAnswerDto {
         return JsonUserAnswerDto.base(uri).path(answer.getId().toString());
     }
 
-    private static UriBuilder upvotes(final UserAnswer answer, final UriInfo uri) {
-        return JsonUserAnswerDto.self(answer, uri)
-                .path("upvote")
-                .queryParam("username", "{username}");
+    private static String upvotes(final UserAnswer answer, final UriInfo uri) {
+        return JsonUserAnswerDto.self(answer, uri).path("upvote").toTemplate() + "{?username}";
     }
 
-    private static UriBuilder answers(final UserAnswer answer, final UriInfo uri) {
-        return JsonUserAnswerDto.base(uri).queryParam("answer", answer.getId());
+    private static String answers(final UserAnswer answer, final UriInfo uri) {
+        return JsonUserAnswerDto.base(uri).queryParam("answer", answer.getId()).toTemplate()
+                + "{&start,limit}";
     }
 }
