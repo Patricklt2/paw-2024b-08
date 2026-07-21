@@ -18,18 +18,18 @@
 {/key}
 
 <style>
-    :global(html) {
-        color-scheme: light dark; 
-    }
+	:global(html) {
+		color-scheme: light dark;
+	}
 
-    :global(body) {
-        background-color: #f5f5f5;
-        margin: 0;
-    }
+	:global(body) {
+		background-color: #f5f5f5;
+		margin: 0;
+	}
 
-    @media (prefers-color-scheme: dark) {
-        :global(body) {
-            background-color: #0f172a;
-        }
-    }
+	@media (prefers-color-scheme: dark) {
+		:global(body) {
+			background-color: #0f172a;
+		}
+	}
 </style>
