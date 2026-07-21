@@ -52,6 +52,10 @@ public class JsonTagDto {
         return uri.getBaseUriBuilder().path("tags");
     }
 
+    static String template(final UriInfo uri) {
+        return JsonTagDto.base(uri).toTemplate() + "{/tag}{?trending}";
+    }
+
     static UriBuilder self(final Tag tag, final UriInfo uri) {
         return JsonTagDto.base(uri).path(tag.getTag());
     }

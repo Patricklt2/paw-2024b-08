@@ -108,4 +108,8 @@ public class JsonReportDto {
     static UriBuilder base(final UriInfo uri) {
         return uri.getBaseUriBuilder().path("reports");
     }
+
+    static String template(final UriInfo uri) {
+        return JsonReportDto.base(uri).toTemplate() + "{/type}{/id}{?start,limit,status}";
+    }
 }

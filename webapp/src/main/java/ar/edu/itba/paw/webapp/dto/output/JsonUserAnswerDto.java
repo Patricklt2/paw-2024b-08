@@ -77,6 +77,10 @@ public class JsonUserAnswerDto {
         return uri.getBaseUriBuilder().path("answers");
     }
 
+    static String template(final UriInfo uri) {
+        return JsonUserAnswerDto.base(uri).toTemplate() + "{/id}{?start,limit,thread,answer,order}";
+    }
+
     static UriBuilder self(final UserAnswer answer, final UriInfo uri) {
         return JsonUserAnswerDto.base(uri).path(answer.getId().toString());
     }

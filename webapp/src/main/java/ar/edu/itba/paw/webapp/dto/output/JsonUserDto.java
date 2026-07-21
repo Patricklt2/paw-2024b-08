@@ -74,6 +74,10 @@ public class JsonUserDto {
         return uri.getBaseUriBuilder().path("users");
     }
 
+    static String template(final UriInfo uri) {
+        return JsonUserDto.base(uri).toTemplate() + "{/username}{?start,limit,top,filter,search}";
+    }
+
     static UriBuilder self(final User user, final UriInfo uri) {
         return JsonUserDto.base(uri).path(user.getUsername());
     }

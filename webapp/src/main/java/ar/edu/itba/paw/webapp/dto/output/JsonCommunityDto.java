@@ -76,6 +76,10 @@ public class JsonCommunityDto {
         return uri.getBaseUriBuilder().path("communities");
     }
 
+    static String template(final UriInfo uri) {
+        return JsonCommunityDto.base(uri).toTemplate() + "{/name}{?start,limit}";
+    }
+
     static UriBuilder self(final Community community, final UriInfo uri) {
         return JsonCommunityDto.base(uri).path(community.getCommunity());
     }

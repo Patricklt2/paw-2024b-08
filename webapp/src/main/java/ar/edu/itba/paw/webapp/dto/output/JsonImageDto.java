@@ -8,6 +8,10 @@ public abstract class JsonImageDto {
         return uri.getBaseUriBuilder().path("images");
     }
 
+    static String template(final UriInfo uri) {
+        return JsonImageDto.base(uri).toTemplate() + "{/id}{?s}";
+    }
+
     static UriBuilder self(final Long id, final UriInfo uri) {
         return JsonImageDto.base(uri).path(id.toString());
     }

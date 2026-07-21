@@ -87,6 +87,11 @@ public class JsonUserThreadDto {
         return uri.getBaseUriBuilder().path("threads");
     }
 
+    static String template(final UriInfo uri) {
+        return JsonUserThreadDto.base(uri).toTemplate()
+                + "{/id}{?start,limit,search,filter*,user,community,order}";
+    }
+
     static UriBuilder self(final UserThread thread, final UriInfo uri) {
         return JsonUserThreadDto.base(uri).path(thread.getId().toString());
     }

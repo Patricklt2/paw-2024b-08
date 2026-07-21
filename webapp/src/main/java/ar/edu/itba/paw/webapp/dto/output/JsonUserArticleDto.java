@@ -77,6 +77,10 @@ public class JsonUserArticleDto {
         return uri.getBaseUriBuilder().path("articles");
     }
 
+    static String template(final UriInfo uri) {
+        return JsonUserArticleDto.base(uri).toTemplate() + "{/id}{?start,limit,community,order}";
+    }
+
     static UriBuilder self(final UserArticle article, final UriInfo uri) {
         return JsonUserArticleDto.base(uri).path(article.getId().toString());
     }
