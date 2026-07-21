@@ -31,13 +31,13 @@ public class JsonCommunityDto {
         private URI meta;
         private URI admin;
         private URI image;
-        private URI threads;
         private URI articles;
         private List<URI> tags;
         private String subscriptions;
+        private String threads;
 
-        public CommunityLinksDto(final URI self, final URI threads, final URI image, final URI articles, final URI meta,
-                final URI admin, final List<URI> tags, final String subscriptions) {
+        public CommunityLinksDto(final URI self, final URI image, final URI articles, final URI meta,
+                final URI admin, final List<URI> tags, final String subscriptions, final String threads) {
             super(self);
             this.threads = threads;
             this.image = image;
@@ -54,7 +54,6 @@ public class JsonCommunityDto {
         this.description = community.getDescription();
         this.links = new CommunityLinksDto(
                 JsonCommunityDto.self(community, uri).build(),
-                JsonCommunityDto.threads(community, uri).build(),
                 community.getCommunityPicture() != null
                         ? JsonImageDto.self(community.getCommunityPicture(), uri).build()
                         : null,
@@ -64,7 +63,8 @@ public class JsonCommunityDto {
                 community.getTags().stream()
                         .map(tag -> JsonTagDto.self(tag, uri).build())
                         .toList(),
-                JsonCommunityDto.subscriptions(community, uri).toTemplate());
+                JsonCommunityDto.subscriptions(community, uri).toTemplate(),
+                JsonCommunityDto.threads(community, uri).toTemplate());
     }
 
     public static JsonCommunityDto[] page(final Pagination<Community> pagination, final UriInfo uri) {
