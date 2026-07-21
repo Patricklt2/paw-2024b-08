@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { renderKeyOnLanguage } from '$lib/modules/i18n.svelte';
+	import favicon from '$assets/favicon.png';
 
 	import '../app.css';
 	import { afterNavigate } from '$app/navigation';
@@ -12,6 +13,8 @@
 
 	let { children } = $props();
 </script>
+
+<svelte:head><link rel="icon" href={favicon} /></svelte:head>
 
 {#key renderKeyOnLanguage()}
 	{@render children()}
