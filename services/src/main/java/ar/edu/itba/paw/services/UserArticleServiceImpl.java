@@ -65,7 +65,7 @@ public class UserArticleServiceImpl implements UserArticleService {
         LOGGER.debug("Finding community {}", community);
         final Community c = communityService.findByName(community);
 
-        if (c == null) {
+        if (c == null || c.isClosed()) {
             LOGGER.warn("Community not found");
             throw new NotFoundException("Community", null);
         }
@@ -94,6 +94,16 @@ public class UserArticleServiceImpl implements UserArticleService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public UserArticle getVisibleById(final long id) {
+        final UserArticle article = find(id);
+        if (article == null || article.isHidden()) {
+            throw new NotFoundException("Article");
+        }
+        return article;
+    }
+
+    @Override
     @Transactional
     public void hide(final UserArticle article) {
         LOGGER.debug("Hiding article {}", article);
@@ -117,6 +127,23 @@ public class UserArticleServiceImpl implements UserArticleService {
             LOGGER.warn("Article already unhidden", e);
             throw new IllegalArgumentException("Article is already unhidden");
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserArticle> getByCommunityPaginated(final Community community, final int start,
+            final int limit, final String order) {
+        return switch (order) {
+            case "older" -> getByCommunityPaginatedCreatedAtAsc(community, start, limit);
+            default -> getByCommunityPaginatedCreatedAtDesc(community, start, limit);
+        };
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserArticle> getByCommunityNamePaginated(final String communityName, final int start,
+            final int limit, final String order) {
+        return getByCommunityPaginated(communityService.getByName(communityName), start, limit, order);
     }
 
     @Override

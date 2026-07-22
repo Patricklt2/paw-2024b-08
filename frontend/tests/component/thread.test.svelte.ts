@@ -4,8 +4,8 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/svelte';
 import Thread from '../../src/lib/components/Thread.svelte';
 import '@testing-library/jest-dom/vitest';
 import { describe, test, expect, vi } from 'vitest';
+import type * as API from '../../src/lib/types/api';
 import * as PREEXISTING from './utils';
-import { base } from '$app/paths';
 import * as api from '../../src/lib/modules/api.svelte';
 import { goto } from '$app/navigation';
 
@@ -32,7 +32,7 @@ describe('Thread Component', () => {
 
 		expect(screen.getAllByRole('link')[0]).toHaveAttribute(
 			'href',
-			`${base}/thread/${PREEXISTING.mockThread.id}`
+			`/paw-2024b-08/thread/${PREEXISTING.mockThread.id}`
 		);
 	});
 
@@ -76,9 +76,17 @@ describe('Thread Component', () => {
 	});
 
 	test('shows solved icon for correct threads', async () => {
+		const solvedThread: API.Thread = {
+			...PREEXISTING.mockThread,
+			links: {
+				...PREEXISTING.mockThread.links,
+				correct: '/api/answers/1'
+			}
+		};
+
 		render(Thread, {
 			props: {
-				thread: { ...PREEXISTING.mockThread, correct: '/api/answers/1' }
+				thread: solvedThread
 			}
 		});
 
@@ -108,8 +116,8 @@ describe('Thread Component', () => {
 		await fireEvent.click(deleteButton);
 
 		await waitFor(() => {
-			expect(api.del).toHaveBeenCalledWith(`/api/threads/${PREEXISTING.mockThread.id}`);
-			expect(goto).toHaveBeenCalledWith(`${base}?deleted`);
+			expect(api.del).toHaveBeenCalledWith(PREEXISTING.mockThread.links.self);
+			expect(goto).toHaveBeenCalledWith(`/paw-2024b-08/?deleted`);
 		});
 	});
 

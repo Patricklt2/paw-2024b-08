@@ -25,10 +25,28 @@ public interface ImageService {
     Image findById(final long id);
 
     /**
+     * Get an image by id in the service, or fail.
+     *
+     * @param id The image's id to search for.
+     * @return The image if found.
+     * @throws NotFoundException If the image doesn't exist.
+     */
+    Image getById(final long id);
+
+    /**
      * Delete an image by id in the service
      *
      * @param id The image's id to delete.
      * @throws NotFoundException If the image does not exist.
      */
     void delete(final long id);
+
+    /**
+     * Downscale an image's bytes in the service. Animated GIFs are returned
+     * unchanged so the animation isn't lost.
+     *
+     * @param image The original image bytes.
+     * @return The downscaled image bytes (PNG), or the original bytes for GIFs.
+     */
+    byte[] downscale(final byte[] image);
 }

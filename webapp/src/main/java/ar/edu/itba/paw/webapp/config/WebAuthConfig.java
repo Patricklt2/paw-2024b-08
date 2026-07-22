@@ -27,11 +27,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Roles;
 import ar.edu.itba.paw.webapp.config.auth.BasicAuthorizationFilter;
 import ar.edu.itba.paw.webapp.config.auth.BearerAuthorizationFilter;
 import ar.edu.itba.paw.webapp.config.auth.JwtTokenUtil;
+import ar.edu.itba.paw.webapp.config.auth.PrivateTokenAuthorizationFilter;
 import ar.edu.itba.paw.webapp.config.auth.WebUserAuthDecision;
 
 @EnableWebSecurity
@@ -45,7 +47,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     private Environment env;
 
     @Autowired
-    private UserDetailsService userDetailsService;
+    private UserDetailsService uds;
 
     @Autowired
     private WebUserAuthDecision ad;
@@ -54,16 +56,14 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     private BearerAuthorizationFilter bearer;
 
     @Autowired
+    private PrivateTokenAuthorizationFilter token;
+
+    @Autowired
     private BasicAuthorizationFilter basic;
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-
     @Override
-    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
-        auth.userDetailsService(userDetailsService).passwordEncoder(passwordEncoder());
+    protected void configure(final AuthenticationManagerBuilder auth) throws Exception {
+        auth.userDetailsService(this.uds).passwordEncoder(this.passwordEncoder());
     }
 
     @Bean
@@ -73,33 +73,27 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     }
 
     @Bean
-    public AuthenticationEntryPoint authenticationEntryPoint() {
-        return new UnauthorizedRequestHandler();
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 
     @Bean
     public JwtTokenUtil jwtTokenUtil() throws IOException {
-        final String token = env.getProperty("security.hs512.key");
-
-        if (token == null) {
+        final var key = this.env.getProperty("security.hs512.key");
+        if (key == null) {
             throw new IOException("Missing JWT secret key");
         }
 
-        return new JwtTokenUtil(token);
+        return new JwtTokenUtil(key);
     }
 
     @Override
-    protected void configure(HttpSecurity http) throws Exception {
+    protected void configure(final HttpSecurity http) throws Exception {
         http
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.PATCH, "/api/users/")
-                        .authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/api/users/{id}")
-                        .hasAuthority(Roles.Type.ADMIN.toString())
-
-                        .requestMatchers(HttpMethod.POST, "/api/sessions/")
-                        .authenticated()
+                        .access(ad::account)
 
                         .requestMatchers(HttpMethod.POST, "/api/images/")
                         .authenticated()
@@ -107,14 +101,14 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers(HttpMethod.POST, "/api/threads/")
                         .authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/api/threads/{id}")
-                        .access(ad::ownsThread)
+                        .access(ad::thread)
                         .requestMatchers(HttpMethod.DELETE, "/api/threads/{id}")
-                        .access(ad::ownsThread)
+                        .access(ad::thread)
 
                         .requestMatchers(HttpMethod.POST, "/api/answers/")
                         .authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/answers/{id}")
-                        .access(ad::ownsAnswer)
+                        .access(ad::answer)
 
                         .requestMatchers("/api/answers/{id}/upvote")
                         .authenticated()
@@ -122,12 +116,12 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                         .requestMatchers(HttpMethod.POST, "/api/articles/")
                         .authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/articles/{id}")
-                        .access(ad::ownsArticle)
+                        .access(ad::article)
 
                         .requestMatchers(HttpMethod.POST, "/api/communities/")
                         .hasAuthority(Roles.Type.ADMIN.toString())
 
-                        .requestMatchers("/api/communities/{name}/subscriptions")
+                        .requestMatchers("/api/communities/{id}/subscriptions")
                         .authenticated()
 
                         .requestMatchers(HttpMethod.POST,
@@ -146,22 +140,28 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .cors(cors -> cors.disable())
                 .headers(h -> h.cacheControl().disable())
                 .addFilterBefore(basic, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(bearer, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(bearer, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(token, UsernamePasswordAuthenticationFilter.class);
     }
 
+    @Component
     private class UnauthorizedRequestHandler implements AuthenticationEntryPoint {
         @Override
-        public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException e)
+        public void commence(final HttpServletRequest request, final HttpServletResponse response,
+                final AuthenticationException e)
                 throws IOException {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.flushBuffer();
         }
     }
 
     private class ForbiddenRequestHandler implements AccessDeniedHandler {
         @Override
-        public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException e)
+        public void handle(final HttpServletRequest request, final HttpServletResponse response,
+                final AccessDeniedException e)
                 throws IOException {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            response.flushBuffer();
         }
     }
 }

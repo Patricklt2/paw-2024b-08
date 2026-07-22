@@ -2,7 +2,7 @@ import type { Article } from '$lib/types/api';
 
 import { ApiError, create } from '$lib/modules/api.svelte';
 import { fail, redirect } from '@sveltejs/kit';
-import { base } from '$app/paths';
+import { resolve } from '$app/paths';
 
 import forms from '$lib/modules/forms.svelte';
 
@@ -11,7 +11,7 @@ async function handler(form: FormData) {
 
 	let article;
 	try {
-		[article] = await create<Article>('articles', form, 'article');
+		[article] = await create<Article>('article', form);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			return fail(error.status, {
@@ -38,7 +38,7 @@ async function handler(form: FormData) {
 		});
 	}
 
-	redirect(303, `${base}/article/${article.id}`);
+	redirect(303, resolve('/(main)/article/[id]', { id: article.id.toString() }));
 }
 
 export const { onsubmit, form } = forms<typeof handler>(handler);

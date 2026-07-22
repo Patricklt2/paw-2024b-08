@@ -1,16 +1,41 @@
 import type { Page } from '@playwright/test';
+
 import type {
 	Answer,
-	Paginated,
+	Article,
+	Community,
 	Report,
-	ResourceLink,
-	Resources,
 	Thread,
 	ThreadMetadata,
 	User
 } from '../src/lib/types/api';
 
-import { version } from '$app/environment';
+export async function mockRoot(page: Page) {
+	await page.route('*/**/api/', async (route) => {
+		if (route.request().method() !== 'GET') {
+			throw new Error('Unexpected request method');
+		}
+
+		await route.fulfill({
+			json: {
+				links: {
+					self: 'http://localhost:8080/paw-2024b-08/api/',
+					answer:
+						'http://localhost:8080/paw-2024b-08/api/answers{/id}{?start,limit,thread,answer,order}',
+					article:
+						'http://localhost:8080/paw-2024b-08/api/articles{/id}{?start,limit,community,order}',
+					community: 'http://localhost:8080/paw-2024b-08/api/communities{/name}{?start,limit}',
+					image: 'http://localhost:8080/paw-2024b-08/api/images{/id}{?s}',
+					report: 'http://localhost:8080/paw-2024b-08/api/reports{/type}{/id}{?start,limit,status}',
+					tag: 'http://localhost:8080/paw-2024b-08/api/tags{/tag}{?trending}',
+					thread:
+						'http://localhost:8080/paw-2024b-08/api/threads{/id}{?start,limit,search,filter*,user,community,order}',
+					user: 'http://localhost:8080/paw-2024b-08/api/users{/username}{?start,limit,top,filter,search}'
+				}
+			}
+		});
+	});
+}
 
 export async function mockImages(page: Page) {
 	await page.route('*/**/api/images/*', async (route) => {
@@ -19,7 +44,7 @@ export async function mockImages(page: Page) {
 		}
 
 		await route.fulfill({
-			path: `../static/cached/favicon.png?v=${version}`
+			path: `../static/cached/favicon.png?v=1`
 		});
 	});
 }
@@ -37,13 +62,9 @@ export async function mockTopUserList(page: Page) {
 			throw new Error('Invalid limit parameter');
 		}
 
-		const results = new Array(limit)
-			.fill(null)
-			.map((_, i) => `/api/users/user${i + 1}`) as ResourceLink<'users'>[];
+		const results = new Array(limit).fill(null).map((_, i) => `/api/users/user${i + 1}`);
 
-		const json: ResourceLink<'users'>[] = results;
-
-		await route.fulfill({ json });
+		await route.fulfill({ json: results });
 	});
 }
 
@@ -53,14 +74,20 @@ export async function mockUsers(page: Page) {
 			throw new Error('Unexpected request method');
 		}
 
-		const username = route.request().url().split('/').pop();
+		const username = route.request().url().split('/').pop() || 'user';
 
 		const json: User = {
-			email: `${username}@itba.edu.ar`,
+			username,
 			language: 'es',
 			rank: 1,
-			roles: ['USER'],
-			image: '/api/images/1'
+			admin: false,
+			blocked: false,
+			links: {
+				self: `/api/users/${username}`,
+				threads: `/api/threads?user=${username}`,
+				image: '/api/images/1',
+				pfp: '/api/images/1?s=smol'
+			}
 		};
 
 		await route.fulfill({ json });
@@ -77,31 +104,23 @@ export async function mockThreadList(page: Page) {
 		const start = Number(url.searchParams.get('start')) || 0;
 		const limit = Number(url.searchParams.get('limit'));
 
-		if (start < 0) {
-			throw new Error('Invalid start parameter');
+		if (start < 0) throw new Error('Invalid start parameter');
+		if (Number.isNaN(limit) || limit < 1) throw new Error('Invalid limit parameter');
+
+		const results = new Array(limit).fill(null).map((_, i) => `/api/threads/${start + i + 1}`);
+
+		const links = [];
+		if (start > 0) {
+			links.push(
+				`<${url.origin}${url.pathname}?start=${Math.max(start - limit, 0)}&limit=${limit}>; rel="prev"`
+			);
 		}
+		links.push(`<${url.origin}${url.pathname}?start=${start + limit}&limit=${limit}>; rel="next"`);
 
-		if (Number.isNaN(limit) || limit < 1) {
-			throw new Error('Invalid limit parameter');
-		}
-
-		const results = new Array(limit)
-			.fill(null)
-			.map((_, i) => `/api/threads/${start + i + 1}`) as ResourceLink<'threads'>[];
-
-		const json: Paginated<'threads'> = {
-			_links: {
-				prev:
-					start > 0 ? `/api/threads?start=${Math.max(start - limit, 0)}&limit=${limit}` : undefined,
-				next: `/api/threads?start=${start}&limit=${limit}`
-			},
-			start,
-			limit,
-			size: results.length,
-			results
-		};
-
-		await route.fulfill({ json });
+		await route.fulfill({
+			json: results,
+			headers: { Link: links.join(', ') }
+		});
 	});
 }
 
@@ -118,11 +137,15 @@ export async function mockThreads(page: Page) {
 			title: `Thread ${id}`,
 			body: `Body ${id}`,
 			created_at: new Date().toISOString(),
-			meta: `/api/threads/${id}/metadata`,
-			user: '/api/users/user',
-			correct: '/api/answers/1',
-			images: [],
-			tags: []
+			links: {
+				self: `/api/threads/${id}`,
+				meta: `/api/threads/${id}/metadata`,
+				user: '/api/users/user',
+				answers: `/api/answers?thread=${id}`,
+				correct: '/api/answers/1',
+				tags: [],
+				images: []
+			}
 		};
 
 		await route.fulfill({ json });
@@ -154,31 +177,23 @@ export async function mockThreadAnswers(page: Page) {
 		const start = Number(url.searchParams.get('start')) || 0;
 		const limit = Number(url.searchParams.get('limit'));
 
-		if (start < 0) {
-			throw new Error('Invalid start parameter');
+		if (start < 0) throw new Error('Invalid start parameter');
+		if (Number.isNaN(limit) || limit < 1) throw new Error('Invalid limit parameter');
+
+		const results = new Array(limit).fill(null).map((_, i) => `/api/answers/${start + i + 1}`);
+
+		const links = [];
+		if (start > 0) {
+			links.push(
+				`<${url.origin}${url.pathname}?start=${Math.max(start - limit, 0)}&limit=${limit}>; rel="prev"`
+			);
 		}
+		links.push(`<${url.origin}${url.pathname}?start=${start + limit}&limit=${limit}>; rel="next"`);
 
-		if (Number.isNaN(limit) || limit < 1) {
-			throw new Error('Invalid limit parameter');
-		}
-
-		const results = new Array(limit)
-			.fill(null)
-			.map((_, i) => `/api/answers/${start + i + 1}`) as ResourceLink<'answers'>[];
-
-		const json: Paginated<'answers'> = {
-			_links: {
-				prev:
-					start > 0 ? `/api/answers?start=${Math.max(start - limit, 0)}&limit=${limit}` : undefined,
-				next: `/api/answers?start=${start}&limit=${limit}`
-			},
-			start,
-			limit,
-			size: results.length,
-			results
-		};
-
-		await route.fulfill({ json });
+		await route.fulfill({
+			json: results,
+			headers: { Link: links.join(', ') }
+		});
 	});
 }
 
@@ -194,10 +209,15 @@ export async function mockAnswers(page: Page) {
 			id,
 			body: `Answer ${id}`,
 			created_at: new Date().toISOString(),
-			meta: `/api/answers/${id}/metadata`,
-			user: '/api/users/user',
-			parent: '/api/threads/1',
-			images: []
+			links: {
+				self: `/api/answers/${id}`,
+				meta: `/api/answers/${id}/metadata`,
+				user: '/api/users/user',
+				parent: '/api/threads/1',
+				upvote: `/api/answers/${id}/upvote`,
+				answers: `/api/answers/${id}/answers`,
+				images: []
+			}
 		};
 
 		await route.fulfill({ json });
@@ -211,7 +231,8 @@ export async function mockAnswerMetadata(page: Page) {
 		}
 
 		const json = {
-			votes: 0
+			upvotes: 0,
+			answers: 0
 		};
 
 		await route.fulfill({ json });
@@ -228,31 +249,23 @@ export async function mockAnswerAnswers(page: Page) {
 		const start = Number(url.searchParams.get('start')) || 0;
 		const limit = Number(url.searchParams.get('limit'));
 
-		if (start < 0) {
-			throw new Error('Invalid start parameter');
+		if (start < 0) throw new Error('Invalid start parameter');
+		if (Number.isNaN(limit) || limit < 1) throw new Error('Invalid limit parameter');
+
+		const results = new Array(limit).fill(null).map((_, i) => `/api/answers/${start + i + 1}`);
+
+		const links = [];
+		if (start > 0) {
+			links.push(
+				`<${url.origin}${url.pathname}?start=${Math.max(start - limit, 0)}&limit=${limit}>; rel="prev"`
+			);
 		}
+		links.push(`<${url.origin}${url.pathname}?start=${start + limit}&limit=${limit}>; rel="next"`);
 
-		if (Number.isNaN(limit) || limit < 1) {
-			throw new Error('Invalid limit parameter');
-		}
-
-		const results = new Array(limit)
-			.fill(null)
-			.map((_, i) => `/api/answers/${start + i + 1}`) as ResourceLink<'answers'>[];
-
-		const json: Paginated<'answers'> = {
-			_links: {
-				prev:
-					start > 0 ? `/api/answers?start=${Math.max(start - limit, 0)}&limit=${limit}` : undefined,
-				next: `/api/answers?start=${start}&limit=${limit}`
-			},
-			start,
-			limit,
-			size: results.length,
-			results
-		};
-
-		await route.fulfill({ json });
+		await route.fulfill({
+			json: results,
+			headers: { Link: links.join(', ') }
+		});
 	});
 }
 
@@ -264,14 +277,18 @@ export async function mockArticles(page: Page) {
 
 		const id = Number(route.request().url().split('/').pop());
 
-		const json = {
+		const json: Article = {
 			id,
 			title: `Article ${id}`,
 			body: `Body ${id}`,
 			created_at: new Date().toISOString(),
-			meta: `/api/articles/${id}/metadata`,
-			user: '/api/users/user',
-			images: []
+			links: {
+				self: `/api/articles/${id}`,
+				user: '/api/users/user',
+				community: '/api/communities/itba',
+				tags: [],
+				images: []
+			}
 		};
 
 		await route.fulfill({ json });
@@ -288,33 +305,23 @@ export async function mockCommunityList(page: Page) {
 		const start = Number(url.searchParams.get('start')) || 0;
 		const limit = Number(url.searchParams.get('limit'));
 
-		if (start < 0) {
-			throw new Error('Invalid start parameter');
+		if (start < 0) throw new Error('Invalid start parameter');
+		if (Number.isNaN(limit) || limit < 1) throw new Error('Invalid limit parameter');
+
+		const results = new Array(limit).fill(null).map((_, i) => `/api/communities/${start + i + 1}`);
+
+		const links = [];
+		if (start > 0) {
+			links.push(
+				`<${url.origin}${url.pathname}?start=${Math.max(start - limit, 0)}&limit=${limit}>; rel="prev"`
+			);
 		}
+		links.push(`<${url.origin}${url.pathname}?start=${start + limit}&limit=${limit}>; rel="next"`);
 
-		if (Number.isNaN(limit) || limit < 1) {
-			throw new Error('Invalid limit parameter');
-		}
-
-		const results = new Array(limit)
-			.fill(null)
-			.map((_, i) => `/api/communities/${start + i + 1}`) as ResourceLink<'communities'>[];
-
-		const json = {
-			_links: {
-				prev:
-					start > 0
-						? `/api/communities?start=${Math.max(start - limit, 0)}&limit=${limit}`
-						: undefined,
-				next: `/api/communities?start=${start}&limit=${limit}`
-			},
-			start,
-			limit,
-			size: results.length,
-			results
-		};
-
-		await route.fulfill({ json });
+		await route.fulfill({
+			json: results,
+			headers: { Link: links.join(', ') }
+		});
 	});
 }
 
@@ -324,15 +331,21 @@ export async function mockCommunities(page: Page) {
 			throw new Error('Unexpected request method');
 		}
 
-		const id = Number(route.request().url().split('/').pop());
+		const name = route.request().url().split('/').pop() || 'community';
 
-		const json = {
-			id,
-			name: `itba-${id}`,
-			description: `Description ${id}`,
-			created_at: new Date().toISOString(),
-			meta: `/api/communities/${id}/metadata`,
-			images: []
+		const json: Community = {
+			name,
+			description: `Description ${name}`,
+			links: {
+				self: `/api/communities/${name}`,
+				meta: `/api/communities/${name}/metadata`,
+				tags: [],
+				admin: '/api/users/admin',
+				image: '/api/images/1',
+				threads: `/api/threads?community=${name}`,
+				articles: `/api/articles?community=${name}`,
+				subscriptions: `/api/communities/${name}/subscriptions`
+			}
 		};
 
 		await route.fulfill({ json });
@@ -346,9 +359,9 @@ export async function mockCommunityMetadata(page: Page) {
 		}
 
 		const json = {
+			followers: 10,
 			threads: 10,
-			articles: 10,
-			users: 10
+			articles: 10
 		};
 
 		await route.fulfill({ json });
@@ -365,38 +378,23 @@ export async function mockCommunityThreadList(page: Page) {
 		const start = Number(url.searchParams.get('start')) || 0;
 		const limit = Number(url.searchParams.get('limit'));
 
-		if (start < 0) {
-			throw new Error('Invalid start parameter');
+		if (start < 0) throw new Error('Invalid start parameter');
+		if (Number.isNaN(limit) || limit < 1) throw new Error('Invalid limit parameter');
+
+		const results = new Array(limit).fill(null).map((_, i) => `/api/threads/${start + i + 1}`);
+
+		const links = [];
+		if (start > 0) {
+			links.push(
+				`<${url.origin}${url.pathname}?start=${Math.max(start - limit, 0)}&limit=${limit}>; rel="prev"`
+			);
 		}
+		links.push(`<${url.origin}${url.pathname}?start=${start + limit}&limit=${limit}>; rel="next"`);
 
-		if (Number.isNaN(limit) || limit < 1) {
-			throw new Error('Invalid limit parameter');
-		}
-
-		const name = route
-			.request()
-			.url()
-			.match(/\/communities\/([^/])\//)?.[1] as string;
-
-		const results = new Array(limit)
-			.fill(null)
-			.map((_, i) => `/api/threads/${start + i + 1}`) as ResourceLink<'threads'>[];
-
-		const json: Paginated<'threads'> = {
-			_links: {
-				prev:
-					start > 0
-						? `/api/communities/${name}/threads?start=${Math.max(start - limit, 0)}&limit=${limit}`
-						: undefined,
-				next: `/api/communities/${name}/threads?start=${start}&limit=${limit}`
-			},
-			start,
-			limit,
-			size: results.length,
-			results
-		};
-
-		await route.fulfill({ json });
+		await route.fulfill({
+			json: results,
+			headers: { Link: links.join(', ') }
+		});
 	});
 }
 
@@ -410,38 +408,23 @@ export async function mockCommunityArticleList(page: Page) {
 		const start = Number(url.searchParams.get('start')) || 0;
 		const limit = Number(url.searchParams.get('limit'));
 
-		if (start < 0) {
-			throw new Error('Invalid start parameter');
+		if (start < 0) throw new Error('Invalid start parameter');
+		if (Number.isNaN(limit) || limit < 1) throw new Error('Invalid limit parameter');
+
+		const results = new Array(limit).fill(null).map((_, i) => `/api/articles/${start + i + 1}`);
+
+		const links = [];
+		if (start > 0) {
+			links.push(
+				`<${url.origin}${url.pathname}?start=${Math.max(start - limit, 0)}&limit=${limit}>; rel="prev"`
+			);
 		}
+		links.push(`<${url.origin}${url.pathname}?start=${start + limit}&limit=${limit}>; rel="next"`);
 
-		if (Number.isNaN(limit) || limit < 1) {
-			throw new Error('Invalid limit parameter');
-		}
-
-		const name = route
-			.request()
-			.url()
-			.match(/\/communities\/([^/]+)\//)?.[1] as string;
-
-		const results = new Array(limit)
-			.fill(null)
-			.map((_, i) => `/api/articles/${start + i + 1}`) as ResourceLink<'articles'>[];
-
-		const json = {
-			_links: {
-				prev:
-					start > 0
-						? `/api/communities/${name}/articles?start=${Math.max(start - limit, 0)}&limit=${limit}`
-						: undefined,
-				next: `/api/communities/${name}/articles?start=${start}&limit=${limit}`
-			},
-			start,
-			limit,
-			size: results.length,
-			results
-		};
-
-		await route.fulfill({ json });
+		await route.fulfill({
+			json: results,
+			headers: { Link: links.join(', ') }
+		});
 	});
 }
 
@@ -464,7 +447,7 @@ export async function mockSearchThreads(page: Page) {
 			throw new Error('Unexpected request method');
 		}
 
-		const json: ResourceLink<'threads'>[] = ['/api/threads/1', '/api/threads/2', '/api/threads/3'];
+		const json = ['/api/threads/1', '/api/threads/2', '/api/threads/3'];
 
 		await route.fulfill({ json });
 	});
@@ -479,11 +462,7 @@ export async function mockSearchUsers(page: Page) {
 			throw new Error('Unexpected request method');
 		}
 
-		const json: ResourceLink<'users'>[] = [
-			'/api/users/user1',
-			'/api/users/user2',
-			'/api/users/user3'
-		];
+		const json = ['/api/users/user1', '/api/users/user2', '/api/users/user3'];
 
 		await route.fulfill({ json });
 	});
@@ -499,39 +478,28 @@ export async function mockReportList(page: Page) {
 		const start = Number(url.searchParams.get('start')) || 0;
 		const limit = Number(url.searchParams.get('limit'));
 
-		if (start < 0) {
-			throw new Error('Invalid start parameter');
-		}
+		if (start < 0) throw new Error('Invalid start parameter');
+		if (Number.isNaN(limit) || limit < 1) throw new Error('Invalid limit parameter');
 
-		if (Number.isNaN(limit) || limit < 1) {
-			throw new Error('Invalid limit parameter');
-		}
-
-		type ReportsType = Extract<Resources, 'threads' | 'answers' | 'articles'>;
-		const type = route
-			.request()
-			.url()
-			.match(/\/reports\/([^/]+)\?/)?.[1] as ReportsType;
+		const typeMatch = url.pathname.match(/\/reports\/([^/]+)\?/);
+		const type = typeMatch ? typeMatch[1] : 'unknown';
 
 		const results = new Array(limit)
 			.fill(null)
-			.map((_, i) => `/api/reports/${type}/${start + i + 1}`) as ResourceLink<'reports'>[];
+			.map((_, i) => `/api/reports/${type}/${start + i + 1}`);
 
-		const json: Paginated<'reports'> = {
-			_links: {
-				prev:
-					start > 0
-						? `/api/reports/${type}?start=${Math.max(start - limit, 0)}&limit=${limit}`
-						: undefined,
-				next: `/api/reports/${type}?start=${start}&limit=${limit}`
-			},
-			start,
-			limit,
-			size: results.length,
-			results
-		};
+		const links = [];
+		if (start > 0) {
+			links.push(
+				`<${url.origin}${url.pathname}?start=${Math.max(start - limit, 0)}&limit=${limit}>; rel="prev"`
+			);
+		}
+		links.push(`<${url.origin}${url.pathname}?start=${start + limit}&limit=${limit}>; rel="next"`);
 
-		await route.fulfill({ json });
+		await route.fulfill({
+			json: results,
+			headers: { Link: links.join(', ') }
+		});
 	});
 }
 
@@ -543,7 +511,7 @@ export async function mockReports(page: Page) {
 
 		const params = route.request().url().split('/');
 		const id = Number(params.pop());
-		const type = params.pop() as Extract<Resources, 'threads' | 'answers' | 'articles'>;
+		const type = params.pop() as 'threads' | 'answers' | 'articles';
 
 		const json: Report = {
 			id,
@@ -551,8 +519,11 @@ export async function mockReports(page: Page) {
 			body: `Reason ${id}`,
 			status: 'open',
 			created_at: new Date().toISOString(),
-			user: '/api/users/user',
-			resource: `/api/${type}/1`
+			links: {
+				self: `/api/reports/${type}/${id}`,
+				resource: `/api/${type}/1`,
+				user: '/api/users/user'
+			}
 		};
 
 		await route.fulfill({ json });
@@ -569,30 +540,22 @@ export async function mockAdminUserList(page: Page) {
 		const start = Number(url.searchParams.get('start')) || 0;
 		const limit = Number(url.searchParams.get('limit'));
 
-		if (start < 0) {
-			throw new Error('Invalid start parameter');
+		if (start < 0) throw new Error('Invalid start parameter');
+		if (Number.isNaN(limit) || limit < 1) throw new Error('Invalid limit parameter');
+
+		const results = new Array(limit).fill(null).map((_, i) => `/api/users/user${start + i + 1}`);
+
+		const links = [];
+		if (start > 0) {
+			links.push(
+				`<${url.origin}${url.pathname}?start=${Math.max(start - limit, 0)}&limit=${limit}>; rel="prev"`
+			);
 		}
+		links.push(`<${url.origin}${url.pathname}?start=${start + limit}&limit=${limit}>; rel="next"`);
 
-		if (Number.isNaN(limit) || limit < 1) {
-			throw new Error('Invalid limit parameter');
-		}
-
-		const results = new Array(limit)
-			.fill(null)
-			.map((_, i) => `/api/users/user${start + i + 1}`) as ResourceLink<'users'>[];
-
-		const json: Paginated<'users'> = {
-			_links: {
-				prev:
-					start > 0 ? `/api/users?start=${Math.max(start - limit, 0)}&limit=${limit}` : undefined,
-				next: `/api/users?start=${start}&limit=${limit}`
-			},
-			start,
-			limit,
-			size: results.length,
-			results
-		};
-
-		await route.fulfill({ json });
+		await route.fulfill({
+			json: results,
+			headers: { Link: links.join(', ') }
+		});
 	});
 }

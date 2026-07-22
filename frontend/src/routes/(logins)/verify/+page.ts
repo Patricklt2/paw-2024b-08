@@ -1,6 +1,8 @@
-import { error, redirect } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
-import { base } from '$app/paths';
+
+import { error, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
+
 import { ApiError, verify } from '$lib/modules/api.svelte';
 
 export const load = (async ({ fetch, url }) => {
@@ -21,5 +23,5 @@ export const load = (async ({ fetch, url }) => {
 		error(500);
 	}
 
-	redirect(303, `${base}?verified`);
+	redirect(303, resolve('/?verified'));
 }) satisfies PageLoad;

@@ -24,8 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
-import ar.edu.itba.paw.models.exceptions.NotFoundException;
-import ar.edu.itba.paw.services.CommunityService;
 import ar.edu.itba.paw.services.UserArticleService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
@@ -41,9 +39,6 @@ public class UserArticlesController {
     private UserArticleService as;
 
     @Autowired
-    private CommunityService cs;
-
-    @Autowired
     private UserService us;
 
     @Context
@@ -56,16 +51,7 @@ public class UserArticlesController {
             @BeanParam @Valid final PaginationDto page,
             @QueryParam("community") @NotBlank final String communityName,
             @DefaultValue("_") @QueryParam("order") final String order) {
-        final var community = cs.findByName(communityName);
-
-        if (community == null) {
-            throw new NotFoundException("Community");
-        }
-
-        final var articles = switch (order) {
-            case "older" -> as.getByCommunityPaginatedCreatedAtAsc(community, page.getStart(), page.getLimit());
-            default -> as.getByCommunityPaginatedCreatedAtDesc(community, page.getStart(), page.getLimit());
-        };
+        final var articles = as.getByCommunityNamePaginated(communityName, page.getStart(), page.getLimit(), order);
 
         return PaginatedResponse.ok(JsonUserArticleDto.page(articles, uriInfo), articles, uriInfo).build();
     }
@@ -74,11 +60,7 @@ public class UserArticlesController {
     @Path("/{id}")
     @Produces(JsonUserArticleDto.TYPE)
     public Response get(@Context Request req, @PathParam("id") long id) {
-        final var article = as.find(id);
-
-        if (article == null || article.isHidden()) {
-            throw new NotFoundException("Article");
-        }
+        final var article = as.getVisibleById(id);
 
         final var tag = new EntityTag(String.valueOf(article.getVersion()));
         final var res = req.evaluatePreconditions(tag);
@@ -113,11 +95,7 @@ public class UserArticlesController {
     @DELETE
     @Path("/{id}")
     public Response delete(@PathParam("id") long id) {
-        final var article = as.find(id);
-
-        if (article == null || article.isHidden()) {
-            throw new NotFoundException("Article not found");
-        }
+        final var article = as.getVisibleById(id);
 
         as.hide(article);
 

@@ -12,7 +12,7 @@ info:
     email: support@itba.edu.ar
 
 servers:
-  - url: /api
+  - url: http://pawserver.it.itba.edu.ar/paw-2024b-08/api
     description: Base path for the Jersey REST servlet.
 
 tags:
@@ -215,7 +215,6 @@ components:
         title: { type: string }
         body: { type: string }
         created_at: { type: string }
-        tags: { type: array, items: { type: string } }
         links: { type: object }
 
     JsonCommunityDto:
@@ -223,7 +222,12 @@ components:
       properties:
         name: { type: string }
         description: { type: string }
-        tags: { type: array, items: { type: string } }
+        links: { type: object }
+
+    JsonTagDto:
+      type: object
+      properties:
+        tag: { type: string }
         links: { type: object }
 
     JsonUserAnswerDto:
@@ -241,7 +245,6 @@ components:
         title: { type: string }
         body: { type: string }
         created_at: { type: string }
-        tags: { type: array, items: { type: string } }
         links: { type: object }
 
     JsonReportDto:
@@ -1114,4 +1117,26 @@ paths:
           description: List of tags.
           content:
             application/vnd.tag.list+json:
-              schema: { type: array, items: { type: string } }
+              schema: { type: array, items: { $ref: '#/components/schemas/JsonTagDto' } }
+
+  /tags/{tag}:
+    parameters:
+      - name: tag
+        in: path
+        required: true
+        description: Tag name.
+        schema: { type: string }
+
+    get:
+      tags: [Tags]
+      operationId: getTag
+      summary: Get tag
+      description: Retrieves a single tag with its links.
+      responses:
+        '200':
+          description: Tag details.
+          content:
+            application/vnd.tag+json:
+              schema: { $ref: '#/components/schemas/JsonTagDto' }
+        '404':
+          description: Tag not found.

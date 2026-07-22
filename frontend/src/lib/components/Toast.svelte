@@ -23,7 +23,8 @@
 		transition:scale
 		bind:this={toast}
 		class="fixed bottom-[2%] left-[99%] z-50 flex w-[30vw] -translate-x-full justify-between gap-4 rounded-2xl
-            border-0 bg-(--bg-color) p-4 text-(--color) shadow-2xl"
+            border-0 border-transparent bg-(--bg-color) p-4 text-(--color) shadow-2xl
+			dark:border-white/20 dark:shadow-black/50"
 		data-testid="toast-test"
 	>
 		<p>{message}</p>
@@ -31,7 +32,7 @@
 			<button
 				{onclick}
 				class="absolute top-2.5 right-2.5 cursor-pointer border-none bg-none text-2xl
-                    text-(--color) opacity-100 transition-opacity hover:opacity-80"
+                    text-(--color) opacity-100 transition-opacity hover:opacity-80 dark:hover:opacity-70"
 			>
 				&times;
 			</button>

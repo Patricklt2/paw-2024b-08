@@ -3,11 +3,11 @@
 	import * as m from '$lib/paraglide/messages';
 </script>
 
-<div class="flex w-full flex-col items-center py-6">
+<div class="flex w-full flex-col items-center py-6 dark:text-gray-300">
 	<div class="flex w-2/3 flex-col items-center gap-4">
 		{#snippet err(txt: string, src: string)}
 			<h1 class="text-4xl font-bold">{txt}</h1>
-			<img {src} alt="Error" class="h-96" />
+			<img {src} alt="Error" class="h-96 rounded-2xl shadow-lg dark:shadow-black/50" />
 		{/snippet}
 
 		{#if page.status === 400}
@@ -34,7 +34,7 @@
 			)}
 		{/if}
 
-		<span class="text-sm font-extralight text-transparent hover:text-black">
+		<span class="text-sm font-extralight text-black dark:text-gray-400">
 			{page.status}: {page.error?.message}
 		</span>
 	</div>

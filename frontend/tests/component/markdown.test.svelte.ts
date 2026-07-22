@@ -18,7 +18,7 @@ describe('Markdown Component', () => {
 
 		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hello World');
 		expect(screen.getByText('This is bold text')).toBeInTheDocument();
-		expect(screen.getByText('This is bold text')).toHaveStyle('font-weight: bold');
+		expect(screen.getByText('This is bold text')).toHaveStyle('font-weight: bolder');
 	});
 
 	test('renders code blocks with syntax highlighting', async () => {

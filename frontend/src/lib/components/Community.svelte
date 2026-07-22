@@ -2,8 +2,8 @@
 	import type * as API from '$lib/types/api';
 
 	import * as m from '$lib/paraglide/messages.js';
-	import { ApiError, request, send } from '$lib/modules/api.svelte';
-	import { base } from '$app/paths';
+	import { exists, request } from '$lib/modules/api.svelte';
+	import { resolve } from '$app/paths';
 
 	interface Params {
 		/** Whether to link to the community (auto-disabled while loading) */
@@ -14,38 +14,26 @@
 		 * Callback for when the user clicks the follow button
 		 *
 		 * @param follow True if the user wants to follow the community, false to unfollow
+		 * @returns The status after commiting to the API
 		 */
-		onfollow?: (follow: boolean) => void;
+		onfollow?: (follow: boolean) => Promise<boolean>;
 	}
 
 	let { community, linked = false, onfollow }: Params = $props();
 
-	let key = $state(false);
+	let following = $derived(exists(community?.links.subscriptions ?? null)) as
+		| Promise<boolean>
+		| boolean;
 
-	/**
-	 * @returns null for loading
-	 * @returns true for following
-	 * @returns false for not following
-	 */
-	async function following() {
-		if (!community) return null;
-
-		try {
-			await send.auth(`/api/communities/${community.name}/subscriptions`);
-		} catch (error) {
-			if (!(error instanceof ApiError)) throw error;
-			if (error.status === 404 || error.status === 401) return false;
-			throw error;
-		}
-
-		return true;
-	}
-
-	let meta = $derived(request<API.CommunityMetadata>(community?.links.meta ?? null, { type: 'community', subtype: 'meta' }));
+	let meta = $derived(
+		request<API.CommunityMetadata>(
+			community ? { type: 'community', subtype: 'meta', link: community.links.meta } : null
+		)
+	);
 </script>
 
 {#if linked}
-	<a href={community ? `${base}/community/${community.name}` : '#'} class="size-full">
+	<a href={community ? resolve('/(main)/community/[name]', community) : '#'} class="size-full">
 		{@render inner()}
 	</a>
 {:else}
@@ -56,9 +44,11 @@
 
 {#snippet inner()}
 	<div
-		class="community grid size-full gap-x-2 rounded-lg bg-linear-to-b from-sky-800 from-50% to-white to-50% p-4"
+		class="community grid size-full gap-x-2 rounded-lg bg-linear-to-b from-sky-800 from-50% to-white to-50% p-4 dark:to-slate-800 dark:text-gray-200"
 	>
-		<div class="row-span-2 flex size-full items-center justify-center rounded-lg bg-white p-1.5">
+		<div
+			class="row-span-2 flex size-full items-center justify-center rounded-lg bg-white p-1.5 dark:bg-slate-700"
+		>
 			{#if community}
 				<img
 					class="aspect-square size-full rounded-lg object-cover"
@@ -85,12 +75,13 @@
 		</div>
 		<div class="col-start-3 row-start-1 flex items-end gap-2 py-4">
 			{#snippet pill(data?: string, onclick?: () => void)}
-				{@const css = 'rounded-full bg-white px-2 font-bold text-nowrap text-clip'}
+				{@const css =
+					'rounded-full bg-white px-2 font-bold text-nowrap text-clip dark:bg-slate-700 dark:text-gray-200'}
 
 				{#if onclick}
 					<button
 						{onclick}
-						class="{css} cursor-pointer transition-colors duration-300 hover:bg-slate-900 hover:text-white"
+						class="{css} cursor-pointer transition-colors duration-300 hover:bg-slate-900 hover:text-white dark:hover:bg-slate-600"
 						data-testid="test-button"
 					>
 						{data}
@@ -115,21 +106,13 @@
 			{/each}
 
 			{#if onfollow}
-				{#key key}
-					{#await following()}
-						{@render pill(m.loading())}
-					{:then following}
-						{#if following === null}
-							{@render pill(m.loading())}
-						{:else}
-							{@const msg = following ? m.following() : m.follow()}
-							{@render pill(msg, async () => {
-								await onfollow(!following);
-								key = !key;
-							})}
-						{/if}
-					{/await}
-				{/key}
+				{#await following}
+					{@render pill(m.loading())}
+				{:then follower}
+					{@const msg = follower ? m.following() : m.follow()}
+					<!-- Naaaaasty optimism, I love it -->
+					{@render pill(msg, async () => (following = await onfollow((following = !follower))))}
+				{/await}
 			{/if}
 		</div>
 		<p class="col-span-2 col-start-2 row-start-2 p-2">{community?.description}</p>

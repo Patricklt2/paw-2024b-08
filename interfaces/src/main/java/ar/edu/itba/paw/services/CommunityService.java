@@ -10,6 +10,7 @@ import java.util.Map;
 import ar.edu.itba.paw.models.UserThread;
 import ar.edu.itba.paw.models.exceptions.InvalidAttachmentTypeException;
 import ar.edu.itba.paw.models.exceptions.CommunityExistsException;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 
 public interface CommunityService {
     /**
@@ -36,6 +37,25 @@ public interface CommunityService {
      *         given name.
      */
     Community findByName(String community);
+
+    /**
+     * Finds a community by its name, or fail.
+     *
+     * @param community The name of the community to search for.
+     * @return The found Community instance.
+     * @throws NotFoundException If no community exists with the given name.
+     */
+    Community getByName(String community);
+
+    /**
+     * Finds an open (non-closed) community by its name, or fail.
+     *
+     * @param community The name of the community to search for.
+     * @return The found, open Community instance.
+     * @throws NotFoundException If no community exists with the given name, or it
+     *                           is closed.
+     */
+    Community getOpenByName(String community);
 
     /**
      * Checks if the specified user is in the specified community in the service.

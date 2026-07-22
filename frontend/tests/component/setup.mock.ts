@@ -1,9 +1,22 @@
-// setup.test.ts
 import { beforeEach, vi } from 'vitest';
 import * as api from '$lib/modules/api.svelte.js';
 import * as PREEXISTING from './utils';
 
-// Basic global mocks (minimal implementations)
+if (typeof Element !== 'undefined' && !Element.prototype.animate) {
+	Element.prototype.animate = vi.fn().mockReturnValue({
+		finished: Promise.resolve(),
+		cancel: vi.fn(),
+		pause: vi.fn(),
+		play: vi.fn(),
+		reverse: vi.fn(),
+		finish: vi.fn(),
+		currentTime: 0,
+		startTime: 0,
+		onfinish: null,
+		oncancel: null
+	});
+}
+
 vi.mock('$lib/modules/api.svelte', () => ({
 	del: vi.fn(),
 	exists: vi.fn(),
@@ -14,7 +27,7 @@ vi.mock('$lib/modules/api.svelte', () => ({
 	},
 	upload: vi.fn(),
 	auth: vi.fn(),
-	request: vi.fn(), // No implementation here
+	request: vi.fn(),
 	ApiError: class MockApiError extends Error {
 		constructor(
 			public status: number,
@@ -30,62 +43,61 @@ vi.mock('$app/navigation', () => ({
 	goto: vi.fn()
 }));
 
-const pattern = /\/api\/(threads|answers|articles)\/\d+/;
+const pattern = /\/api\/(threads|answers|articles|reports|users|communities)\/[^/]+$/;
 
 beforeEach(() => {
 	vi.clearAllMocks();
 
-	vi.mocked(api.request).mockImplementation(async (url) => {
-		// Answer mock cases
-		if (url === PREEXISTING.mockAnswer.meta) {
-			return PREEXISTING.mockAnswerMetadata;
-		} else if (url === PREEXISTING.mockAnswer.user) {
-			return PREEXISTING.mockUser;
+	vi.mocked(api.request).mockImplementation(async (content) => {
+		if (!content) return new Promise(() => {});
+
+		const urlString = String(content.link ?? '');
+
+		if (urlString === PREEXISTING.mockAnswer.links.meta) return PREEXISTING.mockAnswerMetadata;
+		if (urlString === PREEXISTING.mockAnswer.links.user) return PREEXISTING.mockUser;
+		if (urlString === PREEXISTING.mockAnswer.links.upvote) return {};
+
+		if (urlString === PREEXISTING.mockThread.links.meta) return PREEXISTING.threadMetadata;
+		if (urlString === PREEXISTING.mockThread.links.user) return PREEXISTING.mockUser;
+		if (urlString === PREEXISTING.mockThread.links.answers)
+			return { results: [PREEXISTING.mockAnswer] };
+
+		if (urlString === PREEXISTING.mockArticle.links.user) return PREEXISTING.mockUser;
+		if (urlString === PREEXISTING.mockArticle.links.community) return PREEXISTING.mockCommunity;
+
+		if (urlString === PREEXISTING.mockCommunity.links.meta) return PREEXISTING.communityMetadata;
+		if (urlString === PREEXISTING.mockCommunity.links.admin) return PREEXISTING.mockUser;
+
+		if (urlString === PREEXISTING.mockReport.links.user) return PREEXISTING.mockUser;
+		if (urlString === PREEXISTING.mockReport.links.resource) {
+			if (PREEXISTING.mockReport.type === 'threads') return PREEXISTING.mockThread;
+			if (PREEXISTING.mockReport.type === 'articles') return PREEXISTING.mockArticle;
+			if (PREEXISTING.mockReport.type === 'answers') return PREEXISTING.mockAnswer;
 		}
-		// Article mock cases
-		else if (url === PREEXISTING.mockArticle.user) {
-			return PREEXISTING.mockUser;
-		} else if (url === PREEXISTING.mockArticle.community) {
-			return PREEXISTING.mockCommunity;
-		} else if (url === PREEXISTING.mockCommunity.meta) {
-			return PREEXISTING.communityMetadata;
-		} else if (url === PREEXISTING.mockThread.meta) {
-			return PREEXISTING.threadMetadata;
+
+		if (urlString.includes('/api/tags/')) {
+			const name = decodeURIComponent(urlString.split('/').pop() ?? '');
+			return { tag: name, links: { self: urlString, threads: `/api/threads?filter=${name}` } };
 		}
-		// Report mock cases
-		else if (url === PREEXISTING.mockReport.user) {
-			return PREEXISTING.mockUser;
-		} else if (pattern.test(url)) {
-			if (url.includes('threads')) {
-				return PREEXISTING.mockThread;
-			} else if (url.includes('answers')) {
-				return PREEXISTING.mockAnswer;
-			} else if (url.includes('articles')) {
-				return PREEXISTING.mockArticle;
+
+		if (pattern.test(urlString)) {
+			if (urlString.includes('/api/threads/')) return PREEXISTING.mockThread;
+			if (urlString.includes('/api/answers/')) return PREEXISTING.mockAnswer;
+			if (urlString.includes('/api/articles/')) return PREEXISTING.mockArticle;
+			if (urlString.includes('/api/reports/')) return PREEXISTING.mockReport;
+			if (urlString.includes('/api/users/')) return PREEXISTING.mockUser;
+			if (urlString.includes('/api/communities/')) return PREEXISTING.mockCommunity;
+		}
+
+		if (urlString.includes('?start=')) {
+			if (urlString.includes('/api/threads')) {
+				return {
+					results: [PREEXISTING.mockThread],
+					_links: { next: '/api/threads?start=1&limit=1' }
+				};
 			}
 		}
-		// Default case
-		else if (url === '/api/threads?start=0&limit=2') {
-			return {
-				results: [
-					{ id: 1, title: 'Test Thread' },
-					{ id: 2, title: 'Second Thread' }
-				],
-				_links: {
-					self: '/api/threads?start=0&limit=2',
-					next: '/api/threads?start=2&limit=2'
-				}
-			};
-		} else if (url === '/api/threads?start=2&limit=2') {
-			return {
-				results: [{ id: 3, title: 'Third Thread' }],
-				_links: {
-					self: '/api/threads?start=2&limit=2',
-					next: null
-				}
-			};
-		} else {
-			throw new Error(`No mock implementation for URL: ${url}`);
-		}
+
+		throw new Error(`No mock implementation for URL: ${urlString}`);
 	});
 });

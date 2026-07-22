@@ -1,8 +1,10 @@
 package ar.edu.itba.paw.webapp.dto.output;
 
 import java.net.URI;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import javax.ws.rs.core.UriBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Pagination;
@@ -33,14 +35,17 @@ public class JsonUserAnswerDto {
         private URI meta;
         private URI user;
         private URI parent;
-        private URI answers;
+        private String upvote;
+        private String answers;
         private List<URI> images;
 
-        public UserAnswerLinksDto(URI meta, URI user, URI parent, URI answers, List<URI> images, URI self) {
+        public UserAnswerLinksDto(final URI meta, final URI user, final URI parent, final String upvote,
+                final String answers, final List<URI> images, final URI self) {
             super(self);
             this.meta = meta;
             this.user = user;
             this.parent = parent;
+            this.upvote = upvote;
             this.answers = answers;
             this.images = images;
         }
@@ -50,22 +55,42 @@ public class JsonUserAnswerDto {
         this(
                 answer.getId(),
                 answer.getBody(),
-                answer.getCreatedAt().toString(),
+                DateTimeFormatter.ISO_INSTANT.format(answer.getCreatedAt().toInstant()),
                 new UserAnswerLinksDto(
-                uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).path("metadata").build(),
-                uri.getBaseUriBuilder().path("users").path(answer.getUser().getUsername()).build(),
-                uri.getBaseUriBuilder().path("threads").path(answer.getThread().getId().toString()).build(),
-                uri.getBaseUriBuilder().path("answers").queryParam("answer", answer.getId()).build(),
-                answer.getAttachments().stream()
-                        .map(image -> uri.getBaseUriBuilder().path("images").path(image.toString()).build())
-                        .toList(),
-                uri.getBaseUriBuilder().path("answers").path(answer.getId().toString()).build()
-                )
-        );
+                        JsonUserAnswerMetaDto.self(answer, uri).build(),
+                        JsonUserDto.self(answer.getUser(), uri).build(),
+                        JsonUserThreadDto.self(answer.getThread(), uri).build(),
+                        JsonUserAnswerDto.upvotes(answer, uri),
+                        JsonUserAnswerDto.answers(answer, uri),
+                        answer.getAttachments().stream()
+                                .map(image -> JsonImageDto.self(image, uri).build())
+                                .toList(),
+                        JsonUserAnswerDto.self(answer, uri).build()));
     }
 
     public static JsonUserAnswerDto[] page(final Pagination<UserAnswer> pagination, final UriInfo uri) {
         return pagination.getContent().stream().map(e -> new JsonUserAnswerDto(e, uri))
                 .toArray(JsonUserAnswerDto[]::new);
+    }
+
+    static UriBuilder base(final UriInfo uri) {
+        return uri.getBaseUriBuilder().path("answers");
+    }
+
+    static String template(final UriInfo uri) {
+        return JsonUserAnswerDto.base(uri).toTemplate() + "{/id}{?start,limit,thread,answer,order}";
+    }
+
+    static UriBuilder self(final UserAnswer answer, final UriInfo uri) {
+        return JsonUserAnswerDto.base(uri).path(answer.getId().toString());
+    }
+
+    private static String upvotes(final UserAnswer answer, final UriInfo uri) {
+        return JsonUserAnswerDto.self(answer, uri).path("upvote").build() + "{?username}";
+    }
+
+    private static String answers(final UserAnswer answer, final UriInfo uri) {
+        return JsonUserAnswerDto.base(uri).queryParam("answer", "{answer}").build(answer.getId())
+                + "{&start,limit}";
     }
 }

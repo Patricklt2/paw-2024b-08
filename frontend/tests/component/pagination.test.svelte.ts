@@ -1,11 +1,11 @@
 import './setup.mock';
 
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import Pagination from '../../src/lib/components/Pagination.svelte';
 import '@testing-library/jest-dom/vitest';
 import { describe, test, expect, vi, beforeAll } from 'vitest';
 import * as api from '../../src/lib/modules/api.svelte';
-import { createRawSnippet, tick } from 'svelte';
+import { createRawSnippet } from 'svelte';
 
 describe('Pagination Component', () => {
 	beforeAll(() => {
@@ -27,20 +27,22 @@ describe('Pagination Component', () => {
 			}
 
 			observe = vi.fn((target: Element) => {
-				this.callback(
-					[
-						{
-							isIntersecting: true,
-							target,
-							intersectionRatio: 1,
-							boundingClientRect: {} as DOMRectReadOnly,
-							intersectionRect: {} as DOMRectReadOnly,
-							rootBounds: null,
-							time: 0
-						}
-					],
-					this
-				);
+				setTimeout(() => {
+					this.callback(
+						[
+							{
+								isIntersecting: true,
+								target,
+								intersectionRatio: 1,
+								boundingClientRect: {} as DOMRectReadOnly,
+								intersectionRect: {} as DOMRectReadOnly,
+								rootBounds: null,
+								time: 0
+							}
+						],
+						this
+					);
+				}, 0);
 			});
 
 			unobserve = vi.fn();
@@ -49,28 +51,26 @@ describe('Pagination Component', () => {
 		} satisfies typeof IntersectionObserver;
 	});
 
-	// const childrenMock = vi.fn();
-
 	test('Pagination renders and calls children with correct items', async () => {
-		// mock api request
-		vi.mocked(api.request).mockResolvedValueOnce({
-			results: [
-				{ id: 1, title: 'Test Thread' },
-				{ id: 2, title: 'Second Thread' }
-			],
-			_links: {
-				self: '/api/threads?start=0&limit=2',
-				next: '/api/threads?start=2&limit=2'
-			}
+		vi.mocked(api.request).mockImplementation(async () => {
+			return {
+				results: [
+					{ id: 1, title: 'Test Thread' },
+					{ id: 2, title: 'Second Thread' }
+				],
+				_links: {
+					next: '/api/threads?start=2&limit=2'
+				}
+			};
 		});
 
 		render(Pagination, {
 			props: {
 				href: '/api/threads/',
 				type: 'thread',
-				children: createRawSnippet<[unknown]>((data) => ({
+				children: createRawSnippet<[any]>((data) => ({
 					render() {
-						return `<div>${(data() as { title: string }).title}</div>`;
+						return `<div>${data().title}</div>`;
 					}
 				})),
 				loading: createRawSnippet(() => ({
@@ -81,33 +81,25 @@ describe('Pagination Component', () => {
 			}
 		});
 
-		expect(screen.getByText('Loading...')).toBeInTheDocument();
-
-		await tick();
-
-		expect(screen.getByText('Test Thread')).toBeInTheDocument();
-		expect(screen.getByText('Second Thread')).toBeInTheDocument();
+		await waitFor(() => {
+			expect(screen.getByText('Test Thread')).toBeInTheDocument();
+			expect(screen.getByText('Second Thread')).toBeInTheDocument();
+		});
 	});
 
 	test('Pagination stops observer on last page', async () => {
-		// mock api request
 		vi.mocked(api.request).mockResolvedValueOnce({
-			results: [
-				{ id: 1, title: 'Test Thread' },
-				{ id: 2, title: 'Second Thread' }
-			],
-			_links: {
-				self: '/api/threads?start=0&limit=2'
-			}
+			results: [{ id: 1, title: 'Test Thread' }],
+			_links: {}
 		});
 
 		render(Pagination, {
 			props: {
 				href: '/api/threads/',
 				type: 'thread',
-				children: createRawSnippet(() => ({
+				children: createRawSnippet<[any]>((data) => ({
 					render() {
-						return '<div>Test Thread</div>';
+						return `<div>${data().title}</div>`;
 					}
 				})),
 				loading: createRawSnippet(() => ({
@@ -118,8 +110,9 @@ describe('Pagination Component', () => {
 			}
 		});
 
-		const aux = screen.getByTestId('done-test');
-		await tick();
-		expect(aux).not.toBeInTheDocument();
+		await waitFor(() => {
+			const sentinel = screen.getByTestId('done-test');
+			expect(sentinel).not.toHaveClass('h-0.5');
+		});
 	});
 });

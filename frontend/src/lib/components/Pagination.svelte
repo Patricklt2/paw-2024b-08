@@ -1,31 +1,28 @@
 <script lang="ts" generics="T">
 	import type { Paginated } from '$lib/types/api';
-	import { onMount, untrack, type Snippet } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 
-	import { request } from '$lib/modules/api.svelte';
-	import { resolve } from '$app/paths';
-	import { PUBLIC_API_ORIGIN } from '$env/static/public';
+	import { request, type ContentTypes } from '$lib/modules/api.svelte';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { preserve, restore } from '$lib/modules/statefull.svelte';
 
 	import * as m from '$lib/paraglide/messages';
-	import { SvelteURL } from 'svelte/reactivity';
-	import {navigating} from "$app/state";
 
 	interface Props {
 		/**
 		 * The URL to the first page of the paginated resources.
-		 * @note origin and base must not be included.
+		 * If undefined, the API collection will be used.
+		 * It may be an Uri Template populated with params.
 		 */
-		href: `/${string}`;
+		href?: `/${string}`;
 		/**
 		 * Custom parameters to append to the URL.
 		 */
-		params?: Record<string, string | string[] | number | number[] | null | undefined>;
+		params?: Record<string, string | string[] | number | number[] | null>;
 		/**
 		 * The content type of the resources to fetch.
 		 */
-		type: keyof typeof import('$lib/modules/api.svelte').ContentTypes;
+		type: keyof typeof ContentTypes;
 		/**
 		 * Wether the user must be authenticated to fetch the resources.
 		 */
@@ -61,7 +58,7 @@
 		loading
 	}: Props = $props();
 
-	let next: URL | undefined = $state();
+	let next: string | undefined = $state();
 	let entries = $state([] as T[]);
 
 	let load = $state(true);
@@ -97,44 +94,31 @@
 	// Reset state on href, params, type or auth change
 	$effect(() => {
 		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
-		href;
-		if (navigating?.type === 'popstate') return;
-		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		params;
 		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		type;
 		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		auth;
 
+		next = href;
 		entries = [];
 
-		load = true;
+		load = false;
 		done = false;
 		erro = false;
-
-		next = new SvelteURL(href.startsWith('http') ? href : PUBLIC_API_ORIGIN + resolve(href));
-		for (const [key, values] of Object.entries(params)) {
-			if (!values) continue;
-			[values].flat().forEach((v) => untrack(() => next?.searchParams.append(key, v.toString())));
-		}
 
 		observer.disconnect();
 		if (sentinel) observer.observe(sentinel!);
 	});
 
 	async function get() {
-		if (!next) return;
+		if (done || load) return;
+		load = true;
 
 		console.log('Loading next page');
 
-		// Prevent multiple requests
-		const url = next;
-		next = undefined;
-
-		load = true;
-
 		try {
-			const response = await req<Paginated<T>>(url, { type, subtype: 'list' });
+			const response = await req<Paginated<T>>({ type, subtype: 'list', link: next, params });
 			entries.push(...response.results);
 			next = response._links?.next;
 		} catch (e) {
@@ -151,14 +135,11 @@
 		}
 	}
 
-	let scrollY: number = $state(0);
-
 	type State = {
-		next: URL | undefined;
+		next: string | undefined;
 		load: boolean;
 		done: boolean;
 		entries: T[];
-		scrollY: number;
 	};
 
 	// svelte-ignore state_referenced_locally
@@ -168,13 +149,11 @@
 				next,
 				load,
 				done,
-				entries,
-				scrollY
+				entries: $state.snapshot(entries) as T[]
 			} satisfies State);
 		});
 
 		afterNavigate(({ from, to, type }) => {
-			// wohooo fix
 			if (type !== 'popstate') return;
 
 			const data = restore<State>(from, to);
@@ -184,21 +163,16 @@
 				load = data.load;
 				done = data.done;
 				entries = data.entries;
-
-				// Nasty
-				setTimeout(() => (scrollY = data.scrollY), 500);
 			}
 		});
 	}
 </script>
 
-<svelte:window bind:scrollY />
-
 {#each entries as e, i (i)}
 	{@render children(e)}
 {:else}
 	{#if empty && done}
-		<div class="flex flex-col items-center">
+		<div class="flex flex-col items-center dark:text-gray-200">
 			<h3 class="text-lg font-bold">{m.pagination_empty()}</h3>
 			<img
 				src="https://cdn.dribbble.com/users/331307/screenshots/4688503/robot-drib.gif"

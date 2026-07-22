@@ -26,7 +26,7 @@ public class CorsFilter extends OncePerRequestFilter {
             return;
         }
 
-        final var headers = "X-Requested-With, X-Session-Token, X-Refresh-Token, Link, Location, Authorization, Accept-Version, Content-MD5, CSRF-Token, Content-Type, Content-Length, ETag";
+        final var headers = "X-Requested-With, X-Username, X-User-Link, X-Session-Token, X-Refresh-Token, Link, Location, Authorization, Accept-Version, Content-MD5, CSRF-Token, Content-Type, Content-Length, ETag, Accept, If-Modified-Since, Cache-Control";
 
         response.addHeader("Access-Control-Allow-Credentials", "true");
         response.addHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD");

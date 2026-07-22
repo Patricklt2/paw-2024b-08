@@ -20,16 +20,18 @@ public class UserThreadServiceImpl implements UserThreadService {
     private final TagService tagService;
     private final ImageService imageService;
     private final CommunityService communityService;
+    private final UserService userService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(UserThreadServiceImpl.class);
 
     public UserThreadServiceImpl(UserThreadDao userThreadDao, TagService tagService, ImageService imageService,
-            CommunityService communityService) {
+            CommunityService communityService, UserService userService) {
         this.userThreadDao = userThreadDao;
 
         this.tagService = tagService;
         this.imageService = imageService;
         this.communityService = communityService;
+        this.userService = userService;
     }
 
     @Override
@@ -45,6 +47,11 @@ public class UserThreadServiceImpl implements UserThreadService {
         if (community != null && !community.isBlank()) {
             LOGGER.debug("Validating community for thread");
             c = communityService.findByName(community);
+
+            if (c == null || c.isClosed()) {
+                LOGGER.warn("Community not found");
+                throw new NotFoundException("Community", null);
+            }
         }
 
         if (t.size() != tags.size()) {
@@ -75,6 +82,26 @@ public class UserThreadServiceImpl implements UserThreadService {
     public UserThread findById(long id) {
         LOGGER.debug("Searching for thread with id {}", id);
         return userThreadDao.find(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserThread getById(final long id) {
+        final UserThread thread = findById(id);
+        if (thread == null) {
+            throw new NotFoundException("Thread");
+        }
+        return thread;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserThread getVisibleById(final long id) {
+        final UserThread thread = findById(id);
+        if (thread == null || thread.isHidden()) {
+            throw new NotFoundException("Thread");
+        }
+        return thread;
     }
 
     @Override
@@ -133,6 +160,16 @@ public class UserThreadServiceImpl implements UserThreadService {
 
     @Override
     @Transactional
+    public void setClosed(final UserThread thread, final boolean closed) {
+        if (closed && !thread.isClosed()) {
+            closeThread(thread);
+        } else if (!closed && thread.isClosed()) {
+            openThread(thread);
+        }
+    }
+
+    @Override
+    @Transactional
     public void hideThread(final UserThread thread) {
         try {
             userThreadDao.hide(thread);
@@ -148,6 +185,81 @@ public class UserThreadServiceImpl implements UserThreadService {
     public void unhideThread(final UserThread thread) {
         userThreadDao.unhide(thread);
         LOGGER.info("Unhid thread with id {}", thread.getId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThread> list(final int start, final int limit, final String search,
+            final List<String> tags, final String username, final String communityName, final String order) {
+        final List<Tag> t = tagService.getTags(tags);
+
+        if (communityName != null) {
+            final Community community = communityService.findByName(communityName);
+
+            if (community == null) {
+                throw new NotFoundException("Community");
+            }
+
+            return getByCommunityPaginated(start, limit, community, order);
+        } else if (search.isEmpty() && t.isEmpty()) {
+            if (username != null) {
+                final User user = userService.findByUsername(username);
+
+                if (user == null) {
+                    throw new NotFoundException("User");
+                }
+
+                return findByUserPaginated(user, start, limit, order);
+            }
+
+            return getPaginated(start, limit, order);
+        } else if (search.isEmpty()) {
+            return findByTagsPaginatedCreatedAtDesc(t, start, limit);
+        }
+
+        final List<UserThread> results = t.isEmpty()
+                ? searchByText(search, false)
+                : searchByTextAndTags(search, t, false);
+
+        return new Pagination<>(results, 0, results.size() + 1, results.size());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThread> getPaginated(final int start, final int limit, final String order) {
+        return switch (order) {
+            case "newer" -> getPaginatedCreatedAtDesc(start, limit);
+            case "older" -> getPaginatedCreatedAtAsc(start, limit);
+            case "most_answers" -> getPaginatedAnswerCountDesc(start, limit);
+            case "least_answers" -> getPaginatedAnswerCountAsc(start, limit);
+            default -> getPaginatedTrending(start, limit);
+        };
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThread> getByCommunityPaginated(final int start, final int limit,
+            final Community community, final String order) {
+        return switch (order) {
+            case "newer" -> getByCommunityPaginatedCreatedAtDesc(start, limit, community);
+            case "older" -> getByCommunityPaginatedCreatedAtAsc(start, limit, community);
+            case "most_answers" -> getByCommunityPaginatedAnswerCountDesc(start, limit, community);
+            case "least_answers" -> getByCommunityPaginatedAnswerCountAsc(start, limit, community);
+            default -> getByCommunityPaginatedTrending(start, limit, community);
+        };
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThread> findByUserPaginated(final User user, final int start, final int limit,
+            final String order) {
+        return switch (order) {
+            case "newer" -> findByUserPaginatedCreatedAtDesc(user, start, limit);
+            case "older" -> findByUserPaginatedCreatedAtAsc(user, start, limit);
+            case "most_answers" -> findByUserPaginatedAnswerCountDesc(user, start, limit);
+            case "least_answers" -> findByUserPaginatedAnswerCountAsc(user, start, limit);
+            default -> findByUserPaginatedTrending(user, start, limit);
+        };
     }
 
     @Override

@@ -83,6 +83,7 @@
 	],
 
 	"profile_title": "My profile",
+	"profile_title_alt": "Profile of ",
 	"profile_content": "Content",
 	"profile_info": "Information",
 	"profile_email": "Email",
@@ -124,6 +125,8 @@
 	"reports_report_reason": "Reason",
 	"reports_report_user": "User",
 
+	"options_close_thread": "Close Thread",
+
 	"reports_accept_button": "Accept",
 	"reports_reject_button": "Reject",
 	"reports_accept_block_button": "Accept and Block",
@@ -137,11 +140,37 @@
 	"blocked_articles": "Blocked Articles",
 	"blocked_answers": "Blocked Answers",
 
+	"create_community_title": "Create Community",
 	"create_title": "Title",
 	"create_community_name": "Community Name",
 	"create_description": "Description",
 	"create_image": "Image",
 	"create_button": "Create",
+
+	"create_answer_title": "Create Answer",
+	"create_answer_content": "Your Response",
+
+	"create_thread_title": "Create Thread",
+	"create_tags": "Tags",
+	"create_content": "Content",
+
+	"create_article": "Create Article",
+
+	"select_english": "English",
+	"select_spanish": "Español",
+
+	"so_blocked_title": "So you are blocked",
+	"so_blocked_message": "Seems like an admin restricted your access to some features",
+	"so_apology": "We are sorry for the inconvenience",
+	"so_apology_2": "If you think this was a mistake, please contact us",
+
+	"community_in_thread_prefix": "c/",
+
+	"report_title": "Create Report",
+	"report_label": "Description",
+	"report_placeholder": "Report reason...",
+
+	"upload_image": "Click to upload image...",
 
 	"languages": [
 		{
@@ -165,10 +194,10 @@
 	"errors_404": "We couldn't find what you were looking for",
 	"errors_500": "Something went wrong, try again later",
 
-
-	"report_title": "Create Report",
-	"report_label": "Description",
-	"report_placeholder": "Report reason...",
+	"report_status": "Report Status:",
+	"report_accept_status": "Report Accepted",
+	"report_reject_status": "Report Rejected",
+	"report_block_status": "Report Accepted & User Blocked",
 
 	"tags": [
 		{

@@ -23,13 +23,12 @@ import javax.ws.rs.core.UriInfo;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.UserAnswer;
-import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
-import ar.edu.itba.paw.services.UserThreadService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.controller.responses.PaginatedResponse;
 import ar.edu.itba.paw.webapp.dto.input.PaginationDto;
@@ -42,9 +41,6 @@ import ar.edu.itba.paw.webapp.dto.output.JsonUserAnswerMetaDto;
 public class UserAnswersController {
     @Autowired
     private UserService us;
-
-    @Autowired
-    private UserThreadService ts;
 
     @Autowired
     private UserAnswerService as;
@@ -60,37 +56,7 @@ public class UserAnswersController {
             @DefaultValue("0") @Min(0) @QueryParam("thread") final long threadId,
             @DefaultValue("0") @Min(0) @QueryParam("answer") final long answerId,
             @DefaultValue("_") @QueryParam("order") final String order) {
-        // @kndtxt magic xor trick
-        if (!((threadId != 0) ^ (answerId != 0))) {
-            throw new IllegalArgumentException("Thread and answer IDs cannot be both set or both missing.");
-        }
-
-        // Sometimes math is cool
-        final var id = threadId + answerId;
-
-        if (answerId != 0) {
-            final var answer = as.findById(id);
-
-            if (answer == null || answer.isHidden()) {
-                throw new NotFoundException("Answer");
-            }
-
-            final var answers = as.findByAnswerPaginated(answer, page.getStart(), page.getLimit());
-            return PaginatedResponse.ok(JsonUserAnswerDto.page(answers, uriInfo), answers, uriInfo).build();
-        }
-
-        final var thread = ts.findById(id);
-
-        if (thread == null || thread.isHidden()) {
-            throw new NotFoundException("Thread");
-        }
-
-        final var answers = switch (order) {
-            case "newer" -> as.findByThreadPaginatedCreatedAtDesc(thread, page.getStart(), page.getLimit());
-            case "older" -> as.findByThreadPaginatedCreatedAtAsc(thread, page.getStart(), page.getLimit());
-            case "least_votes" -> as.findByThreadPaginatedVotesAsc(thread, page.getStart(), page.getLimit());
-            default -> as.findByThreadPaginatedVotesDesc(thread, page.getStart(), page.getLimit());
-        };
+        final var answers = as.listReplies(threadId, answerId, page.getStart(), page.getLimit(), order);
 
         return PaginatedResponse.ok(JsonUserAnswerDto.page(answers, uriInfo), answers, uriInfo).build();
     }
@@ -99,11 +65,7 @@ public class UserAnswersController {
     @Path("/{id}")
     @Produces(JsonUserAnswerDto.TYPE)
     public Response get(@Context Request req, @PathParam("id") long id) {
-        final var answer = as.findById(id);
-
-        if (answer == null || answer.isHidden()) {
-            throw new NotFoundException("Answer");
-        }
+        final var answer = as.getVisibleById(id);
 
         final var tag = new EntityTag(String.valueOf(answer.getVersion()));
         final var res = req.evaluatePreconditions(tag);
@@ -123,25 +85,9 @@ public class UserAnswersController {
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     @Produces(JsonUserAnswerDto.TYPE)
     public Response create(@BeanParam @Valid UserAnswerDto form) {
-        final UserAnswer reply;
-
-        if (form.getType().equals("thread")) {
-            final var thread = ts.findById(form.getId());
-
-            if (thread == null || thread.isHidden()) {
-                throw new NotFoundException("Thread");
-            }
-
-            reply = as.create(us.getCurrentUser(), thread, form.getBody(), List.of());
-        } else {
-            final var answer = as.findById(form.getId());
-
-            if (answer == null || answer.isHidden()) {
-                throw new NotFoundException("Answer");
-            }
-
-            reply = as.create(us.getCurrentUser(), answer, form.getBody(), List.of());
-        }
+        final UserAnswer reply = form.getType().equals("thread")
+                ? as.createReplyToThread(us.getCurrentUser(), form.getId(), form.getBody(), List.of())
+                : as.createReplyToAnswer(us.getCurrentUser(), form.getId(), form.getBody(), List.of());
 
         final var uri = uriInfo.getAbsolutePathBuilder().path(reply.getId().toString()).build();
         return Response.created(uri).entity(new JsonUserAnswerDto(reply, uriInfo)).build();
@@ -150,11 +96,7 @@ public class UserAnswersController {
     @DELETE
     @Path("/{id}")
     public Response delete(@PathParam("id") long id) {
-        final var answer = as.findById(id);
-
-        if (answer == null || answer.isHidden()) {
-            throw new NotFoundException("Answer");
-        }
+        final var answer = as.getVisibleById(id);
 
         as.hideAnswer(answer);
 
@@ -165,24 +107,19 @@ public class UserAnswersController {
     @Path("/{id}/metadata")
     @Produces(JsonUserAnswerMetaDto.TYPE)
     public Response meta(@PathParam("id") long id) {
-        final var answer = as.findById(id);
+        final var answer = as.getVisibleById(id);
 
-        if (answer == null || answer.isHidden()) {
-            throw new NotFoundException("Answer");
-        }
-
-        return Response.ok(new JsonUserAnswerMetaDto(answer)).cacheControl(new Cache().minute()).build();
+        return Response.ok(new JsonUserAnswerMetaDto(answer)).cacheControl(new Cache().metadata()).build();
     }
 
     @GET
     @Path("/{id}/upvote")
-    public Response getUpvote(@PathParam("id") long id) {
-        final var answer = as.findById(id);
-        final var user = us.getCurrentUser();
-
-        if (answer == null || answer.isHidden()) {
-            throw new NotFoundException("Answer");
-        }
+    @PreAuthorize("#username == authentication.principal.user.username")
+    public Response getUpvote(
+            @QueryParam("username") String username,
+            @PathParam("id") long id) {
+        final var user = us.getByUsername(username);
+        final var answer = as.getVisibleById(id);
 
         if (as.hasVoted(answer, user)) {
             return Response.noContent().build();
@@ -194,34 +131,28 @@ public class UserAnswersController {
 
     @PUT
     @Path("/{id}/upvote")
-    public Response upvote(@PathParam("id") long id) {
-        final var answer = as.findById(id);
-        final var user = us.getCurrentUser();
+    @PreAuthorize("#username == authentication.principal.user.username")
+    public Response upvote(
+            @QueryParam("username") String username,
+            @PathParam("id") long id) {
+        final var user = us.getByUsername(username);
+        final var answer = as.getVisibleById(id);
 
-        if (answer == null || answer.isHidden()) {
-            throw new NotFoundException("Answer");
-        }
+        as.setUpvoted(user, answer, true);
 
-        if (!as.hasVoted(answer, user)) {
-            as.upVote(user, answer);
-        }
-
-        return Response.created(uriInfo.getAbsolutePath()).build();
+        return Response.created(uriInfo.getRequestUri()).build();
     }
 
     @DELETE
     @Path("/{id}/upvote")
-    public Response removeUpvote(@PathParam("id") long id) {
-        final var answer = as.findById(id);
-        final var user = us.getCurrentUser();
+    @PreAuthorize("#username == authentication.principal.user.username")
+    public Response removeUpvote(
+            @QueryParam("username") String username,
+            @PathParam("id") long id) {
+        final var user = us.getByUsername(username);
+        final var answer = as.getVisibleById(id);
 
-        if (answer == null || answer.isHidden()) {
-            throw new NotFoundException("Answer");
-        }
-
-        if (as.hasVoted(answer, user)) {
-            as.removeVote(user, answer);
-        }
+        as.setUpvoted(user, answer, false);
 
         return Response.noContent().build();
     }

@@ -33,11 +33,20 @@ public interface UserArticleService {
 
     /**
      * Retrieve a UserArticle by its ID in the service.
-     * 
+     *
      * @param id The ID to search for.
      * @return The article if found.
      */
     UserArticle find(final long id);
+
+    /**
+     * Retrieve a visible UserArticle by its ID in the service, or fail.
+     *
+     * @param id The ID to search for.
+     * @return The article if found and visible.
+     * @throws NotFoundException If the article doesn't exist or is hidden.
+     */
+    UserArticle getVisibleById(final long id);
 
     /**
      * Hide an article in the service.
@@ -54,6 +63,33 @@ public interface UserArticleService {
      * @throws IllegalArgumentException If the article is already unhidden.
      */
     void unhide(final UserArticle article);
+
+    /**
+     * Retrieves a page of community articles in the service, in the given order.
+     *
+     * @param community The community to search for.
+     * @param start     The first index to retrieve.
+     * @param limit     The upper limit of articles to retrieve.
+     * @param order     The ordering key ({@code older}; defaults to newest first).
+     * @return A list of paginated articles in the specified page.
+     */
+    Pagination<UserArticle> getByCommunityPaginated(final Community community, final int start, final int limit,
+            final String order);
+
+    /**
+     * Retrieves a page of community articles in the service, resolving the
+     * community by name, in the given order.
+     *
+     * @param communityName The name of the community to search for.
+     * @param start         The first index to retrieve.
+     * @param limit         The upper limit of articles to retrieve.
+     * @param order         The ordering key ({@code older}; defaults to newest
+     *                      first).
+     * @return A list of paginated articles in the specified page.
+     * @throws NotFoundException If the community doesn't exist.
+     */
+    Pagination<UserArticle> getByCommunityNamePaginated(final String communityName, final int start, final int limit,
+            final String order);
 
     /**
      * Retrieves a page of community articles in the service, ordered by creation

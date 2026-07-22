@@ -4,8 +4,8 @@ import { render, screen } from '@testing-library/svelte';
 import Tag from '../../src/lib/components/Tag.svelte';
 import '@testing-library/jest-dom/vitest';
 import { describe, vi, test, expect } from 'vitest';
-import { base } from '$app/paths';
 import * as m from '$lib/paraglide/messages.js';
+import * as PREEXISTING from './utils';
 
 vi.mock('$lib/paraglide/messages.js', () => ({
 	tags: vi.fn()
@@ -14,11 +14,11 @@ vi.mock('$lib/paraglide/messages.js', () => ({
 describe('Tags Component', () => {
 	test('renders tag with correct link and styling', () => {
 		render(Tag, {
-			props: { tag: 'svelte' }
+			props: { tag: PREEXISTING.mockTag }
 		});
 
 		const link = screen.getByRole('link');
-		expect(link).toHaveAttribute('href', `${base}/search?filter=svelte`);
+		expect(link).toHaveAttribute('href', `/paw-2024b-08/search?filter=svelte`);
 		expect(link).toHaveTextContent('#svelte');
 		expect(link).toHaveClass('bg-sky-200');
 		expect(link).toHaveClass('hover:bg-cyan-600');
@@ -36,7 +36,7 @@ describe('Tags Component', () => {
 
 	test('uses message function when available', () => {
 		render(Tag, {
-			props: { tag: 'svelte' }
+			props: { tag: PREEXISTING.mockTag }
 		});
 
 		expect(m.tags).toHaveBeenCalledWith({ tag: 'svelte' });
@@ -49,7 +49,7 @@ describe('Tags Component', () => {
 		vi.mocked(m.tags).mockReturnValueOnce(undefined);
 
 		render(Tag, {
-			props: { tag: 'svelte' }
+			props: { tag: PREEXISTING.mockTag }
 		});
 
 		expect(screen.getByText('#svelte')).toBeInTheDocument();

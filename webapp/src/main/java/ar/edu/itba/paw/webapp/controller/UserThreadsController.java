@@ -24,11 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
-import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.UserThread;
-import ar.edu.itba.paw.models.exceptions.NotFoundException;
-import ar.edu.itba.paw.services.CommunityService;
-import ar.edu.itba.paw.services.TagService;
 import ar.edu.itba.paw.services.UserAnswerService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.services.UserThreadService;
@@ -50,13 +45,7 @@ public class UserThreadsController {
     private UserAnswerService as;
 
     @Autowired
-    private CommunityService cs;
-
-    @Autowired
     private UserService us;
-
-    @Autowired
-    private TagService tas;
 
     @Context
     private UriInfo uriInfo;
@@ -71,63 +60,7 @@ public class UserThreadsController {
             @QueryParam("user") final String username,
             @QueryParam("community") final String communityName,
             @DefaultValue("_") @QueryParam("order") final String order) {
-        final Pagination<UserThread> threads;
-
-        final var tags = tas.getTags(tl);
-
-        if (communityName != null) {
-            final var community = cs.findByName(communityName);
-
-            if (community == null) {
-                throw new NotFoundException("Community");
-            }
-
-            threads = switch (order) {
-                case "newer" -> ts.getByCommunityPaginatedCreatedAtDesc(page.getStart(), page.getLimit(), community);
-                case "older" -> ts.getByCommunityPaginatedCreatedAtAsc(page.getStart(), page.getLimit(), community);
-                case "most_answers" ->
-                    ts.getByCommunityPaginatedAnswerCountDesc(page.getStart(), page.getLimit(), community);
-                case "least_answers" ->
-                    ts.getByCommunityPaginatedAnswerCountAsc(page.getStart(), page.getLimit(), community);
-                default -> ts.getByCommunityPaginatedTrending(page.getStart(), page.getLimit(), community);
-            };
-        } else if (search.isEmpty() && tags.isEmpty()) {
-            if (username != null) {
-                final var user = us.findByUsername(username);
-
-                if (user == null) {
-                    throw new NotFoundException("User");
-                }
-
-                threads = switch (order) {
-                    case "newer" -> ts.findByUserPaginatedCreatedAtDesc(user, page.getStart(), page.getLimit());
-                    case "older" -> ts.findByUserPaginatedCreatedAtAsc(user, page.getStart(), page.getLimit());
-                    case "most_answers" ->
-                        ts.findByUserPaginatedAnswerCountDesc(user, page.getStart(), page.getLimit());
-                    case "least_answers" ->
-                        ts.findByUserPaginatedAnswerCountAsc(user, page.getStart(), page.getLimit());
-                    default -> ts.findByUserPaginatedTrending(user, page.getStart(), page.getLimit());
-                };
-            } else {
-                threads = switch (order) {
-                    case "newer" -> ts.getPaginatedCreatedAtDesc(page.getStart(), page.getLimit());
-                    case "older" -> ts.getPaginatedCreatedAtAsc(page.getStart(), page.getLimit());
-                    case "most_answers" ->
-                        ts.getPaginatedAnswerCountDesc(page.getStart(), page.getLimit());
-                    case "least_answers" ->
-                        ts.getPaginatedAnswerCountAsc(page.getStart(), page.getLimit());
-                    default -> ts.getPaginatedTrending(page.getStart(), page.getLimit());
-                };
-            }
-        } else if (search.isEmpty()) {
-            threads = ts.findByTagsPaginatedCreatedAtDesc(tags, page.getStart(), page.getLimit());
-        } else {
-            final var results = tags.isEmpty()
-                    ? ts.searchByText(search, false)
-                    : ts.searchByTextAndTags(search, tags, false);
-
-            threads = new Pagination<>(results, 0, results.size() + 1, results.size());
-        }
+        final var threads = ts.list(page.getStart(), page.getLimit(), search, tl, username, communityName, order);
 
         return PaginatedResponse.ok(JsonUserThreadDto.page(threads, uriInfo), threads, uriInfo).build();
     }
@@ -136,11 +69,7 @@ public class UserThreadsController {
     @Path("/{id}")
     @Produces(JsonUserThreadDto.TYPE)
     public Response get(@Context Request req, @PathParam("id") final long id) {
-        final var thread = ts.findById(id);
-
-        if (thread == null || thread.isHidden()) {
-            throw new NotFoundException("Thread");
-        }
+        final var thread = ts.getVisibleById(id);
 
         final var tag = new EntityTag(String.valueOf(thread.getVersion()));
         final var res = req.evaluatePreconditions(tag);
@@ -178,28 +107,14 @@ public class UserThreadsController {
     public Response update(
             @PathParam("id") final long id,
             @BeanParam @Valid final UserThreadSettingsDto form) {
-        final var thread = ts.findById(id);
-
-        if (thread == null) {
-            throw new NotFoundException("Thread");
-        }
+        final var thread = ts.getById(id);
 
         if (form.getCorrect() != null) {
-            final var answer = as.findById(form.getCorrect());
-
-            if (answer == null) {
-                throw new NotFoundException("Answer");
-            }
-
-            ts.markCorrect(thread, answer);
+            ts.markCorrect(thread, as.getById(form.getCorrect()));
         }
 
         if (form.getClosed() != null) {
-            if (form.getClosed().equals("0") && thread.isClosed()) {
-                ts.openThread(thread);
-            } else if (!thread.isClosed()) {
-                ts.closeThread(thread);
-            }
+            ts.setClosed(thread, !form.getClosed().equals("0"));
         }
 
         return Response.noContent().build();
@@ -208,11 +123,7 @@ public class UserThreadsController {
     @DELETE
     @Path("/{id}")
     public Response delete(@PathParam("id") final long id) {
-        final var thread = ts.findById(id);
-
-        if (thread == null) {
-            throw new NotFoundException("Thread");
-        }
+        final var thread = ts.getById(id);
 
         ts.hideThread(thread);
 
@@ -223,12 +134,8 @@ public class UserThreadsController {
     @Path("/{id}/metadata")
     @Produces(JsonUserThreadMetaDto.TYPE)
     public Response meta(@PathParam("id") final long id) {
-        final var thread = ts.findById(id);
+        final var thread = ts.getById(id);
 
-        if (thread == null) {
-            throw new NotFoundException("Thread");
-        }
-
-        return Response.ok(new JsonUserThreadMetaDto(thread)).cacheControl(new Cache().minute()).build();
+        return Response.ok(new JsonUserThreadMetaDto(thread)).cacheControl(new Cache().metadata()).build();
     }
 }

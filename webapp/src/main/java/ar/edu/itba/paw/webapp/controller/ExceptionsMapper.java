@@ -26,6 +26,7 @@ public class ExceptionsMapper implements ExceptionMapper<Exception> {
             case UserAlreadyRepliedException o -> toResponse(o);
             case UserAlreadyVotedException o -> toResponse(o);
             case UserExistsException o -> toResponse(o);
+            case CommunityExistsException o -> toResponse(o);
 
             // Jersey exceptions
             case WebApplicationException o -> fail(o.getResponse().getStatusInfo().toEnum(), e);
@@ -60,6 +61,10 @@ public class ExceptionsMapper implements ExceptionMapper<Exception> {
     }
 
     public Response toResponse(TagExistsException e) {
+        return fail(Status.CONFLICT, e);
+    }
+
+    public Response toResponse(CommunityExistsException e) {
         return fail(Status.CONFLICT, e);
     }
 

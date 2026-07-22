@@ -6,7 +6,7 @@
 	import Markdown from './Markdown.svelte';
 
 	import { del, request } from '$lib/modules/api.svelte';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 
 	import * as m from '$lib/paraglide/messages.js';
 	import Options from './Options.svelte';
@@ -21,15 +21,24 @@
 
 	let { article, preview = false }: Params = $props();
 
-	let user = $derived(request<API.User>(article?.links.user ?? null, { type: 'user' }));
-	let comm = $derived(request<API.Community>(article?.links.community ?? null, { type: 'community' }));
+	let tags = $derived(
+		article?.links.tags.map((link) => request<API.Tag>({ type: 'tag', link })) ?? null
+	);
+	let user = $derived(
+		request<API.User>(article ? { type: 'user', link: article.links.user } : null)
+	);
+	let comm = $derived(
+		request<API.Community>(article ? { type: 'community', link: article.links.community } : null)
+	);
 
 	let showOptions: boolean = $state(false);
 
 	async function remove() {
+		if (!article) return;
+
 		try {
-			await del(`/api/articles/${article?.id}`);
-			await goto(`${base}?deleted`);
+			await del(article.links.self);
+			await goto(resolve('/?deleted'));
 		} catch (e) {
 			console.error(e);
 		}
@@ -46,7 +55,7 @@
 
 {#if preview}
 	<a
-		href={article ? `${base}/article/${article.id}` : '#'}
+		href={article ? resolve(`/(main)/article/[id]`, { id: article.id.toString() }) : '#'}
 		class="size-full"
 		style:--body-size="clamp(auto, auto, 6rem)"
 		aria-disabled={!article}
@@ -61,7 +70,9 @@
 {/if}
 
 {#snippet inner()}
-	<article class="article grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg">
+	<article
+		class="article grid size-full gap-y-2 rounded-2xl bg-white p-4 shadow-lg dark:bg-slate-800 dark:text-gray-200"
+	>
 		<div class="col-span-2 w-full pl-6">
 			{#if !article}
 				<div
@@ -74,12 +85,26 @@
 				</div>
 			{:else}
 				<h3
-					class="overflow-hidden pt-2 text-2xl font-bold wrap-break-word text-sky-800 {!preview
+					class="overflow-hidden pt-2 text-2xl font-bold wrap-break-word text-sky-800 dark:text-sky-300 {!preview
 						? 'text-center'
 						: ''}"
 				>
 					{article.title}
 				</h3>
+				{#await comm then community}
+					{#if community}
+						<a
+							href={resolve('/(main)/community/[name]', community)}
+							class="mb-1 flex size-5 items-center text-sm font-semibold text-slate-500 dark:text-slate-400"
+						>
+							<span
+								class="transition-colors hover:text-sky-600 hover:underline dark:hover:text-sky-400"
+							>
+								{m.community_in_thread_prefix()}{community.name}
+							</span>
+						</a>
+					{/if}
+				{/await}
 			{/if}
 		</div>
 		<div class="col-start-3 flex justify-end">
@@ -91,9 +116,13 @@
 				viewBox="0 0 24 24"
 				stroke-width="1.5"
 				stroke="currentColor"
-				class="size-8 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
+				class="size-9 rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-700"
 				data-testid="options-test"
-				onclick={(e) => {e.preventDefault(); e.stopPropagation(); showOptions = true}}
+				onclick={(e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					showOptions = true;
+				}}
 			>
 				<path
 					stroke-linecap="round"
@@ -121,10 +150,22 @@
 						{/each}
 					</p>
 					{#if article.body.length > 256 || lines.length > 2}
-						<div class="blurrer absolute bottom-0 w-full">
-							{#each { length: 20 }, i}
-								<div class="h-1 w-[110%]" style:--blur="{(i + 1) * 0.1}px"></div>
-							{/each}
+						<div class="pointer-events-none absolute bottom-0 left-0 h-24 w-full">
+							<div
+								class="absolute inset-0 z-10 bg-linear-to-t from-white/90 to-transparent dark:from-slate-800/90"
+							></div>
+
+							<div
+								class="absolute inset-0 mask-[linear-gradient(to_bottom,transparent_0%,black_30%)] backdrop-blur-[1px] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_30%)]"
+							></div>
+
+							<div
+								class="absolute inset-0 mask-[linear-gradient(to_bottom,transparent_30%,black_60%)] backdrop-blur-[2px] [-webkit-mask-image:linear-gradient(to_bottom,transparent_30%,black_60%)]"
+							></div>
+
+							<div
+								class="absolute inset-0 mask-[linear-gradient(to_bottom,transparent_60%,black_100%)] backdrop-blur-xs [-webkit-mask-image:linear-gradient(to_bottom,transparent_60%,black_100%)]"
+							></div>
 						</div>
 					{/if}
 				</div>
@@ -135,13 +176,17 @@
 		</div>
 		<div class="row-start-3">
 			<div class="flex size-full flex-wrap items-center gap-2 pl-4">
-				{#if !article}
+				{#if tags === null}
 					{#each { length: 3 }}
 						<Tag />
 					{/each}
 				{:else}
-					{#each article.tags as tag (tag)}
-						<Tag {tag} />
+					{#each tags as tp (tp)}
+						{#await tp}
+							<Tag />
+						{:then tag}
+							<Tag {tag} />
+						{/await}
 					{/each}
 				{/if}
 			</div>
@@ -153,10 +198,10 @@
 				{:else}
 					{@const subtitle = new Date(article.created_at).toLocaleDateString()}
 
-					{#await Promise.all([user, comm])}
+					{#await user}
 						<UserBox {subtitle} />
-					{:then [user, community]}
-						<UserBox {user} {community} {subtitle} />
+					{:then user}
+						<UserBox {user} {subtitle} />
 					{:catch error}
 						<UserBox subtitle={`${m.error()} ${error}`} />
 					{/await}
@@ -170,10 +215,5 @@
 	.article {
 		grid-template-columns: 1fr auto 3rem;
 		grid-template-rows: auto var(--body-size) 3.5rem;
-	}
-
-	.blurrer > * {
-		backdrop-filter: blur(var(--blur));
-		margin-left: -5%;
 	}
 </style>

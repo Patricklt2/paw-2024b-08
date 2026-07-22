@@ -18,7 +18,10 @@ public class StaticCacheFilter extends OncePerRequestFilter {
             @NonNull HttpServletResponse response,
             @NonNull FilterChain chain)
             throws ServletException, IOException {
-        response.setHeader("Cache-Control", String.format("public, max-age=%d, immutable", MAX_TIME));
+        if ("GET".equalsIgnoreCase(request.getMethod())) {
+            response.setHeader("Cache-Control", String.format("public, max-age=%d, immutable", MAX_TIME));
+        }
+
         chain.doFilter(request, response);
     }
 }

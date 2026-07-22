@@ -6,11 +6,7 @@ import { error } from '@sveltejs/kit';
 
 export const load = (async ({ params, fetch }) => {
 	try {
-		const article = await request<Article>(
-			`/api/articles/${params.id}`,
-			{ type: 'article' },
-			fetch
-		);
+		const article = await request<Article>({ type: 'article', params }, undefined, fetch);
 
 		return { article };
 	} catch (e) {

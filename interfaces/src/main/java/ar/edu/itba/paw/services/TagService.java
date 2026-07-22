@@ -23,6 +23,15 @@ public interface TagService {
     Tag findByName(String name);
 
     /**
+     * Get a tag by its name in the service
+     *
+     * @param name The name to search for.
+     * @return A Tag if found.
+     * @throws NotFoundException if tag is missing.
+     */
+    Tag getByName(String name);
+
+    /**
      * Retrieve all tags in the service
      *
      * @return A list of all tags.
@@ -35,6 +44,14 @@ public interface TagService {
      * @return A list of the trending tags.
      */
     List<Tag> getTrending();
+
+    /**
+     * Retrieve either the trending tags or all tags in the service.
+     *
+     * @param trending Whether to retrieve only the trending tags.
+     * @return A list of tags.
+     */
+    List<Tag> list(final boolean trending);
 
     /**
      * Create a tag in the Service.

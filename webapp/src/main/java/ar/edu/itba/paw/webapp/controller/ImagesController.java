@@ -1,20 +1,13 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
-import java.util.Date;
 
-import javax.imageio.ImageIO;
 import javax.validation.Valid;
 import javax.ws.rs.BeanParam;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
-import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -29,7 +22,6 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.ImageService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
 import ar.edu.itba.paw.webapp.dto.input.ImageDto;
@@ -37,8 +29,6 @@ import ar.edu.itba.paw.webapp.dto.input.ImageDto;
 @Component
 @Path("images")
 public class ImagesController {
-    private static final int DOWNSCALED_FACTOR = 4;
-
     @Autowired
     private ImageService imageService;
 
@@ -49,29 +39,17 @@ public class ImagesController {
     @Path("/{id}")
     @Produces(MediaType.IMAGE_JPEG_VALUE)
     public Response getImage(
-            @HeaderParam("If-Modified-Since") final String modified,
             @PathParam("id") final long id,
-            @DefaultValue("") @QueryParam("s") final String size) throws IOException {
-        final Image image = imageService.findById(id);
-
-        if (image == null) {
-            throw new NotFoundException("Image not found");
-        }
-
-        // Hopefully this fixes the heap overflow
-        if (modified != null) {
-            return Response.notModified().build();
-        }
+            @DefaultValue("") @QueryParam("s") final String size) {
+        final Image image = imageService.getById(id);
 
         byte[] bytes = image.getContent();
         if (size.equals("smol")) {
-            bytes = downscale(bytes);
+            bytes = imageService.downscale(bytes);
         }
 
-        // Any value in lastModified will do, as long as it's not null
         return Response.ok(new ByteArrayInputStream(bytes))
-                .lastModified(new Date())
-                .cacheControl(new Cache().day())
+                .cacheControl(new Cache().week())
                 .build();
     }
 
@@ -84,33 +62,5 @@ public class ImagesController {
 
         final URI uri = uriInfo.getAbsolutePathBuilder().path(image.getId().toString()).build();
         return Response.created(uri).build();
-    }
-
-    private byte[] downscale(final byte[] bytes) throws IOException {
-        final String signature = String.format("%02X%02X%02X%02X", bytes[0], bytes[1], bytes[2], bytes[3]);
-
-        // If GIF, don't downscale, otherwise the animation will be lost
-        if (signature.equals("47494638")) {
-            return bytes;
-        }
-
-        final InputStream input = new ByteArrayInputStream(bytes);
-        final ByteArrayOutputStream output = new ByteArrayOutputStream();
-
-        final BufferedImage resized = downscaleImage(ImageIO.read(input));
-
-        ImageIO.write(resized, "png", output);
-        return output.toByteArray();
-    }
-
-    private BufferedImage downscaleImage(final BufferedImage image) throws IOException {
-        final int w = image.getWidth() / DOWNSCALED_FACTOR;
-        final int h = image.getHeight() / DOWNSCALED_FACTOR;
-
-        final java.awt.Image scaled = image.getScaledInstance(w, h, java.awt.Image.SCALE_SMOOTH);
-        final BufferedImage resized = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
-
-        resized.getGraphics().drawImage(scaled, 0, 0, null);
-        return resized;
     }
 }

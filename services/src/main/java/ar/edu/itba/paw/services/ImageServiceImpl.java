@@ -1,8 +1,15 @@
 package ar.edu.itba.paw.services;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import javax.imageio.ImageIO;
 
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
 import ar.edu.itba.paw.models.exceptions.NotFoundException;
@@ -24,6 +31,8 @@ public class ImageServiceImpl implements ImageService {
      */
     private static final List<String> validMagicNumbers = new ArrayList<>(
             Arrays.asList("FFD8FFE0", "FFD8FFE1", "FFD8FFE2", "89504E47", "47494638", "52494646"));
+
+    private static final int DOWNSCALED_FACTOR = 4;
 
     private final ImageDao imageDao;
 
@@ -55,6 +64,16 @@ public class ImageServiceImpl implements ImageService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Image getById(final long id) {
+        final Image image = findById(id);
+        if (image == null) {
+            throw new NotFoundException("Image");
+        }
+        return image;
+    }
+
+    @Override
     @Transactional
     public void delete(final long id) {
         final Image image = findById(id);
@@ -71,6 +90,40 @@ public class ImageServiceImpl implements ImageService {
             LOGGER.warn("Image with id {} not found", id);
             throw new NotFoundException("Image", e);
         }
+    }
+
+    @Override
+    public byte[] downscale(final byte[] bytes) {
+        final String signature = String.format("%02X%02X%02X%02X", bytes[0], bytes[1], bytes[2], bytes[3]);
+
+        // If GIF, don't downscale, otherwise the animation will be lost
+        if (signature.equals("47494638")) {
+            return bytes;
+        }
+
+        try {
+            final InputStream input = new ByteArrayInputStream(bytes);
+            final ByteArrayOutputStream output = new ByteArrayOutputStream();
+
+            final BufferedImage resized = downscaleImage(ImageIO.read(input));
+
+            ImageIO.write(resized, "png", output);
+            return output.toByteArray();
+        } catch (IOException e) {
+            LOGGER.error("Failed to downscale image", e);
+            throw new IllegalStateException("Failed to downscale image", e);
+        }
+    }
+
+    private static BufferedImage downscaleImage(final BufferedImage image) {
+        final int w = image.getWidth() / DOWNSCALED_FACTOR;
+        final int h = image.getHeight() / DOWNSCALED_FACTOR;
+
+        final java.awt.Image scaled = image.getScaledInstance(w, h, java.awt.Image.SCALE_SMOOTH);
+        final BufferedImage resized = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+
+        resized.getGraphics().drawImage(scaled, 0, 0, null);
+        return resized;
     }
 
     private static boolean validImageType(final byte[] data) {

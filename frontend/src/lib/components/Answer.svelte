@@ -7,7 +7,7 @@
 	import Options from './Options.svelte';
 
 	import { del, exists, put, request } from '$lib/modules/api.svelte';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { version } from '$app/environment';
 
@@ -23,45 +23,48 @@
 		/**
 		 * Callback when the correct button is clicked
 		 *
-		 * @param id The answer ID to mark as correct
+		 * @param answer The answer to mark as correct
 		 */
-		oncorrect?: (id: number) => void;
+		oncorrect?: (answer: API.Answer) => void;
 	}
 
 	let { answer, correct = false, owner = false, oncorrect }: Params = $props();
 
-	let user = $derived(request<API.User>(answer?.links.user ?? null, { type: 'user' }));
+	let user = $derived(request<API.User>(answer ? { type: 'user', link: answer.links.user } : null));
 	let meta = $derived(
-		request<API.AnswerMetadata>(answer?.links.meta ?? null, { type: 'answer', subtype: 'meta' })
+		request<API.AnswerMetadata>(
+			answer ? { type: 'answer', subtype: 'meta', link: answer.links.meta } : null
+		)
 	);
-	let vote = $derived(answer ? exists(`/api/answers/${answer.id}/upvote`) : null);
+	let vote = $derived(exists(answer?.links.upvote ?? null));
 
+	// Store the variation in votes since the user opened
+	let diff = $state(0);
 	let error: string | null = $state(null);
+
 	async function upvote() {
 		if (!answer) return;
-		vote = Promise.resolve(true);
 
 		try {
-			(await meta).upvotes++;
-			await put(`/api/answers/${answer.id}/upvote`);
+			diff++;
+			await put(answer.links.upvote);
 		} catch (e) {
 			console.error(e);
 			error = 'Failed to upvote answer';
-			vote = Promise.resolve(false);
+			diff--;
 		}
 	}
 
 	async function delvote() {
 		if (!answer) return;
-		vote = Promise.resolve(false);
 
 		try {
-			(await meta).upvotes--;
-			await del(`/api/answers/${answer.id}/upvote`);
+			diff--;
+			await del(answer.links.upvote);
 		} catch (e) {
 			console.error(e);
 			error = 'Failed to remove upvote';
-			vote = Promise.resolve(true);
+			diff++;
 		}
 	}
 
@@ -72,7 +75,7 @@
 
 		try {
 			await del(answer.links.self);
-			await goto(`${base}?deleted`);
+			await goto(resolve('/?deleted'));
 		} catch (e) {
 			console.error(e);
 		}
@@ -87,7 +90,9 @@
 	/>
 {/if}
 
-<div class="answer grid size-full gap-4 rounded-2xl bg-slate-200 p-4">
+<div
+	class="answer grid size-full gap-4 rounded-2xl bg-slate-200 p-4 dark:bg-slate-800 dark:text-gray-200"
+>
 	<div class="ml-4 flex w-fit gap-4">
 		{#if !answer}
 			<UserBox position="right" />
@@ -98,14 +103,14 @@
 				<div class="w-full">
 					{#if correct}
 						<img
-							src="{base}/cached/ticks/solved.png?v={version}"
+							src={resolve(`/cached/ticks/solved.png?v=${version}`)}
 							alt="Solved"
 							class="mt-2 size-8"
 						/>
 					{:else if owner}
-						<button onclick={() => oncorrect?.(answer.id)} title="Mark as correct">
+						<button onclick={() => oncorrect?.(answer)} title="Mark as correct">
 							<img
-								src="{base}/cached/ticks/pending.png?v={version}"
+								src={resolve(`/cached/ticks/pending.png?v=${version}`)}
 								alt="Pending"
 								class="mt-2 size-8 cursor-pointer"
 							/>
@@ -123,26 +128,24 @@
 			{/await}
 		{/if}
 	</div>
-	<div>
-		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<!-- svelte-ignore a11y_click_events_have_key_events -->
-		<svg
-			data-testid="options-button"
-			xmlns="http://www.w3.org/2000/svg"
-			fill="none"
-			viewBox="0 0 24 24"
-			stroke-width="1.5"
-			stroke="currentColor"
-			class="size-8 cursor-pointer rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-800"
-			onclick={() => (showOptions = true)}
-		>
-			<path
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"
-			/>
-		</svg>
-	</div>
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<!-- svelte-ignore a11y_click_events_have_key_events -->
+	<svg
+		data-testid="options-button"
+		xmlns="http://www.w3.org/2000/svg"
+		fill="none"
+		viewBox="0 0 24 24"
+		stroke-width="1.5"
+		stroke="currentColor"
+		class="size-9 cursor-pointer rounded-full p-2 transition-colors hover:bg-slate-300 dark:hover:bg-gray-700"
+		onclick={() => (showOptions = true)}
+	>
+		<path
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"
+		/>
+	</svg>
 	<div class="row-start-2 pl-4">
 		{#if !answer}
 			<div
@@ -165,11 +168,13 @@
 	</div>
 	<div class="row-start-2 mb-2 flex flex-col items-center justify-end gap-2">
 		{#await meta then data}
-			<p>{data.upvotes}</p>
+			<p>{data.upvotes + diff}</p>
 		{/await}
 		{#await vote}
 			{@render disabled()}
-		{:then v}
+		{:then voted}
+			{@const v = diff ? diff > 0 : voted}
+
 			<button
 				data-testid="upvote-test"
 				onclick={v ? delvote : upvote}
@@ -203,7 +208,7 @@
 				viewBox="0 0 24 24"
 				stroke-width="1.5"
 				stroke="currentColor"
-				class="size-6 text-slate-500"
+				class="size-6 text-slate-500 dark:text-slate-400"
 			>
 				<path
 					stroke-linecap="round"

@@ -3,11 +3,11 @@ package ar.edu.itba.paw.webapp.dto.output;
 import java.net.URI;
 import java.util.List;
 
+import javax.ws.rs.core.UriBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Community;
 import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.Tag;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,7 +22,6 @@ public class JsonCommunityDto {
 
     private String name;
     private String description;
-    private List<String> tags;
     private CommunityLinksDto links;
 
     @Getter
@@ -32,37 +31,71 @@ public class JsonCommunityDto {
         private URI meta;
         private URI admin;
         private URI image;
-        private URI threads;
-        private URI articles;
+        private List<URI> tags;
+        private String subscriptions;
+        private String threads;
+        private String articles;
 
-        public CommunityLinksDto(URI self, URI threads, URI image, URI articles, URI meta, URI admin) {
+        public CommunityLinksDto(final URI self, final URI image, final URI meta,
+                final URI admin, final List<URI> tags, final String subscriptions, final String threads, final String articles) {
             super(self);
             this.threads = threads;
             this.image = image;
             this.articles = articles;
             this.meta = meta;
             this.admin = admin;
+            this.tags = tags;
+            this.subscriptions = subscriptions;
         }
     }
 
     public JsonCommunityDto(final Community community, final UriInfo uri) {
         this.name = community.getCommunity();
         this.description = community.getDescription();
-        this.tags = community.getTags().stream().map(Tag::getTag).toList();
         this.links = new CommunityLinksDto(
-                uri.getBaseUriBuilder().path("communities").path(this.name).build(),
-                uri.getBaseUriBuilder().path("threads").queryParam("community", this.name).build(),
+                JsonCommunityDto.self(community, uri).build(),
                 community.getCommunityPicture() != null
-                        ? uri.getBaseUriBuilder().path("images").path(community.getCommunityPicture().toString()).build()
+                        ? JsonImageDto.self(community.getCommunityPicture(), uri).build()
                         : null,
-                uri.getBaseUriBuilder().path("articles").queryParam("community", this.name).build(),
-                uri.getBaseUriBuilder().path("communities").path(this.name).path("metadata").build(),
-                uri.getBaseUriBuilder().path("users").path(community.getCreator().getUsername()).build()
-        );
+                JsonCommunityMetaDto.self(community, uri).build(),
+                JsonUserDto.self(community.getCreator(), uri).build(),
+                community.getTags().stream()
+                        .map(tag -> JsonTagDto.self(tag, uri).build())
+                        .toList(),
+                JsonCommunityDto.subscriptions(community, uri),
+                JsonCommunityDto.threads(community, uri),
+                JsonCommunityDto.articles(community, uri));
     }
 
     public static JsonCommunityDto[] page(final Pagination<Community> pagination, final UriInfo uri) {
         return pagination.getContent().stream().map(e -> new JsonCommunityDto(e, uri))
                 .toArray(JsonCommunityDto[]::new);
+    }
+
+    static UriBuilder base(final UriInfo uri) {
+        return uri.getBaseUriBuilder().path("communities");
+    }
+
+    static String template(final UriInfo uri) {
+        return JsonCommunityDto.base(uri).toTemplate() + "{/name}{?start,limit}";
+    }
+
+    static UriBuilder self(final Community community, final UriInfo uri) {
+        return JsonCommunityDto.base(uri).path(community.getCommunity());
+    }
+
+    private static String threads(final Community community, final UriInfo uri) {
+        return JsonUserThreadDto.base(uri).queryParam("community", "{community}").build(community.getCommunity())
+                + "{&start,limit,order}";
+    }
+
+    private static String articles(final Community community, final UriInfo uri) {
+        return JsonUserArticleDto.base(uri).queryParam("community", "{community}").build(community.getCommunity())
+                + "{&start,limit,order}";
+    }
+
+    private static String subscriptions(final Community community, final UriInfo uri) {
+        return JsonCommunityDto.base(uri).path("{name}").path("subscriptions").build(community.getCommunity())
+                + "{?username}";
     }
 }

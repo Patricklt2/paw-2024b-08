@@ -3,11 +3,15 @@ package ar.edu.itba.paw.webapp.dto.output;
 import java.net.URI;
 import java.util.List;
 
+import javax.ws.rs.core.UriBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Pagination;
 import ar.edu.itba.paw.models.User;
-import lombok.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Setter
@@ -27,13 +31,15 @@ public class JsonUserDto {
     @Setter
     @NoArgsConstructor
     private static class UserLinksDto extends BaseLinksDto {
-        private URI threads;
         private URI image;
+        private URI pfp;
+        private String threads;
 
-        public UserLinksDto(URI self, URI threads, URI image) {
+        public UserLinksDto(URI self, URI image, final URI pfp, String threads) {
             super(self);
-            this.threads = threads;
             this.image = image;
+            this.pfp = pfp;
+            this.threads = threads;
         }
     }
 
@@ -44,13 +50,16 @@ public class JsonUserDto {
         this.admin = user.isAdmin() || user.isRootAdmin();
         this.blocked = user.isBlocked();
 
-        URI self = uri.getBaseUriBuilder().path("users").path(this.username).build();
-        URI threads = uri.getBaseUriBuilder().path("threads").queryParam("user", this.username).build();
-        URI image = user.getProfilePicture() != null
-                ? uri.getBaseUriBuilder().path("images").path(user.getProfilePicture().toString()).build()
+        final var self = JsonUserDto.self(user, uri).build();
+        final var threads = JsonUserDto.threads(user, uri);
+        final var image = user.getProfilePicture() != null
+                ? JsonImageDto.self(user.getProfilePicture(), uri).build()
+                : null;
+        final var pfp = user.getProfilePicture() != null
+                ? JsonImageDto.smol(user.getProfilePicture(), uri).build()
                 : null;
 
-        this.links = new UserLinksDto(self, threads, image);
+        this.links = new UserLinksDto(self, image, pfp, threads);
     }
 
     public static JsonUserDto[] page(final Pagination<User> pagination, final UriInfo uri) {
@@ -59,5 +68,22 @@ public class JsonUserDto {
 
     public static JsonUserDto[] page(final List<User> users, final UriInfo uri) {
         return users.stream().map(e -> new JsonUserDto(e, uri)).toArray(JsonUserDto[]::new);
+    }
+
+    static UriBuilder base(final UriInfo uri) {
+        return uri.getBaseUriBuilder().path("users");
+    }
+
+    static String template(final UriInfo uri) {
+        return JsonUserDto.base(uri).toTemplate() + "{/username}{?start,limit,top,filter,search}";
+    }
+
+    static UriBuilder self(final User user, final UriInfo uri) {
+        return JsonUserDto.base(uri).path(user.getUsername());
+    }
+
+    private static String threads(final User user, final UriInfo uri) {
+        return JsonUserThreadDto.base(uri).queryParam("user", "{user}").build(user.getUsername())
+                + "{&start,limit,order}";
     }
 }

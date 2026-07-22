@@ -21,14 +21,17 @@ public class UserAnswerServiceImpl implements UserAnswerService {
 
     private final ImageService imageService;
     private final EmailService emailService;
+    private final UserThreadService userThreadService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(UserAnswerServiceImpl.class);
 
-    public UserAnswerServiceImpl(UserAnswerDao userAnswerDao, ImageService imageService, EmailService emailService) {
+    public UserAnswerServiceImpl(UserAnswerDao userAnswerDao, ImageService imageService, EmailService emailService,
+            UserThreadService userThreadService) {
         this.userAnswerDao = userAnswerDao;
 
         this.imageService = imageService;
         this.emailService = emailService;
+        this.userThreadService = userThreadService;
     }
 
     @Override
@@ -94,10 +97,52 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     }
 
     @Override
+    @Transactional
+    public UserAnswer createReplyToThread(final User user, final long threadId, final String body,
+            final List<byte[]> attachments) {
+        return create(user, userThreadService.getVisibleById(threadId), body, attachments);
+    }
+
+    @Override
+    @Transactional
+    public UserAnswer createReplyToAnswer(final User user, final long answerId, final String body,
+            final List<byte[]> attachments) {
+        return create(user, getVisibleById(answerId), body, attachments);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public UserAnswer findById(final long id) {
         LOGGER.debug("Searching for answer with id {}", id);
         return userAnswerDao.find(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserAnswer getById(final long id) {
+        final UserAnswer answer = findById(id);
+        if (answer == null) {
+            throw new NotFoundException("Answer");
+        }
+        return answer;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserAnswer getVisibleById(final long id) {
+        return requireVisible(findById(id));
+    }
+
+    /**
+     * @param answer The answer to check.
+     * @return The answer if present and visible.
+     * @throws NotFoundException If the answer is {@code null} or hidden.
+     */
+    private UserAnswer requireVisible(final UserAnswer answer) {
+        if (answer == null || answer.isHidden()) {
+            throw new NotFoundException("Answer");
+        }
+        return answer;
     }
 
     @Override
@@ -118,6 +163,16 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     public void removeVote(final User user, final UserAnswer answer) {
         userAnswerDao.removeVote(user, answer);
         LOGGER.info("User {} removed vote from answer {}", user.getId(), answer.getId());
+    }
+
+    @Override
+    @Transactional
+    public void setUpvoted(final User user, final UserAnswer answer, final boolean upvoted) {
+        if (upvoted && !hasVoted(answer, user)) {
+            upVote(user, answer);
+        } else if (!upvoted && hasVoted(answer, user)) {
+            removeVote(user, answer);
+        }
     }
 
     @Override
@@ -158,6 +213,41 @@ public class UserAnswerServiceImpl implements UserAnswerService {
     public void unhideAnswer(final UserAnswer answer) {
         userAnswerDao.unhideAnswer(answer);
         LOGGER.info("Unhid answer with id {}", answer.getId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswer> findByThreadPaginated(final UserThread thread, final int start, final int limit,
+            final String order) {
+        return switch (order) {
+            case "newer" -> findByThreadPaginatedCreatedAtDesc(thread, start, limit);
+            case "older" -> findByThreadPaginatedCreatedAtAsc(thread, start, limit);
+            case "least_votes" -> findByThreadPaginatedVotesAsc(thread, start, limit);
+            default -> findByThreadPaginatedVotesDesc(thread, start, limit);
+        };
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswer> findByThreadIdPaginated(final long threadId, final int start, final int limit,
+            final String order) {
+        return findByThreadPaginated(userThreadService.getVisibleById(threadId), start, limit, order);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswer> listReplies(final long threadId, final long answerId, final int start,
+            final int limit, final String order) {
+        // Exactly one of threadId / answerId must be set.
+        if (!((threadId != 0) ^ (answerId != 0))) {
+            throw new IllegalArgumentException("Thread and answer IDs cannot be both set or both missing.");
+        }
+
+        final long id = threadId + answerId;
+
+        return answerId != 0
+                ? findByAnswerPaginated(getVisibleById(id), start, limit)
+                : findByThreadIdPaginated(id, start, limit, order);
     }
 
     @Override

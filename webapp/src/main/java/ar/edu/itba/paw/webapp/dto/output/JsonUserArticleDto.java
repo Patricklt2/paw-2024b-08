@@ -1,12 +1,13 @@
 package ar.edu.itba.paw.webapp.dto.output;
 
 import java.net.URI;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import javax.ws.rs.core.UriBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.UserArticle;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -26,7 +27,6 @@ public class JsonUserArticleDto {
     private String title;
     private String body;
     private String created_at;
-    private List<String> tags;
     private UserArticleLinksDto links;
 
     @Getter
@@ -36,12 +36,14 @@ public class JsonUserArticleDto {
         private URI user;
         private URI community;
         private List<URI> images;
+        private List<URI> tags;
 
-        public UserArticleLinksDto(URI user, URI community, List<URI> images, URI self) {
+        public UserArticleLinksDto(URI user, URI community, List<URI> images, List<URI> tags, URI self) {
             super(self);
             this.user = user;
             this.community = community;
             this.images = images;
+            this.tags = tags;
         }
     }
 
@@ -53,20 +55,33 @@ public class JsonUserArticleDto {
                 article.getId(),
                 article.getTitle(),
                 article.getBody(),
-                article.getCreatedAt().toString(),
-                article.getTags().stream().map(Tag::getTag).toList(),
+                DateTimeFormatter.ISO_INSTANT.format(article.getCreatedAt().toInstant()),
                 new UserArticleLinksDto(
-                uri.getBaseUriBuilder().path("users").path(article.getUser().getUsername()).build(),
-                uri.getBaseUriBuilder().path("communities").path(article.getCommunity().getCommunity()).build(),
-                article.getAttachments().stream()
-                        .map(i -> uri.getBaseUriBuilder().path("images").path(i.toString()).build()).toList(),
-                uri.getBaseUriBuilder().path("articles").path(article.getId().toString()).build()
-                )
-        );
+                        JsonUserDto.self(article.getUser(), uri).build(),
+                        JsonCommunityDto.self(article.getCommunity(), uri).build(),
+                        article.getAttachments().stream()
+                                .map(image -> JsonImageDto.self(image, uri).build())
+                                .toList(),
+                        article.getTags().stream()
+                                .map(tag -> JsonTagDto.self(tag, uri).build())
+                                .toList(),
+                        JsonUserArticleDto.self(article, uri).build()));
     }
 
     public static JsonUserArticleDto[] page(final Pagination<UserArticle> pagination, final UriInfo uri) {
         return pagination.getContent().stream().map(e -> new JsonUserArticleDto(e, uri))
                 .toArray(JsonUserArticleDto[]::new);
+    }
+
+    static UriBuilder base(final UriInfo uri) {
+        return uri.getBaseUriBuilder().path("articles");
+    }
+
+    static String template(final UriInfo uri) {
+        return JsonUserArticleDto.base(uri).toTemplate() + "{/id}{?start,limit,community,order}";
+    }
+
+    static UriBuilder self(final UserArticle article, final UriInfo uri) {
+        return JsonUserArticleDto.base(uri).path(article.getId().toString());
     }
 }

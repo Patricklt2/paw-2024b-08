@@ -25,12 +25,8 @@ describe('Report Interface Component', () => {
 	});
 
 	test('handles accept action successfully', async () => {
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-		// @ts-expect-error
-		vi.mocked(api.patch).mockResolvedValue({});
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-		// @ts-expect-error
-		vi.mocked(api.del).mockResolvedValue({});
+		vi.mocked(api.patch).mockResolvedValue(undefined);
+		vi.mocked(api.del).mockResolvedValue(undefined);
 
 		render(UserReports, { props: { report: PREEXISTING.mockReport } });
 
@@ -41,22 +37,17 @@ describe('Report Interface Component', () => {
 
 		await waitFor(() => {
 			expect(api.patch).toHaveBeenCalledWith(
-				`/api/reports/${PREEXISTING.mockReport.type}/${PREEXISTING.mockReport.id}`,
+				PREEXISTING.mockReport.links.self,
 				expect.any(FormData)
 			);
-			expect(api.del).toHaveBeenCalledWith(
-				`/api/${PREEXISTING.mockReport.type}/${PREEXISTING.mockThread.id}`
-			);
+
+			expect(api.del).toHaveBeenCalledWith(PREEXISTING.mockReport.links.resource);
 		});
 	});
 
 	test('handles accept and block action successfully', async () => {
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-		// @ts-expect-error
-		vi.mocked(api.patch).mockResolvedValue({});
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-		// @ts-expect-error
-		vi.mocked(api.del).mockResolvedValue({});
+		vi.mocked(api.patch).mockResolvedValue(undefined);
+		vi.mocked(api.del).mockResolvedValue(undefined);
 
 		render(UserReports, { props: { report: PREEXISTING.mockReport } });
 
@@ -67,23 +58,21 @@ describe('Report Interface Component', () => {
 
 		await waitFor(() => {
 			expect(api.patch).toHaveBeenCalledWith(
-				`/api/reports/${PREEXISTING.mockReport.type}/${PREEXISTING.mockReport.id}`,
+				PREEXISTING.mockReport.links.self,
 				expect.any(FormData)
 			);
-			expect(api.del).toHaveBeenCalledWith(
-				`/api/${PREEXISTING.mockReport.type}/${PREEXISTING.mockThread.id}`
-			);
+
+			expect(api.del).toHaveBeenCalledWith(PREEXISTING.mockReport.links.resource);
+
 			expect(api.patch).toHaveBeenCalledWith(
-				`${PREEXISTING.mockReport.user}`,
+				PREEXISTING.mockReport.links.user,
 				expect.any(FormData)
 			);
 		});
 	});
 
 	test('handles reject action successfully', async () => {
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-		// @ts-expect-error
-		vi.mocked(api.patch).mockResolvedValue({});
+		vi.mocked(api.patch).mockResolvedValue(undefined);
 
 		render(UserReports, { props: { report: PREEXISTING.mockReport } });
 
@@ -94,7 +83,7 @@ describe('Report Interface Component', () => {
 
 		await waitFor(() => {
 			expect(api.patch).toHaveBeenCalledWith(
-				`/api/reports/${PREEXISTING.mockReport.type}/${PREEXISTING.mockReport.id}`,
+				PREEXISTING.mockReport.links.self,
 				expect.any(FormData)
 			);
 			expect(api.del).not.toHaveBeenCalled();
@@ -104,12 +93,14 @@ describe('Report Interface Component', () => {
 	test('displays correct resource type content', async () => {
 		const articleReport = {
 			...PREEXISTING.mockReport,
-			type: 'articles',
-			resource: '/api/articles/1'
+			type: 'articles' as const,
+			links: {
+				...PREEXISTING.mockReport.links,
+				self: '/api/reports/2' as const,
+				resource: '/api/articles/1' as const
+			}
 		};
 
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-		// @ts-expect-error
 		render(UserReports, { props: { report: articleReport } });
 
 		await waitFor(() => {
@@ -120,12 +111,14 @@ describe('Report Interface Component', () => {
 	test('handles answer type reports correctly', async () => {
 		const answerReport = {
 			...PREEXISTING.mockReport,
-			type: 'answers',
-			resource: '/api/answers/1'
+			type: 'answers' as const,
+			links: {
+				...PREEXISTING.mockReport.links,
+				self: '/api/reports/3' as const,
+				resource: '/api/answers/1' as const
+			}
 		};
 
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-		// @ts-expect-error
 		render(UserReports, { props: { report: answerReport } });
 
 		await waitFor(() => {

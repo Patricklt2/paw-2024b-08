@@ -1,18 +1,29 @@
 package ar.edu.itba.paw.models;
 
 import java.util.Date;
-import java.util.Objects;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.MapsId;
+import javax.persistence.OneToOne;
+import javax.persistence.Table;
 
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
  * Represents the email validation scheme
  */
 @Entity
+@Getter
+@EqualsAndHashCode
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
+@AllArgsConstructor(access = AccessLevel.PUBLIC)
 @Table(name = "email_validation")
 public class EmailValidation {
     @Id
@@ -34,70 +45,9 @@ public class EmailValidation {
      * @param user  The identifier of the user to validate.
      * @param token The token that will be used to validate the user.
      */
-    public EmailValidation(User user, String token) {
+    public EmailValidation(final User user, final String token) {
         this.user = user;
         this.token = token;
-    }
-
-    /**
-     * For testing purposes
-     *
-     * @param userId    Test uid
-     * @param user      Test user
-     * @param token     Test token
-     * @param createdAt Test creation date
-     */
-    public EmailValidation(long userId, User user, String token, Date createdAt) {
-        this.userId = userId;
-        this.user = user;
-        this.token = token;
-        this.createdAt = createdAt;
-    }
-
-    /**
-     * @return The identifier of the user to validate.
-     */
-    public long getUserId() {
-        return userId;
-    }
-
-    /**
-     * @return The user to validate.
-     */
-    public User getUser() {
-        return user;
-    }
-
-    /**
-     * @return The token of the email validation.
-     */
-    public String getToken() {
-        return token;
-    }
-
-    /**
-     * @return The timestamp of the creation of the email validation.
-     */
-    public Date getCreatedAt() {
-        return createdAt;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o)
-            return true;
-
-        if (!(o instanceof EmailValidation other))
-            return false;
-
-        return Objects.equals(userId, other.getUserId()) &&
-                Objects.equals(token, other.getToken()) &&
-                Objects.equals(createdAt, other.getCreatedAt());
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(userId, token, createdAt);
     }
 
     @Override

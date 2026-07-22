@@ -23,16 +23,19 @@ public class UserServiceImpl implements UserService {
 
     private final EmailValidationService es;
     private final ImageService imageService;
+    private final CommunityService communityService;
     private final PasswordEncoder passwordEncoder;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
 
     public UserServiceImpl(final UserDao userDao, final EmailValidationService es,
-            final PasswordEncoder passwordEncoder, final ImageService imageService) {
+            final PasswordEncoder passwordEncoder, final ImageService imageService,
+            final CommunityService communityService) {
         this.userDao = userDao;
         this.es = es;
         this.passwordEncoder = passwordEncoder;
         this.imageService = imageService;
+        this.communityService = communityService;
     }
 
     @Override
@@ -147,6 +150,22 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
+    public void subscribe(final User user, final Community community) {
+        if (!communityService.userIsInCommunity(user, community)) {
+            followCommunity(user, community);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void unsubscribe(final User user, final Community community) {
+        if (communityService.userIsInCommunity(user, community)) {
+            unfollowCommunity(user, community);
+        }
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public User getCurrentUser() {
         Authentication session = SecurityContextHolder.getContext().getAuthentication();
@@ -173,6 +192,15 @@ public class UserServiceImpl implements UserService {
     public Pagination<User> getAllBlockedUsersPaginated(final int start, final int limit) {
         LOGGER.debug("Searching for blocked users with start {} and limit {}", start, limit);
         return userDao.getAllBlockedUsersPaginated(start, limit);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<User> getUsersByRolePaginated(final String role, final int start, final int limit) {
+        return switch (role) {
+            case "blocked" -> getAllBlockedUsersPaginated(start, limit);
+            default -> getAllUsersPaginated(start, limit);
+        };
     }
 
     @Override
@@ -204,6 +232,16 @@ public class UserServiceImpl implements UserService {
         final String email = String.format("%s@itba.edu.ar", user);
 
         return userDao.findByEmail(email);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public User getByUsername(String user) {
+        final User u = findByUsername(user);
+        if (u == null) {
+            throw new NotFoundException("User");
+        }
+        return u;
     }
 
     @Override
@@ -352,6 +390,26 @@ public class UserServiceImpl implements UserService {
         } catch (InvalidEntryException e) {
             LOGGER.error("Invalid user role", e);
             throw new IllegalArgumentException("Invalid user role");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void setAdmin(final User user, final boolean admin) {
+        if (admin && !user.isAdmin()) {
+            makeAdmin(user);
+        } else if (!admin && user.isAdmin()) {
+            removeAdmin(user);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void setBlocked(final User user, final boolean blocked) {
+        if (blocked && !user.isBlocked()) {
+            blockUser(user);
+        } else if (!blocked && user.isBlocked()) {
+            unblockUser(user);
         }
     }
 

@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.exceptions.InvalidEntryException;
+import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.persistence.UserReportsDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -363,5 +364,131 @@ public class UserReportsServiceImpl implements UserReportsService {
     public void reject(UserArticleReport report) {
         LOGGER.debug("Rejecting article report {}", report);
         setReportStatus(report, ReportStatus.Type.REJECTED.get());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserThreadReport> getThreadReportsPaginated(final String status, final int start,
+            final int limit) {
+        return switch (status.toUpperCase()) {
+            case "OPEN" -> getOpenThreadReportsPaginated(start, limit);
+            case "APPROVED" -> getApprovedThreadReportsPaginated(start, limit);
+            case "REJECTED" -> getRejectedThreadReportsPaginated(start, limit);
+            default -> getAllThreadReportsPaginated(start, limit);
+        };
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserAnswerReport> getAnswerReportsPaginated(final String status, final int start,
+            final int limit) {
+        return switch (status.toUpperCase()) {
+            case "OPEN" -> getOpenAnswerReportsPaginated(start, limit);
+            case "APPROVED" -> getApprovedAnswerReportsPaginated(start, limit);
+            case "REJECTED" -> getRejectedAnswerReportsPaginated(start, limit);
+            default -> getAllAnswerReportsPaginated(start, limit);
+        };
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pagination<UserArticleReport> getArticleReportsPaginated(final String status, final int start,
+            final int limit) {
+        return switch (status.toUpperCase()) {
+            case "OPEN" -> getOpenArticleReportsPaginated(start, limit);
+            case "APPROVED" -> getApprovedArticleReportsPaginated(start, limit);
+            case "REJECTED" -> getRejectedArticleReportsPaginated(start, limit);
+            default -> getAllArticleReportsPaginated(start, limit);
+        };
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserThreadReport getThreadReportByIdOrThrow(final long id) {
+        final UserThreadReport report = getThreadReportById(id);
+        if (report == null) {
+            throw new NotFoundException("Report");
+        }
+        return report;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserAnswerReport getAnswerReportByIdOrThrow(final long id) {
+        final UserAnswerReport report = getAnswerReportById(id);
+        if (report == null) {
+            throw new NotFoundException("Report");
+        }
+        return report;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserArticleReport getArticleReportByIdOrThrow(final long id) {
+        final UserArticleReport report = getArticleReportById(id);
+        if (report == null) {
+            throw new NotFoundException("Report");
+        }
+        return report;
+    }
+
+    @Override
+    @Transactional
+    public void changeStatus(final UserThreadReport report, final String status) {
+        switch (status.toUpperCase()) {
+            case "APPROVED" -> approve(report);
+            case "REJECTED" -> reject(report);
+            default -> throw new IllegalArgumentException("Invalid status");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void changeStatus(final UserAnswerReport report, final String status) {
+        switch (status.toUpperCase()) {
+            case "APPROVED" -> approve(report);
+            case "REJECTED" -> reject(report);
+            default -> throw new IllegalArgumentException("Invalid status");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void changeStatus(final UserArticleReport report, final String status) {
+        switch (status.toUpperCase()) {
+            case "APPROVED" -> approve(report);
+            case "REJECTED" -> reject(report);
+            default -> throw new IllegalArgumentException("Invalid status");
+        }
+    }
+
+    @Override
+    @Transactional
+    public UserThreadReport reportThreadById(final User user, final long threadId, final String reason) {
+        final UserThread thread = userThreadService.findById(threadId);
+        if (thread == null) {
+            throw new NotFoundException("Thread");
+        }
+        return reportUserThread(user, thread, reason);
+    }
+
+    @Override
+    @Transactional
+    public UserAnswerReport reportAnswerById(final User user, final long answerId, final String reason) {
+        final UserAnswer answer = userAnswerService.findById(answerId);
+        if (answer == null) {
+            throw new NotFoundException("Answer");
+        }
+        return reportUserAnswer(user, answer, reason);
+    }
+
+    @Override
+    @Transactional
+    public UserArticleReport reportArticleById(final User user, final long articleId, final String reason) {
+        final UserArticle article = userArticleService.find(articleId);
+        if (article == null) {
+            throw new NotFoundException("Article");
+        }
+        return report(user, article, reason);
     }
 }

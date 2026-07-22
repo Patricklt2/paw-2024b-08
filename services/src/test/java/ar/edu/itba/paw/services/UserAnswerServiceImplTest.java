@@ -62,6 +62,9 @@ public class UserAnswerServiceImplTest {
     @SuppressWarnings("unused")
     private EmailService emailServiceMock;
 
+    @Mock
+    private UserThreadService userThreadServiceMock;
+
     @Before
     public void setup() {
         USER.setLanguage(Languages.Type.ES.get());

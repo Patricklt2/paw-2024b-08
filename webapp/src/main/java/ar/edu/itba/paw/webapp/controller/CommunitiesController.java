@@ -10,17 +10,16 @@ import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
-import ar.edu.itba.paw.models.Community;
-import ar.edu.itba.paw.models.exceptions.CommunityExistsException;
-import ar.edu.itba.paw.models.exceptions.NotFoundException;
 import ar.edu.itba.paw.services.CommunityService;
 import ar.edu.itba.paw.services.UserService;
 import ar.edu.itba.paw.webapp.controller.cache.Cache;
@@ -56,11 +55,7 @@ public class CommunitiesController {
     @Path("/{name}")
     @Produces(JsonCommunityDto.TYPE)
     public Response get(@PathParam("name") final String name) {
-        final var community = cs.findByName(name);
-
-        if (community == null || community.isClosed()) {
-            throw new NotFoundException("Community");
-        }
+        final var community = cs.getOpenByName(name);
 
         return Response.ok(new JsonCommunityDto(community, uriInfo)).cacheControl(new Cache().day()).build();
     }
@@ -70,10 +65,6 @@ public class CommunitiesController {
     @Consumes(MediaType.MULTIPART_FORM_DATA_VALUE)
     @Produces(JsonCommunityDto.TYPE)
     public Response create(@BeanParam @Valid final CommunityDto form) {
-        if (cs.findByName(form.getName()) != null) {
-            throw new CommunityExistsException(null);
-        }
-
         final var community = cs.create(
                 us.getCurrentUser(),
                 form.getName(),
@@ -89,11 +80,7 @@ public class CommunitiesController {
     @DELETE
     @Path("/{name}")
     public Response delete(@PathParam("name") final String name) {
-        final var community = cs.findByName(name);
-
-        if (community == null) {
-            throw new NotFoundException("Community");
-        }
+        final var community = cs.getByName(name);
 
         cs.closeCommunity(community);
 
@@ -104,25 +91,21 @@ public class CommunitiesController {
     @Path("/{name}/metadata")
     @Produces(JsonCommunityMetaDto.TYPE)
     public Response meta(@PathParam("name") final String name) {
-        final var community = cs.findByName(name);
+        final var community = cs.getByName(name);
 
-        if (community == null) {
-            throw new NotFoundException("Community");
-        }
-
-        return Response.ok(new JsonCommunityMetaDto(community)).cacheControl(new Cache().minute()).build();
+        return Response.ok(new JsonCommunityMetaDto(community)).cacheControl(new Cache().metadata()).build();
     }
 
     @GET
     @Path("/{name}/subscriptions")
-    public Response subscribed(@PathParam("name") final String name) {
-        final var community = cs.findByName(name);
+    @PreAuthorize("#username == authentication.principal.user.username")
+    public Response subscribed(
+            @QueryParam("username") String username,
+            @PathParam("name") final String name) {
+        final var user = us.getByUsername(username);
+        final var community = cs.getByName(name);
 
-        if (community == null) {
-            throw new NotFoundException("Community");
-        }
-
-        final var subscribed = cs.userIsInCommunity(us.getCurrentUser(), community);
+        final var subscribed = cs.userIsInCommunity(user, community);
 
         if (subscribed) {
             return Response.noContent().build();
@@ -134,32 +117,28 @@ public class CommunitiesController {
 
     @PUT
     @Path("/{name}/subscriptions")
-    public Response subscribe(@PathParam("name") final String name) {
-        final Community community = cs.findByName(name);
+    @PreAuthorize("#username == authentication.principal.user.username")
+    public Response subscribe(
+            @QueryParam("username") String username,
+            @PathParam("name") final String name) {
+        final var user = us.getByUsername(username);
+        final var community = cs.getByName(name);
 
-        if (community == null) {
-            throw new NotFoundException("Community");
-        }
+        us.subscribe(user, community);
 
-        if (!cs.userIsInCommunity(us.getCurrentUser(), community)) {
-            us.followCommunity(us.getCurrentUser(), community);
-        }
-
-        return Response.created(uriInfo.getAbsolutePath()).build();
+        return Response.created(uriInfo.getRequestUri()).build();
     }
 
     @DELETE
     @Path("/{name}/subscriptions")
-    public Response unsubscribe(@PathParam("name") final String name) {
-        final Community community = cs.findByName(name);
+    @PreAuthorize("#username == authentication.principal.user.username")
+    public Response unsubscribe(
+            @QueryParam("username") String username,
+            @PathParam("name") final String name) {
+        final var user = us.getByUsername(username);
+        final var community = cs.getByName(name);
 
-        if (community == null) {
-            throw new NotFoundException("Community");
-        }
-
-        if (cs.userIsInCommunity(us.getCurrentUser(), community)) {
-            us.unfollowCommunity(us.getCurrentUser(), community);
-        }
+        us.unsubscribe(user, community);
 
         return Response.noContent().build();
     }

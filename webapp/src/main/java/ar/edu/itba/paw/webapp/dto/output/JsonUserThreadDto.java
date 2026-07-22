@@ -1,13 +1,13 @@
 package ar.edu.itba.paw.webapp.dto.output;
 
 import java.net.URI;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import javax.ws.rs.core.UriBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import ar.edu.itba.paw.models.Pagination;
-import ar.edu.itba.paw.models.Tag;
 import ar.edu.itba.paw.models.UserThread;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -25,7 +25,6 @@ public class JsonUserThreadDto {
     private String title;
     private String body;
     private String created_at;
-    private List<String> tags;
     private UserThreadLinksDto links;
 
     @Getter
@@ -34,12 +33,14 @@ public class JsonUserThreadDto {
     private static class UserThreadLinksDto extends BaseLinksDto {
         private URI meta;
         private URI user;
-        private URI answers;
+        private String answers;
         private URI community;
         private URI correct;
         private List<URI> images;
+        private List<URI> tags;
 
-        public UserThreadLinksDto(URI meta, URI user, URI answers, URI community, URI correct, List<URI> images, URI self) {
+        public UserThreadLinksDto(URI meta, URI user, String answers, URI community, URI correct, List<URI> images,
+                List<URI> tags, URI self) {
             super(self);
             this.meta = meta;
             this.user = user;
@@ -47,6 +48,7 @@ public class JsonUserThreadDto {
             this.community = community;
             this.correct = correct;
             this.images = images;
+            this.tags = tags;
         }
     }
 
@@ -54,27 +56,48 @@ public class JsonUserThreadDto {
         this.id = thread.getId();
         this.title = thread.getTitle();
         this.body = thread.getBody();
-        this.created_at = thread.getCreatedAt().toString();
-        this.tags = thread.getTags().stream().map(Tag::getTag).toList();
-        UriBuilder base = uri.getBaseUriBuilder();
+        this.created_at = DateTimeFormatter.ISO_INSTANT
+                .format(thread.getCreatedAt().toInstant());
 
         this.links = new UserThreadLinksDto(
-                base.clone().path("threads").path(thread.getId().toString()).path("metadata").build(),
-                base.clone().path("users").path(thread.getUser().getUsername()).build(),
-                base.clone().path("answers").queryParam("thread", thread.getId()).build(),
-                thread.getCommunity() != null ?
-                        base.clone().path("communities").path(thread.getCommunity().getCommunity()).build() : null,
-                thread.getCorrect() != null ?
-                        base.clone().path("answers").path(thread.getCorrect().getId().toString()).build() : null,
+                JsonUserThreadMetaDto.self(thread, uri).build(),
+                JsonUserDto.self(thread.getUser(), uri).build(),
+                JsonUserThreadDto.answers(thread, uri),
+                thread.getCommunity() != null
+                        ? JsonCommunityDto.self(thread.getCommunity(), uri).build()
+                        : null,
+                thread.getCorrect() != null
+                        ? JsonUserAnswerDto.self(thread.getCorrect(), uri).build()
+                        : null,
                 thread.getAttachments().stream()
-                        .map(i -> base.clone().path("images").path(i.toString()).build())
+                        .map(image -> JsonImageDto.self(image, uri).build())
                         .toList(),
-                base.clone().path("threads").path(thread.getId().toString()).build()
-        );
+                thread.getTags().stream()
+                        .map(tag -> JsonTagDto.self(tag, uri).build())
+                        .toList(),
+                JsonUserThreadDto.self(thread, uri).build());
     }
 
     public static JsonUserThreadDto[] page(final Pagination<UserThread> pagination, final UriInfo uri) {
         return pagination.getContent().stream().map(e -> new JsonUserThreadDto(e, uri))
                 .toArray(JsonUserThreadDto[]::new);
+    }
+
+    static UriBuilder base(final UriInfo uri) {
+        return uri.getBaseUriBuilder().path("threads");
+    }
+
+    static String template(final UriInfo uri) {
+        return JsonUserThreadDto.base(uri).toTemplate()
+                + "{/id}{?start,limit,search,filter*,user,community,order}";
+    }
+
+    static UriBuilder self(final UserThread thread, final UriInfo uri) {
+        return JsonUserThreadDto.base(uri).path(thread.getId().toString());
+    }
+
+    private static String answers(final UserThread thread, final UriInfo uri) {
+        return JsonUserAnswerDto.base(uri).queryParam("thread", "{thread}").build(thread.getId())
+                + "{&start,limit,order}";
     }
 }

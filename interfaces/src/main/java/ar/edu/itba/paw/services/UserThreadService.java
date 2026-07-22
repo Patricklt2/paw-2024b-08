@@ -37,6 +37,24 @@ public interface UserThreadService {
     UserThread findById(final long id);
 
     /**
+     * Get a UserThread by id in the service, or fail.
+     *
+     * @param id The thread's id to search for.
+     * @return The thread if found.
+     * @throws NotFoundException If the thread doesn't exist.
+     */
+    UserThread getById(final long id);
+
+    /**
+     * Get a visible UserThread by id in the service, or fail.
+     *
+     * @param id The thread's id to search for.
+     * @return The thread if found and visible.
+     * @throws NotFoundException If the thread doesn't exist or is hidden.
+     */
+    UserThread getVisibleById(final long id);
+
+    /**
      * Search the threads by text in the service.
      *
      * @param requireAllTerms Indicates whether search will be inclusive or
@@ -80,6 +98,15 @@ public interface UserThreadService {
     void openThread(final UserThread thread);
 
     /**
+     * Set whether a thread is closed in the service. No-op if the thread is already
+     * in the target state.
+     *
+     * @param thread The thread to update.
+     * @param closed Whether the thread should be closed.
+     */
+    void setClosed(final UserThread thread, final boolean closed);
+
+    /**
      * Hide a thread in the service.
      *
      * @param thread The thread to be hidden.
@@ -102,6 +129,63 @@ public interface UserThreadService {
      * @throws IllegalArgumentException If the answer doesn't belong to the thread.
      */
     void markCorrect(final UserThread thread, final UserAnswer answer);
+
+    /**
+     * Retrieves a page of threads in the Service for a listing request, routing
+     * between community / user / tag / full-text searches as appropriate.
+     *
+     * @param start         The first index to retrieve.
+     * @param limit         The upper limit of threads to retrieve.
+     * @param search        The full-text search query (may be empty).
+     * @param tags          The tag names to filter by (may be empty).
+     * @param username      The author to filter by, or {@code null}.
+     * @param communityName The community to filter by, or {@code null}.
+     * @param order         The ordering key (see {@link #getPaginated}).
+     * @return A list of paginated threads matching the request.
+     * @throws NotFoundException If the requested community or user doesn't exist.
+     */
+    Pagination<UserThread> list(final int start, final int limit, final String search, final List<String> tags,
+            final String username, final String communityName, final String order);
+
+    /**
+     * Retrieves a page of threads in the Service, in the given order.
+     *
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of threads to retrieve.
+     * @param order The ordering key ({@code newer}, {@code older},
+     *              {@code most_answers}, {@code least_answers}; defaults to
+     *              trending).
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getPaginated(final int start, final int limit, final String order);
+
+    /**
+     * Retrieves a page of community threads in the Service, in the given order.
+     *
+     * @param start     The first index to retrieve.
+     * @param limit     The upper limit of threads to retrieve.
+     * @param community The community to search for.
+     * @param order     The ordering key ({@code newer}, {@code older},
+     *                  {@code most_answers}, {@code least_answers}; defaults to
+     *                  trending).
+     * @return A list of paginated threads in the specified page.
+     */
+    Pagination<UserThread> getByCommunityPaginated(final int start, final int limit, final Community community,
+            final String order);
+
+    /**
+     * Retrieve the threads by a user in the Service, in the given order.
+     *
+     * @param user  The user to search for.
+     * @param start The first index to retrieve.
+     * @param limit The upper limit of threads to retrieve.
+     * @param order The ordering key ({@code newer}, {@code older},
+     *              {@code most_answers}, {@code least_answers}; defaults to
+     *              trending).
+     * @return A list of paginated threads that the user has created.
+     */
+    Pagination<UserThread> findByUserPaginated(final User user, final int start, final int limit,
+            final String order);
 
     /**
      * Retrieves a page of threads in the Service, ordered by creation date

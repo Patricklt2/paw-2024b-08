@@ -7,24 +7,16 @@
 	import * as m from '$lib/paraglide/messages.js';
 
 	interface Props {
-		contentType?: string;
+		type: string;
 	}
 
-	let { contentType }: Props = $props();
+	let { type }: Props = $props();
 </script>
 
-<div class="mb-3 flex h-full w-full flex-col gap-y-2 pl-6">
-	<Pagination
-		href="/api/reports/{contentType}"
-		type="report"
-		params={{ status: 'open' }}
-		auth
-		preserved
-	>
+<div class="mb-3 flex h-full w-full flex-col gap-y-2 pl-6 dark:text-gray-200">
+	<Pagination type="report" params={{ status: 'open', type }} auth preserved>
 		{#snippet loading()}
-			{#each { length: 5 }}
-				<h1>{m.loading()}</h1>
-			{/each}
+			<h1>{m.loading()}</h1>
 		{/snippet}
 
 		{#snippet children(report: API.Report)}

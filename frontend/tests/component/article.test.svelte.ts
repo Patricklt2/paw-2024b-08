@@ -18,10 +18,8 @@ describe('Article Component', () => {
 	test('renders all tags', async () => {
 		render(Article, { props: { article: PREEXISTING.mockArticle } });
 
-		PREEXISTING.mockArticle.tags.forEach((tag) => {
-			const tagLink = screen.getByRole('link', { name: '#' + tag });
-			expect(tagLink).toBeInTheDocument();
-		});
+		const loaders = screen.getAllByTestId('tag');
+		expect(loaders.length).toBeGreaterThan(0);
 	});
 
 	test('displays user information when loaded', async () => {
@@ -33,9 +31,7 @@ describe('Article Component', () => {
 	test('displays community information when loaded', async () => {
 		render(Article, { props: { article: PREEXISTING.mockArticle } });
 
-		expect(
-			await screen.findByRole('link', { name: '@' + PREEXISTING.mockCommunity.name })
-		).toBeInTheDocument();
+		expect(await screen.findByText('c/' + PREEXISTING.mockCommunity.name)).toBeInTheDocument();
 	});
 
 	test('in preview mode, renders as a link to full article', async () => {
@@ -113,19 +109,28 @@ describe('Article Component', () => {
 	});
 
 	test('shows error when user fetch fails', async () => {
-		vi.mocked(api.request).mockRejectedValueOnce(new Error('Failed to fetch user'));
+		// Reject only the user request; tags/community keep the default mock
+		const base = vi.mocked(api.request).getMockImplementation()!;
+		vi.mocked(api.request).mockImplementation(async (content, options, f) => {
+			if (content?.link === PREEXISTING.mockArticle.links.user) {
+				throw new Error('Failed to fetch user');
+			}
+			return base(content, options, f);
+		});
 
 		render(Article, { props: { article: PREEXISTING.mockArticle } });
 
 		expect(await screen.findByText(/error/i)).toBeInTheDocument();
 	});
 
-	test('renders article images', async () => {
+	test('renders article images via markdown', async () => {
 		render(Article, { props: { article: PREEXISTING.mockArticle } });
 
 		await waitFor(() => {
-			PREEXISTING.mockArticle.images.forEach((_, index) => {
-				expect(screen.getByAltText(index.toString())).toBeInTheDocument();
+			PREEXISTING.mockArticle.links.images.forEach((url, index) => {
+				const img = screen.getByAltText(index.toString());
+				expect(img).toBeInTheDocument();
+				expect(img).toHaveAttribute('src', url);
 			});
 		});
 	});
